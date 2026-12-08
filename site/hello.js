@@ -8,7 +8,7 @@
     var el = document.getElementById("teams");
     var list = teams.slice().sort(function (a, b) {
       var fa = window.Brand.isFollowed(a.id) ? 0 : 1, fb = window.Brand.isFollowed(b.id) ? 0 : 1;
-      return fa - fb || (a.name < b.name ? -1 : 1);
+      return fa - fb || a.name.localeCompare(b.name, undefined, { numeric: true });
     });
     el.innerHTML = list.map(function (t) {
       var f = window.Brand.isFollowed(t.id);
