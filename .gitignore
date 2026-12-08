@@ -1,0 +1,6 @@
+node_modules/
+_site/
+# Never commit secrets or anything that reveals results early
+*.key.json
+service-account*.json
+.env*

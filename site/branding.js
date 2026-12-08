@@ -1,0 +1,153 @@
+// Team emoji and colours, from branding.json (one entry per team: emoji, primary and secondary colour as #rrggbb). A team with
+// an empty entry has no emoji and gets neutral colours. Used by the stats page and the live page.
+
+(function () {
+  "use strict";
+  var byId = {}, byName = {};
+  var HEX = /^#[0-9a-fA-F]{6}$/;
+
+  function luminance(hex) {
+    var c = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.substr(i, 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  /** Black or white text, whichever has the higher contrast ratio against this colour (white backgrounds get black text). */
+  function textOn(hex) {
+    var l = luminance(hex);
+    var withBlack = (l + 0.05) / (0.0 + 0.05), withWhite = 1.05 / (l + 0.05);
+    return withBlack >= withWhite ? "#000000" : "#ffffff";
+  }
+
+  function cb() { return !!(window.Prefs && window.Prefs.colorblind()); }
+
+  // The viewer's choices, in the page header: the team to follow and colorblind mode, saved on this device (theme.js).
+  function controls() {
+    var top = document.querySelector("header.top");
+    if (!top || !window.Prefs || document.getElementById("prefs")) return;
+    // One row per team: byId also holds each renamed team's old codes, which point at the same team.
+    var teams = Object.keys(byId).filter(function (k) { return byId[k].id === k; }).map(function (k) { return byId[k]; }).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+    var bar = document.createElement("div");
+    bar.id = "prefs";
+    bar.className = "prefs";
+    bar.innerHTML = '<div class="tod" id="todclock" title="The league\'s time of day and the time in New York. The site\'s colours follow it."></div><div class="prefrow">' +
+      '<div class="follow"><button type="button" class="pill" id="followbtn" aria-haspopup="true" aria-expanded="false" aria-controls="followmenu"></button>' +
+      '<ul class="menu" id="followmenu" role="menu" hidden>' +
+      '<li role="none"><button type="button" role="menuitemradio" data-id="">No team</button></li>' +
+      teams.map(function (t) { return '<li role="none"><button type="button" role="menuitemradio" data-id="' + esc(t.id) + '">' + esc(t.name) + (t.emoji ? " " + esc(t.emoji) : "") + "</button></li>"; }).join("") +
+      "</ul></div>" +
+      '<button type="button" class="pill" id="cbbtn" aria-pressed="false">Colorblind</button>' +
+      '<button type="button" class="pill" id="themebtn" aria-pressed="false"></button></div>';
+    // the title and these controls share the title strip, a deeper shade than the rest of the header
+    var strip = document.createElement("div");
+    strip.className = "titlebar";
+    var h1 = top.querySelector("h1");
+    top.insertBefore(strip, top.firstChild);
+    if (h1) strip.appendChild(h1);
+    // The time-of-day tracker between the title and the clock: this block's emoji travels along the bar towards the next one's.
+    var track = document.createElement("div");
+    track.className = "todbar";
+    track.id = "todbar";
+    track.innerHTML = '<div class="todtrack" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="todfill"></div><span class="todnow" aria-hidden="true"></span></div>' +
+      '<span class="todnext" aria-hidden="true"></span><div class="todleft"></div>';
+    strip.appendChild(track);
+    strip.appendChild(bar);
+    if (window.Prefs && window.Prefs.tick) window.Prefs.tick();
+    var btn = bar.querySelector("#followbtn"), menu = bar.querySelector("#followmenu"), cbb = bar.querySelector("#cbbtn"), thb = bar.querySelector("#themebtn");
+    function sync() {
+      var t = byId[window.Prefs.followed()];
+      btn.innerHTML = "Your team" + (t && t.emoji ? " " + esc(t.emoji) : "") + ' <span aria-hidden="true">▾</span>';
+      btn.title = t ? "Following " + t.name : "Follow a team";
+      Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-id") === (t ? t.id : ""))); });
+      cbb.setAttribute("aria-pressed", String(cb()));
+      var dark = window.Prefs.scheme && window.Prefs.scheme() === "dark";
+      thb.textContent = dark ? "🌙 Dark" : "☀️ Light";
+      thb.setAttribute("aria-pressed", String(dark));
+      thb.title = dark ? "Dark mode is on. Switch to light mode" : "Light mode is on. Switch to dark mode";
+    }
+    function open(on) { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) { var c = menu.querySelector('[aria-checked="true"]') || menu.querySelector("button"); c.focus(); } }
+    btn.addEventListener("click", function () { open(menu.hidden); });
+    menu.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-id]");
+      if (!b) return;
+      window.Prefs.setFollowed(b.getAttribute("data-id"));
+      open(false); btn.focus();
+    });
+    menu.addEventListener("keydown", function (e) {
+      var items = Array.prototype.slice.call(menu.querySelectorAll("button")), i = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") { e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
+      else if (e.key === "Escape") { open(false); btn.focus(); }
+    });
+    document.addEventListener("click", function (e) { if (!menu.hidden && !e.target.closest(".follow")) open(false); });
+    cbb.addEventListener("click", function () { window.Prefs.setColorblind(!cb()); });
+    thb.addEventListener("click", function () { window.Prefs.setScheme(window.Prefs.scheme() === "dark" ? "light" : "dark"); });
+    window.addEventListener("prefs", sync);
+    sync();
+    if (window.Prefs.tick) window.Prefs.tick();
+  }
+
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
+
+  function fetchTeams() {
+    return fetch("branding.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { teams: [] }; }).catch(function () { return { teams: [] }; }).then(function (b) {
+      (b.teams || []).forEach(function (t) {
+        var team = { id: t.id, code: t.code || t.id, name: t.name, emoji: t.emoji || "", primary: HEX.test(t.primary || "") ? t.primary : "", secondary: HEX.test(t.secondary || "") ? t.secondary : "" };
+        byId[t.id] = team; byName[t.name] = team;
+        // A renamed team is still found by its old code and name (old links, and a team followed before the rename).
+        (t.formerly || []).forEach(function (old) { byId[old] = byId[old] || team; byName[old] = byName[old] || team; if (window.Prefs && window.Prefs.followed() === old) window.Prefs.setFollowed(t.id); });
+      });
+    });
+  }
+  var refreshing = null;
+
+  window.Brand = {
+    ready: fetchTeams().then(function () {
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", controls); else controls();
+    }),
+    /** Reads branding.json again (a page left open while a team was renamed or recoloured). Resolves when done. */
+    refresh: function () {
+      if (!refreshing) refreshing = fetchTeams().then(function () { setTimeout(function () { refreshing = null; }, 60000); });
+      return refreshing;
+    },
+    byId: function (id) { return byId[id]; },
+    byName: function (name) { return byName[name]; },
+    /** The team's name with its emoji in front, as safe HTML. Anything that is not a team name comes back escaped as it is.
+     *  In colorblind mode the team's code is added, so a team never depends on its colours to be told apart. */
+    label: function (name) {
+      var t = byName[name];
+      if (!t) return esc(name);
+      var code = cb() ? '<span class="abbr">' + esc(t.code) + "</span> " : "";
+      return (t.emoji ? esc(t.emoji) + " " : "") + code + esc(name);
+    },
+    /** Inline style that fills a card with the team's colours (primary, with a secondary stripe) and a readable text colour.
+     *  In colorblind mode the card stays on the page colours and the team's colours become a stripe at its left edge. */
+    cardStyle: function (id) {
+      var t = byId[id];
+      if (!t || !t.primary) return "";
+      if (cb()) return "background:var(--panel);color:var(--ink);box-shadow:inset 6px 0 0 " + t.primary + ",inset 12px 0 0 " + (t.secondary || t.primary) + ";padding-left:20px;--on2:var(--ink);";
+      var sec = t.secondary || t.primary;
+      return "background:linear-gradient(90deg," + t.primary + " 0," + t.primary + " 88%," + sec + " 88%," + sec + " 100%);color:" + textOn(t.primary) + ";--on2:" + textOn(sec) + ";";
+    },
+    textOn: textOn,
+    /** The team the viewer follows on this device ("" for none). */
+    followed: function () { return window.Prefs ? window.Prefs.followed() : ""; },
+    /** True when the game, row or team involves the followed team. Takes team ids or names. */
+    isFollowed: function () {
+      var f = window.Prefs ? window.Prefs.followed() : "";
+      if (!f) return false;
+      var t = byId[f];
+      for (var i = 0; i < arguments.length; i++) if (arguments[i] === f || (t && arguments[i] === t.name)) return true;
+      return false;
+    },
+    colorblind: cb,
+    /** A favicon (SVG data address) showing the team's emoji. */
+    favicon: function (id) {
+      var t = byId[id];
+      if (!t || !t.emoji) return "";
+      return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">' + t.emoji + "</text></svg>");
+    },
+  };
+})();

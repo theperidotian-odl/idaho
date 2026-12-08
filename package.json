@@ -1,0 +1,16 @@
+{
+  "name": "idaho",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsx src/selftest.ts",
+    "typecheck": "tsc --noEmit",
+    "contrast": "node tools/contrast.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

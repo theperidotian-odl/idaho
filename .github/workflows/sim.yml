@@ -1,0 +1,144 @@
+name: Daily sim
+
+# Every 5 minutes during the hours the games run (the shortest interval GitHub allows), so finished games reach the site and
+# Discord soon after they end. Before: every hour, on match days (Monday to Thursday, Eastern time). GitHub's cron is in UTC and
+# the league clock is Eastern time with daylight saving, so the schedule covers both. The first run of a match day should be
+# at 5am Eastern, before the 6am games: that is 09:00 UTC in summer and 10:00 UTC in winter. So the schedule starts at 09:00
+# UTC, and the "gate" job below skips any scheduled run that comes before 5am on the New York clock (the 09:xx UTC runs in
+# winter). The last playoff game ends about 7pm Eastern (23:00 UTC in summer, 00:00 UTC in winter).
+# Runs on hours with nothing to do change nothing and finish in under a minute. The job itself decides what is due.
+# The schedule is switched off until the match job exists (build step 5). Until then this workflow only publishes the site
+# when site/ changes on main. To switch it on, remove the # in front of the four lines below.
+on:
+  # schedule:
+  #   - cron: "2-57/5 9-23 * * 1-4"
+  #   - cron: "2-57/5 0-1 * * 2-5"
+  # Approved match days outside Monday-Thursday get their own dated cron lines here (none yet).
+  workflow_dispatch:
+    inputs:
+      announce_baseline:
+        description: "Mark every game revealed so far as already posted to Discord, and send nothing (run once before going live)"
+        type: boolean
+        default: false
+  # A change to the website's files is published right away (the job is safe to run at any time; before 5am Eastern the gate
+  # below still holds it back, and the next scheduled run publishes the change).
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/sim.yml"]
+
+# One run at a time: a run never starts while another is still working on the same sheet and data.
+concurrency:
+  group: sim
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.clock.outputs.go }}
+    steps:
+      - id: clock
+        run: |
+          hour=$(TZ=America/New_York date +%-H)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$hour" -ge 5 ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "Before 5am Eastern: nothing to do yet"; fi
+
+  sim:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      changed: ${{ steps.job.outputs.changed }}
+      live: ${{ steps.job.outputs.live }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run the sim
+        id: job
+        # Until the match job exists there is nothing to simulate: report "no change" and only publish the site.
+        run: |
+          if [ -f src/jobcli.ts ]; then npm run job; else echo "No match job yet"; echo "changed=false" >> "$GITHUB_OUTPUT"; echo "live=false" >> "$GITHUB_OUTPUT"; fi
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}
+      - name: Commit the new results
+        if: always() && steps.job.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "Update results"
+          for attempt in 1 2 3 4; do
+            git push && exit 0
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            sleep $((attempt * 3))
+          done
+          exit 1
+      - name: Build the site
+        if: always() && (steps.job.outputs.changed == 'true' || steps.job.outputs.live == 'true' || github.event_name == 'push')
+        run: |
+          cp -r site/. _site/
+          # The saved play-by-play of finished games (committed in data/plays), for the game pages the standings grid links to.
+          if [ -d data/plays ]; then mkdir -p _site/data && cp -r data/plays _site/data/; fi
+      - uses: actions/upload-pages-artifact@v3
+        if: always() && (steps.job.outputs.changed == 'true' || steps.job.outputs.live == 'true' || github.event_name == 'push')
+        with:
+          path: _site
+
+  deploy:
+    needs: sim
+    if: always() && (needs.sim.outputs.changed == 'true' || needs.sim.outputs.live == 'true' || github.event_name == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # Posts finished games to Discord, only after the site is published (so every link in a post works). A problem here never
+  # fails the sim or the deploy: it only shows up as a warning on the run, and the unposted games are tried again next run.
+  announce:
+    needs: [sim, deploy]
+    if: always() && needs.sim.result == 'success' && (needs.deploy.result == 'success' || needs.deploy.result == 'skipped') && needs.sim.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Post the finished games
+        run: npm run league -- announce ${{ inputs.announce_baseline && '--baseline' || '' }}
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      - name: Record what was posted
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f data/announce.json ] || exit 0   # nothing has been recorded yet
+          git add data/announce.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Record Discord posts"
+          for attempt in 1 2 3 4; do
+            git push && exit 0
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            sleep $((attempt * 3))
+          done
+          exit 1
