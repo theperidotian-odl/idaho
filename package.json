@@ -6,7 +6,8 @@
   "scripts": {
     "test": "tsx src/selftest.ts",
     "typecheck": "tsc --noEmit",
-    "contrast": "node tools/contrast.mjs"
+    "contrast": "node tools/contrast.mjs",
+    "sheetcheck": "tsx src/sheetcheck.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

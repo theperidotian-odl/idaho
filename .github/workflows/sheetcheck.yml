@@ -1,0 +1,28 @@
+name: Sheet link check
+
+# Checks that GitHub can read and write the Command Center with the service account. Prints counts only.
+# Runs by hand (Actions, Sheet link check, Run workflow) and on pushes to setup branches.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["setup/**"]
+    paths: ["src/sheet/**", "src/sheetcheck.ts", ".github/workflows/sheetcheck.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run sheetcheck
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}
