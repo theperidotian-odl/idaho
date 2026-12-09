@@ -145,3 +145,7 @@ tr.followed > :first-child { box-shadow: inset 4px 0 0 var(--accent); }
   .titlebar .prefs { order: 2; }
   .titlebar .todbar { order: 3; flex-basis: 100%; max-width: none; }
 }
+
+/* The site title: the letters of IDAHO stand out (bigger, heaviest weight, underlined) in the header's own text colour */
+h1.idaho { font-weight: 600; }
+h1.idaho b { font-weight: 900; font-size: 1.32em; line-height: 1; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; letter-spacing: .01em; }
