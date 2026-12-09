@@ -36,10 +36,12 @@
 
   // One team in a grid cell: emoji + code, bold if it won.
   function shortFrom(from) { return String(from || "TBD").replace(/^Winner of Semifinal (\d)$/, "SF$1 winner"); }
-  function chip(id, from, win) {
-    if (!id) return '<span class="tbd">' + esc(shortFrom(from)) + "</span>";
-    var t = team(id);
-    return '<span class="tm' + (win ? " win" : "") + '" title="' + esc(t.name) + '">' + (t.emoji ? '<span aria-hidden="true">' + esc(t.emoji) + "</span> " : "") + esc(t.id) + "</span>";
+  // One team in a grid cell, with its emoji on the side facing "vs": "HLE ⚕️ vs ☁️ C9". Bold if it won.
+  function chip(id, from, win, side) {
+    var cls = side === 1 ? " t1" : " t2";
+    if (!id) return '<span class="tbd' + cls + '">' + esc(shortFrom(from)) + "</span>";
+    var t = team(id), e = t.emoji ? '<span aria-hidden="true">' + esc(t.emoji) + "</span>" : "";
+    return '<span class="tm' + cls + (win ? " win" : "") + '" title="' + esc(t.name) + '">' + (side === 1 ? esc(t.id) + (e ? " " + e : "") : (e ? e + " " : "") + esc(t.id)) + "</span>";
   }
   function score(m) { return m.result ? '<span class="sc">' + m.result.wins1 + "–" + m.result.wins2 + "</span>" : '<span class="vs">vs</span>'; }
   function stageShort(m) { return m.stage.replace("Group ", "Grp ").replace("Semifinal ", "SF").replace("Final", "Final"); }
@@ -63,7 +65,7 @@
         if (!ms.length) { h += '<td class="empty"></td>'; return; }
         var reg = ms[0].region, grp = ms.every(function (m) { return m.stage === ms[0].stage && m.stage.indexOf("Group") === 0; });
         h += '<td class="cell r-' + esc(reg) + (d < t ? " past" : "") + '"><div class="rg">' + esc(regionName(c, reg)) + (grp ? ' <span class="gp">· ' + esc(ms[0].stage) + "</span>" : "") + "</div>" + ms.map(function (m) {
-          return '<div class="m' + (grp ? " nost" : "") + (isMine(m) ? " followed" : "") + '">' + (grp ? "" : '<span class="st">' + esc(stageShort(m)) + "</span>") + chip(m.team1, m.from1, won(m, 1)) + score(m) + chip(m.team2, m.from2, won(m, 2)) + "</div>";
+          return '<div class="m' + (grp ? " nost" : "") + (isMine(m) ? " followed" : "") + '">' + (grp ? "" : '<span class="st">' + esc(stageShort(m)) + "</span>") + chip(m.team1, m.from1, won(m, 1), 1) + score(m) + chip(m.team2, m.from2, won(m, 2), 2) + "</div>";
         }).join("") + "</td>";
       });
       h += "</tr>";
@@ -114,7 +116,7 @@
     if (!c || !c.matches || !c.matches.length) h += '<p class="muted">Nothing is scheduled for ' + esc(c ? c.name : "this competition") + " yet.</p>";
     else {
       h += '<p class="muted">' + (c.about ? esc(c.about) : "") + "</p>" + grid(c) +
-        '<h2 id="standings">Standings</h2><nav class="jump" aria-label="Standings by region">' + c.regions.map(function (r) { return '<a href="#standings-' + esc(r.code) + '">' + esc(r.name) + "</a>"; }).join("") + '<a href="#playoffs">Playoffs</a></nav>' +
+        '<h2 id="standings">Standings</h2>' +
         c.regions.map(function (r) { return standings(c, r); }).join("") +
         '<h2 id="playoffs">Playoffs</h2>' + c.regions.map(function (r) { return playoffs(c, r); }).join("");
     }
