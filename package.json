@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts",
+    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts && tsx src/selftest-engine.ts",
     "typecheck": "tsc --noEmit",
     "contrast": "node tools/contrast.mjs",
     "sheetcheck": "tsx src/sheetcheck.ts",
-    "teams": "tsx src/teams.ts"
+    "teams": "tsx src/teams.ts",
+    "play": "tsx src/play.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

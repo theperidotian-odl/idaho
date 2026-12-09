@@ -1,0 +1,30 @@
+// The data the match engine needs, as read from the Command Center.
+
+export type Role = "Tank" | "Damage" | "Support";
+export const SUB_ROLES = ["Damage 1", "Damage 2", "Tank 1", "Tank 2", "Support 1", "Support 2"] as const;
+export type SubRole = (typeof SUB_ROLES)[number];
+export type Mode = "Control" | "Assault" | "Hybrid" | "Escort" | "Push" | "Flashpoint";
+
+/** Players tab: the stat lines are the backend's Sim Stats columns B:M. */
+export interface Player {
+  id: string; name: string; nation: string; region: string; role: Role;
+  clubTeam: string; olympicsTeam: string;
+  maxElims: number; maxAssists: number; maxDeaths: number; maxDamage: number; maxHealing: number; maxMitigated: number;
+  heroes: string[]; subRoleOverride: string;
+}
+
+/** Role weights tab: elims, assists and deaths are multiplied; damage, healing and mitigated are divided. */
+export interface RoleWeights { elims: number; assists: number; deaths: number; damage: number; healing: number; mitigated: number }
+
+export interface MapInfo { name: string; mode: Mode; distances: number[]; inPool: boolean }
+
+/** Line-ups tab: one row per team and slot; `byMap` holds only the cells filled in (blank = use `lineup`). */
+export interface LineupRow { team: string; slot: SubRole; lineup: string; byMap: Record<string, string> }
+
+export interface League {
+  players: Player[];
+  weights: Record<Role, RoleWeights>;
+  heroMeta: Record<string, string>; // hero -> sub-role ("" when the hero is off-meta)
+  maps: MapInfo[];
+  lineups: LineupRow[];
+}

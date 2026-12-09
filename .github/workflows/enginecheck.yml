@@ -1,0 +1,35 @@
+name: Engine test match
+
+# Plays test matches with the real Command Center data, using throwaway test seeds (never the league seed).
+# Runs by hand (Actions, Engine test match, Run workflow) and on pushes to setup branches that touch the engine.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["setup/**"]
+    paths: ["src/engine/**", "src/play.ts", "src/rng.ts", ".github/workflows/enginecheck.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Australia vs Korea
+        run: npm run -s play -- "Australia" "Korea" "test|1"
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}
+      - name: Brazil vs Japan
+        run: npm run -s play -- "Brazil" "Japan" "test|2"
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}

@@ -1,0 +1,114 @@
+// Tests the match engine on made-up teams and players (no real stats are kept in the repo).
+import assert from "node:assert/strict";
+import { MemorySheets } from "./sheet/memory.js";
+import { loadLeague } from "./engine/data.js";
+import { lineupFor, realScore, sheetRound, subRole } from "./engine/ratings.js";
+import { compareAttacks, playMatch } from "./engine/match.js";
+import { makeRng } from "./rng.js";
+
+// sheetRound: halves away from zero, like Google Sheets.
+assert.equal(sheetRound(2.5), 3);
+assert.equal(sheetRound(-2.5), -3);
+assert.equal(sheetRound(1.005, 2), 1.01);
+
+const PH = ["ID", "Name", "Nation", "Region", "Birthday", "Role", "Club team", "Olympics team",
+  "Median Elims", "Max Elims", "Median Assists", "Max Assists", "Median Deaths", "Max Deaths", "Median Damage", "Max Damage",
+  "Median Healing", "Max Healing", "Median Mitigated", "Max Mitigated", "Hero 1", "Hero 2", "Hero 3", "Sub-role override"];
+const players: string[][] = [PH];
+let id = 1;
+// Two teams of 8: "Strong" has bigger stat lines than "Weak". The 7th and 8th players are bench.
+for (const [team, k] of [["Strong", 2], ["Weak", 1]] as const) {
+  const roles = ["Damage", "Damage", "Tank", "Tank", "Support", "Support", "Damage", "Support"];
+  const subs = ["Damage 1", "Damage 2", "Tank 1", "Tank 2", "Support 1", "Support 2", "Damage 1", "Support 2"];
+  roles.forEach((role, i) => {
+    const bench = i >= 6 ? 0.5 : 1;
+    const s = (x: number) => String(Math.round(x * k * bench));
+    players.push([`P${String(id++).padStart(4, "0")}`, `${team}${i + 1}`, "Testland", "AMER", "2000-01-01", role, team, "",
+      "", s(20), "", s(10), "", "8", "", s(12000), "", s(role === "Support" ? 9000 : 1000), "", s(role === "Tank" ? 15000 : 500),
+      "", "", "", subs[i]!]);
+  });
+}
+// A national team with fixed line-ups (Line-ups tab), using two players from each club.
+players.push(["P9000", "Solo", "Testland", "AMER", "2000-01-01", "Damage", "", "Testland", "", "20", "", "5", "", "5", "", "9000", "", "0", "", "0", "Tracer", "", "", ""]);
+
+const sheet = new MemorySheets({
+  Players: players,
+  "Role weights": [
+    ["Role", "Elims (x)", "Assists (x)", "Deaths (x)", "Damage (÷)", "Healing (÷)", "Mitigated (÷)"],
+    ["Damage", "1.5", "1", "-1", "500", "5000", "5000"],
+    ["Tank", "1", "1", "-2", "1500", "5000", "500"],
+    ["Support", "1", "2", "-1", "2000", "500", "5000"],
+  ],
+  "Hero meta": [["Hero", "Sub-Role"], ["Tracer", "Damage 2"], ["Winston", "Tank 1"]],
+  Maps: [
+    ["Map", "Mode", "Min speed", "Max speed", "Distance 1", "Distance 2", "Distance 3", "In match pool"],
+    ["Alpha", "Control", "", "", "", "", "", "yes"], ["Beta", "Control", "", "", "", "", "", "yes"], ["Gamma", "Control", "", "", "", "", "", "yes"],
+    ["Delta", "Assault", "", "", "", "", "", "yes"], ["Epsilon", "Hybrid", "", "", "70.5", "90.25", "", "yes"],
+    ["Zeta", "Escort", "", "", "60", "70", "80.5", "yes"], ["Push It", "Push", "", "", "140", "", "", "no"],
+  ],
+  "Line-ups": [
+    ["Team", "Slot", "Lineup", "Alpha", "Delta"],
+    ["Testland", "Damage 1", "Strong1", "Solo", ""], ["Testland", "Damage 2", "Weak2", "", ""],
+    ["Testland", "Tank 1", "Strong3", "", ""], ["Testland", "Tank 2", "Weak4", "", ""],
+    ["Testland", "Support 1", "Strong5", "", "Weak5"], ["Testland", "Support 2", "Weak6", "", ""],
+  ],
+});
+const league = await loadLeague(sheet);
+assert.equal(league.players.length, 17);
+assert.equal(league.maps.filter((m) => m.inPool).length, 6);
+assert.deepEqual(league.maps.find((m) => m.name === "Epsilon")!.distances, [70.5, 90.25]);
+
+// Real score by hand for Weak1 (Damage): 20*1.5 + 10*1 + 8*-1 + 12000/500 + 1000/5000 + 500/5000 = 30+10-8+24+0+0 = 56.
+assert.equal(realScore(league.players.find((p) => p.name === "Weak1")!, league.weights), 56);
+// Sub-role: override, else meta hero count (Solo plays Tracer = Damage 2).
+assert.equal(subRole(league.players.find((p) => p.name === "Strong7")!, league.heroMeta), "Damage 1");
+assert.equal(subRole(league.players.find((p) => p.name === "Solo")!, league.heroMeta), "Damage 2");
+
+// Default line-up = the best player per sub-role (starters beat the half-strength bench).
+const rng = makeRng("test|lineups");
+assert.deepEqual(lineupFor("Strong", "Alpha", league, rng).map((p) => p.name), ["Strong1", "Strong2", "Strong3", "Strong4", "Strong5", "Strong6"]);
+// Line-ups tab: per-map cells win over the Lineup column.
+assert.deepEqual(lineupFor("Testland", "Alpha", league, rng).map((p) => p.name), ["Solo", "Weak2", "Strong3", "Weak4", "Strong5", "Weak6"]);
+assert.deepEqual(lineupFor("Testland", "Delta", league, rng).map((p) => p.name), ["Strong1", "Weak2", "Strong3", "Weak4", "Weak5", "Weak6"]);
+assert.throws(() => lineupFor("Nobody", "Alpha", league, rng), /Nobody has nobody for Damage 1/);
+
+// Winner rule: more progress, then more time banked, else a draw.
+assert.equal(compareAttacks("Escort", { progress: [60, 10], time: 0 }, { progress: [60, 9.5], time: 0 }), 1);
+assert.equal(compareAttacks("Assault", { progress: [3, 3], time: 10 }, { progress: [3, 3], time: 40 }), 2);
+assert.equal(compareAttacks("Assault", { progress: [2], time: 0 }, { progress: [2], time: 0 }), 0);
+assert.equal(compareAttacks("Hybrid", { progress: [3, 1], time: 0 }, { progress: [2, 0], time: 0 }), 1);
+
+// Same seed = same match.
+const a = playMatch("Strong", "Weak", league, makeRng("seed|1"));
+const b = playMatch("Strong", "Weak", league, makeRng("seed|1"));
+assert.deepEqual(a, b);
+
+// Many matches: each ends the moment a team has 3 wins, the five modes come in order, tiebreaks are Control.
+const ORDER = ["Control", "Assault", "Hybrid", "Escort", "Control"];
+let strongWins = 0, draws = 0, tiebreaks = 0;
+const N = 2000;
+for (let i = 0; i < N; i++) {
+  const m = playMatch("Strong", "Weak", league, makeRng(`seed|many|${i}`));
+  const regular = m.maps.filter((x) => !x.tiebreak);
+  regular.forEach((x, j) => assert.equal(x.mode, ORDER[j]));
+  assert.equal(regular[0]!.map === regular[4]?.map, false, "map 5 must differ from map 1");
+  const w1 = m.maps.filter((x) => x.winner === 1).length, w2 = m.maps.filter((x) => x.winner === 2).length;
+  assert.equal(w1, m.wins1); assert.equal(w2, m.wins2);
+  assert.notEqual(m.wins1, m.wins2);
+  if (m.maps.some((x) => x.tiebreak)) {
+    tiebreaks++;
+    assert.equal(regular.length, 5);
+    for (const t of m.maps.filter((x) => x.tiebreak)) assert.equal(t.mode, "Control");
+  } else {
+    assert.equal(Math.max(m.wins1, m.wins2), 3);
+  }
+  // No map is played after a team reaches 3.
+  let s1 = 0, s2 = 0;
+  for (const x of m.maps) { assert.ok(s1 < 3 && s2 < 3); if (x.winner === 1) s1++; else if (x.winner === 2) s2++; }
+  draws += m.maps.filter((x) => x.winner === 0).length;
+  for (const x of m.maps) assert.equal(x.map === "Push It", false);
+  if (m.winner === 1) strongWins++;
+}
+assert.ok(strongWins > N * 0.6, `the stronger team should usually win (won ${strongWins}/${N})`);
+assert.ok(draws > 0, "a map can be drawn");
+console.log(`engine OK: stronger team won ${strongWins}/${N}, ${draws} drawn maps, ${tiebreaks} tiebreaks`);
