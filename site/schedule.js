@@ -1,0 +1,130 @@
+// Schedule page: one tab per competition. Contenders shows a day-by-hour grid of every match (Liquipedia style), then
+// each region's group tables and playoff bracket. Data: data/schedule.json (only results that have been revealed).
+// Start times are kept on the league's Eastern clock and shown in the viewer's own time zone.
+(function () {
+  "use strict";
+  var view = document.getElementById("view");
+  var B = window.Brand, ET = "America/New_York";
+  var data = null, tab = "Contenders";
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
+  function team(id) { return B.byId(id) || { id: id, name: id, emoji: "" }; }
+
+  // Eastern wall-clock (date + hour) to a real instant, then shown in the viewer's zone.
+  function offsetAt(ms) {
+    var p = {}; new Intl.DateTimeFormat("en-US", { timeZone: ET, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" })
+      .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = +x.value; });
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
+  }
+  function instant(date, hour) {
+    var d = date.split("-").map(Number), guess = Date.UTC(d[0], d[1] - 1, d[2]) + hour * 3600000;
+    return guess - offsetAt(guess - offsetAt(guess));
+  }
+  var LOCAL = (function () {
+    var z = "";
+    try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* very old browser */ }
+    return z && !/^(UTC|Etc\/(UTC|GMT|Unknown|Universal|Zulu))$/i.test(z) ? z : "";
+  })();
+  var ZONE = LOCAL || ET;
+  function timeText(date, hour) { return new Date(instant(date, hour)).toLocaleTimeString([], { timeZone: ZONE, hour: "numeric", minute: "2-digit", timeZoneName: "short" }); }
+  function dayText(date) { return new Date(instant(date, 12)).toLocaleDateString([], { timeZone: ET, weekday: "short", month: "short", day: "numeric" }); }
+  function todayET() { return new Date().toLocaleDateString("en-CA", { timeZone: ET }); }
+
+  function regionName(c, code) { var r = c.regions.filter(function (x) { return x.code === code; })[0]; return r ? r.name : code; }
+  function won(m, side) { return m.result ? (side === 1 ? m.result.wins1 > m.result.wins2 : m.result.wins2 > m.result.wins1) : false; }
+  function isMine(m) { return !!(m.team1 && B.isFollowed(m.team1)) || !!(m.team2 && B.isFollowed(m.team2)); }
+
+  // One team in a grid cell: emoji + code, bold if it won.
+  function shortFrom(from) { return String(from || "TBD").replace(/^Winner of Semifinal (\d)$/, "SF$1 winner"); }
+  function chip(id, from, win) {
+    if (!id) return '<span class="tbd">' + esc(shortFrom(from)) + "</span>";
+    var t = team(id);
+    return '<span class="tm' + (win ? " win" : "") + '" title="' + esc(t.name) + '">' + (t.emoji ? '<span aria-hidden="true">' + esc(t.emoji) + "</span> " : "") + esc(t.id) + "</span>";
+  }
+  function score(m) { return m.result ? '<span class="sc">' + m.result.wins1 + "–" + m.result.wins2 + "</span>" : '<span class="vs">vs</span>'; }
+  function stageShort(m) { return m.stage.replace("Group ", "Grp ").replace("Semifinal ", "SF").replace("Final", "Final"); }
+
+  function grid(c) {
+    var hours = [], dates = c.dates.slice();
+    c.matches.forEach(function (m) { if (hours.indexOf(m.hour) < 0) hours.push(m.hour); });
+    hours.sort(function (a, b) { return a - b; });
+    var stageOf = dates.map(function (d) {
+      var s = c.matches.filter(function (m) { return m.date === d; }).map(function (m) { return m.stage.indexOf("Group") === 0 ? "Groups" : m.stage.indexOf("Semi") === 0 ? "Semifinals" : "Final"; });
+      return s.length ? s[0] : "";
+    });
+    var t = todayET();
+    var h = '<div class="gridwrap" tabindex="0" role="region" aria-label="Match grid, scrolls sideways"><table class="sgrid"><thead><tr><th class="l" rowspan="2">Start</th>' +
+      dates.map(function (d, i) { return '<th class="stage' + (d === t ? " today" : "") + '">' + esc(stageOf[i]) + "</th>"; }).join("") + "</tr><tr>" +
+      dates.map(function (d) { return '<th class="day' + (d === t ? " today" : "") + '">' + esc(dayText(d)) + (d === t ? ' <span class="tag">Today</span>' : "") + "</th>"; }).join("") + "</tr></thead><tbody>";
+    hours.forEach(function (hr) {
+      h += '<tr><th class="l" scope="row">' + esc(timeText(dates[0], hr)) + "</th>";
+      dates.forEach(function (d) {
+        var ms = c.matches.filter(function (m) { return m.date === d && m.hour === hr; });
+        if (!ms.length) { h += '<td class="empty"></td>'; return; }
+        var reg = ms[0].region;
+        h += '<td class="cell r-' + esc(reg) + (d < t ? " past" : "") + '"><div class="rg">' + esc(regionName(c, reg)) + "</div>" + ms.map(function (m) {
+          return '<div class="m' + (isMine(m) ? " followed" : "") + '"><span class="st">' + esc(stageShort(m)) + "</span>" + chip(m.team1, m.from1, won(m, 1)) + score(m) + chip(m.team2, m.from2, won(m, 2)) + "</div>";
+        }).join("") + "</td>";
+      });
+      h += "</tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+
+  function teamCell(id) {
+    var t = team(id), f = B.isFollowed(id);
+    return '<td class="tn">' + (f ? '<span class="star-follow" aria-label="Your team"></span>' : "") + B.label(t.name) + "</td>";
+  }
+  function groupTable(g, qualify) {
+    var h = '<div class="gtable"><h4>' + esc(g.name) + '</h4><table><thead><tr><th class="pos">#</th><th>Team</th><th title="Matches won–lost">Matches</th><th title="Maps won–lost">Maps</th><th title="Map difference">+/−</th></tr></thead><tbody>';
+    g.standings.forEach(function (r, i) {
+      h += '<tr class="' + (i < qualify ? "q" : "") + (B.isFollowed(r.team) ? " followed" : "") + '"><td class="pos">' + (i + 1) + (r.coinFlip ? '<span title="Placed by coin flip" aria-label="placed by coin flip">*</span>' : "") + "</td>" + teamCell(r.team) +
+        "<td>" + r.wins + "–" + r.losses + "</td><td>" + r.mapsWon + "–" + r.mapsLost + "</td><td>" + (r.diff > 0 ? "+" : "") + r.diff + "</td></tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+  function bteam(m, side) {
+    var id = side === 1 ? m.team1 : m.team2, from = side === 1 ? m.from1 : m.from2;
+    var w = m.result ? (side === 1 ? m.result.wins1 : m.result.wins2) : null, win = won(m, side), lost = m.result && !win;
+    if (!id) return '<div class="bteam tbd"><span class="bn">' + esc(from || "TBD") + "</span></div>";
+    return '<div class="bteam' + (win ? " won" : lost ? " lost" : "") + (B.isFollowed(id) ? " followed" : "") + '"><span class="bn">' + B.label(team(id).name) + "</span>" + (w !== null ? '<span class="bw">' + w + "</span>" : "") + "</div>";
+  }
+  function bmatch(m) {
+    return '<div class="bmatch"><div class="bwhen">' + esc(m.stage) + " · " + esc(dayText(m.date)) + ", " + esc(timeText(m.date, m.hour)) + "</div>" + bteam(m, 1) + bteam(m, 2) + "</div>";
+  }
+  function region(c, r) {
+    var ms = c.matches.filter(function (m) { return m.region === r.code; });
+    var semis = ms.filter(function (m) { return m.stage.indexOf("Semi") === 0; }), fin = ms.filter(function (m) { return m.stage === "Final"; });
+    return '<section class="region" id="region-' + esc(r.code) + '" aria-labelledby="rh-' + esc(r.code) + '"><h3 id="rh-' + esc(r.code) + '">' + esc(r.name) + "</h3>" +
+      '<div class="groups">' + r.groups.map(function (g) { return groupTable(g, 2); }).join("") + "</div>" +
+      '<div class="bcols"><div class="bcol"><h4>Semifinals</h4><div class="bstack">' + semis.map(bmatch).join("") + '</div></div><div class="bcol"><h4>Grand final</h4><div class="bstack">' + fin.map(bmatch).join("") + "</div></div></div></section>";
+  }
+
+  function draw() {
+    if (!data) return;
+    var comps = data.competitions || [];
+    if (!comps.some(function (c) { return c.id === tab; }) && comps.length) tab = comps[0].id;
+    var c = comps.filter(function (x) { return x.id === tab; })[0];
+    var h = '<h2>Schedule</h2><div class="tabs" role="group" aria-label="Competition">' + comps.map(function (x) {
+      return '<button type="button" data-tab="' + esc(x.id) + '" aria-pressed="' + (x.id === tab) + '">' + esc(x.name) + "</button>";
+    }).join("") + "</div>";
+    if (!c || !c.matches || !c.matches.length) h += '<p class="muted">Nothing is scheduled for ' + esc(c ? c.name : "this competition") + " yet.</p>";
+    else {
+      h += '<p class="muted">' + (c.about ? esc(c.about) : "") + "</p>" + grid(c) +
+        '<nav class="jump" aria-label="Regions">' + c.regions.map(function (r) { return '<a href="#region-' + esc(r.code) + '">' + esc(r.name) + "</a>"; }).join("") + "</nav>" +
+        c.regions.map(function (r) { return region(c, r); }).join("");
+    }
+    h += '<p class="note">' + (LOCAL ? "Start times are shown in your time zone (" + esc(LOCAL) + ")." : "Start times are in Eastern time (the league's clock).") +
+      " Team 1 is on the left: the higher seed, or the home team in the groups. The top two in each group (shaded) reach the semifinals. Ties: match wins, then map difference, then head-to-head, then a coin flip (*).</p>";
+    view.innerHTML = h;
+  }
+
+  view.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("button[data-tab]");
+    if (b) { tab = b.dataset.tab; draw(); }
+  });
+  window.addEventListener("prefs", draw);
+  fetch("data/schedule.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("schedule"); return r.json(); })
+    .then(function (d) { data = d; return B.ready; }).then(draw)
+    .catch(function () { view.innerHTML = '<h2>Schedule</h2><p class="muted">The schedule is not published yet.</p>'; });
+})();

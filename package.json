@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts && tsx src/selftest-rosters.ts && tsx src/selftest-engine.ts",
+    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts && tsx src/selftest-rosters.ts && tsx src/selftest-engine.ts && tsx src/selftest-contenders.ts",
     "typecheck": "tsc --noEmit",
     "contrast": "node tools/contrast.mjs",
     "sheetcheck": "tsx src/sheetcheck.ts",
