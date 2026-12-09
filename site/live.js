@@ -58,21 +58,44 @@
     }
     return h + "</ol>";
   }
+  // The map's state at time t: the last event's state, moved smoothly toward the next event's state (so bars fill as it happens).
+  function lerp(a, b, f) { return a + (b - a) * f; }
+  function stateAt(x, t) {
+    var prev = null, next = null;
+    for (var i = 0; i < x.ev.length; i++) { if (x.ev[i].t <= t) prev = x.ev[i]; else { next = x.ev[i]; break; } }
+    var st = prev ? JSON.parse(JSON.stringify(prev.st)) : {};
+    if (!prev || !next) return st;
+    var f = Math.max(0, Math.min(1, (t - prev.t) / (next.t - prev.t))), a = prev.st, b = next.st;
+    if (b.cp && a.cp) st.cp = [lerp(a.cp[0], b.cp[0], f), lerp(a.cp[1], b.cp[1], f)];
+    if (b.p && a.p && a.a === b.a) st.p = [lerp(a.p[0], b.p[0], f), lerp(a.p[1], b.p[1], f)];
+    if (b.g && a.a === b.a) {
+      var from = a.g && a.g.n === b.g.n ? a.g.got : 0;
+      st.g = { n: b.g.n, full: b.g.full, got: lerp(from, b.g.got, f) };
+      var moving = b.g.got > from;
+      st.c = moving ? (b.g.full ? "Pushing the payload" : "Capturing " + (b.g.n === "The point" ? "the point" : b.g.n)) : (a.c || b.c);
+    }
+    return st;
+  }
   function progress(m, x, t) {
-    var evs = x.ev.filter(function (e) { return e.t <= t; }), st = evs.length ? evs[evs.length - 1].st : {};
+    var st = stateAt(x, t);
     var h = '<div class="cur"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>";
     if (x.mode === "Control") {
-      var r = st.r || [0, 0];
+      var r = st.r || [0, 0], cp = st.cp || [0, 0];
       h += '<div class="rounds">' + [1, 2].map(function (s) {
-        var won = r[s - 1], side = s === 1 ? m.t1 : m.t2;
-        return '<div class="rrow"><span class="rt">' + esc(side.id) + '</span><span class="pips" aria-label="' + won + ' rounds won">' + [0, 1].map(function (k) { return '<span class="pip' + (k < won ? " on" : "") + '"></span>'; }).join("") + "</span></div>";
-      }).join("") + '<p class="muted small">Best of 3 rounds · round ' + Math.min(r[0] + r[1] + 1, 3) + " in progress</p></div>";
+        var won = r[s - 1], side = s === 1 ? m.t1 : m.t2, pct = Math.floor(cp[s - 1]);
+        return '<div class="bar ctl"><span class="rt">' + esc(side.id) + ' <span class="pips" aria-label="' + won + ' rounds won">' + [0, 1].map(function (k) { return '<span class="pip' + (k < won ? " on" : "") + '"></span>'; }).join("") +
+          '</span></span><span class="track" role="img" aria-label="' + pct + '% captured this round"><span class="fill" style="width:' + pct + '%"></span></span><span class="pct">' + pct + "%</span></div>";
+      }).join("") + '<p class="muted small">Best of 3 rounds · round ' + Math.min(r[0] + r[1] + 1, 3) + " · capture % this round</p></div>";
     } else {
       var p = st.p || [0, 0];
       h += [1, 2].map(function (s) {
-        var side = s === 1 ? m.t1 : m.t2, pct = Math.round((p[s - 1] || 0) * 100), att = st.a === s;
+        var side = s === 1 ? m.t1 : m.t2, pct = Math.floor((p[s - 1] || 0) * 100), att = st.a === s;
         return '<div class="bar' + (att ? " att" : "") + '"><span class="rt">' + esc(side.id) + (att ? ' <span class="atk">attacking</span>' : "") + '</span><span class="track" role="img" aria-label="' + pct + '% of the map"><span class="fill" style="width:' + pct + '%"></span></span><span class="pct">' + pct + "%</span></div>";
-      }).join("") + (st.c ? '<p class="muted small">' + esc(st.c) + "</p>" : "");
+      }).join("");
+      if (st.g) {
+        var g = st.g, txt = g.full ? g.n + ": " + g.got.toFixed(1) + " m of " + g.full.toFixed(1) + " m" : g.n + ": " + Math.floor(g.got) + "% captured";
+        h += '<p class="seg"><b>' + esc(txt) + "</b>" + (st.c ? " · " + esc(st.c) : "") + "</p>";
+      } else if (st.c) h += '<p class="muted small">' + esc(st.c) + "</p>";
     }
     return h + "</div>";
   }
@@ -84,7 +107,7 @@
   }
   function feed(m, t) {
     var items = [];
-    m.m.forEach(function (x) { x.ev.forEach(function (e) { if (e.t <= t) items.push({ t: e.t, x: e.x, end: e === x.ev[x.ev.length - 1] && x.e <= t }); }); });
+    m.m.forEach(function (x) { x.ev.forEach(function (e) { if (e.t <= t && e.x) items.push({ t: e.t, x: e.x, end: e === x.ev[x.ev.length - 1] && x.e <= t }); }); });
     items.reverse();
     return '<ul class="feed" aria-label="Events, newest first">' + items.map(function (e) { return '<li class="' + (e.end ? "mapend" : "") + '"><span class="ft">' + esc(clock(e.t)) + "</span> " + esc(e.x) + "</li>"; }).join("") + "</ul>";
   }
@@ -116,6 +139,6 @@
   window.addEventListener("prefs", function () { lastHtml = ""; draw(); });
   load().then(function () { return B.ready; }).then(function () {
     draw();
-    setInterval(function () { if (Date.now() - loadedAt > 10 * 60000) load().then(draw); else draw(); }, 2000);
+    setInterval(function () { if (Date.now() - loadedAt > 10 * 60000) load().then(draw); else draw(); }, 1000);
   });
 })();

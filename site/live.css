@@ -27,7 +27,7 @@ main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .cur { border-top: 1px solid var(--line); padding-top: 10px; }
 .cur h3 { font-size: 1rem; margin: 0 0 8px; }
 .small { font-size: .82rem; margin: 6px 0 0; }
-.rrow, .bar { display: grid; grid-template-columns: 7.5em 1fr auto; gap: 10px; align-items: center; margin: 6px 0; }
+.rrow, .bar { display: grid; grid-template-columns: 8.5em 1fr auto; gap: 10px; align-items: center; margin: 6px 0; }
 .rt { font-weight: 700; }
 .atk { font-weight: 600; font-size: .72rem; color: var(--live); text-transform: uppercase; letter-spacing: .05em; }
 .pips { display: inline-flex; gap: 8px; }
@@ -54,3 +54,8 @@ main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .rs { font-variant-numeric: tabular-nums; margin: 0 6px; }
 .note { color: var(--muted); font-size: .85rem; margin-top: 18px; }
 @media (max-width: 560px) { .lus { grid-template-columns: 1fr; } .sbt { font-size: 1.05rem; } .sbs { font-size: 1.8rem; } }
+.seg { margin: 8px 0 0; font-size: .9rem; }
+.seg b { font-variant-numeric: tabular-nums; }
+.bar.ctl .pips { margin-left: 6px; vertical-align: middle; }
+.bar.ctl .pip { width: 12px; height: 12px; }
+.rrow { display: none; }

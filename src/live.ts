@@ -28,6 +28,11 @@ export interface MapState {
   r?: [number, number];
   /** Attack modes: who is attacking (1/2), how far each team got (0-1 of the map), and the checkpoint text. */
   a?: 1 | 2; p?: [number, number]; c?: string;
+  /** The part of the map being played: a point (got = % captured) or a payload leg (got = metres, full = leg length). The page
+   * moves the bars smoothly from one event's state to the next, so progress shows as it happens. */
+  g?: { n: string; full: number; got: number };
+  /** Control: this round's capture % for each team. */
+  cp?: [number, number];
 }
 export interface LiveEvent { t: number; x: string; st: MapState }
 export interface LiveMap {
@@ -40,40 +45,65 @@ const between = (rng: Rng, lo: number, hi: number) => lo + rng() * (hi - lo);
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 const SWAP = 60, BREAK = 300, ROUND_GAP = 45;
 
-/** One attack's events, starting at `t0` (seconds from the match start). Returns the events and the time it ends. */
-function attackEvents(mode: string, info: MapInfo | undefined, side: 1 | 2, team: string, a: Attack, t0: number, rng: Rng, other: number, st: (frac: number, c: string) => MapState): { ev: LiveEvent[]; end: number; frac: number } {
+/** One attack's events, starting at `t0` (seconds from the match start). Returns the events and the time it ends.
+ * Events with empty text only move the progress display (the feed skips them). */
+function attackEvents(mode: string, info: MapInfo | undefined, team: string, a: Attack, t0: number, rng: Rng, st: (frac: number, c: string, g?: MapState["g"]) => MapState): { ev: LiveEvent[]; end: number; frac: number } {
   const ev: LiveEvent[] = [];
   let t = t0, frac = 0;
   const dist = info?.distances ?? [];
   const [vlo, vhi] = info?.speeds ?? [1.5, 2];
   // How long a payload leg takes: the distance at the map's speed, slowed by fighting (about 2.5-3.5 times the pure push).
   const legTime = (d: number) => (d / between(rng, vlo, vhi)) * between(rng, 2.5, 3.5);
-  const pointTime = () => between(rng, 120, 240);
-  const segs = mode === "Assault" ? 2 : mode === "Hybrid" ? 3 : 3;
-  const add = (x: string, c: string) => ev.push({ t: Math.round(t), x, st: st(frac, c) });
+  const segs = mode === "Assault" ? 2 : 3;
+  const low = (n: string) => n.replace(/^The /, "the ").replace(/^Leg /, "leg ");
+  const add = (x: string, c: string, g?: MapState["g"]) => ev.push({ t: Math.round(t), x, st: st(frac, c, g) });
   add(`${team} attack.`, "Attacking");
+  let stopped = false;
   a.progress.forEach((v, i) => {
+    if (stopped) return; // after a failed phase the attack is over (the engine records 0 for the rest)
     const isPoint = mode === "Assault" || (mode === "Hybrid" && i === 0);
     const full = isPoint ? 3 : dist[mode === "Hybrid" ? i - 1 : i] ?? 0;
     const done = isPoint ? v === 3 : Math.abs(v - full) < 0.01;
     const part = full > 0 ? v / full : 0;
+    const before = frac;
     if (isPoint) {
-      t += done ? pointTime() : 240 + between(rng, 0, 45); // a failed capture runs the clock out (plus overtime)
-      frac += part / segs;
-      const name = mode === "Hybrid" ? "the point" : i === 0 ? "point A" : "point B";
-      add(done ? `${team} capture ${name}.` : `${team} are held at ${name} (${Math.round(part * 100)}% captured).`, done ? (mode === "Assault" ? (i === 0 ? "Point A taken" : "Both points taken") : "Payload unlocked") : `Held at ${name}`);
+      const name = mode === "Hybrid" ? "The point" : i === 0 ? "Point A" : "Point B";
+      // Fighting for the point first (no progress), then the capture; a failed capture stalls and the clock runs out.
+      const total = done ? between(rng, 120, 240) : 240 + between(rng, 0, 45);
+      const fight = total * between(rng, 0.25, 0.45);
+      t += fight;
+      add("", `Fighting for ${low(name)}`, { n: name, full: 0, got: 0 });
+      frac = before + part / segs;
+      if (done) {
+        t += total - fight;
+        add(`${team} capture ${low(name)}.`, mode === "Assault" ? (i === 0 ? "Point A taken" : "Both points taken") : "Payload unlocked", { n: name, full: 0, got: 100 });
+      } else {
+        const capture = (total - fight) * between(rng, 0.5, 0.75);
+        t += capture;
+        add("", `Held at ${low(name)}`, { n: name, full: 0, got: Math.round(part * 100) });
+        t += total - fight - capture;
+        stopped = true;
+        add(`${team} are held at ${low(name)} (${Math.round(part * 100)}% captured).`, `Held at ${low(name)}`, { n: name, full: 0, got: Math.round(part * 100) });
+      }
     } else {
-      // A stopped push still runs the clock out: about 4-5.5 minutes on the first leg, 2-4 on later ones (time added at checkpoints).
+      const leg = mode === "Hybrid" ? i : i + 1, name = `Leg ${leg}`;
+      // Pushing: the payload moves at the map's speed between fights; a stopped push stalls, then the clock runs out
+      // (about 4-5.5 minutes on the first leg, 2-4 on later ones, as time is added at checkpoints).
       const first = mode === "Escort" ? i === 0 : i === 1;
-      t += done ? legTime(full) : Math.max(legTime(v) + between(rng, 30, 90), first ? between(rng, 240, 330) : between(rng, 120, 240));
-      frac += part / segs;
-      const cp = mode === "Hybrid" ? i : i + 1;
-      add(done ? (frac > 0.999 ? `${team} deliver the payload.` : `${team} reach checkpoint ${cp}.`) : `${team} are stopped ${v.toFixed(1)} m into leg ${cp}.`,
-        done ? (frac > 0.999 ? "Payload delivered" : `Checkpoint ${cp}`) : `Stopped in leg ${cp}`);
+      const push = legTime(done ? full : v);
+      add("", `Pushing ${low(name)}`, { n: name, full, got: 0 });
+      t += push; frac = before + part / segs;
+      if (done) {
+        add(frac > 0.999 ? `${team} deliver the payload.` : `${team} reach checkpoint ${leg}.`, frac > 0.999 ? "Payload delivered" : `Checkpoint ${leg}`, { n: name, full, got: full });
+      } else {
+        add("", `Stopped in ${low(name)}`, { n: name, full, got: v });
+        t += Math.max(between(rng, 30, 90), (first ? between(rng, 240, 330) : between(rng, 120, 240)) - push);
+        stopped = true;
+        add(`${team} are stopped ${v.toFixed(1)} m into leg ${leg}.`, `Stopped in ${low(name)}`, { n: name, full, got: v });
+      }
     }
   });
   if (a.time > 0) add(`${team} finish with ${mmss(a.time)} banked.`, "Complete");
-  void other; void side;
   return { ev, end: t, frac };
 }
 
@@ -89,17 +119,27 @@ export function liveMatch(key: string, m: MatchResult, ids: [string, string], le
     if (r.mode === "Control") {
       const won: [number, number] = [0, 0];
       (r.rounds ?? []).forEach((w, i) => {
-        t += between(rng, 200, 420); // a round with overtime: about 3-7 minutes
+        // A round with overtime lasts about 3-7 minutes: the point unlocks, both teams build capture %, the winner reaches 100.
+        const len = between(rng, 200, 420), lose = Math.round(between(rng, 35, 99));
+        const mid: [number, number] = [0, 0], fin: [number, number] = [0, 0];
+        mid[w - 1] = Math.round(between(rng, 30, 80)); mid[2 - w] = Math.round(lose * between(rng, 0.3, 0.9));
+        fin[w - 1] = 100; fin[2 - w] = lose;
+        ev.push({ t: Math.round(t), x: i ? `Round ${i + 1} begins.` : "", st: { r: [won[0], won[1]], cp: [0, 0] } });
+        t += 30; // the point unlocks
+        ev.push({ t: Math.round(t), x: "", st: { r: [won[0], won[1]], cp: [0, 0] } });
+        t += (len - 30) * between(rng, 0.45, 0.65);
+        ev.push({ t: Math.round(t), x: "", st: { r: [won[0], won[1]], cp: mid } });
+        t = Math.max(t + 20, ev[ev.length - 2]!.t + len);
         won[w - 1] = won[w - 1]! + 1;
-        ev.push({ t: Math.round(t), x: `${name(w)} win round ${i + 1}.`, st: { r: [won[0], won[1]] } });
+        ev.push({ t: Math.round(t), x: `${name(w)} win round ${i + 1} (${fin[0]}%–${fin[1]}%).`, st: { r: [won[0], won[1]], cp: fin } });
         t += ROUND_GAP;
       });
       t -= ROUND_GAP;
     } else {
       const p: [number, number] = [0, 0];
-      const one = attackEvents(r.mode, info, 1, m.team1, r.attack1!, t, rng, 0, (f, c) => ({ a: 1, p: [f, p[1]], c }));
+      const one = attackEvents(r.mode, info, m.team1, r.attack1!, t, rng, (f, c, g) => ({ a: 1, p: [f, p[1]], c, ...(g ? { g } : {}) }));
       ev.push(...one.ev); p[0] = one.frac; t = one.end + SWAP;
-      const two = attackEvents(r.mode, info, 2, m.team2, r.attack2!, t, rng, p[0], (f, c) => ({ a: 2, p: [p[0], f], c }));
+      const two = attackEvents(r.mode, info, m.team2, r.attack2!, t, rng, (f, c, g) => ({ a: 2, p: [p[0], f], c, ...(g ? { g } : {}) }));
       ev.push(...two.ev); p[1] = two.frac; t = two.end;
     }
     if (r.winner === 1) s1++; else if (r.winner === 2) s2++;
