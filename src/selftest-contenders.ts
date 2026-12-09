@@ -32,6 +32,9 @@ for (let day = 0; day < 3; day++) {
   for (const { code } of REGIONS) {
     const hours = dm.filter((m) => m.region === code).map((m) => m.hour).sort();
     assert.equal(hours.length, 4); assert.equal(hours[0], hours[1]); assert.equal(hours[2], hours[3]); assert.equal(hours[2]! - hours[0]!, 1);
+    // Group A plays together in the first hour, Group B in the second.
+    assert.ok(dm.filter((m) => m.region === code && m.hour === hours[0]).every((m) => m.stage === "Group A"));
+    assert.ok(dm.filter((m) => m.region === code && m.hour === hours[2]).every((m) => m.stage === "Group B"));
   }
 }
 assert.deepEqual(s.matches.filter((m) => m.region === "KR" && m.stage.startsWith("Group")).map((m) => m.hour).filter((h, i, a) => a.indexOf(h) === i), [8, 9]);

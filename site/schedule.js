@@ -61,9 +61,9 @@
       dates.forEach(function (d) {
         var ms = c.matches.filter(function (m) { return m.date === d && m.hour === hr; });
         if (!ms.length) { h += '<td class="empty"></td>'; return; }
-        var reg = ms[0].region;
-        h += '<td class="cell r-' + esc(reg) + (d < t ? " past" : "") + '"><div class="rg">' + esc(regionName(c, reg)) + "</div>" + ms.map(function (m) {
-          return '<div class="m' + (isMine(m) ? " followed" : "") + '"><span class="st">' + esc(stageShort(m)) + "</span>" + chip(m.team1, m.from1, won(m, 1)) + score(m) + chip(m.team2, m.from2, won(m, 2)) + "</div>";
+        var reg = ms[0].region, grp = ms.every(function (m) { return m.stage === ms[0].stage && m.stage.indexOf("Group") === 0; });
+        h += '<td class="cell r-' + esc(reg) + (d < t ? " past" : "") + '"><div class="rg">' + esc(regionName(c, reg)) + (grp ? ' <span class="gp">· ' + esc(ms[0].stage) + "</span>" : "") + "</div>" + ms.map(function (m) {
+          return '<div class="m' + (grp ? " nost" : "") + (isMine(m) ? " followed" : "") + '">' + (grp ? "" : '<span class="st">' + esc(stageShort(m)) + "</span>") + chip(m.team1, m.from1, won(m, 1)) + score(m) + chip(m.team2, m.from2, won(m, 2)) + "</div>";
         }).join("") + "</td>";
       });
       h += "</tr>";
@@ -92,11 +92,14 @@
   function bmatch(m) {
     return '<div class="bmatch"><div class="bwhen">' + esc(m.stage) + " · " + esc(dayText(m.date)) + ", " + esc(timeText(m.date, m.hour)) + "</div>" + bteam(m, 1) + bteam(m, 2) + "</div>";
   }
-  function region(c, r) {
+  function standings(c, r) {
+    return '<section class="region" id="standings-' + esc(r.code) + '" aria-labelledby="sh-' + esc(r.code) + '"><h3 id="sh-' + esc(r.code) + '">' + esc(r.name) + "</h3>" +
+      '<div class="groups">' + r.groups.map(function (g) { return groupTable(g, g.standings.some(function (x) { return x.played > 0; }) ? 2 : 0); }).join("") + "</div></section>";
+  }
+  function playoffs(c, r) {
     var ms = c.matches.filter(function (m) { return m.region === r.code; });
     var semis = ms.filter(function (m) { return m.stage.indexOf("Semi") === 0; }), fin = ms.filter(function (m) { return m.stage === "Final"; });
-    return '<section class="region" id="region-' + esc(r.code) + '" aria-labelledby="rh-' + esc(r.code) + '"><h3 id="rh-' + esc(r.code) + '">' + esc(r.name) + "</h3>" +
-      '<div class="groups">' + r.groups.map(function (g) { return groupTable(g, g.standings.some(function (x) { return x.played > 0; }) ? 2 : 0); }).join("") + "</div>" +
+    return '<section class="region" id="playoffs-' + esc(r.code) + '" aria-labelledby="ph-' + esc(r.code) + '"><h3 id="ph-' + esc(r.code) + '">' + esc(r.name) + "</h3>" +
       '<div class="bcols"><div class="bcol"><h4>Semifinals</h4><div class="bstack">' + semis.map(bmatch).join("") + '</div></div><div class="bcol"><h4>Grand final</h4><div class="bstack">' + fin.map(bmatch).join("") + "</div></div></div></section>";
   }
 
@@ -111,8 +114,9 @@
     if (!c || !c.matches || !c.matches.length) h += '<p class="muted">Nothing is scheduled for ' + esc(c ? c.name : "this competition") + " yet.</p>";
     else {
       h += '<p class="muted">' + (c.about ? esc(c.about) : "") + "</p>" + grid(c) +
-        '<nav class="jump" aria-label="Regions">' + c.regions.map(function (r) { return '<a href="#region-' + esc(r.code) + '">' + esc(r.name) + "</a>"; }).join("") + "</nav>" +
-        c.regions.map(function (r) { return region(c, r); }).join("");
+        '<h2 id="standings">Standings</h2><nav class="jump" aria-label="Standings by region">' + c.regions.map(function (r) { return '<a href="#standings-' + esc(r.code) + '">' + esc(r.name) + "</a>"; }).join("") + '<a href="#playoffs">Playoffs</a></nav>' +
+        c.regions.map(function (r) { return standings(c, r); }).join("") +
+        '<h2 id="playoffs">Playoffs</h2>' + c.regions.map(function (r) { return playoffs(c, r); }).join("");
     }
     h += '<p class="note">' + (LOCAL ? "Start times are shown in your time zone (" + esc(LOCAL) + ")." : "Start times are in Eastern time (the league's clock).") +
       " Team 1 is on the left: the higher seed, or the home team in the groups. The top two in each group (shaded) reach the semifinals. Ties: match wins, then map difference, then head-to-head, then a coin flip (*).</p>";

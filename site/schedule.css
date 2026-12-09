@@ -1,5 +1,5 @@
 /* Schedule page: competition tabs, the day-by-hour match grid, group tables and brackets */
-main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
+main h2 { font-size: 1.15rem; margin: 26px 0 8px; scroll-margin-top: 12px; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
 .tabs button { font: inherit; font-weight: 600; padding: 6px 14px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; }
 .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -19,7 +19,9 @@ main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .sgrid thead th.l { background: var(--accent); }
 .sgrid td.empty { background: var(--stripe); }
 .sgrid td.past { opacity: .7; }
-.sgrid .rg { font-weight: 700; font-size: .8rem; margin-bottom: 3px; }
+.sgrid .rg { font-weight: 700; font-size: .82rem; margin-bottom: 4px; text-align: center; }
+.sgrid .rg .gp { font-weight: 600; color: var(--muted); }
+.sgrid .m.nost { grid-template-columns: 1fr auto 1fr; }
 .sgrid .m { display: grid; grid-template-columns: 2.9em 1fr auto 1fr; gap: 4px; align-items: center; padding: 2px 0; white-space: nowrap; }
 .sgrid .m.followed { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
 .sgrid .st { color: var(--muted); font-size: .74rem; }

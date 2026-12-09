@@ -4,7 +4,7 @@
 //  - Semifinals: A1 v B2 and B1 v A2. Then a regional grand final. The four regional champions are the end of the season.
 //  - All matches are first to 3 maps. Team 1 is the higher seed, or the home team where there is no seeding.
 //  - All regions play on the same days: three group days, two semifinal days, one final day. Eastern hours:
-//      group days:  Korea 8 + 9, Asia 10 + 11, EMEA 12 + 13, AMER 14 + 15 (two matches at once in each hour)
+//      group days:  Korea 8 + 9, Asia 10 + 11, EMEA 12 + 13, AMER 14 + 15 (Group A's two matches together, then Group B's)
 //      semis day 1: EMEA 8 + 9, AMER 10 + 11;  semis day 2: Korea 8 + 9, Asia 10 + 11 (one semifinal per hour)
 //      final day:   Korea 8, Asia 9, EMEA 10, AMER 11
 import type { Rng } from "./rng.js";
@@ -69,12 +69,13 @@ export function seasonFromGroups(groups: Season["groups"], dates: string[]): Sea
   for (const { code, name: rname } of REGIONS) {
     const g = groups[code];
     if (!g || g.A.length !== 4 || g.B.length !== 4) throw new Error(`The Groups tab needs 4 teams in Group A and 4 in Group B for ${rname}.`);
+    // Each group plays its two matches of the round at the same time: Group A in the region's first hour, Group B in the second.
     ROUND_ROBIN.forEach((pairs, round) => {
-      pairs.forEach(([h, a], k) => {
-        for (const name of ["A", "B"] as const) {
+      (["A", "B"] as const).forEach((name, gi) => {
+        pairs.forEach(([h, a], k) => {
           matches.push({ id: `${code}-${name}-${round + 1}-${k + 1}`, region: code, stage: `Group ${name}`, round: round + 1, day: round,
-            date: dates[round]!, hour: GROUP_HOURS[code]![k]!, team1: g[name][h]!, team2: g[name][a]! });
-        }
+            date: dates[round]!, hour: GROUP_HOURS[code]![gi]!, team1: g[name][h]!, team2: g[name][a]! });
+        });
       });
     });
     const semi = SEMI_SLOTS[code]!;
