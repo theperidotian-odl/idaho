@@ -113,10 +113,42 @@
     items.reverse();
     return '<ul class="feed" aria-label="Events, newest first">' + items.map(function (e) { return '<li class="' + (e.end ? "mapend" : "") + '"><span class="ft">' + esc(clock(e.t)) + "</span> " + esc(e.x) + "</li>"; }).join("") + "</ul>";
   }
+  // The card is tinted with the home team's colour (Team 1: the higher seed, listed first) for the whole match, and both
+  // teams' emoji sit faintly behind the panels in an askew grey checkerboard (the Blaseball site's pattern: a square lattice
+  // tilted about 18 degrees, steps (3,1) and (-1,3) x 25px, so it repeats seamlessly on a 250px tile).
+  var U = 25, P = 10 * U, CELLS = [], tileCache = {};
+  for (var ci = -4; ci <= 4; ci++) for (var cj = -4; cj <= 4; cj++) {
+    var px = ((3 * ci - cj) * U % P + P) % P, py = ((ci + 3 * cj) * U % P + P) % P;
+    if (!CELLS.some(function (c) { return c[0] === px && c[1] === py; })) CELLS.push([px, py, ((ci + cj) % 2 + 2) % 2]);
+  }
+  function glyph(e, x, y, r, z) { return '<text x="' + x + '" y="' + y + '" font-size="' + z + '" transform="rotate(' + r + " " + x + " " + y + ')">' + e + "</text>"; }
+  function tileOf(e1, e2, op) {
+    var body = "";
+    CELLS.forEach(function (c) {
+      var e = c[2] ? e1 || e2 : e2 || e1;
+      for (var dx = -P; dx <= P; dx += P) for (var dy = -P; dy <= P; dy += P) body += glyph(e, c[0] + dx + U / 2, c[1] + dy + U / 2, c[2] ? -18 : 14, 44);
+    });
+    return "url(&quot;data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + P + '" height="' + P + '"><filter id="g"><feColorMatrix type="saturate" values="0"/></filter>' +
+      '<g filter="url(#g)" opacity="' + op + '" text-anchor="middle" dominant-baseline="central">' + body + "</g></svg>").replace(/'/g, "%27") + "&quot;)";
+  }
+  function tintStyle(m) {
+    var key = m.t1.id + "|" + m.t2.id;
+    if (tileCache[key] !== undefined) return tileCache[key];
+    var home = B.byId(m.t1.id), away = B.byId(m.t2.id), eh = home && home.emoji, ea = away && away.emoji, st = "";
+    if (home) {
+      // A team with no colour in the Command Center yet takes the page's accent colour.
+      st = "--tint:" + (home.primary ? esc(home.primary) : "var(--accent)");
+      if (eh || ea) st += ";--tile-l:" + tileOf(eh, ea, 0.2) + ";--tile-d:" + tileOf(eh, ea, 0.08);
+    }
+    return (tileCache[key] = st);
+  }
+
   function liveGame(m, t) {
     var st = state(m, t), x = st.cur || st.maps[st.maps.length - 1];
-    var mine = B.isFollowed(m.t1.id) || B.isFollowed(m.t2.id);
-    return '<section class="game' + (mine ? " followed-card" : "") + '"><div class="board">' + scoreboard(m, st) + mapStrip(m, st, t) +
+    var mine = B.isFollowed(m.t1.id) || B.isFollowed(m.t2.id), tint = tintStyle(m), k = m.s + "-" + m.t1.id + "-" + m.t2.id;
+    return '<section class="game' + (mine ? " followed-card" : "") + (tint ? " tinted" : "") + '"' + (tint ? ' style="' + tint + '"' : "") + ' aria-label="' + esc(teamOf(m.t1).name + " vs " + teamOf(m.t2).name) + '">' +
+      '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button>" +
+      '<div class="board">' + scoreboard(m, st) + mapStrip(m, st, t) +
       (st.cur ? progress(m, st.cur, t) : '<div class="cur"><p class="muted">Between maps. The next map starts soon.</p></div>') +
       (x ? lineups(m, x) : "") + '</div><div class="plays"><h3 class="fh">Match feed</h3>' + feed(m, t) + "</div></section>";
   }
@@ -131,14 +163,28 @@
     var live = ms.filter(function (m) { return m.s <= t && m.e > t; });
     var next = ms.filter(function (m) { return m.s > t; }).sort(function (a, b) { return a.s - b.s; })[0];
     var done = ms.filter(function (m) { return m.e <= t; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 5);
-    var h = "<h2>Live now</h2>" + (live.length ? live.sort(function (a, b) { return b.s - a.s; }).map(function (m) { return liveGame(m, t); }).join("") : '<p class="muted">No match is being played right now.</p>');
+    function key(m) { return m.s + "-" + m.t1.id + "-" + m.t2.id; }
+    if (focusK !== null && !live.some(function (m) { return key(m) === focusK; })) focusK = null; // that match has ended
+    view.classList.toggle("focusing", focusK !== null);
+    document.documentElement.classList.toggle("focusmode", focusK !== null);
+    var shown = focusK !== null ? live.filter(function (m) { return key(m) === focusK; }) : live;
+    var h = "<h2>Live now</h2>" + (shown.length ? shown.sort(function (a, b) { return b.s - a.s; }).map(function (m) { return liveGame(m, t); }).join("") : '<p class="muted">No match is being played right now.</p>');
     if (next) h += '<h2>Up next</h2><p class="next">' + tname(next.t1) + " vs " + tname(next.t2) + " · " + esc(clockZ(next.s)) + "</p>";
     if (done.length) h += '<h2>Recent results</h2><ul class="results">' + done.map(function (m) { return resultRow(m, t); }).join("") + "</ul>";
     h += '<p class="note">Times are in your time zone. Map progress is how much of the map a team got through on attack. A match can run past the hour, so two may be live at once.</p>';
     if (h !== lastHtml) { view.innerHTML = h; lastHtml = h; }
   }
 
-  window.addEventListener("prefs", function () { lastHtml = ""; draw(); });
+  // Focus view: the ⛶ button blows one match up to fill the window; ✕, Esc or a click on the dimmed area goes back.
+  var focusK = null;
+  function setFocus(k) { focusK = k; lastHtml = ""; draw(); window.scrollTo(0, 0); var b = view.querySelector(".focusbtn"); if (b) b.focus(); }
+  view.addEventListener("click", function (e) {
+    if (focusK !== null && e.target === view) { setFocus(null); return; }
+    var b = e.target.closest && e.target.closest(".focusbtn");
+    if (b) setFocus(focusK === b.getAttribute("data-focus") ? null : b.getAttribute("data-focus"));
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && focusK !== null) setFocus(null); });
+  window.addEventListener("prefs", function () { lastHtml = ""; tileCache = {}; draw(); });
   load().then(function () { return B.ready; }).then(function () {
     draw();
     setInterval(function () { if (Date.now() - loadedAt > 10 * 60000) load().then(draw); else draw(); }, 1000);

@@ -6,6 +6,7 @@
   var view = document.getElementById("view");
   var B = window.Brand, ET = "America/New_York";
   var data = null, tab = "Contenders";
+  var NOW = (function () { var m = /[?&]now=(\d+)/.exec(location.search); return m ? +m[1] : 0; })(); // for screenshots: ?now=<ms>
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
   function team(id) { return B.byId(id) || { id: id, name: id, emoji: "" }; }
@@ -28,7 +29,7 @@
   var ZONE = LOCAL || ET;
   function timeText(date, hour) { return new Date(instant(date, hour)).toLocaleTimeString([], { timeZone: ZONE, hour: "numeric", minute: "2-digit", timeZoneName: "short" }); }
   function dayText(date) { return new Date(instant(date, 12)).toLocaleDateString([], { timeZone: ET, weekday: "short", month: "short", day: "numeric" }); }
-  function todayET() { return new Date().toLocaleDateString("en-CA", { timeZone: ET }); }
+  function todayET() { return new Date(NOW || Date.now()).toLocaleDateString("en-CA", { timeZone: ET }); }
 
   function regionName(c, code) { var r = c.regions.filter(function (x) { return x.code === code; })[0]; return r ? r.name : code; }
   function won(m, side) { return m.result ? (side === 1 ? m.result.wins1 > m.result.wins2 : m.result.wins2 > m.result.wins1) : false; }
@@ -71,6 +72,44 @@
       h += "</tr>";
     });
     return h + "</tbody></table></div>";
+  }
+
+  // Results by day (the Blaseball day cards): one card per day, a band per start time, Team 1 on the left. The winner is bold
+  // on a tint of its colour with an edge stripe; "–" until a match is played; a Live tag links to Live Games while it's on.
+  var HIDE_KEY = "idaho.hiddenDays";
+  function hiddenDays() { try { return JSON.parse(localStorage.getItem(HIDE_KEY) || "{}"); } catch (e) { return {}; } }
+  function setHidden(k, off) { var h = hiddenDays(); if (off) h[k] = 1; else delete h[k]; try { localStorage.setItem(HIDE_KEY, JSON.stringify(h)); } catch (e) { /* private mode */ } }
+  function side(m, s) {
+    var id = s === 1 ? m.team1 : m.team2, from = s === 1 ? m.from1 : m.from2, cls = s === 1 ? "t1" : "t2";
+    var w = m.result ? (s === 1 ? m.result.wins1 : m.result.wins2) : null, win = won(m, s);
+    var sc = '<span class="sc">' + (w === null ? "–" : w) + "</span>";
+    if (!id) return '<div class="side ' + cls + ' tbd">' + (s === 1 ? '<span class="tri">' + esc(shortFrom(from)) + "</span>" + sc : sc + '<span class="tri">' + esc(shortFrom(from)) + "</span>") + "</div>";
+    var t = team(id), em = t.emoji ? '<span class="em" aria-hidden="true">' + esc(t.emoji) + "</span>" : "";
+    var tint = win ? ' style="--tint:' + (t.primary && t.primary !== "#5F6368" ? esc(t.primary) : "var(--accent)") + '"' : "";
+    var name = '<span class="tri" title="' + esc(t.name) + '">' + esc(t.id) + "</span>";
+    return '<div class="side ' + cls + (win ? " won" : "") + (B.isFollowed(id) ? " followed" : "") + '"' + tint + ">" + (s === 1 ? name + em + sc : sc + em + name) + "</div>";
+  }
+  function midCell(m, now) {
+    var st = instant(m.date, m.hour);
+    if (!m.result && now >= st && now < st + 3 * 3600000) return '<a class="cam live" href="live.html" title="Live now: watch on Live Games">Live</a>';
+    return '<span class="cam none" aria-hidden="true">·</span>';
+  }
+  function dayCards(c) {
+    var off = hiddenDays(), now = NOW || Date.now();
+    return '<h2 id="results">Results by day</h2><div class="cards">' + c.dates.map(function (d, i) {
+      var k = c.id + "|" + d, hide = !!off[k];
+      var ms = c.matches.filter(function (m) { return m.date === d; });
+      var hours = []; ms.forEach(function (m) { if (hours.indexOf(m.hour) < 0) hours.push(m.hour); }); hours.sort(function (a, b) { return a - b; });
+      var stage = ms.length ? (ms[0].stage.indexOf("Group") === 0 ? "Groups" : ms[0].stage.indexOf("Semi") === 0 ? "Semifinals" : "Finals") : "";
+      var body = hide ? "" : '<div class="mbody">' + hours.map(function (hr) {
+        var inHr = ms.filter(function (m) { return m.hour === hr; });
+        var grp = inHr[0].stage.indexOf("Group") === 0 ? " · " + inHr[0].stage : " · " + inHr[0].stage;
+        return '<div class="slot">' + esc(timeText(d, hr)) + " · " + esc(regionName(c, inHr[0].region)) + esc(grp) + "</div>" +
+          inHr.map(function (m) { return '<div class="match' + (isMine(m) ? " mine" : "") + '">' + side(m, 1) + midCell(m, now) + side(m, 2) + "</div>"; }).join("");
+      }).join("") + "</div>";
+      return '<section class="mday' + (hide ? " off" : "") + '" aria-label="Day ' + (i + 1) + ", " + esc(dayText(d)) + '"><header><span><b>Day ' + (i + 1) + '</b><span class="date">' + esc(dayText(d)) + " · " + esc(stage) + "</span></span>" +
+        '<button type="button" class="hide" data-day="' + esc(k) + '" aria-expanded="' + String(!hide) + '">' + (hide ? "Show" : "Hide") + "</button></header>" + body + "</section>";
+    }).join("") + "</div>";
   }
 
   function teamCell(id) {
@@ -116,6 +155,7 @@
     if (!c || !c.matches || !c.matches.length) h += '<p class="muted">Nothing is scheduled for ' + esc(c ? c.name : "this competition") + " yet.</p>";
     else {
       h += '<p class="muted">' + (c.about ? esc(c.about) : "") + "</p>" + grid(c) +
+        dayCards(c) +
         '<h2 id="standings">Standings</h2>' +
         c.regions.map(function (r) { return standings(c, r); }).join("") +
         '<h2 id="playoffs">Playoffs</h2>' + c.regions.map(function (r) { return playoffs(c, r); }).join("");
@@ -127,7 +167,9 @@
 
   view.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("button[data-tab]");
-    if (b) { tab = b.dataset.tab; draw(); }
+    if (b) { tab = b.dataset.tab; draw(); return; }
+    var hb = ev.target.closest && ev.target.closest("button.hide[data-day]");
+    if (hb) { var k = hb.getAttribute("data-day"); setHidden(k, !hiddenDays()[k]); draw(); var nb = view.querySelector('button.hide[data-day="' + k + '"]'); if (nb) nb.focus(); }
   });
   window.addEventListener("prefs", draw);
   fetch("data/schedule.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("schedule"); return r.json(); })

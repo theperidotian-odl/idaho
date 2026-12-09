@@ -4,36 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InterDimensional Association of Historic Overwatch - Δ Delta Dimension Δ</title>
-<meta name="description" content="InterDimensional Association of Historic Overwatch - Δ Delta Dimension Δ: a simulated Overwatch league: first to 3 maps, 6v6 role lock, match days Monday to Thursday.">
+<meta name="description" content="InterDimensional Association of Historic Overwatch - Δ Delta Dimension Δ: a simulated Overwatch league, played out in real time. How to watch, and how Contenders works.">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
-<link rel="stylesheet" href="hello.css">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
 <header class="top">
   <h1 class="idaho"><b>I</b>nter<b>D</b>imensional <b>A</b>ssociation of <b>H</b>istoric <b>O</b>verwatch - Δ Delta Dimension Δ</h1>
   <nav class="pagebar" aria-label="Pages"><ul><li><a href="index.html" aria-current="page">Home</a></li><li><a href="live.html">Live Games</a></li><li><a href="schedule.html">Schedule</a></li><li><a href="rosters.html">Team Rosters</a></li></ul></nav>
-  <p class="muted"><span id="updated" aria-live="polite">The site is being built. More pages arrive as each part is ready.</span></p>
 </header>
-<main id="view" tabindex="-1">
-  <section class="about">
-    <h2>Welcome</h2>
-    <p>This site follows the <strong>Δ Delta Dimension</strong> of IDAHO, the InterDimensional Association of Historic Overwatch. Every match is played out by the sim and revealed on the real clock, so everyone watches the same fight at the same moment. Each competition in Delta has its own name.</p>
-    <ul class="facts">
-      <li><span aria-hidden="true">🏆</span> Matches are <strong>first to 3 maps</strong>. A map can be drawn; if it is 2-2 after five maps, a tiebreak Control map decides it.</li>
-      <li><span aria-hidden="true">🗺️</span> The maps always come in this order: Control, Assault, Hybrid, Escort, Control. Each map is picked at random from its mode.</li>
-      <li><span aria-hidden="true">🛡️</span> <strong>6v6 role lock</strong>: 2 tanks, 2 damage, 2 supports, with substitutions between matches.</li>
-      <li><span aria-hidden="true">📅</span> Match days are Monday to Thursday, Eastern time.</li>
-    </ul>
-  </section>
-  <section aria-labelledby="teams-h">
-    <h2 id="teams-h">Teams</h2>
-    <p class="muted">Three competitions: OWL, Contenders and Olympics. OWL teams are grey placeholders until they are announced. Pick any team under <strong>Your team</strong> to follow it.</p>
-    <div id="teams"><p class="muted">Loading…</p></div>
-  </section>
-  <noscript><p>The team list needs JavaScript.</p></noscript>
+<main id="view" class="home" tabindex="-1">
+
+<section class="hero">
+  <p class="kicker">Welcome to the Δ Delta Dimension</p>
+  <p class="lede">Overwatch from another timeline. Real teams and real maps, played out in real time by a simulator, so everyone watches the same fight at the same moment. Here's how to follow along.</p>
+  <p class="cta"><a class="btn" href="live.html">📺 Watch live games</a> <a class="btn ghost" href="schedule.html">🗓️ See the schedule</a></p>
+</section>
+
+<section aria-labelledby="h-watch">
+  <h2 id="h-watch">📺 How to watch a match live</h2>
+  <ol class="steps">
+    <li><span class="ico" aria-hidden="true">1️⃣</span><div><b>Open <a href="live.html">Live Games</a>.</b> A match appears the moment its first map starts and stays up until its last map is decided. Matches can run past the hour, so two may be live at once.</div></li>
+    <li><span class="ico" aria-hidden="true">2️⃣</span><div><b>Pick Your team</b> from the drop-down at the top of any page. Their matches get highlighted. Your browser remembers the pick.</div></li>
+    <li><span class="ico" aria-hidden="true">3️⃣</span><div><b>Settle in.</b> Each card shows the map score, the map being played and how far each team has got, both line-ups, and the match feed as it happens.</div></li>
+  </ol>
+
+  <h3>What you're looking at</h3>
+  <ul class="feats">
+    <li><span class="ico" aria-hidden="true">⛶</span><div><b>Focus view.</b> Blow one match up to fill the screen. Press ✕, Esc or click outside it to go back.</div></li>
+    <li><span class="ico" aria-hidden="true">🎨</span><div><b>Home team tint.</b> Every card is shaded in the home team's colours, with both teams' emoji faintly in the background. The home team is Team 1, the higher seed, listed first.</div></li>
+    <li><span class="ico" aria-hidden="true">🗺️</span><div><b>Map tiles.</b> All five maps of the match in order. Finished maps show the winner and the map score, like "KOR wins 2–1".</div></li>
+    <li><span class="ico" aria-hidden="true">🚚</span><div><b>Progress bars.</b> Capture % on Control, and how far the attackers have pushed the payload or taken the points on the other maps, moving as it happens.</div></li>
+    <li><span class="ico" aria-hidden="true">📣</span><div><b>Match feed.</b> Every round, point, checkpoint and map result, newest first, with the time it happened.</div></li>
+    <li><span class="ico" aria-hidden="true">🧑‍🤝‍🧑</span><div><b>Line-ups.</b> Who is playing this map for each team: 2 damage, 2 tanks and 2 supports.</div></li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-format">
+  <h2 id="h-format">🏆 How Contenders works</h2>
+  <ul class="feats">
+    <li><span class="ico" aria-hidden="true">🌏</span><div><b>Four regions, eight teams each.</b> Korea, Asia, EMEA and AMER. Each region crowns its own champion, so Contenders ends with four winners.</div></li>
+    <li><span class="ico" aria-hidden="true">🎲</span><div><b>Two groups of four.</b> Groups were drawn at random. Every team plays the others in its group once.</div></li>
+    <li><span class="ico" aria-hidden="true">📅</span><div><b>A special event week, Friday Dec 18 to Wednesday Dec 23.</b>
+      <ul class="sub">
+        <li>Groups: Fri Dec 18, Sat Dec 19, Sun Dec 20</li>
+        <li>Semifinals: Mon Dec 21 and Tue Dec 22</li>
+        <li>Regional finals: Wed Dec 23</li>
+      </ul></div></li>
+    <li><span class="ico" aria-hidden="true">⏰</span><div><b>Two matches at a time from 8 AM ET.</b> On group days each region gets two hours, Group A then Group B: Korea at 8 AM, Asia at 10 AM, EMEA at noon and AMER at 2 PM.</div></li>
+    <li><span class="ico" aria-hidden="true">⚔️</span><div><b>Top two in each group reach the semifinals.</b> They cross over: A1 plays B2 and B1 plays A2. The winners meet in the regional final.</div></li>
+    <li><span class="ico" aria-hidden="true">⚖️</span><div><b>Group ties</b> are split by match wins, then map difference, then head-to-head, then a coin flip.</div></li>
+  </ul>
+
+  <h3>The fine print, briefly</h3>
+  <ul class="feats compact">
+    <li><span class="ico" aria-hidden="true">🥇</span><div><b>First to 3 maps.</b> The maps always come in this order: Control, Assault, Hybrid, Escort, Control, each picked at random from its mode. A map can be drawn; if it's 2–2 after five maps, a tiebreak Control map decides it.</div></li>
+    <li><span class="ico" aria-hidden="true">🛡️</span><div><b>6v6 role lock.</b> 2 tanks, 2 damage, 2 supports, with substitutions between matches.</div></li>
+    <li><span class="ico" aria-hidden="true">🏠</span><div><b>Home team.</b> Team 1, the higher seed, is listed first everywhere and tints the live card.</div></li>
+    <li><span class="ico" aria-hidden="true">🌐</span><div><b>More competitions are coming.</b> OWL and the Olympics have their own tabs on the <a href="schedule.html">Schedule</a>, ready for when they're announced.</div></li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-where">
+  <h2 id="h-where">🧭 Where to find things</h2>
+  <dl class="where">
+    <div><dt><a href="live.html">Live Games</a></dt><dd>Matches in progress, right now, plus what's up next.</dd></div>
+    <div><dt><a href="schedule.html">Schedule</a></dt><dd>Every match by day, the group standings and the playoff bracket, for each competition.</dd></div>
+    <div><dt><a href="rosters.html">Team Rosters</a></dt><dd>Every team's players, with their role and nation.</dd></div>
+  </dl>
+</section>
+
 </main>
 <script src="branding.js" defer></script>
-<script src="hello.js" defer></script>
 </body>
 </html>

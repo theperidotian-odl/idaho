@@ -67,3 +67,34 @@ main h2 { font-size: 1.15rem; margin: 26px 0 8px; scroll-margin-top: 12px; }
 .bteam.lost { opacity: .65; }
 .bteam.followed { box-shadow: inset 3px 0 0 var(--accent); }
 @media (max-width: 700px) { .bcols { grid-template-columns: 1fr; } }
+
+/* Results by day: one card per day, side by side, a band per start time (the Blaseball day cards) */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; align-items: start; }
+.mday { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.mday > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--stripe); border-bottom: 1px solid var(--line); }
+.mday.off > header { border-bottom: 0; }
+.mday > header .date { color: var(--muted); font-size: .85rem; margin-left: .5em; }
+.mday button.hide { font: inherit; font-size: .8rem; padding: 3px 10px; min-height: 28px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.mday button.hide:hover { background: var(--hover); }
+.mday button.hide:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mday .slot { padding: 4px 10px; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--stripe); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; }
+.mday .mbody > .slot:first-child { border-top: 0; }
+.mday .match { display: grid; grid-template-columns: 1fr 40px 1fr; align-items: stretch; border-bottom: 1px solid var(--line); }
+.mday .match:last-child { border-bottom: 0; }
+.mday .side { display: flex; align-items: center; gap: 6px; padding: 5px 8px; font-variant-numeric: tabular-nums; min-width: 0; }
+.mday .side.t1 { justify-content: flex-end; }
+.mday .side.t2 { justify-content: flex-start; }
+.mday .side .tri { font-size: .85rem; letter-spacing: .02em; }
+.mday .side.tbd .tri { color: var(--muted); font-size: .78rem; }
+.mday .side .em { font-size: 1.05rem; }
+.mday .side .sc { min-width: 1.4em; text-align: center; font-weight: 600; }
+.mday .side.won { background: color-mix(in srgb, var(--tint) 24%, var(--panel)); font-weight: 800; }
+.mday .side.won .sc { font-weight: 900; }
+.mday .side.won.t1 { box-shadow: inset 4px 0 0 var(--tint); }
+.mday .side.won.t2 { box-shadow: inset -4px 0 0 var(--tint); }
+.mday .side.followed .tri { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.mday .cam { display: flex; align-items: center; justify-content: center; text-decoration: none; border-left: 1px solid var(--line); border-right: 1px solid var(--line); font-size: .9rem; }
+.mday .cam.none { color: var(--muted); }
+.mday a.cam.live { color: #fff; background: #c62828; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+html.cb .mday a.cam.live { background: #a64500; }
+.mday a.cam:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }

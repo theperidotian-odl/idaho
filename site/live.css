@@ -61,3 +61,39 @@ main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .rrow { display: none; }
 .mp .msc { font-variant-numeric: tabular-nums; font-weight: 400; }
 .mp .msc .b { font-weight: 800; }
+
+/* Home team tint (Team 1, the higher seed): the rim and the panels take the home colour for the whole match, and both teams'
+   emoji sit faintly behind the panels. The data sits on solid tinted panes, so the pattern shows only in the gaps. */
+.game.tinted { --tpanel: color-mix(in srgb, var(--tint) 6%, var(--panel));
+  background: color-mix(in srgb, var(--tint) 15%, var(--stripe)); border-color: color-mix(in srgb, var(--tint) 28%, var(--line)); }
+.game.tinted { --tile: var(--tile-l, none); }
+:root[data-theme="dark"] .game.tinted { --tile: var(--tile-d, none); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .game.tinted { --tile: var(--tile-d, none); } }
+.game.tinted .board, .game.tinted .feed { background: var(--tile, none) 0 0 / 250px 250px repeat, var(--tpanel); background-color: var(--tpanel);
+  border-color: color-mix(in srgb, var(--tint) 15%, var(--line)); }
+.game.tinted .sb, .game.tinted .sbmeta, .game.tinted .mp, .game.tinted .cur, .game.tinted .lu, .game.tinted .feed li { background: var(--tpanel); }
+.game.tinted .sb, .game.tinted .cur, .game.tinted .lu { padding: 8px 12px; border-radius: 10px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint) 18%, var(--line)); }
+.game.tinted .sbmeta { width: fit-content; margin: 8px auto 10px; padding: 2px 10px; border-radius: 999px; }
+.game.tinted .cur { border-top: 0; margin-top: 0; }
+.game.tinted .lus { border-top: 0; }
+.game.tinted .feed li.mapend { background: color-mix(in srgb, var(--tint) 14%, var(--panel)); }
+.game.tinted .fh { display: inline-block; background: var(--tpanel); padding: 2px 10px; border-radius: 999px; }
+
+/* Focus view: one match, larger, over a dimmed page */
+.game { position: relative; }
+.focusbtn { position: absolute; top: -10px; right: -10px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+  font: 700 1.05rem/1 system-ui, sans-serif; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  box-shadow: 0 2px 0 var(--line), 0 3px 8px rgba(0, 0, 0, .18); display: inline-flex; align-items: center; justify-content: center; }
+.focusbtn:hover { background: var(--hover); }
+.focusbtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.focusbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidden; }
+#view.focusing::before { content: ""; position: fixed; inset: 0; z-index: 49; background: rgba(0, 0, 0, .6); }
+#view.focusing .game { position: fixed; inset: 2vh 2vw; z-index: 50; margin: 0; overflow: auto; padding: 1.2rem; padding-top: calc(2.4rem + 20px);
+  font-size: 1.05rem; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); background-color: var(--stripe); }
+#view.focusing .game.tinted { background: color-mix(in srgb, var(--tint) 15%, var(--stripe)); }
+#view.focusing .focusbtn { position: fixed; top: calc(2vh + 10px); right: calc(2vw + 10px); width: 2.4rem; height: 2.4rem; font-size: 1.2rem; z-index: 51; }
+#view.focusing .sbt { font-size: 1.8rem; }
+#view.focusing .sbs { font-size: 3rem; }
+@media (min-width: 860px) { #view.focusing .game { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } #view.focusing .feed { max-height: calc(96vh - 9rem); } }
+@media (max-width: 859px) { #view.focusing .game { inset: 0; border-radius: 0; } #view.focusing .focusbtn { top: 10px; right: 10px; } }
