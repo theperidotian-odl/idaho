@@ -8,7 +8,7 @@ import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom, type SheetsApi } 
 export interface BrandTeam { id: string; name: string; emoji: string; primary: string; secondary: string; competition: string; region: string }
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
-export const COMPETITIONS = ["OWL", "Contenders", "World Cup"];
+export const COMPETITIONS = ["OWL", "Contenders", "Olympics"];
 
 /** Reads Teams!A2:G. Rows without a code or name are skipped. Problems come back as plain-English warnings. */
 export async function teamsFromSheet(sheet: SheetsApi): Promise<{ teams: BrandTeam[]; warnings: string[] }> {

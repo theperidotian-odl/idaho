@@ -1,8 +1,8 @@
-// The hello page's team grid: one section per competition (OWL, Contenders, World Cup), one card per team in the team's
+// The hello page's team grid: one section per competition (OWL, Contenders, Olympics), one card per team in the team's
 // colours (a stripe in colorblind mode), with the followed team outlined and listed first in its section.
 (function () {
   "use strict";
-  var ORDER = ["OWL", "Contenders", "World Cup"];
+  var ORDER = ["OWL", "Contenders", "Olympics"];
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var teams = [];
   function card(t) {
