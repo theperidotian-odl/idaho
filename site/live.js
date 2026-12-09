@@ -55,7 +55,7 @@
       if (!x) { h += '<li class="mp next"><span class="mn">Map ' + (i + 1) + '</span><span class="mm">' + esc(MODES[i] || "Control") + "</span></li>"; continue; }
       var sc = "";
       if (x.sc) { var hi = x.w === 2 ? 1 : 0; sc = '<span class="msc"><span class="' + (x.w ? "b" : "") + '">' + x.sc[hi] + "</span>–<span>" + x.sc[1 - hi] + "</span></span>"; }
-      var res = x.e > t ? '<span class="mw live">Now</span>' : '<span class="mw">' + (x.w ? esc((x.w === 1 ? m.t1 : m.t2).id) + " wins " : "Draw ") + sc + "</span>";
+      var res = x.e > t ? '<span class="mw live">Now</span>' : '<span class="mw">' + (x.w ? esc((x.w === 1 ? m.t1 : m.t2).id) + " wins " : "Draw ") + sc + (x.w && x.sc && x.sc[0] === x.sc[1] ? ' <span class="onp">on progress</span>' : "") + "</span>";
       h += '<li class="mp' + (x.e > t ? " now" : "") + '"><span class="mn">Map ' + x.n + (x.tb ? " · Tiebreak" : "") + '</span><span class="mm">' + esc(x.mode) + " · " + esc(x.map) + "</span>" + res + "</li>";
     }
     return h + "</ol>";
@@ -78,22 +78,90 @@
     }
     return st;
   }
+  // The in-map tracker, drawn like Overwatch's objective HUD (our own shapes): Control has a capture ring between the two
+  // teams' percentages; Assault has rings for points A and B, split in thirds; Escort has a track with checkpoint markers
+  // and the payload; Hybrid has the point ring, then the track. The home team (Team 1) shows in its own colour, the away
+  // team in its away scheme (white, edged in its colour). While Team 2 attacks, a flag marks how far Team 1 got.
+  function hx(c) { return /^#[0-9a-f]{6}$/i.test(c || "") ? c : ""; }
+  function sideCol(m, s) {
+    var t = B.byId(s === 1 ? m.t1.id : m.t2.id), pr = t && hx(t.primary) && t.primary.toUpperCase() !== "#5F6368" ? t.primary : "";
+    return s === 1 ? { fill: pr || "var(--accent)", edge: pr || "var(--accent)", ink: pr ? B.textOn(pr) : "var(--accent-ink)" }
+      : { fill: "#ffffff", edge: pr || "#8a8f98", ink: "#111111" };
+  }
+  function mmss(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); }
+  function ring(pct, col, label, size, opts) {
+    opts = opts || {};
+    var r = size / 2 - 5, c = 2 * Math.PI * r, done = pct >= 99.5, f = Math.max(0, Math.min(100, pct)) / 100;
+    var h = '<svg class="ring" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '" aria-hidden="true">' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" class="rbg"' + (done ? ' style="fill:' + col.fill + ";stroke:" + col.edge + '"' : "") + "/>";
+    // The arc is drawn twice: a wider edge-coloured stroke under the fill, so a white (away) arc still shows on a light page.
+    if (!done && f > 0) [[col.edge, 9], [col.fill, 5]].forEach(function (k) { h += '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + k[0] + '" stroke-width="' + k[1] + '" stroke-dasharray="' + (f * c).toFixed(1) + " " + c.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + " " + size / 2 + ')" class="rarc"/>'; });
+    if (opts.thirds) [0, 1, 2].forEach(function (k) { var ang = (k / 3) * 2 * Math.PI - Math.PI / 2, x1 = size / 2 + Math.cos(ang) * (r - 6), y1 = size / 2 + Math.sin(ang) * (r - 6), x2 = size / 2 + Math.cos(ang) * (r + 5), y2 = size / 2 + Math.sin(ang) * (r + 5); h += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" class="tick"/>'; });
+    if (opts.beat !== undefined && opts.beat > 0 && opts.beat < 100) { var bg = (opts.beat / 100) * 2 * Math.PI - Math.PI / 2; h += '<circle cx="' + (size / 2 + Math.cos(bg) * r).toFixed(1) + '" cy="' + (size / 2 + Math.sin(bg) * r).toFixed(1) + '" r="5" class="beat" style="fill:' + opts.beatCol.fill + ";stroke:" + opts.beatCol.edge + '"/>'; }
+    h += '<text x="50%" y="50%" class="rl" dominant-baseline="central" text-anchor="middle"' + (done ? ' style="fill:' + col.ink + '"' : "") + ">" + esc(label) + "</text></svg>";
+    return h;
+  }
+  // Where a team got to: which phase (point or leg) and how far into it (0-1).
+  function phaseOfName(mode, n) {
+    if (n === "Point A" || n === "The point") return 0;
+    if (n === "Point B") return 1;
+    var k = +(/(\d+)/.exec(n) || [0, 1])[1];
+    return mode === "Hybrid" ? k : k - 1;
+  }
+  function reach(x, side, t) {
+    var best = null;
+    x.ev.forEach(function (e) { if (e.t <= t && e.st.a === side && e.st.g) best = e.st; });
+    if (!best) return null;
+    var g = best.g, ph = phaseOfName(x.mode, g.n);
+    return { ph: ph, f: g.full ? g.got / g.full : g.got / 100 };
+  }
+  // A position along the payload route (0-1) from a phase and how far into it.
+  function routePos(x, r) {
+    var d = x.d || [], tot = d.reduce(function (a, b) { return a + b; }, 0) || 1, legIdx = x.mode === "Hybrid" ? r.ph - 1 : r.ph;
+    if (legIdx < 0) return 0;
+    var before = 0; for (var i = 0; i < legIdx; i++) before += d[i] || 0;
+    return (before + r.f * (d[legIdx] || 0)) / tot;
+  }
+  function track(x, pos, col, beat, beatCol) {
+    var d = x.d || [], tot = d.reduce(function (a, b) { return a + b; }, 0) || 1, run = 0, pc = function (v) { return (Math.max(0, Math.min(1, v)) * 100).toFixed(2) + "%"; };
+    var h = '<div class="trk" aria-hidden="true"><span class="tbg"></span><span class="tfill" style="width:' + pc(pos) + ";background:" + col.fill + ";border-color:" + col.edge + '"></span>';
+    d.forEach(function (len) { run += len; var at = run / tot, hit = pos >= at - 0.001; h += '<span class="cpm' + (hit ? " hit" : "") + '" style="left:' + pc(at) + (hit ? ";background:" + col.fill + ";border-color:" + col.edge : "") + '"></span>'; });
+    if (beat !== null && beat > 0) h += '<span class="bflag" style="left:' + pc(beat) + ";--bf:" + beatCol.fill + ";--be:" + beatCol.edge + '"></span>';
+    return h + '<span class="cart" style="left:' + pc(pos) + ";background:" + col.fill + ";border-color:" + col.edge + '"></span></div>';
+  }
   function progress(m, x, t) {
-    var st = stateAt(x, t);
-    var h = '<div class="cur"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>";
+    var st = stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
+    var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>";
     if (x.mode === "Control") {
-      var r = st.r || [0, 0], cp = st.cp || [0, 0];
-      h += '<div class="rounds">' + [1, 2].map(function (s) {
-        var won = r[s - 1], side = s === 1 ? m.t1 : m.t2, pct = Math.floor(cp[s - 1]);
-        return '<div class="bar ctl"><span class="rt">' + esc(side.id) + ' <span class="pips" aria-label="' + won + ' rounds won">' + [0, 1].map(function (k) { return '<span class="pip' + (k < won ? " on" : "") + '"></span>'; }).join("") +
-          '</span></span><span class="track" role="img" aria-label="' + pct + '% captured this round"><span class="fill" style="width:' + pct + '%"></span></span><span class="pct">' + pct + "%</span></div>";
-      }).join("") + '<p class="muted small">Best of 3 rounds · round ' + Math.min(r[0] + r[1] + 1, 3) + " · capture % this round</p></div>";
+      var r = st.r || [0, 0], cp = st.cp || [0, 0], lead = cp[0] === cp[1] ? 0 : cp[0] > cp[1] ? 1 : 2;
+      var pips = function (s) { return '<span class="pips" aria-label="' + r[s - 1] + ' rounds won">' + [0, 1].map(function (k) { return '<span class="pip' + (k < r[s - 1] ? " on" : "") + '" style="' + (k < r[s - 1] ? "background:" + (s === 1 ? c1 : c2).fill + ";border-color:" + (s === 1 ? c1 : c2).edge : "") + '"></span>'; }).join("") + "</span>"; };
+      var sideBox = function (s) { var col = s === 1 ? c1 : c2, side = s === 1 ? m.t1 : m.t2, pct = Math.floor(cp[s - 1]); return '<div class="cside s' + s + '"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><span class="cid">' + esc(side.id) + "</span>" + pips(s) + '<span class="big">' + pct + "%</span></div>"; };
+      var lc = lead === 2 ? c2 : c1;
+      h += '<div class="ctl-hud" role="img" aria-label="' + esc(m.t1.id) + " " + Math.floor(cp[0]) + "%, " + esc(m.t2.id) + " " + Math.floor(cp[1]) + '%">' + sideBox(1) +
+        '<div class="cring">' + ring(lead ? Math.max(cp[0], cp[1]) : 0, lc, "◆", 92) + "</div>" + sideBox(2) + "</div>" +
+        '<p class="muted small">Best of 3 rounds · round ' + Math.min(r[0] + r[1] + 1, 3) + " · first to 100% wins the round</p>";
     } else {
-      var p = st.p || [0, 0];
-      h += [1, 2].map(function (s) {
-        var side = s === 1 ? m.t1 : m.t2, pct = Math.floor((p[s - 1] || 0) * 100), att = st.a === s;
-        return '<div class="bar' + (att ? " att" : "") + '"><span class="rt">' + esc(side.id) + (att ? ' <span class="atk">attacking</span>' : "") + '</span><span class="track" role="img" aria-label="' + pct + '% of the map"><span class="fill" style="width:' + pct + '%"></span></span><span class="pct">' + pct + "%</span></div>";
-      }).join("");
+      var att = st.a || 1, col = att === 1 ? c1 : c2, side = att === 1 ? m.t1 : m.t2;
+      var ck = st.ck, left = ck ? (ck.e !== undefined ? (ck.e - t) / 1000 : ck.l) : null;
+      var mine = st.g ? { ph: phaseOfName(x.mode, st.g.n), f: st.g.full ? st.g.got / st.g.full : st.g.got / 100 } : reach(x, att, t) || { ph: 0, f: 0 }, other = att === 2 ? reach(x, 1, x.e) : null;
+      h += '<div class="atk-top"><span class="who"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span>' + esc(side.id) + ' <span class="atk">attacking</span></span>' +
+        (left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : '<span class="clock muted">–:––</span>') +
+        (other ? '<span class="tobeat"><span class="flag" style="background:' + c1.fill + ";border-color:" + c1.edge + '"></span>' + esc(m.t1.id) + " to beat</span>" : "<span></span>") + "</div>";
+      if (x.mode === "Assault") {
+        h += '<div class="pts">' + [0, 1].map(function (k) {
+          var pct = mine.ph > k ? 100 : mine.ph === k ? mine.f * 100 : 0;
+          var bt = other ? (other.ph > k ? 100 : other.ph === k ? other.f * 100 : 0) : undefined;
+          return '<div class="pt">' + ring(pct, col, k ? "B" : "A", 84, { thirds: true, beat: bt, beatCol: c1 }) + '<span class="ptl">' + Math.floor(pct) + "%" + (bt !== undefined ? ' <span class="muted">(' + esc(m.t1.id) + " " + Math.floor(bt) + "%)</span>" : "") + "</span></div>";
+        }).join('<span class="link"></span>') + "</div>";
+      } else {
+        var lead0 = "";
+        if (x.mode === "Hybrid") {
+          var pp = mine.ph > 0 ? 100 : mine.f * 100, bp = other ? (other.ph > 0 ? 100 : other.f * 100) : undefined;
+          lead0 = '<div class="pt">' + ring(pp, col, "A", 72, { thirds: true, beat: bp, beatCol: c1 }) + "</div>";
+        }
+        var pos = x.mode === "Hybrid" && mine.ph === 0 ? 0 : routePos(x, mine), bpos = other ? routePos(x, other) : null;
+        h += '<div class="route">' + lead0 + '<div class="trkwrap">' + track(x, pos, col, bpos, c1) + "</div></div>";
+      }
       if (st.g) {
         var g = st.g, txt = g.full ? g.n + ": " + g.got.toFixed(1) + " m of " + g.full.toFixed(1) + " m" : g.n + ": " + Math.floor(g.got) + "% captured";
         h += '<p class="seg"><b>' + esc(txt) + "</b>" + (st.c ? " · " + esc(st.c) : "") + "</p>";

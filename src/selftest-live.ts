@@ -35,7 +35,16 @@ for (let i = 0; i < 300; i++) {
   let last = start;
   for (const map of lm.m) {
     assert.ok(map.s >= last && map.e >= map.s);
-    for (const e of map.ev) { assert.ok(e.t >= last, "events in time order"); last = e.t; }
+    for (const e of map.ev) {
+      assert.ok(e.t >= last, "events in time order"); last = e.t;
+      if (map.mode !== "Control" && e.st.c !== "Setting up") {
+        const ck = e.st.ck;
+        assert.ok(ck, "attack maps carry the attack clock");
+        if (ck!.e !== undefined) { const left = (ck!.e - e.t) / 1000; assert.ok(left >= -1 && left <= 12 * 60, `${map.mode} clock ${left.toFixed(0)} s left`); }
+        else assert.ok(ck!.l! >= 0 && ck!.l! <= 12 * 60);
+      }
+    }
+    if (map.mode === "Escort" || map.mode === "Hybrid") assert.equal(map.d?.length, map.mode === "Escort" ? 3 : 2);
     const mins = (map.e - map.s) / 60000;
     assert.ok(mins > 4 && mins < 30, `${map.mode} took ${mins.toFixed(1)} minutes`);
   }
