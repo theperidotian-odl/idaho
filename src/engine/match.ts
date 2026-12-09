@@ -5,7 +5,8 @@
 //  - The match stops as soon as a team has won 3 maps (the sheet always played all five).
 //  - If it is 2-2 after five maps (a map can be drawn), one tiebreak Control map is played.
 //  - RAND() is a seeded random number (see rng.ts), so a match can be replayed exactly.
-// The sheet does not say who wins an Assault, Hybrid or Escort map; here it is more progress, then more time banked, else a draw.
+//  - Hybrid team 2's second and third legs roll in team 2's direction with the map's own chance (the sheet had slips).
+//  - The sheet does not say who wins an Assault, Hybrid or Escort map: more progress, then more time banked, else a draw.
 import { randBetween, type Rng } from "../rng.js";
 import { lineupFor, realScore, sheetRound } from "./ratings.js";
 import type { League, MapInfo, Mode, Player } from "./types.js";
@@ -90,17 +91,17 @@ function leg(rng: Rng, beats: boolean, full: number): number {
 }
 
 /** Hybrid (H14:I17 team 1, J3:K5 + I18 team 2). B17/B18 = the map's two distances. */
-function hybrid(p2: number, p2map4: number, d: number[], rng: Rng): { a1: Attack; a2: Attack } {
+function hybrid(p2: number, d: number[], rng: Rng): { a1: Attack; a2: Attack } {
   const [b17 = 0, b18 = 0] = d;
   const i14 = pointOrTicks(rng, true, p2); // I14
   const i15 = i14 < 3 ? 0 : leg(rng, rng() > p2, b17); // I15
   const i16 = i15 === b17 ? leg(rng, rng() > p2, b18) : null; // I16
   const i17 = i16 === b18 ? bankTime(rng) : 0; // I17
   const k3 = pointOrTicks(rng, false, p2); // K3
-  // K4 as written in the sheet: IF(RAND()>A12, ...) (team 1's direction).
-  const k4 = k3 < 3 ? 0 : leg(rng, rng() > p2, b17);
-  // K5 as written in the sheet: IF(RAND()>A14, ...) (map 4's chance, team 1's direction).
-  const k5 = k4 === b17 ? leg(rng, rng() > p2map4, b18) : null;
+  // K4 and K5: the sheet had RAND()>p (team 1's direction) and, for K5, map 4's chance (A14). Fixed on the
+  // commissioner's word (2026-12-09): team 2's legs use RAND()<p with this map's own chance, like every other team-2 roll.
+  const k4 = k3 < 3 ? 0 : leg(rng, rng() < p2, b17);
+  const k5 = k4 === b17 ? leg(rng, rng() < p2, b18) : null;
   const i18 = k5 === b18 ? bankTime(rng) : 0; // I18
   return {
     a1: { progress: i16 === null ? [i14, i15] : [i14, i15, i16], time: i17 },
@@ -152,7 +153,7 @@ export function playMatch(team1: string, team2: string, league: League, rng: Rng
     let r: MapResult;
     if (s.m.mode === "Control") { const c = control(s.p2, rng); r = { ...base, winner: c.winner, rounds: c.rounds }; }
     else {
-      const a = s.m.mode === "Assault" ? assault(s.p2, rng) : s.m.mode === "Hybrid" ? hybrid(s.p2, plan[3]!.p2, s.m.distances, rng) : escort(s.p2, s.m.distances, rng);
+      const a = s.m.mode === "Assault" ? assault(s.p2, rng) : s.m.mode === "Hybrid" ? hybrid(s.p2, s.m.distances, rng) : escort(s.p2, s.m.distances, rng);
       r = { ...base, winner: compareAttacks(s.m.mode, a.a1, a.a2), attack1: a.a1, attack2: a.a2 };
     }
     if (r.winner === 1) w1++; else if (r.winner === 2) w2++;

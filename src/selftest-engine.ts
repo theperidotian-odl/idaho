@@ -112,3 +112,10 @@ for (let i = 0; i < N; i++) {
 assert.ok(strongWins > N * 0.6, `the stronger team should usually win (won ${strongWins}/${N})`);
 assert.ok(draws > 0, "a map can be drawn");
 console.log(`engine OK: stronger team won ${strongWins}/${N}, ${draws} drawn maps, ${tiebreaks} tiebreaks`);
+
+// Fairness: two equal sides should each win about half the time (checks no roll leans to team 1 or team 2).
+let firstWins = 0;
+const M = 4000;
+for (let i = 0; i < M; i++) if (playMatch("Strong", "Strong", league, makeRng(`seed|fair|${i}`)).winner === 1) firstWins++;
+assert.ok(Math.abs(firstWins / M - 0.5) < 0.04, `equal teams: team 1 won ${firstWins}/${M}`);
+console.log(`fairness OK: team 1 won ${firstWins}/${M} between equal sides`);
