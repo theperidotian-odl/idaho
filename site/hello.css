@@ -7,3 +7,6 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .teamcard { border-radius: 10px; padding: 12px 14px; min-height: 64px; display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--line); }
 .teamcard .tname { font-weight: 700; font-size: 1.02rem; }
 .teamcard .tcode { font-size: .8rem; font-weight: 700; letter-spacing: .06em; opacity: .95; }
+.comp h3 { font-size: 1rem; margin: 18px 0 4px; }
+.comp h3 .muted { font-weight: 400; }
+.teamcard .tcode { text-transform: none; }

@@ -24,7 +24,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
@@ -82,9 +82,14 @@ jobs:
           done
           exit 1
       - name: Build the site
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}
         if: always() && (steps.job.outputs.changed == 'true' || steps.job.outputs.live == 'true' || github.event_name == 'push')
         run: |
           cp -r site/. _site/
+          # The team list comes from the Command Center's Teams tab. If the sheet can't be read, the site keeps site/branding.json.
+          npm run -s teams -- _site/branding.json || echo "::warning::Could not read the Teams tab; the site keeps its previous team list"
           # The saved play-by-play of finished games (committed in data/plays), for the game pages the standings grid links to.
           if [ -d data/plays ]; then mkdir -p _site/data && cp -r data/plays _site/data/; fi
       - uses: actions/upload-pages-artifact@v3
