@@ -1,4 +1,4 @@
-# Idaho - Delta
+# InterDimensional Association of Historic Overwatch - Δ Delta Dimension Δ
 
 The Delta seed of IDAHO (the InterDimensional Association of Historic Overwatch): a simulated Overwatch league with a public website, built on the same design as the Blaseball ODL site
 (`theperidotian-odl/blaseball`): a private Google Sheet as the control panel, a GitHub Actions job that simulates and reveals
