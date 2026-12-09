@@ -28,6 +28,10 @@ for (let i = 0; i < 300; i++) {
   const lm = liveMatch(`k${i}`, m, ["USA", "KOR"], league, start, makeRng(`clock|${i}`));
   assert.equal(lm.m.length, m.maps.length);
   assert.deepEqual(lm.m.map((x) => x.w), m.maps.map((x) => x.winner));
+  for (const x of lm.m) {
+    if (x.w) assert.ok(x.sc[x.w - 1]! >= x.sc[2 - x.w]!, `the winner of ${x.mode} has at least the loser's score`);
+    if (x.mode === "Control") assert.equal(Math.max(...x.sc), 2);
+  }
   let last = start;
   for (const map of lm.m) {
     assert.ok(map.s >= last && map.e >= map.s);

@@ -38,6 +38,8 @@ export interface LiveEvent { t: number; x: string; st: MapState }
 export interface LiveMap {
   n: number; mode: string; map: string; tb: boolean; l1: string[]; l2: string[];
   s: number; e: number; w: 0 | 1 | 2; ev: LiveEvent[];
+  /** The map's score: Control rounds won; on attack maps, points and checkpoints taken (as Overwatch counts them). */
+  sc: [number, number];
 }
 export interface LiveMatch { k: string; t1: { id: string; n: string }; t2: { id: string; n: string }; s: number; e: number; m: LiveMap[]; w: 1 | 2; label: string }
 
@@ -107,6 +109,18 @@ function attackEvents(mode: string, info: MapInfo | undefined, team: string, a: 
   return { ev, end: t, frac };
 }
 
+/** Points scored on an attack map: each point captured and each checkpoint reached counts 1. */
+export function mapPoints(mode: string, info: MapInfo | undefined, a: Attack): number {
+  const dist = info?.distances ?? [];
+  let n = 0;
+  for (let i = 0; i < a.progress.length; i++) {
+    const v = a.progress[i]!, isPoint = mode === "Assault" || (mode === "Hybrid" && i === 0);
+    const full = isPoint ? 3 : dist[mode === "Hybrid" ? i - 1 : i] ?? 0;
+    if (isPoint ? v === 3 : full > 0 && Math.abs(v - full) < 0.01) n++; else break;
+  }
+  return n;
+}
+
 /** Lays one played match out on the clock, from `start` (ms since 1970). `rng` only sets the timing; results come from `m`. */
 export function liveMatch(key: string, m: MatchResult, ids: [string, string], league: League, start: number, rng: Rng, label = ""): LiveMatch {
   const maps: LiveMap[] = [];
@@ -142,9 +156,10 @@ export function liveMatch(key: string, m: MatchResult, ids: [string, string], le
       const two = attackEvents(r.mode, info, m.team2, r.attack2!, t, rng, (f, c, g) => ({ a: 2, p: [p[0], f], c, ...(g ? { g } : {}) }));
       ev.push(...two.ev); p[1] = two.frac; t = two.end;
     }
+    const sc: [number, number] = r.mode === "Control" ? [(r.rounds ?? []).filter((x) => x === 1).length, (r.rounds ?? []).filter((x) => x === 2).length] : [mapPoints(r.mode, info, r.attack1!), mapPoints(r.mode, info, r.attack2!)];
     if (r.winner === 1) s1++; else if (r.winner === 2) s2++;
-    ev.push({ t: Math.round(t), x: r.winner ? `${name(r.winner)} take ${r.map}. ${m.team1} ${s1}–${s2} ${m.team2}.` : `${r.map} is drawn. ${m.team1} ${s1}–${s2} ${m.team2}.`, st: ev[ev.length - 1]!.st });
-    maps.push({ n: r.n, mode: r.mode, map: r.map, tb: r.tiebreak, l1: r.lineup1, l2: r.lineup2, s: start + mapStart * 1000, e: start + Math.round(t) * 1000, w: r.winner,
+    ev.push({ t: Math.round(t), x: r.winner ? `${name(r.winner)} take ${r.map} ${Math.max(...sc)}–${Math.min(...sc)}. ${m.team1} ${s1}–${s2} ${m.team2}.` : `${r.map} is drawn ${sc[0]}–${sc[1]}. ${m.team1} ${s1}–${s2} ${m.team2}.`, st: ev[ev.length - 1]!.st });
+    maps.push({ n: r.n, mode: r.mode, map: r.map, tb: r.tiebreak, l1: r.lineup1, l2: r.lineup2, s: start + mapStart * 1000, e: start + Math.round(t) * 1000, w: r.winner, sc,
       ev: ev.map((e) => ({ ...e, t: start + e.t * 1000 })) });
     t += BREAK;
   }

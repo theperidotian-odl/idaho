@@ -53,7 +53,9 @@
     for (var i = 0; i < n; i++) {
       var x = m.m[i] && m.m[i].s <= t ? m.m[i] : null;
       if (!x) { h += '<li class="mp next"><span class="mn">Map ' + (i + 1) + '</span><span class="mm">' + esc(MODES[i] || "Control") + "</span></li>"; continue; }
-      var res = x.e > t ? '<span class="mw live">Now</span>' : x.w ? '<span class="mw">' + esc((x.w === 1 ? m.t1 : m.t2).id) + "</span>" : '<span class="mw">Draw</span>';
+      var sc = "";
+      if (x.sc) { var hi = x.w === 2 ? 1 : 0; sc = '<span class="msc"><span class="' + (x.w ? "b" : "") + '">' + x.sc[hi] + "</span>–<span>" + x.sc[1 - hi] + "</span></span>"; }
+      var res = x.e > t ? '<span class="mw live">Now</span>' : '<span class="mw">' + (x.w ? esc((x.w === 1 ? m.t1 : m.t2).id) + " wins " : "Draw ") + sc + "</span>";
       h += '<li class="mp' + (x.e > t ? " now" : "") + '"><span class="mn">Map ' + x.n + (x.tb ? " · Tiebreak" : "") + '</span><span class="mm">' + esc(x.mode) + " · " + esc(x.map) + "</span>" + res + "</li>";
     }
     return h + "</ol>";

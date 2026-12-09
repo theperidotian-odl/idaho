@@ -59,3 +59,5 @@ main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .bar.ctl .pips { margin-left: 6px; vertical-align: middle; }
 .bar.ctl .pip { width: 12px; height: 12px; }
 .rrow { display: none; }
+.mp .msc { font-variant-numeric: tabular-nums; font-weight: 400; }
+.mp .msc .b { font-weight: 800; }
