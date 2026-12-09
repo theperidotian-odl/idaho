@@ -60,7 +60,8 @@ export function parseLeague(t: { players: string[][]; weights: string[][]; heroM
       if ((mode === "Hybrid" && distances.length < 2) || (mode === "Escort" && distances.length < 3)) {
         throw new Error(`Maps tab: ${r["Map"]} (${mode}) is missing distances.`);
       }
-      return { name: r["Map"]!, mode, distances, inPool: /^y/i.test(r["In match pool"] ?? "") };
+      const lo = num("Maps", `Min speed for ${r["Map"]}`, r["Min speed"] ?? ""), hi = num("Maps", `Max speed for ${r["Map"]}`, r["Max speed"] ?? "");
+      return { name: r["Map"]!, mode, distances, inPool: /^y/i.test(r["In match pool"] ?? ""), ...(lo > 0 && hi >= lo ? { speeds: [lo, hi] as [number, number] } : {}) };
     });
 
   const [lhead = []] = t.lineups;

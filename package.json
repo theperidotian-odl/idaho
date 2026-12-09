@@ -4,14 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts && tsx src/selftest-rosters.ts && tsx src/selftest-engine.ts && tsx src/selftest-contenders.ts",
+    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts && tsx src/selftest-rosters.ts && tsx src/selftest-engine.ts && tsx src/selftest-contenders.ts && tsx src/selftest-live.ts",
     "typecheck": "tsc --noEmit",
     "contrast": "node tools/contrast.mjs",
     "sheetcheck": "tsx src/sheetcheck.ts",
     "teams": "tsx src/teams.ts",
     "rosters": "tsx src/rosters.ts",
     "play": "tsx src/play.ts",
-    "schedule": "tsx src/schedule.ts"
+    "schedule": "tsx src/schedule.ts",
+    "livetest": "tsx src/livetest.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

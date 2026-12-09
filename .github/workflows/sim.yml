@@ -14,6 +14,9 @@ on:
   #   - cron: "2-57/5 9-23 * * 1-4"
   #   - cron: "2-57/5 0-1 * * 2-5"
   # Approved match days outside Monday-Thursday get their own dated cron lines here (none yet).
+  # The hourly exhibition (USA vs Korea, see LIVE_TEST below): rebuild the live page's data every 6 hours (it covers 48 hours).
+  schedule:
+    - cron: "41 */6 * * *"
   workflow_dispatch:
     inputs:
       announce_baseline:
@@ -24,7 +27,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/schedule.ts", "src/contenders.ts", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
@@ -33,6 +36,10 @@ concurrency:
 
 permissions:
   contents: write
+
+# The hourly exhibition match on the live page (United States vs Korea, a new match every hour). "off" switches it off.
+env:
+  LIVE_TEST: "on"
 
 jobs:
   gate:
@@ -64,7 +71,7 @@ jobs:
         id: job
         # Until the match job exists there is nothing to simulate: report "no change" and only publish the site.
         run: |
-          if [ -f src/jobcli.ts ]; then npm run job; else echo "No match job yet"; echo "changed=false" >> "$GITHUB_OUTPUT"; echo "live=false" >> "$GITHUB_OUTPUT"; fi
+          if [ -f src/jobcli.ts ]; then npm run job; else echo "No match job yet"; echo "changed=false" >> "$GITHUB_OUTPUT"; echo "live=$([ "$LIVE_TEST" = on ] && echo true || echo false)" >> "$GITHUB_OUTPUT"; fi
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}
@@ -94,6 +101,8 @@ jobs:
           npm run -s rosters -- _site/rosters.json || echo "::warning::Could not read the Players tab; the rosters page shows no players"
           # The schedule (Contenders groups from the Groups tab, laid out on the event dates).
           npm run -s schedule -- _site/data/schedule.json || echo "::warning::Could not build the schedule; the schedule page says it is not published yet"
+          # The hourly exhibition for the live page (next 48 hours), unless LIVE_TEST is "off".
+          if [ "$LIVE_TEST" = on ]; then npm run -s livetest -- _site/data/live.dat || echo "::warning::Could not build the exhibition matches"; fi
           # The saved play-by-play of finished games (committed in data/plays), for the game pages the standings grid links to.
           if [ -d data/plays ]; then mkdir -p _site/data && cp -r data/plays _site/data/; fi
       - uses: actions/upload-pages-artifact@v3

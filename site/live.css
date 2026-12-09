@@ -1,0 +1,56 @@
+/* Live games */
+.livepage { --live: #e0392b; }
+html.cb .livepage { --live: #d55e00; }
+main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
+.game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 0 18px; padding: 12px; border-radius: 16px; background: var(--stripe); border: 1px solid var(--line); }
+.game.followed-card { outline: 3px solid var(--accent); outline-offset: 1px; }
+@media (min-width: 860px) { .game { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
+.board { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.sb { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
+.sbt { font-size: 1.25rem; font-weight: 700; }
+.sbt.r { text-align: right; }
+.sbt.won .tn::after { content: " W"; font-size: .7em; padding: 1px 6px; margin-left: 6px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); vertical-align: middle; }
+.sbs { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; display: flex; gap: 10px; align-items: center; }
+.sbs .dash { color: var(--muted); font-weight: 400; }
+.sbmeta { text-align: center; color: var(--muted); font-size: .85rem; margin: 4px 0 10px; }
+.tag-live { color: var(--live); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.tag-live::before { content: "● "; }
+.final { font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
+.maps { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
+.mp { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; font-size: .82rem; }
+.mp .mn { color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; }
+.mp .mm { font-weight: 600; }
+.mp .mw { font-weight: 800; }
+.mp .mw.live { color: var(--live); }
+.mp.now { border-color: var(--live); box-shadow: inset 0 0 0 1px var(--live); }
+.mp.next { border-style: dashed; color: var(--muted); }
+.cur { border-top: 1px solid var(--line); padding-top: 10px; }
+.cur h3 { font-size: 1rem; margin: 0 0 8px; }
+.small { font-size: .82rem; margin: 6px 0 0; }
+.rrow, .bar { display: grid; grid-template-columns: 7.5em 1fr auto; gap: 10px; align-items: center; margin: 6px 0; }
+.rt { font-weight: 700; }
+.atk { font-weight: 600; font-size: .72rem; color: var(--live); text-transform: uppercase; letter-spacing: .05em; }
+.pips { display: inline-flex; gap: 8px; }
+.pip { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); }
+.pip.on { background: var(--ink); border-color: var(--ink); }
+.track { height: 14px; border-radius: 7px; background: var(--hover); border: 1px solid var(--line); overflow: hidden; }
+.fill { display: block; height: 100%; background: var(--accent); }
+.bar.att .fill { background: var(--live); }
+.pct { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 3em; text-align: right; }
+.lus { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.lu h4 { margin: 0 0 6px; font-size: .92rem; }
+.lu ul { list-style: none; margin: 0; padding: 0; }
+.lu li { padding: 3px 0; font-weight: 600; }
+.lu .role { display: inline-block; width: 6.4em; color: var(--muted); font-size: .8rem; font-weight: 400; }
+.fh { font-size: .95rem; margin: 4px 0 8px; }
+.feed { list-style: none; margin: 0; padding: 0; max-height: 70vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.feed li { padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.feed li.mapend { font-weight: 700; background: var(--hover); }
+.feed .ft { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.next { font-weight: 600; }
+.results { list-style: none; padding: 0; margin: 0; }
+.results li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.rtime { color: var(--muted); display: inline-block; width: 6em; font-size: .85rem; }
+.rs { font-variant-numeric: tabular-nums; margin: 0 6px; }
+.note { color: var(--muted); font-size: .85rem; margin-top: 18px; }
+@media (max-width: 560px) { .lus { grid-template-columns: 1fr; } .sbt { font-size: 1.05rem; } .sbs { font-size: 1.8rem; } }

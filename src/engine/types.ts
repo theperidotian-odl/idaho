@@ -16,7 +16,8 @@ export interface Player {
 /** Role weights tab: elims, assists and deaths are multiplied; damage, healing and mitigated are divided. */
 export interface RoleWeights { elims: number; assists: number; deaths: number; damage: number; healing: number; mitigated: number }
 
-export interface MapInfo { name: string; mode: Mode; distances: number[]; inPool: boolean }
+/** speeds: the payload's speed range in metres per second (Maps tab Min/Max speed), for Escort and Hybrid timing. */
+export interface MapInfo { name: string; mode: Mode; distances: number[]; inPool: boolean; speeds?: [number, number] }
 
 /** Line-ups tab: one row per team and slot; `byMap` holds only the cells filled in (blank = use `lineup`). */
 export interface LineupRow { team: string; slot: SubRole; lineup: string; byMap: Record<string, string> }
