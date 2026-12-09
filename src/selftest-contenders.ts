@@ -68,3 +68,19 @@ assert.deepEqual(new Set([fin.team1, fin.team2]), new Set([kr("KR-SF1").team2, k
 assert.equal(publicContenders(s, coin).regions.length, 4);
 assert.throws(() => buildSeason({ ...teams, KR: ["x"] }, dates, makeRng("x")), /needs exactly 8/);
 console.log("contenders format OK");
+
+// The schedule from a Groups tab.
+import { MemorySheets } from "./sheet/memory.js";
+import { scheduleData } from "./schedule.js";
+const gRows = [["Region", "Group", "Code", "Team"]];
+for (const { code, name } of REGIONS) teams[code]!.forEach((t, i) => gRows.push([i % 2 ? name : code, i < 4 ? "A" : "B", t, t]));
+const sd = await scheduleData(new MemorySheets({ Groups: gRows }));
+assert.equal(sd.competitions[0]!.matches.length, 4 * 15);
+assert.deepEqual(sd.competitions.map((c) => c.id), ["Contenders", "OWL", "Olympics"]);
+assert.ok(sd.competitions[0]!.matches.every((m) => !("result" in m) || m.result === undefined), "no results are written here");
+await assert.rejects(scheduleData(new MemorySheets({ Groups: [["Region"], ["Mars", "A", "X", "X"]] })), /not a Contenders region/);
+console.log("schedule from Groups tab OK");
+const fresh = groupStandings(["d", "c", "b", "a"], [], makeRng("coin"));
+assert.deepEqual(fresh.map((r) => r.team), ["d", "c", "b", "a"]);
+assert.ok(fresh.every((r) => !r.coinFlip));
+console.log("unplayed group keeps draw order OK");

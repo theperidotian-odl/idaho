@@ -50,16 +50,25 @@ function shuffle<T>(xs: T[], rng: Rng): T[] {
 /** Single round robin for 4 teams; each team is home (team 1) in one or two of its three matches. */
 const ROUND_ROBIN: [number, number][][] = [[[0, 3], [1, 2]], [[2, 0], [3, 1]], [[0, 1], [2, 3]]];
 
-/** Draws the groups and lays out the whole season. `teamsByRegion` holds team codes. */
+/** Draws the groups at random (each region's 8 teams into A and B), then lays out the season. */
 export function buildSeason(teamsByRegion: Record<string, string[]>, dates: string[], rng: Rng): Season {
-  if (dates.length < MATCH_DAYS) throw new Error(`Contenders needs ${MATCH_DAYS} match days; only ${dates.length} were given.`);
-  const groups: Season["groups"] = {}, matches: Match[] = [];
+  const groups: Season["groups"] = {};
   for (const { code } of REGIONS) {
     const teams = teamsByRegion[code] ?? [];
     if (teams.length !== 8) throw new Error(`Contenders ${code} has ${teams.length} teams; the format needs exactly 8.`);
     const drawn = shuffle(teams, rng);
-    const g = { A: drawn.slice(0, 4), B: drawn.slice(4) };
-    groups[code] = g;
+    groups[code] = { A: drawn.slice(0, 4), B: drawn.slice(4) };
+  }
+  return seasonFromGroups(groups, dates);
+}
+
+/** Lays out the whole season from groups already drawn (the Command Center's Groups tab). */
+export function seasonFromGroups(groups: Season["groups"], dates: string[]): Season {
+  if (dates.length < MATCH_DAYS) throw new Error(`Contenders needs ${MATCH_DAYS} match days; only ${dates.length} were given.`);
+  const matches: Match[] = [];
+  for (const { code, name: rname } of REGIONS) {
+    const g = groups[code];
+    if (!g || g.A.length !== 4 || g.B.length !== 4) throw new Error(`The Groups tab needs 4 teams in Group A and 4 in Group B for ${rname}.`);
     ROUND_ROBIN.forEach((pairs, round) => {
       pairs.forEach(([h, a], k) => {
         for (const name of ["A", "B"] as const) {
@@ -89,6 +98,8 @@ export function groupStandings(teams: string[], played: Match[], coin: Rng): Sta
     if (r.wins1 > r.wins2) { a.wins++; b.losses++; } else { b.wins++; a.losses++; }
   }
   for (const r of rows.values()) r.diff = r.mapsWon - r.mapsLost;
+  // Before any match is played, the teams stay in the order they were drawn (no coin flips yet).
+  if (!done.length) return [...rows.values()];
   // The coin is drawn for every team up front, so the order does not depend on how the sort compares.
   const flip = new Map(teams.map((t) => [t, coin()]));
   const list = [...rows.values()].sort((x, y) => y.wins - x.wins || y.diff - x.diff);

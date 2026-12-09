@@ -24,7 +24,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/schedule.ts", "src/contenders.ts", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
@@ -92,6 +92,8 @@ jobs:
           npm run -s teams -- _site/branding.json || echo "::warning::Could not read the Teams tab; the site keeps its previous team list"
           # Team rosters (name, role, nation, club and Olympics team only) from the Players tab.
           npm run -s rosters -- _site/rosters.json || echo "::warning::Could not read the Players tab; the rosters page shows no players"
+          # The schedule (Contenders groups from the Groups tab, laid out on the event dates).
+          npm run -s schedule -- _site/data/schedule.json || echo "::warning::Could not build the schedule; the schedule page says it is not published yet"
           # The saved play-by-play of finished games (committed in data/plays), for the game pages the standings grid links to.
           if [ -d data/plays ]; then mkdir -p _site/data && cp -r data/plays _site/data/; fi
       - uses: actions/upload-pages-artifact@v3

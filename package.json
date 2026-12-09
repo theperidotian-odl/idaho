@@ -10,7 +10,8 @@
     "sheetcheck": "tsx src/sheetcheck.ts",
     "teams": "tsx src/teams.ts",
     "rosters": "tsx src/rosters.ts",
-    "play": "tsx src/play.ts"
+    "play": "tsx src/play.ts",
+    "schedule": "tsx src/schedule.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -1,0 +1,53 @@
+// Builds the schedule page's data (data/schedule.json) from the Command Center: the Groups tab (drawn once, 2026-12-09)
+// laid out on the event dates. Results are added by the match job as they are revealed; none are written here.
+// Run: npm run schedule -- <output path>   (needs GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID)
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { pathToFileURL } from "node:url";
+import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom, type SheetsApi } from "./sheet/api.js";
+import { EVENT_DATES, publicContenders, REGIONS, seasonFromGroups, type Season } from "./contenders.js";
+import { makeRng } from "./rng.js";
+
+export const ABOUT = "Each region's 8 teams play in two groups of four. The top two from each group reach the semifinals (A1 v B2, B1 v A2), then the regional grand final. All matches are first to 3 maps.";
+
+/** Groups!A:D = Region (name or code), Group (A/B), Code, Team. */
+export async function groupsFromSheet(sheet: SheetsApi): Promise<Season["groups"]> {
+  const rows = await sheet.getValues("Groups!A2:D200");
+  const groups: Season["groups"] = {};
+  for (const r of rows) {
+    const [region = "", group = "", code = ""] = r.map((c) => c.trim());
+    if (!code) continue;
+    const reg = REGIONS.find((x) => x.code === region || x.name === region);
+    if (!reg) throw new Error(`Groups tab: "${region}" is not a Contenders region (${REGIONS.map((x) => x.name).join(", ")}).`);
+    if (group !== "A" && group !== "B") throw new Error(`Groups tab: ${code} has the group "${group}" (use A or B).`);
+    (groups[reg.code] ??= { A: [], B: [] })[group].push(code);
+  }
+  return groups;
+}
+
+export async function scheduleData(sheet: SheetsApi) {
+  const season = seasonFromGroups(await groupsFromSheet(sheet), EVENT_DATES);
+  // The coin for standings ties is seeded by the region and group, so a tie always breaks the same way.
+  const contenders = publicContenders(season, (k) => makeRng(`contenders|coin|${k}`));
+  return {
+    competitions: [
+      { ...contenders, about: ABOUT },
+      { id: "OWL", name: "Overwatch League", matches: [] },
+      { id: "Olympics", name: "Olympics", matches: [] },
+    ],
+  };
+}
+
+async function main(): Promise<void> {
+  const out = process.argv[2];
+  if (!out) throw new Error("Give the path to write, e.g. npm run schedule -- _site/data/schedule.json");
+  const sheet = new GoogleSheetsApi(sheetIdFrom(process.env.COMMAND_CENTER_SHEET_ID ?? ""), parseServiceAccountKey(process.env.GOOGLE_SERVICE_ACCOUNT_JSON ?? ""));
+  const data = await scheduleData(sheet);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, JSON.stringify(data) + "\n");
+  console.log(`Wrote the schedule (${data.competitions[0]!.matches.length} Contenders matches) to ${out}`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  main().catch((e: unknown) => { console.error(`::error::${e instanceof Error ? e.message : String(e)}`); process.exit(1); });
+}

@@ -96,7 +96,7 @@
     var ms = c.matches.filter(function (m) { return m.region === r.code; });
     var semis = ms.filter(function (m) { return m.stage.indexOf("Semi") === 0; }), fin = ms.filter(function (m) { return m.stage === "Final"; });
     return '<section class="region" id="region-' + esc(r.code) + '" aria-labelledby="rh-' + esc(r.code) + '"><h3 id="rh-' + esc(r.code) + '">' + esc(r.name) + "</h3>" +
-      '<div class="groups">' + r.groups.map(function (g) { return groupTable(g, 2); }).join("") + "</div>" +
+      '<div class="groups">' + r.groups.map(function (g) { return groupTable(g, g.standings.some(function (x) { return x.played > 0; }) ? 2 : 0); }).join("") + "</div>" +
       '<div class="bcols"><div class="bcol"><h4>Semifinals</h4><div class="bstack">' + semis.map(bmatch).join("") + '</div></div><div class="bcol"><h4>Grand final</h4><div class="bstack">' + fin.map(bmatch).join("") + "</div></div></div></section>";
   }
 
