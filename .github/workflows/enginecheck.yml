@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["setup/**"]
-    paths: ["src/engine/**", "src/play.ts", "src/rng.ts", ".github/workflows/enginecheck.yml"]
+    paths: ["src/engine/**", "src/play.ts", "src/rng.ts", "src/live.ts", "src/livetest.ts", ".github/workflows/enginecheck.yml"]
 
 permissions:
   contents: read
@@ -30,6 +30,11 @@ jobs:
           COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}
       - name: Brazil vs Japan
         run: npm run -s play -- "Brazil" "Japan" "test|2"
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}
+      - name: Exhibition timeline (live page data, not published)
+        run: npm run -s livetest -- /tmp/live.dat
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}
