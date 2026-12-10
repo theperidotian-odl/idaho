@@ -396,7 +396,13 @@
   // Between maps: a 1-minute countdown to the next one.
   function breakBox(m, t) {
     var nx = m.m.filter(function (x) { return x.s > t; })[0];
-    if (!nx) return '<div class="cur"><p class="muted">The match is over.</p></div>';
+    if (!nx) {
+      // A finished match stays on the page until the next games start: show who won and when the next games begin.
+      var w = m.w === 1 ? m.t1 : m.t2, s1 = m.m.filter(function (y) { return y.w === 1; }).length, s2 = m.m.filter(function (y) { return y.w === 2; }).length;
+      var up = (data.matches || []).filter(function (y) { return y.s > t; }).sort(function (a, b) { return a.s - b.s; })[0];
+      return '<div class="cur brk"><p class="nm">Final: ' + esc(teamOf(w).name) + " win " + Math.max(s1, s2) + "–" + Math.min(s1, s2) + "</p>" +
+        (up ? '<p class="muted small">Next games start at ' + esc(clockZ(up.s)) + "</p>" : "") + "</div>";
+    }
     return '<div class="cur brk"><p class="nm">Next: Map ' + nx.n + (nx.tb ? " (tiebreak)" : "") + " · " + esc(nx.mode) + " · " + esc(nx.map) + '</p><p class="cd" aria-label="Starts in ' + mmss((nx.s - t) / 1000) + '">' + mmss((nx.s - t) / 1000) + '</p><p class="muted small">Break between maps</p></div>';
   }
   function liveGame(m, t) {
@@ -408,7 +414,7 @@
       '<div class="board wide">' + scoreboard(m, st) + mapStrip(m, st, t) + '</div><div class="board">' +
       (st.cur ? progress(m, st.cur, t) + h2h(m, st.cur, t) : breakBox(m, t)) +
       // The match feed is gone (commissioner 2026-12-10: the card shows enough); the player scoreboard takes its column.
-      '</div>' + (x ? '<div class="plays">' + sbView(m, x, t, k, false) + "</div>" : "") + "</section>";
+      '</div>' + (x ? '<div class="plays">' + sbView(m, x, t, k, m.e <= t) + "</div>" : "") + "</section>";
   }
   var openRes = {};
   function resultRow(m, t) {
@@ -420,11 +426,14 @@
   function draw() {
     if (!data) return;
     var t = now(), ms = data.matches || [];
-    var live = ms.filter(function (m) { return m.s <= t && m.e > t; });
+    // Finished matches stay on the page until the next games start (commissioner 2026-12-10): a finished match is kept
+    // while no other match has started after it.
+    var lastStart = ms.reduce(function (a, m) { return m.s <= t && m.s > a ? m.s : a; }, -Infinity);
+    var live = ms.filter(function (m) { return m.s <= t && (m.e > t || m.s === lastStart); });
     var next = ms.filter(function (m) { return m.s > t; }).sort(function (a, b) { return a.s - b.s; })[0];
-    var done = ms.filter(function (m) { return m.e <= t; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 5);
+    var done = ms.filter(function (m) { return m.e <= t && live.indexOf(m) < 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 5);
     function key(m) { return m.s + "-" + m.t1.id + "-" + m.t2.id; }
-    if (focusK !== null && !live.some(function (m) { return key(m) === focusK; })) focusK = null; // that match has ended
+    if (focusK !== null && !live.some(function (m) { return key(m) === focusK; })) focusK = null; // that match has left the page
     view.classList.toggle("focusing", focusK !== null);
     document.documentElement.classList.toggle("focusmode", focusK !== null);
     var shown = focusK !== null ? live.filter(function (m) { return key(m) === focusK; }) : live;
