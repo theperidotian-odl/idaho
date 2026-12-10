@@ -140,3 +140,23 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .brk { text-align: center; padding: 14px 0; }
 .brk .nm { font-weight: 700; margin: 0; }
 .brk .cd { font-size: 2.6rem; font-weight: 900; font-variant-numeric: tabular-nums; margin: 4px 0; }
+/* Scoreboard (Overwatch style): rolled match stats, ticking up fight by fight. */
+.sbx { margin-top: 12px; display: grid; gap: 10px; }
+.sbtabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.sbtabs button { font: inherit; font-size: .8rem; padding: 3px 10px; min-height: 28px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.sbtabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.sbtabs button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sbtab { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; background: var(--panel); border-radius: 10px; overflow: hidden; }
+.game.tinted .sbtab { background: var(--tpanel); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint) 18%, var(--line)); }
+.sbtab caption { text-align: left; font-weight: 700; padding: 0 0 4px; }
+.sbtab th, .sbtab td { padding: 4px 6px; text-align: right; border-top: 1px solid var(--line); font-size: .88rem; }
+.sbtab thead th { border-top: 0; color: var(--accent-ink); font-weight: 600; font-size: .78rem; }
+.sbtab abbr { text-decoration: none; }
+.sbtab .pl { text-align: left; font-weight: 600; white-space: nowrap; }
+.sbtab .role { display: inline-block; width: 1.4em; }
+.sbtab tr.dead .pl, .sbtab tr.dead td { color: var(--muted); }
+.sbtab tr.dead s { text-decoration-thickness: 2px; }
+.sbtab .rsp { font-size: .75rem; font-weight: 700; color: var(--muted); margin-left: 2px; }
+.results details summary { cursor: pointer; list-style: revert; }
+.results details[open] { padding-bottom: 8px; }
+@media (max-width: 560px) { .sbtab th, .sbtab td { padding: 3px 3px; font-size: .78rem; } }

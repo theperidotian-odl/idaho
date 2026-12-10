@@ -25,7 +25,28 @@ export interface MapState {
   /** The attack clock: `e` = the moment (seconds from the map start; the live data turns it into ms) it reaches 0:00, or `l` = seconds left when stopped. */
   ck?: { e?: number; l?: number }; ot?: boolean;
 }
-export interface Keyframe { t: number; x: string; st: MapState }
+/** `s`: each player's numbers from the fight that ends at this frame (team 1's six, then team 2's), and `f0` when that fight
+ * began; the live page builds the match stats from them. */
+export interface Keyframe { t: number; x: string; st: MapState; s?: [Line[], Line[]]; f0?: number; k?: Death[] }
+/** One death in a fight: team, player (0-5 in line-up order), when they died and when they are back (seconds from the map start). */
+export type Death = [Side, number, number, number];
+/** Respawn (Overwatch 2, Season 12 on): 12 s, 14 s in overtime; a player who dies while a teammate's wave is pending joins it
+ * if at least 6 s are left, so their wait is 6 to 12 s. */
+export const RESPAWN = 12, RESPAWN_OT = 14, WAVE_MIN = 6;
+/** When each of a fight's dead died (spread over the fight) and when they respawn, waves included. */
+export function deathTimes(lines: [Line[], Line[]], f0: number, f1: number, ot: boolean, rng: Rng): Death[] {
+  const out: Death[] = [], wait = ot ? RESPAWN_OT : RESPAWN;
+  ([1, 2] as Side[]).forEach((side) => {
+    const ds = lines[side - 1]!.flatMap((x, i) => (x.deaths > 0 ? [[i, f0 + rng() * Math.max(1, f1 - f0)] as [number, number]] : [])).sort((a, b) => a[1] - b[1]);
+    let wave = -Infinity;
+    for (const [i, at] of ds) {
+      const back = wave - at >= WAVE_MIN ? wave : at + wait;
+      wave = back;
+      out.push([side, i, Math.round(at), Math.round(back)]);
+    }
+  });
+  return out;
+}
 export interface Attack { progress: number[]; time: number }
 
 /** How many fights a typical map has: turns a per-map stat line into a per-fight one. */
@@ -92,10 +113,14 @@ export function fightScore(x: Line, w: RoleWeights): number {
 }
 
 export interface FightTeam { players: Player[]; lines: Lines[]; forms: Form[]; totals: Line[] }
-export interface FightResult { winner: Side; elims: [number, number] }
+/** `lines`: each player's numbers from this fight (whole elims and deaths), for the match stats. */
+export interface FightResult { winner: Side; elims: [number, number]; lines: [Line[], Line[]] }
 
-/** One fight: each player's numbers for this fight are drawn around their per-fight line and scored with their role's
- * weights; the team with the higher total wins. The losers lose more players. */
+/** One fight: each player's numbers for this fight are drawn around their per-fight line, then the two teams' numbers are
+ * tied together (commissioner, 2026-12-09): a team's elims and the other team's deaths meet in the middle, allowing for
+ * Overwatch sharing kill credit (KILL_CREDIT: elims per death in the players' own lines), and a team's healing never
+ * exceeds the damage the other team dealt. Scored with each role's weights; the team with the higher total wins and the
+ * losers lose more players. */
 export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng): FightResult {
   const draw = (team: FightTeam) => team.lines.map((l, i) => {
     const x = {} as Line;
@@ -103,30 +128,62 @@ export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWe
     return x;
   });
   const d1 = draw(t1), d2 = draw(t2);
+  const sum = (d: Line[], k: keyof Line) => d.reduce((s, x) => s + x[k], 0);
+  const scale = (d: Line[], k: keyof Line, f: number) => d.forEach((x) => { x[k] *= f; });
+  const credit = killCredit(t1, t2);
+  // Elims of one side and deaths of the other meet in the middle (in kills).
+  const link = (att: Line[], def: Line[]) => {
+    const e = sum(att, "elims"), dd = sum(def, "deaths"), kills = (e / credit + dd) / 2;
+    if (e > 0) scale(att, "elims", (kills * credit) / e);
+    if (dd > 0) scale(def, "deaths", kills / dd);
+    return kills;
+  };
+  const k1 = link(d1, d2), k2 = link(d2, d1); // kills by team 1, kills by team 2
+  // Healing can't be more than the damage the other side dealt.
+  const cap = (heal: Line[], hit: Line[]) => { const h = sum(heal, "healing"), dm = sum(hit, "damage"); if (h > dm && h > 0) scale(heal, "healing", dm / h); };
+  cap(d1, d2); cap(d2, d1);
   const s1 = d1.reduce((s, x, i) => s + fightScore(x, weights[t1.players[i]!.role]), 0);
   const s2 = d2.reduce((s, x, i) => s + fightScore(x, weights[t2.players[i]!.role]), 0);
   const winner: Side = s1 === s2 ? (rng() < 0.5 ? 1 : 2) : s1 > s2 ? 1 : 2;
-  const [dw, dl] = winner === 1 ? [d1, d2] : [d2, d1];
   const margin = Math.abs(s1 - s2) / (Math.abs(s1) + Math.abs(s2) + 1e-9);
-  const sum = (d: Line[], k: keyof Line) => d.reduce((s, x) => s + x[k], 0);
-  // Losers' deaths: their death numbers, more in a one-sided fight; winners lose fewer.
-  const lostL = Math.max(1, Math.min(6, Math.round(sum(dl, "deaths") * 1.1 * (1 + margin) + rng() * 1.5 - 0.5)));
-  const lostW = Math.max(0, Math.min(lostL - 1, Math.round(sum(dw, "deaths") * 0.45 * (1 - margin) + rng() - 0.5)));
+  // Players lost: the linked kills, rounded by chance; the losers lose at least one, and more than the winners.
+  const round = (x: number) => Math.floor(x) + (rng() < x - Math.floor(x) ? 1 : 0);
+  const [kw, kl] = winner === 1 ? [k1, k2] : [k2, k1]; // kills by the winners, by the losers
+  const lostL = Math.max(1, Math.min(6, round(kw * (1 + margin))));
+  const lostW = Math.max(0, Math.min(lostL - 1, round(kl * (1 - margin))));
   const elims: [number, number] = winner === 1 ? [lostL, lostW] : [lostW, lostL];
-  // The private sim stats: each player's numbers for this fight, deaths shared out by who tends to die.
-  const keep = (team: FightTeam, d: Line[], deaths: number) => {
-    const dt = d.reduce((s, x) => s + x.deaths, 0) || 1;
-    d.forEach((x, i) => {
-      const tot = team.totals[i]!;
-      tot.elims += x.elims; tot.assists += x.assists; tot.damage += x.damage; tot.healing += x.healing; tot.mitigated += x.mitigated;
-      tot.deaths += (deaths * x.deaths) / dt;
-    });
+  // The match stats (published as rolled numbers; commissioner 2026-12-09): whole elims and deaths that add up. Each of
+  // the other side's deaths goes to one player of theirs (by who tends to die), and each kill is credited to about
+  // KILL_CREDIT players of the killing side (by who tends to get elims), so over a match a team's elims track the other
+  // side's deaths. Assists, damage, healing and mitigation are the drawn numbers.
+  const pick = (d: Line[], k: keyof Line, n: number): number[] => {
+    const w = d.map((x) => x[k] + 1e-6), out: number[] = [];
+    for (let j = 0; j < Math.min(n, d.length); j++) {
+      const tot = w.reduce((s, x, i) => s + (out.includes(i) ? 0 : x), 0);
+      let u = rng() * tot, i = 0;
+      for (; i < w.length; i++) { if (out.includes(i)) continue; u -= w[i]!; if (u <= 0) break; }
+      out.push(Math.min(i, w.length - 1));
+    }
+    return out;
   };
-  keep(t1, d1, winner === 1 ? lostW : lostL); keep(t2, d2, winner === 2 ? lostW : lostL);
-  return { winner, elims };
+  const add = (team: FightTeam, d: Line[], lost: number, killed: number): Line[] => {
+    const inc = d.map((x) => ({ elims: 0, assists: x.assists, deaths: 0, damage: x.damage, healing: x.healing, mitigated: x.mitigated }));
+    pick(d, "deaths", lost).forEach((i) => { inc[i]!.deaths += 1; }); // nobody dies twice in one fight
+    for (let j = 0; j < killed; j++) pick(d, "elims", Math.max(1, round(credit))).forEach((i) => { inc[i]!.elims += 1; });
+    inc.forEach((x, i) => { const tot = team.totals[i]!; for (const k of KEYS) tot[k] += x[k]; });
+    return inc;
+  };
+  const lost1 = winner === 1 ? lostW : lostL, lost2 = winner === 2 ? lostW : lostL;
+  const lines: [Line[], Line[]] = [add(t1, d1, lost1, lost2), add(t2, d2, lost2, lost1)];
+  return { winner, elims, lines };
 }
 
 /** `form` gives each player's form for the match day (even form when there is none). */
+/** Elims per death in both teams' median lines: how many players share the credit for one kill (about 2.4 in the real data). */
+export function killCredit(t1: FightTeam, t2: FightTeam): number {
+  const all = [...t1.lines, ...t2.lines], e = all.reduce((s, l) => s + l.med.elims, 0), d = all.reduce((s, l) => s + l.med.deaths, 0);
+  return e > 0 && d > 0 ? Math.min(6, Math.max(1, e / d)) : 1;
+}
 export function newTeam(players: Player[], form?: (p: Player) => Form): FightTeam {
   return { players, lines: players.map((p) => linesOf(p)), forms: players.map((p) => (form ? form(p) : EVEN_FORM)), totals: players.map(() => ({ elims: 0, assists: 0, deaths: 0, damage: 0, healing: 0, mitigated: 0 })) };
 }
@@ -173,6 +230,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
   const phases = phasesOf(mode, info), bonus = BONUS[mode] ?? [];
   const team = names[side - 1]!, foe = names[2 - side]!;
   const frames: Keyframe[] = [];
+  let pend: { s: [Line[], Line[]]; f0: number } | null = null, fStart = t0;
   const speeds = info?.speeds ?? [1.5, 2];
   let t = t0, clock = CLOCK0, ot = false, cur = 0, x = 0, endedAt: number | null = null, completed = false;
   const done: number[] = [];
@@ -189,8 +247,8 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
       ck: endedAt !== null || completed ? { l: Math.max(0, Math.round(clock)) } : ot ? { l: 0 } : { e: Math.round(t + clock) } };
     if (ot) st.ot = true;
     const last = frames[frames.length - 1];
-    if (last && last.t === Math.round(t) && !text && !last.x) frames.pop(); // same second: keep the newest state
-    frames.push({ t: Math.round(t), x: text, st });
+    if (last && last.t === Math.round(t) && !text && !last.x && !last.s) frames.pop(); // same second: keep the newest state
+    frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: deathTimes(pend.s, pend.f0, Math.round(t), ot, rng) } : {}) }); pend = null;
   };
   snap(`${team} attack.`);
 
@@ -247,11 +305,12 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     if (left > 0) continue;
     // The regime ends.
     if (regime === "approach" || regime === "window" || regime === "dead") {
-      regime = "fight"; left = Math.round(between(rng, 8, 14)); status = "Contested"; snap();
+      regime = "fight"; left = Math.round(between(rng, 8, 14)); status = "Contested"; fStart = Math.round(t); snap();
       continue;
     }
     // A fight ends.
     const f = side === 1 ? fight(att, def, weights, rng) : fight(def, att, weights, rng);
+    pend = { s: f.lines, f0: fStart };
     const won = f.winner === side, kw = f.elims[f.winner - 1]!, kl = f.elims[2 - f.winner]!;
     const line = `${won ? team : foe} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
     if (won) {
@@ -292,8 +351,9 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
   const snap = (text = "", ot = false) => {
     const st: MapState = { r: [won[0], won[1]], cp: [Math.round(cp[0] * 10) / 10, Math.round(cp[1] * 10) / 10], o: owner, c: status };
     if (ot) st.ot = true;
-    frames.push({ t: Math.round(t), x: text, st });
+    frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: deathTimes(pend.s, pend.f0, Math.round(t), ot, rng) } : {}) }); pend = null;
   };
+  let pend: { s: [Line[], Line[]]; f0: number } | null = null;
   snap(n > 1 ? `Round ${n} begins.` : "");
   t += 30; status = "Point unlocked"; snap();
   t += Math.round(between(rng, 4, 10));
@@ -301,9 +361,11 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
     // A fight on the point (nobody gains while it is contested).
     const ot = owner !== 0 && cp[owner - 1]! >= 99;
     status = ot ? "Overtime" : "Contested"; snap(ot ? "Overtime." : "", ot);
+    const f0 = Math.round(t);
     t += Math.round(between(rng, 8, 14));
     const f = fight(t1, t2, weights, rng), w = f.winner, kw = f.elims[w - 1]!, kl = f.elims[2 - w]!;
     const line = `${names[w - 1]} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
+    pend = { s: f.lines, f0 };
     if (owner !== w) {
       // The winners take the point: a few seconds to capture it, then it is theirs.
       status = `${names[w - 1]} capturing`; snap(line, ot);

@@ -168,11 +168,58 @@
     }
     return h + "</div>";
   }
-  function lineups(m, x) {
-    function col(side, names) {
-      return '<div class="lu"><h4>' + tname(side) + '</h4><ul>' + names.map(function (n, i) { return '<li><span class="role" title="' + ROLES[i][1] + '"><span aria-hidden="true">' + ROLES[i][0] + "</span> " + ROLES[i][1] + "</span> " + esc(n) + "</li>"; }).join("") + "</ul></div>";
+  // The scoreboard (Overwatch style): each player's rolled match stats, added up fight by fight as the fights happen. Elims,
+  // assists and deaths come in during a fight; damage, healing and mitigation build up from one fight to the next. A player
+  // who is dead has a skull, their name struck through and their respawn countdown. Buttons switch between the maps
+  // played so far and the whole match. Only rolled numbers are here, never the Command Center's lines.
+  var COLS = [["E", "Eliminations"], ["A", "Assists"], ["D", "Deaths"], ["DMG", "Damage"], ["H", "Healing"], ["MIT", "Mitigated"]];
+  var sbMode = {};
+  function mapStats(x, t) {
+    var out = [[], []], prev = x.s;
+    for (var s = 0; s < 2; s++) for (var i = 0; i < 6; i++) out[s].push([0, 0, 0, 0, 0, 0]);
+    (x.f || []).forEach(function (f) {
+      var a = f[0], b = f[1];
+      if (t <= prev) { prev = b; return; }
+      var fe = t >= b ? 1 : t <= a ? 0 : (t - a) / Math.max(1, b - a), fl = t >= b ? 1 : (t - prev) / Math.max(1, b - prev);
+      for (var p = 0; p < 12; p++) for (var k = 0; k < 6; k++) out[p < 6 ? 0 : 1][p % 6][k] += f[2 + p * 6 + k] * (k < 3 ? fe : fl);
+      prev = b;
+    });
+    return out;
+  }
+  function sbView(m, x, t, key, done) {
+    var played = m.m.filter(function (y) { return y.s <= t; });
+    var mode = sbMode[key] !== undefined ? sbMode[key] : done ? "match" : "map";
+    if (mode !== "match" && mode !== "map" && !played.some(function (y) { return "m" + y.n === mode; })) mode = "map";
+    var shownMap = mode === "map" ? x : mode === "match" ? null : played.filter(function (y) { return "m" + y.n === mode; })[0];
+    var rows = [[], []];
+    function addRows(y, st) {
+      [y.l1, y.l2].forEach(function (names, s) {
+        names.forEach(function (n, i) {
+          var r = rows[s].filter(function (q) { return q.n === n; })[0];
+          if (!r) { r = { n: n, role: ROLES[i], v: [0, 0, 0, 0, 0, 0], dead: null }; rows[s].push(r); }
+          for (var k = 0; k < 6; k++) r.v[k] += st[s][i][k];
+        });
+      });
     }
-    return '<div class="lus">' + col(m.t1, x.l1) + col(m.t2, x.l2) + "</div>";
+    (shownMap ? [shownMap] : played).forEach(function (y) { addRows(y, mapStats(y, t)); });
+    if (shownMap && shownMap.e > t) (shownMap.k || []).forEach(function (d) {
+      if (d[2] <= t && t < d[3]) { var r = rows[d[0] - 1].filter(function (q) { return q.n === shownMap["l" + d[0]][d[1]]; })[0]; if (r) r.dead = Math.ceil((d[3] - t) / 1000); }
+    });
+    var fmt = function (v, k) { v = Math.floor(v + 1e-6); return k < 3 ? String(v) : v.toLocaleString(); };
+    var btns = (done ? [] : [["map", "This map"]]).concat(played.length > 1 || done ? played.map(function (y) { return ["m" + y.n, "Map " + y.n]; }) : []).concat([["match", "Match"]]);
+    var h = '<div class="sbx"><div class="sbtabs" role="group" aria-label="Scoreboard">' + btns.map(function (b) {
+      return '<button type="button" data-sb="' + esc(key) + '" data-mode="' + b[0] + '" aria-pressed="' + String(mode === b[0]) + '">' + esc(b[1]) + "</button>";
+    }).join("") + "</div>";
+    [m.t1, m.t2].forEach(function (side, s) {
+      h += '<table class="sbtab"><caption>' + tname(side) + '</caption><thead><tr><th scope="col" class="pl">Player</th>' +
+        COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>" +
+        rows[s].map(function (r) {
+          return '<tr' + (r.dead !== null ? ' class="dead"' : "") + '><th scope="row" class="pl"><span class="role" title="' + r.role[1] + '" aria-hidden="true">' + r.role[0] + "</span> " +
+            (r.dead !== null ? '<span class="skull" role="img" aria-label="dead, back in ' + r.dead + ' seconds">💀</span> <s>' + esc(r.n) + '</s> <span class="rsp">' + r.dead + "</span>" : esc(r.n)) + "</th>" +
+            r.v.map(function (v, k) { return "<td>" + fmt(v, k) + "</td>"; }).join("") + "</tr>";
+        }).join("") + "</tbody></table>";
+    });
+    return h + "</div>";
   }
   function feed(m, t) {
     var items = [];
@@ -223,11 +270,13 @@
       '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button>" +
       '<div class="board">' + scoreboard(m, st) + mapStrip(m, st, t) +
       (st.cur ? progress(m, st.cur, t) : breakBox(m, t)) +
-      (x ? lineups(m, x) : "") + '</div><div class="plays"><h3 class="fh">Match feed</h3>' + feed(m, t) + "</div></section>";
+      (x ? sbView(m, x, t, k, false) : "") + '</div><div class="plays"><h3 class="fh">Match feed</h3>' + feed(m, t) + "</div></section>";
   }
+  var openRes = {};
   function resultRow(m, t) {
-    var st = state(m, t);
-    return '<li><span class="rtime">' + esc(clock(m.s)) + "</span> " + tname(m.t1) + ' <b class="rs">' + st.s1 + "–" + st.s2 + "</b> " + tname(m.t2) + "</li>";
+    var st = state(m, t), k = m.s + "-" + m.t1.id + "-" + m.t2.id, last = m.m[m.m.length - 1];
+    return '<li><details data-res="' + esc(k) + '"' + (openRes[k] ? " open" : "") + '><summary><span class="rtime">' + esc(clock(m.s)) + "</span> " + tname(m.t1) + ' <b class="rs">' + st.s1 + "–" + st.s2 + "</b> " + tname(m.t2) + ' <span class="muted small">Scoreboard</span></summary>' +
+      (openRes[k] ? sbView(m, last, t, k, true) : "") + "</details></li>";
   }
 
   function draw() {
@@ -253,10 +302,13 @@
   function setFocus(k) { focusK = k; lastHtml = ""; draw(); window.scrollTo(0, 0); var b = view.querySelector(".focusbtn"); if (b) b.focus(); }
   view.addEventListener("click", function (e) {
     if (focusK !== null && e.target === view) { setFocus(null); return; }
+    var sb = e.target.closest && e.target.closest("button[data-sb]");
+    if (sb) { sbMode[sb.getAttribute("data-sb")] = sb.getAttribute("data-mode"); lastHtml = ""; draw(); var nb = view.querySelector('button[data-sb="' + sb.getAttribute("data-sb") + '"][data-mode="' + sb.getAttribute("data-mode") + '"]'); if (nb) nb.focus(); return; }
     var b = e.target.closest && e.target.closest(".focusbtn");
     if (b) setFocus(focusK === b.getAttribute("data-focus") ? null : b.getAttribute("data-focus"));
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && focusK !== null) setFocus(null); });
+  view.addEventListener("toggle", function (e) { var d = e.target; if (d.dataset && d.dataset.res) { var was = !!openRes[d.dataset.res]; openRes[d.dataset.res] = d.open; if (was !== d.open) { lastHtml = ""; draw(); } } }, true);
   window.addEventListener("prefs", function () { lastHtml = ""; tileCache = {}; draw(); });
   load().then(function () { return B.ready; }).then(function () {
     draw();
