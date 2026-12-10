@@ -10,6 +10,7 @@
 import { randBetween, type Rng } from "../rng.js";
 import { lineupFor, realScore, sheetRound } from "./ratings.js";
 import type { League, MapInfo, Mode, Player } from "./types.js";
+import { newTeam, playAttack, playRound, type Keyframe, type Line } from "./tick.js";
 
 export type Side = 1 | 2;
 export interface Attack { progress: number[]; time: number } // progress per phase (points or distance); time banked in seconds
@@ -21,6 +22,10 @@ export interface MapResult {
   winner: Side | 0; // 0 = draw
   rounds?: Side[]; // Control: who won each round
   attack1?: Attack; attack2?: Attack; // Assault, Hybrid, Escort
+  /** Fight-by-fight engine only: the map as it happened (seconds from the map's start) and how long it took. */
+  frames?: Keyframe[]; dur?: number;
+  /** Fight-by-fight engine only, PRIVATE (never published): each player's sim stats for this map, team 1 then team 2. */
+  simStats?: { name: string; line: Line }[][];
 }
 export interface MatchResult { team1: string; team2: string; maps: MapResult[]; wins1: number; wins2: number; winner: Side }
 
@@ -136,8 +141,47 @@ export function compareAttacks(mode: Mode, a1: Attack, a2: Attack): Side | 0 {
   return 0;
 }
 
-/** Plays a match between team 1 and team 2 (the two teams of the block, B2 and B10). */
-export function playMatch(team1: string, team2: string, league: League, rng: Rng): MatchResult {
+const ROUND_GAP = 45, SWAP = 60;
+
+/** One map, fight by fight (the engine the commissioner chose on 2026-12-10). */
+function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: Player[], l2: Player[], league: League, rng: Rng):
+  Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2" | "frames" | "dur" | "simStats"> {
+  const t1 = newTeam(l1, rng), t2 = newTeam(l2, rng), names: [string, string] = [team1, team2];
+  const frames: Keyframe[] = [];
+  let out: Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2">;
+  let t = 0;
+  if (mode === "Control") {
+    const won: [number, number] = [0, 0], rounds: Side[] = [];
+    for (let n = 1; won[0] < 2 && won[1] < 2; n++) {
+      const rp = playRound(n, names, t1, t2, league.weights, won, t, rng);
+      frames.push(...rp.frames);
+      won[rp.winner - 1] = won[rp.winner - 1]! + 1; rounds.push(rp.winner);
+      const pct = (x: number) => Math.round(Math.min(100, x));
+      frames.push({ t: rp.end, x: `${names[rp.winner - 1]} win round ${n} (${pct(rp.cp[0])}%–${pct(rp.cp[1])}%).`, st: { ...rp.frames[rp.frames.length - 1]!.st, r: [won[0], won[1]], c: "Round over" } });
+      t = rp.end + ROUND_GAP;
+    }
+    t -= ROUND_GAP;
+    out = { winner: won[0] > won[1] ? 1 : 2, rounds };
+  } else {
+    const cmp = (a: Attack, b: Attack) => compareAttacks(mode, a, b);
+    const one = playAttack(mode, info, 1, names, t1, t2, league.weights, 0, rng, [0, 0], null, cmp);
+    frames.push(...one.frames);
+    t = one.end + SWAP;
+    frames.push({ t: one.end + 1, x: "", st: { ...one.frames[one.frames.length - 1]!.st, c: "Teams swap sides" } });
+    const two = playAttack(mode, info, 2, names, t2, t1, league.weights, t, rng, [one.frac, 0], one.attack, cmp);
+    frames.push(...two.frames);
+    t = two.end;
+    out = { winner: compareAttacks(mode, one.attack, two.attack), attack1: one.attack, attack2: two.attack };
+  }
+  const stats = (team: typeof t1) => team.players.map((p, i) => ({ name: p.name, line: team.totals[i]! }));
+  return { ...out, frames, dur: t, simStats: [stats(t1), stats(t2)] };
+}
+
+export type EngineKind = "fights" | "sheet";
+
+/** Plays a match between team 1 and team 2 (the two teams of the block, B2 and B10). `engine`: "fights" (fight by fight,
+ * the default since 2026-12-10) or "sheet" (one roll per phase, as The Process did; kept for comparison). */
+export function playMatch(team1: string, team2: string, league: League, rng: Rng, engine: EngineKind = "fights"): MatchResult {
   const { maps, tiebreak } = pickMaps(league, rng);
   // The sheet works out every map's line-ups and chances up front (C3:G10, A8:A16).
   const setup = (m: MapInfo) => {
@@ -151,7 +195,8 @@ export function playMatch(team1: string, team2: string, league: League, rng: Rng
   const play = (i: number, s: ReturnType<typeof setup>, isTiebreak: boolean) => {
     const base = { n: out.length + 1, mode: s.m.mode, map: s.m.name, tiebreak: isTiebreak, lineup1: s.l1.map((p) => p.name), lineup2: s.l2.map((p) => p.name), strength1: s.s1, strength2: s.s2, p2: s.p2 };
     let r: MapResult;
-    if (s.m.mode === "Control") { const c = control(s.p2, rng); r = { ...base, winner: c.winner, rounds: c.rounds }; }
+    if (engine === "fights") r = { ...base, ...fightMap(s.m.mode, s.m, team1, team2, s.l1, s.l2, league, rng) };
+    else if (s.m.mode === "Control") { const c = control(s.p2, rng); r = { ...base, winner: c.winner, rounds: c.rounds }; }
     else {
       const a = s.m.mode === "Assault" ? assault(s.p2, rng) : s.m.mode === "Hybrid" ? hybrid(s.p2, s.m.distances, rng) : escort(s.p2, s.m.distances, rng);
       r = { ...base, winner: compareAttacks(s.m.mode, a.a1, a.a2), attack1: a.a1, attack2: a.a2 };

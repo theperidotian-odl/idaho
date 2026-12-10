@@ -33,3 +33,22 @@
   .home .lede { font-size: 1.08rem; }
   .home .feats { grid-template-columns: 1fr; }
 }
+
+/* How map calculations work: a numbered flow chart (boxes joined by arrows) plus the inside-a-fight panel */
+.home .flow { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 0; }
+.home .flow .node { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--stripe); border: 1px solid var(--line); margin-bottom: 26px; }
+.home .flow .node:not(.end)::after { content: "↓"; position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); font-weight: 900; font-size: 1.1rem; color: var(--accent); }
+.home .flow .node.end { border: 2px solid var(--accent); margin-bottom: 0; }
+.home .flow .num { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; background: var(--accent); color: var(--accent-ink); }
+.home .flow .loop { border: 2px dashed var(--accent); }
+.home .branch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.home .branch > div { padding: 8px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); }
+.home .branch ul { margin: 4px 0 0; padding-left: 18px; }
+.home .branch li { margin: 2px 0; }
+.home .again { margin: 8px 0 0; font-weight: 700; }
+.home .again span { color: var(--accent); font-size: 1.2rem; margin-right: 4px; }
+.home .fightbox { padding: 10px 12px; border-radius: 10px; background: var(--stripe); border: 1px solid var(--line); }
+.home .fsteps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; counter-reset: f; }
+.home .fsteps li { position: relative; display: flex; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); }
+.home .fsteps .fi { flex: none; font-size: 1.25rem; }
+@media (max-width: 600px) { .home .branch { grid-template-columns: 1fr; } }

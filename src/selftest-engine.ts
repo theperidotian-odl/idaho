@@ -119,3 +119,13 @@ const M = 4000;
 for (let i = 0; i < M; i++) if (playMatch("Strong", "Strong", league, makeRng(`seed|fair|${i}`)).winner === 1) firstWins++;
 assert.ok(Math.abs(firstWins / M - 0.5) < 0.04, `equal teams: team 1 won ${firstWins}/${M}`);
 console.log(`fairness OK: team 1 won ${firstWins}/${M} between equal sides`);
+
+// The old one-roll-per-phase engine (The Process as it was) still plays, for comparisons.
+{
+  const old = playMatch("Strong", "Weak", league, makeRng("sheet|1"), "sheet");
+  assert.ok(old.maps.length >= 3 && !old.maps.some((x) => x.frames), "the sheet engine has no fight timeline");
+  const neu = playMatch("Strong", "Weak", league, makeRng("fights|1"));
+  assert.ok(neu.maps.every((x) => x.frames && x.frames.length > 3 && x.dur! > 120), "every fight-engine map has a timeline");
+  assert.ok(neu.maps.every((x) => x.frames!.some((f) => / win the fight \(\d elims? to \d\)\./.test(f.x))), "fights show in the feed");
+  console.log("both engines OK");
+}

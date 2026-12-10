@@ -133,3 +133,10 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .trk .bflag::after { content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 12px; background: var(--bf); border: 1.5px solid var(--be); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 @media (max-width: 560px) { .cside .big { font-size: 1.5rem; } .atk-top .clock { font-size: 1.25rem; } }
 .mp .onp { font-weight: 400; color: var(--muted); font-size: .76rem; }
+.atk-top .clock.ot, .cring.ot .rl { color: var(--live); fill: var(--live); }
+.atk-top .clock.ot { font-size: 1.2rem; letter-spacing: .08em; animation: otpulse 1s ease-in-out infinite alternate; }
+@keyframes otpulse { from { opacity: 1; } to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .atk-top .clock.ot { animation: none; } }
+.brk { text-align: center; padding: 14px 0; }
+.brk .nm { font-weight: 700; margin: 0; }
+.brk .cd { font-size: 2.6rem; font-weight: 900; font-variant-numeric: tabular-nums; margin: 4px 0; }

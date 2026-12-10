@@ -14,7 +14,7 @@ on:
   #   - cron: "2-57/5 9-23 * * 1-4"
   #   - cron: "2-57/5 0-1 * * 2-5"
   # Approved match days outside Monday-Thursday get their own dated cron lines here (none yet).
-  # The hourly exhibition (USA vs Korea, see LIVE_TEST below): rebuild the live page's data every 6 hours (it covers 48 hours).
+  # The hourly exhibition (USA vs Korea, see LIVE_TEST below): rebuild the live page's data every 6 hours (it covers 24 hours).
   schedule:
     - cron: "41 */6 * * *"
   workflow_dispatch:
@@ -101,7 +101,7 @@ jobs:
           npm run -s rosters -- _site/rosters.json || echo "::warning::Could not read the Players tab; the rosters page shows no players"
           # The schedule (Contenders groups from the Groups tab, laid out on the event dates).
           npm run -s schedule -- _site/data/schedule.json || echo "::warning::Could not build the schedule; the schedule page says it is not published yet"
-          # The hourly exhibition for the live page (next 48 hours), unless LIVE_TEST is "off".
+          # The hourly exhibition for the live page (next 24 hours), unless LIVE_TEST is "off".
           if [ "$LIVE_TEST" = on ]; then npm run -s livetest -- _site/data/live.dat || echo "::warning::Could not build the exhibition matches"; fi
           # The saved play-by-play of finished games (committed in data/plays), for the game pages the standings grid links to.
           if [ -d data/plays ]; then mkdir -p _site/data && cp -r data/plays _site/data/; fi

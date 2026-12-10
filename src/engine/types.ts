@@ -10,6 +10,8 @@ export interface Player {
   id: string; name: string; nation: string; region: string; role: Role;
   clubTeam: string; olympicsTeam: string;
   maxElims: number; maxAssists: number; maxDeaths: number; maxDamage: number; maxHealing: number; maxMitigated: number;
+  /** The Median stat lines (a typical map). Optional: when the sheet has no Median columns, the Max line is used. */
+  med?: { elims: number; assists: number; deaths: number; damage: number; healing: number; mitigated: number };
   heroes: string[]; subRoleOverride: string;
 }
 

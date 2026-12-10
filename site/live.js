@@ -73,8 +73,6 @@
     if (b.g && a.a === b.a) {
       var from = a.g && a.g.n === b.g.n ? a.g.got : 0;
       st.g = { n: b.g.n, full: b.g.full, got: lerp(from, b.g.got, f) };
-      var moving = b.g.got > from;
-      st.c = moving ? (b.g.full ? "Pushing the payload" : "Capturing " + (b.g.n === "The point" ? "the point" : b.g.n)) : (a.c || b.c);
     }
     return st;
   }
@@ -133,19 +131,20 @@
     var st = stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
     var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>";
     if (x.mode === "Control") {
-      var r = st.r || [0, 0], cp = st.cp || [0, 0], lead = cp[0] === cp[1] ? 0 : cp[0] > cp[1] ? 1 : 2;
+      var r = st.r || [0, 0], cp = st.cp || [0, 0], own = st.o || 0, busy = /Contested|Overtime|capturing/.test(st.c || "");
       var pips = function (s) { return '<span class="pips" aria-label="' + r[s - 1] + ' rounds won">' + [0, 1].map(function (k) { return '<span class="pip' + (k < r[s - 1] ? " on" : "") + '" style="' + (k < r[s - 1] ? "background:" + (s === 1 ? c1 : c2).fill + ";border-color:" + (s === 1 ? c1 : c2).edge : "") + '"></span>'; }).join("") + "</span>"; };
       var sideBox = function (s) { var col = s === 1 ? c1 : c2, side = s === 1 ? m.t1 : m.t2, pct = Math.floor(cp[s - 1]); return '<div class="cside s' + s + '"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><span class="cid">' + esc(side.id) + "</span>" + pips(s) + '<span class="big">' + pct + "%</span></div>"; };
-      var lc = lead === 2 ? c2 : c1;
+      // The point: in the holder's colour (empty while nobody holds it); crossed swords while it is fought over.
+      var lc = own === 2 ? c2 : c1, mark = st.ot ? "OT" : busy ? "⚔" : "◆";
       h += '<div class="ctl-hud" role="img" aria-label="' + esc(m.t1.id) + " " + Math.floor(cp[0]) + "%, " + esc(m.t2.id) + " " + Math.floor(cp[1]) + '%">' + sideBox(1) +
-        '<div class="cring">' + ring(lead ? Math.max(cp[0], cp[1]) : 0, lc, "◆", 92) + "</div>" + sideBox(2) + "</div>" +
-        '<p class="muted small">Best of 3 rounds · round ' + Math.min(r[0] + r[1] + 1, 3) + " · first to 100% wins the round</p>";
+        '<div class="cring' + (st.ot ? " ot" : "") + '">' + ring(own ? 100 : 0, lc, mark, 92) + "</div>" + sideBox(2) + "</div>" +
+        '<p class="seg"><b>' + esc(st.c || "") + '</b> · <span class="muted">Round ' + Math.min(r[0] + r[1] + 1, 3) + " of up to 3 · the team holding the point gains, first to 100% wins</span></p>";
     } else {
       var att = st.a || 1, col = att === 1 ? c1 : c2, side = att === 1 ? m.t1 : m.t2;
       var ck = st.ck, left = ck ? (ck.e !== undefined ? (ck.e - t) / 1000 : ck.l) : null;
       var mine = st.g ? { ph: phaseOfName(x.mode, st.g.n), f: st.g.full ? st.g.got / st.g.full : st.g.got / 100 } : reach(x, att, t) || { ph: 0, f: 0 }, other = att === 2 ? reach(x, 1, x.e) : null;
       h += '<div class="atk-top"><span class="who"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span>' + esc(side.id) + ' <span class="atk">attacking</span></span>' +
-        (left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : '<span class="clock muted">–:––</span>') +
+        (st.ot ? '<span class="clock ot">OVERTIME</span>' : left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : '<span class="clock muted">–:––</span>') +
         (other ? '<span class="tobeat"><span class="flag" style="background:' + c1.fill + ";border-color:" + c1.edge + '"></span>' + esc(m.t1.id) + " to beat</span>" : "<span></span>") + "</div>";
       if (x.mode === "Assault") {
         h += '<div class="pts">' + [0, 1].map(function (k) {
@@ -211,13 +210,19 @@
     return (tileCache[key] = st);
   }
 
+  // Between maps: a 3-minute countdown to the next one.
+  function breakBox(m, t) {
+    var nx = m.m.filter(function (x) { return x.s > t; })[0];
+    if (!nx) return '<div class="cur"><p class="muted">The match is over.</p></div>';
+    return '<div class="cur brk"><p class="nm">Next: Map ' + nx.n + (nx.tb ? " (tiebreak)" : "") + " · " + esc(nx.mode) + " · " + esc(nx.map) + '</p><p class="cd" aria-label="Starts in ' + mmss((nx.s - t) / 1000) + '">' + mmss((nx.s - t) / 1000) + '</p><p class="muted small">Break between maps</p></div>';
+  }
   function liveGame(m, t) {
     var st = state(m, t), x = st.cur || st.maps[st.maps.length - 1];
     var mine = B.isFollowed(m.t1.id) || B.isFollowed(m.t2.id), tint = tintStyle(m), k = m.s + "-" + m.t1.id + "-" + m.t2.id;
     return '<section class="game' + (mine ? " followed-card" : "") + (tint ? " tinted" : "") + '"' + (tint ? ' style="' + tint + '"' : "") + ' aria-label="' + esc(teamOf(m.t1).name + " vs " + teamOf(m.t2).name) + '">' +
       '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button>" +
       '<div class="board">' + scoreboard(m, st) + mapStrip(m, st, t) +
-      (st.cur ? progress(m, st.cur, t) : '<div class="cur"><p class="muted">Between maps. The next map starts soon.</p></div>') +
+      (st.cur ? progress(m, st.cur, t) : breakBox(m, t)) +
       (x ? lineups(m, x) : "") + '</div><div class="plays"><h3 class="fh">Match feed</h3>' + feed(m, t) + "</div></section>";
   }
   function resultRow(m, t) {

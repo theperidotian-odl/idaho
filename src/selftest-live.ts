@@ -25,7 +25,7 @@ const start = Date.UTC(2026, 11, 9, 20);
 let shortest = Infinity, longest = 0;
 for (let i = 0; i < 300; i++) {
   const m = playMatch("United States", "Korea", league, makeRng(`live|${i}`));
-  const lm = liveMatch(`k${i}`, m, ["USA", "KOR"], league, start, makeRng(`clock|${i}`));
+  const lm = liveMatch(`k${i}`, m, ["USA", "KOR"], league, start);
   assert.equal(lm.m.length, m.maps.length);
   assert.deepEqual(lm.m.map((x) => x.w), m.maps.map((x) => x.winner));
   for (const x of lm.m) {
@@ -46,11 +46,11 @@ for (let i = 0; i < 300; i++) {
     }
     if (map.mode === "Escort" || map.mode === "Hybrid") assert.equal(map.d?.length, map.mode === "Escort" ? 3 : 2);
     const mins = (map.e - map.s) / 60000;
-    assert.ok(mins > 4 && mins < 30, `${map.mode} took ${mins.toFixed(1)} minutes`);
+    assert.ok(mins > 2 && mins < 40, `${map.mode} took ${mins.toFixed(1)} minutes`);
   }
   const total = (lm.e - lm.s) / 60000;
   shortest = Math.min(shortest, total); longest = Math.max(longest, total);
-  assert.ok(!JSON.stringify(lm).includes("strength"), "no ratings in the live data");
+  assert.ok(!/strength|simStats|"elims"|mitigated/.test(JSON.stringify(lm)), "no ratings or sim stats in the live data");
 }
 console.log(`live timeline OK: matches last ${shortest.toFixed(0)}-${longest.toFixed(0)} minutes`);
 

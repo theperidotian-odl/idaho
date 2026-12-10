@@ -34,6 +34,7 @@ export function parseLeague(t: { players: string[][]; weights: string[][]; heroM
         clubTeam: r["Club team"] ?? "", olympicsTeam: r["Olympics team"] ?? "",
         maxElims: n("Max Elims"), maxAssists: n("Max Assists"), maxDeaths: n("Max Deaths"),
         maxDamage: n("Max Damage"), maxHealing: n("Max Healing"), maxMitigated: n("Max Mitigated"),
+        ...("Median Elims" in r ? { med: { elims: n("Median Elims"), assists: n("Median Assists"), deaths: n("Median Deaths"), damage: n("Median Damage"), healing: n("Median Healing"), mitigated: n("Median Mitigated") } } : {}),
         heroes: [r["Hero 1"] ?? "", r["Hero 2"] ?? "", r["Hero 3"] ?? ""].filter(Boolean),
         subRoleOverride: r["Sub-role override"] ?? "",
       };

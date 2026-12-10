@@ -1,0 +1,290 @@
+// The fight-by-fight engine (commissioner, 2026-12-10). A map is played second by second. About every 40 seconds the two
+// teams fight; each fight is decided by the players' own stat lines (the Players tab's per-map Median and Max lines),
+// scored with the commissioner's role weights (the same formula as "Real"). Winning a fight moves the objective at real
+// Overwatch rates; losing it means regrouping while the objective rolls back. Points, distances, rounds and banked time
+// all come out of the fights and the clock. Everything is drawn from the seeded rng, so a map can be replayed exactly.
+//
+// Overwatch rules used (Overwatch wiki, 2026-12-10): attack clock 4:00; Escort checkpoints add 2:30 then 1:30; Assault point
+// A adds 3:00; Hybrid's point adds 2:30 and its checkpoint 1:30; the payload rolls back at 0.3 m/s after 10 s with no
+// attacker near it, never past a checkpoint; a point's capture falls back to its last third; Control points unlock after
+// 30 s and the team holding the point gains 1% every 1.2 s; overtime while attackers are still on the objective at 0:00.
+import type { Rng } from "../rng.js";
+import type { MapInfo, Player, Role, RoleWeights } from "./types.js";
+
+export type Side = 1 | 2;
+export interface Line { elims: number; assists: number; deaths: number; damage: number; healing: number; mitigated: number }
+const KEYS = ["elims", "assists", "deaths", "damage", "healing", "mitigated"] as const;
+
+/** What the live page shows at a moment of the map. */
+export interface MapState {
+  /** Control: rounds won, this round's % for each team, and who holds the point (0 = nobody). */
+  r?: [number, number]; cp?: [number, number]; o?: 0 | 1 | 2;
+  /** Attack modes: who is attacking, how far each team got (0-1 of the map), the status text, the part of the map being
+   * played (a point: got = % captured; a payload leg: got = metres of `full`), the clock, and overtime. */
+  a?: 1 | 2; p?: [number, number]; c?: string; g?: { n: string; full: number; got: number };
+  /** The attack clock: `e` = the moment (seconds from the map start; the live data turns it into ms) it reaches 0:00, or `l` = seconds left when stopped. */
+  ck?: { e?: number; l?: number }; ot?: boolean;
+}
+export interface Keyframe { t: number; x: string; st: MapState }
+export interface Attack { progress: number[]; time: number }
+
+/** How many fights a typical map has: turns a per-map stat line into a per-fight one. */
+export const FIGHTS_PER_MAP = 15;
+/** How much a player's numbers vary from fight to fight (the spread of a log-normal around their per-fight line). */
+export const FIGHT_NOISE = 0.55;
+
+const between = (rng: Rng, lo: number, hi: number) => lo + rng() * (hi - lo);
+function normal(rng: Rng): number { // Box-Muller
+  const u = Math.max(1e-12, rng()), v = rng();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+/** A player's line for this map: their form on the day, somewhere between their Median line and their Max line (mostly near
+ * the median, now and then a career day). */
+export function mapLine(p: Player, rng: Rng): Line {
+  const form = rng() ** 2;
+  const max: Line = { elims: p.maxElims, assists: p.maxAssists, deaths: p.maxDeaths, damage: p.maxDamage, healing: p.maxHealing, mitigated: p.maxMitigated };
+  const med = p.med ?? max;
+  const out = {} as Line;
+  for (const k of KEYS) out[k] = med[k] + (max[k] - med[k]) * form;
+  // Deaths are the one line where more is worse: a good day keeps them at or below the median.
+  out.deaths = med.deaths * (1 - 0.3 * form);
+  return out;
+}
+
+/** The commissioner's fantasy score (the "Real" formula) for one fight's numbers. */
+export function fightScore(x: Line, w: RoleWeights): number {
+  return x.elims * w.elims + x.assists * w.assists + x.deaths * w.deaths + x.damage / w.damage + x.healing / w.healing + x.mitigated / w.mitigated;
+}
+
+export interface FightTeam { players: Player[]; lines: Line[]; totals: Line[] }
+export interface FightResult { winner: Side; elims: [number, number] }
+
+/** One fight: each player's numbers for this fight are drawn around their per-fight line and scored with their role's
+ * weights; the team with the higher total wins. The losers lose more players. */
+export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng): FightResult {
+  const draw = (team: FightTeam) => team.lines.map((l) => {
+    const x = {} as Line;
+    for (const k of KEYS) x[k] = (l[k] / FIGHTS_PER_MAP) * Math.exp(FIGHT_NOISE * normal(rng) - (FIGHT_NOISE * FIGHT_NOISE) / 2);
+    return x;
+  });
+  const d1 = draw(t1), d2 = draw(t2);
+  const s1 = d1.reduce((s, x, i) => s + fightScore(x, weights[t1.players[i]!.role]), 0);
+  const s2 = d2.reduce((s, x, i) => s + fightScore(x, weights[t2.players[i]!.role]), 0);
+  const winner: Side = s1 === s2 ? (rng() < 0.5 ? 1 : 2) : s1 > s2 ? 1 : 2;
+  const [dw, dl] = winner === 1 ? [d1, d2] : [d2, d1];
+  const margin = Math.abs(s1 - s2) / (Math.abs(s1) + Math.abs(s2) + 1e-9);
+  const sum = (d: Line[], k: keyof Line) => d.reduce((s, x) => s + x[k], 0);
+  // Losers' deaths: their death numbers, more in a one-sided fight; winners lose fewer.
+  const lostL = Math.max(1, Math.min(6, Math.round(sum(dl, "deaths") * 1.1 * (1 + margin) + rng() * 1.5 - 0.5)));
+  const lostW = Math.max(0, Math.min(lostL - 1, Math.round(sum(dw, "deaths") * 0.45 * (1 - margin) + rng() - 0.5)));
+  const elims: [number, number] = winner === 1 ? [lostL, lostW] : [lostW, lostL];
+  // The private sim stats: each player's numbers for this fight, deaths shared out by who tends to die.
+  const keep = (team: FightTeam, d: Line[], deaths: number) => {
+    const dt = d.reduce((s, x) => s + x.deaths, 0) || 1;
+    d.forEach((x, i) => {
+      const tot = team.totals[i]!;
+      tot.elims += x.elims; tot.assists += x.assists; tot.damage += x.damage; tot.healing += x.healing; tot.mitigated += x.mitigated;
+      tot.deaths += (deaths * x.deaths) / dt;
+    });
+  };
+  keep(t1, d1, winner === 1 ? lostW : lostL); keep(t2, d2, winner === 2 ? lostW : lostL);
+  return { winner, elims };
+}
+
+export function newTeam(players: Player[], rng: Rng): FightTeam {
+  return { players, lines: players.map((p) => mapLine(p, rng)), totals: players.map(() => ({ elims: 0, assists: 0, deaths: 0, damage: 0, healing: 0, mitigated: 0 })) };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Attack maps
+
+const CLOCK0 = 240;
+/** Time added when a phase is completed, by mode (the last phase adds nothing). */
+const BONUS: Record<string, number[]> = { Escort: [150, 90], Assault: [180], Hybrid: [150, 90] };
+/** Point capture speed in thirds per second with most of the team on it [fast, slower]: Assault A 15 s / 20 s, B 10 s / 12 s. */
+const POINT_RATE = { A: [3 / 15, 3 / 20], B: [3 / 10, 3 / 12] };
+/** Hybrid first point, full capture with one attacker (wiki); three or more capture twice as fast. */
+const HYBRID_POINT: Record<string, number> = { "Blizzard World": 25, Eichenwalde: 20, Hollywood: 30, "King's Row": 32, Midtown: 30, Numbani: 25, "Paraíso": 30 };
+const ROLLBACK = 0.3, ROLLBACK_DELAY = 10;
+
+interface Phase { kind: "point" | "leg"; name: string; full: number; rate?: [number, number] }
+export function phasesOf(mode: string, info: MapInfo | undefined): Phase[] {
+  const d = info?.distances ?? [];
+  if (mode === "Assault") return [{ kind: "point", name: "Point A", full: 3, rate: POINT_RATE.A as [number, number] }, { kind: "point", name: "Point B", full: 3, rate: POINT_RATE.B as [number, number] }];
+  if (mode === "Hybrid") {
+    const base = HYBRID_POINT[info?.name ?? ""] ?? 28;
+    return [{ kind: "point", name: "The point", full: 3, rate: [3 / (base / 2), 3 / (base / 1.5)] }, { kind: "leg", name: "Leg 1", full: d[0] ?? 100 }, { kind: "leg", name: "Leg 2", full: d[1] ?? 80 }];
+  }
+  return [0, 1, 2].map((i) => ({ kind: "leg" as const, name: `Leg ${i + 1}`, full: d[i] ?? 90 }));
+}
+
+/** Progress for comparing two attacks: locked thirds on points, metres (2 decimals) on legs. */
+function asAttack(phases: Phase[], done: number[], cur: number, x: number, time: number): Attack {
+  const prog = done.slice();
+  const ph = phases[cur];
+  if (ph) prog.push(ph.kind === "point" ? Math.floor(x + 1e-9) : Math.round(x * 100) / 100);
+  return { progress: prog, time };
+}
+
+export interface AttackPlay { attack: Attack; frames: Keyframe[]; end: number; frac: number }
+
+/**
+ * One team's attack, from `t0` (seconds from the map start). `att`/`def` are the fighting teams; `beat` is the attack to
+ * beat (team 2 only): the attack ends the moment it is passed, as in Overwatch.
+ */
+export function playAttack(mode: string, info: MapInfo | undefined, side: Side, names: [string, string], att: FightTeam, def: FightTeam,
+  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0): AttackPlay {
+  const phases = phasesOf(mode, info), bonus = BONUS[mode] ?? [];
+  const team = names[side - 1]!, foe = names[2 - side]!;
+  const frames: Keyframe[] = [];
+  const speeds = info?.speeds ?? [1.5, 2];
+  let t = t0, clock = CLOCK0, ot = false, cur = 0, x = 0, endedAt: number | null = null, completed = false;
+  const done: number[] = [];
+  const total = phases.length;
+  const low = (n: string) => n.replace(/^The /, "the ").replace(/^Leg /, "leg ");
+  const frac = () => Math.min(1, (cur + (phases[cur] ? x / phases[cur]!.full : 0)) / total);
+  let status = "Attackers move out";
+  const snap = (text = "") => {
+    const ph = phases[cur] ?? phases[total - 1]!;
+    const got = ph.kind === "point" ? (cur >= total ? 100 : Math.min(100, (x / 3) * 100)) : cur >= total ? ph.full : x;
+    const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
+    const p: [number, number] = side === 1 ? [r4(frac()), r4(other[1])] : [r4(other[0]), r4(frac())];
+    const st: MapState = { a: side, p, c: status, g: { n: ph.name, full: ph.kind === "leg" ? Math.round(ph.full * 100) / 100 : 0, got: Math.round(got * 100) / 100 },
+      ck: endedAt !== null || completed ? { l: Math.max(0, Math.round(clock)) } : ot ? { l: 0 } : { e: Math.round(t + clock) } };
+    if (ot) st.ot = true;
+    const last = frames[frames.length - 1];
+    if (last && last.t === Math.round(t) && !text && !last.x) frames.pop(); // same second: keep the newest state
+    frames.push({ t: Math.round(t), x: text, st });
+  };
+  snap(`${team} attack.`);
+
+  type Regime = "approach" | "window" | "fight" | "dead";
+  // The first approach: walking to the point, or pushing the payload out before the defenders meet it.
+  let regime: Regime = "approach", left = Math.round(between(rng, 15, 28)), sinceFight = 999, speed = speeds[0], rate = 0;
+  status = phases[0]!.kind === "point" ? `Moving to ${low(phases[0]!.name)}` : "Pushing the payload";
+  const passed = () => beat !== null && compare(beat, asAttack(phases, done, cur, x, 0)) === 2;
+  const finishPhase = () => {
+    const ph = phases[cur]!;
+    done.push(ph.kind === "point" ? 3 : Math.round(ph.full * 100) / 100);
+    const b = bonus[cur];
+    cur++; x = 0;
+    if (cur >= total) { completed = true; status = ph.kind === "point" ? "Both points taken" : "Payload delivered"; snap(ph.kind === "point" ? `${team} capture ${low(ph.name)}.` : `${team} deliver the payload.`); return; }
+    if (b) { clock = Math.max(clock, 0) + b; ot = false; }
+    const next = phases[cur]!;
+    if (ph.kind === "point" && next.kind === "point") { regime = "approach"; left = Math.round(between(rng, 15, 25)); status = `Moving to ${low(next.name)}`; }
+    else if (ph.kind === "point") status = "Payload unlocked";
+    else status = `Checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)} reached`;
+    snap(ph.kind === "point" ? `${team} capture ${low(ph.name)}.` : `${team} reach checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)}.`);
+    if (ph.kind === "point" && next.kind === "leg") status = "Pushing the payload";
+  };
+
+  for (let guard = 0; guard < 4000 && !completed && endedAt === null; guard++) {
+    // One second of play.
+    const ph = phases[cur]!;
+    let moved = false;
+    if (regime === "window" || (regime === "approach" && ph.kind === "leg")) {
+      if (ph.kind === "point") { x = Math.min(3, x + rate); moved = true; }
+      else { x = Math.min(ph.full, x + (regime === "approach" ? speeds[0] * 0.8 : speed)); moved = true; }
+    } else if (regime === "dead") {
+      sinceFight++;
+      if (ph.kind === "point") {
+        // The capture falls back to its last third.
+        const lock = Math.floor(x + 1e-9);
+        if (x > lock + 1e-9 && sinceFight > 2) {
+          if (sinceFight === 3) { status = "Capture slipping"; snap(); }
+          x = Math.max(lock, x - 0.3);
+          if (x <= lock + 1e-9) { x = lock; status = "Attackers regrouping"; snap(); }
+        }
+      } else if (sinceFight > ROLLBACK_DELAY && x > 0) {
+        if (sinceFight === ROLLBACK_DELAY + 1) { status = "Payload rolling back"; snap(); }
+        x = Math.max(0, x - ROLLBACK);
+        if (x === 0) { status = "Payload back at the checkpoint"; snap(); }
+      }
+    }
+    t += 1; clock -= 1; left -= 1;
+    if (moved && (ph.kind === "point" ? x >= 3 - 1e-9 : x >= ph.full - 1e-9)) { finishPhase(); if (completed) break; }
+    if (passed()) { endedAt = t; status = "Map won"; snap(); break; }
+    if (clock <= 0 && !ot) {
+      if (regime === "dead" || regime === "approach" && ph.kind === "point") { endedAt = t; clock = 0; break; }
+      ot = true; status = "Overtime"; snap("Overtime.");
+    }
+    if (left > 0) continue;
+    // The regime ends.
+    if (regime === "approach" || regime === "window" || regime === "dead") {
+      regime = "fight"; left = Math.round(between(rng, 8, 14)); status = "Contested"; snap();
+      continue;
+    }
+    // A fight ends.
+    const f = side === 1 ? fight(att, def, weights, rng) : fight(def, att, weights, rng);
+    const won = f.winner === side, kw = f.elims[f.winner - 1]!, kl = f.elims[2 - f.winner]!;
+    const line = `${won ? team : foe} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
+    if (won) {
+      const clean = kl <= 1;
+      regime = "window"; left = Math.round(ph.kind === "point" ? between(rng, 10, 22) : between(rng, 18, 32)); sinceFight = 0;
+      speed = clean ? speeds[1] : (speeds[0] + speeds[1]) / 2; rate = ph.rate ? (clean ? ph.rate[0] : ph.rate[1]) : 0;
+      status = ph.kind === "point" ? `Capturing ${low(ph.name)}` : "Pushing the payload";
+      snap(line);
+    } else {
+      if (ot) { endedAt = t; snap(line); break; }
+      regime = "dead"; left = Math.round(between(rng, 22, 34)); sinceFight = 0;
+      status = "Attackers regrouping"; snap(line);
+    }
+  }
+  if (!completed && endedAt === null) endedAt = t;
+  const attack = asAttack(phases, done, completed ? total : cur, x, completed ? Math.max(0, Math.round(clock)) : 0);
+  if (completed) attack.progress = done.slice();
+  ot = false;
+  if (!completed && status !== "Map won") {
+    const ph = phases[cur]!;
+    status = ph.kind === "point" ? `Held at ${low(ph.name)}` : `Stopped in ${low(ph.name)}`;
+    snap(ph.kind === "point" ? `${team} are held at ${low(ph.name)} (${Math.round((Math.floor(x + 1e-9) / 3) * 100)}% captured).` : `${team} are stopped ${x.toFixed(1)} m into ${low(ph.name)}.`);
+  } else if (completed && attack.time > 0) { snap(`${team} finish with ${Math.floor(attack.time / 60)}:${String(attack.time % 60).padStart(2, "0")} banked.`); }
+  return { attack, frames, end: t, frac: frac() };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Control
+
+export interface RoundPlay { winner: Side; frames: Keyframe[]; end: number; cp: [number, number] }
+
+/** One Control round from `t0`: the point unlocks after 30 s; whoever wins a fight takes the point, and the team holding it
+ * gains 1% every 1.2 s while nobody contests it. First to 100% wins; at 99% the round goes to overtime while it is contested. */
+export function playRound(n: number, names: [string, string], t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, won: [number, number], t0: number, rng: Rng): RoundPlay {
+  const frames: Keyframe[] = [];
+  let t = t0, owner: 0 | 1 | 2 = 0, status = "Point unlocks in 30 s";
+  const cp: [number, number] = [0, 0];
+  const snap = (text = "", ot = false) => {
+    const st: MapState = { r: [won[0], won[1]], cp: [Math.round(cp[0] * 10) / 10, Math.round(cp[1] * 10) / 10], o: owner, c: status };
+    if (ot) st.ot = true;
+    frames.push({ t: Math.round(t), x: text, st });
+  };
+  snap(n > 1 ? `Round ${n} begins.` : "");
+  t += 30; status = "Point unlocked"; snap();
+  t += Math.round(between(rng, 4, 10));
+  for (let guard = 0; guard < 200; guard++) {
+    // A fight on the point (nobody gains while it is contested).
+    const ot = owner !== 0 && cp[owner - 1]! >= 99;
+    status = ot ? "Overtime" : "Contested"; snap(ot ? "Overtime." : "", ot);
+    t += Math.round(between(rng, 8, 14));
+    const f = fight(t1, t2, weights, rng), w = f.winner, kw = f.elims[w - 1]!, kl = f.elims[2 - w]!;
+    const line = `${names[w - 1]} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
+    if (owner !== w) {
+      // The winners take the point: a few seconds to capture it, then it is theirs.
+      status = `${names[w - 1]} capturing`; snap(line, ot);
+      t += Math.round(between(rng, 5, 9));
+      owner = w; status = `${names[w - 1]} hold the point`; snap(`${names[w - 1]} take the point.`);
+    } else {
+      if (cp[w - 1]! >= 99) { cp[w - 1] = 100; status = "Round won"; snap(line); break; }
+      status = `${names[w - 1]} hold the point`; snap(line);
+    }
+    // The holders gain until the losers are back (a fresh fight about every 40 s).
+    const gain = Math.round(between(rng, 20, 32)) / 1.2;
+    const o = owner - 1, need = 100 - cp[o]!;
+    if (gain >= need) { t += Math.round(need * 1.2); cp[o] = 100; status = "Round won"; snap(); break; }
+    cp[o] = Math.min(99.9, cp[o]! + gain); t += Math.round(gain * 1.2);
+    if (cp[o]! >= 99) cp[o] = 99;
+  }
+  const winner: Side = cp[0] >= 100 ? 1 : 2;
+  return { winner, frames, end: t, cp };
+}

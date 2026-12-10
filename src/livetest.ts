@@ -1,5 +1,5 @@
 // The hourly exhibition match for the live page (commissioner, 2026-12-09): United States vs Korea, starting on every hour,
-// a new match with a new result each hour. Builds the next two days of them into the live page's data (data/live.dat).
+// a new match with a new result each hour. Builds the next day of them into the live page's data (data/live.dat).
 // Each hour's result comes from a seed made from the service account's private key and the hour, so it is the same on every
 // rebuild but cannot be worked out from the repository. To switch the exhibition off, set LIVE_TEST: "off" in sim.yml.
 // Run: npm run livetest -- <output path>   (needs GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID)
@@ -18,12 +18,12 @@ export const EXHIBITION = { team1: "United States", team2: "Korea", ids: ["USA",
 const HOUR = 3600_000;
 
 /** The exhibition matches starting from `back` hours before `now` up to `ahead` hours after it. */
-export function exhibitions(league: League, secret: string, now: number, back = 3, ahead = 48): LiveMatch[] {
+export function exhibitions(league: League, secret: string, now: number, back = 3, ahead = 24): LiveMatch[] {
   const first = Math.floor(now / HOUR) * HOUR - back * HOUR, out: LiveMatch[] = [];
   for (let s = first; s <= now + ahead * HOUR; s += HOUR) {
     const key = new Date(s).toISOString().slice(0, 13);
     const m = playMatch(EXHIBITION.team1, EXHIBITION.team2, league, makeRng(`${secret}|exhibition|${key}`));
-    out.push(liveMatch(`EXH-${key}`, m, EXHIBITION.ids, league, s, makeRng(`${secret}|exhibition-clock|${key}`), "Exhibition"));
+    out.push(liveMatch(`EXH-${key}`, m, EXHIBITION.ids, league, s, "Exhibition"));
   }
   return out;
 }
