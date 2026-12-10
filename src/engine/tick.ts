@@ -19,6 +19,8 @@ const KEYS = ["elims", "assists", "deaths", "damage", "healing", "mitigated"] as
 export interface MapState {
   /** Control: rounds won, this round's % for each team, and who holds the point (0 = nobody). */
   r?: [number, number]; cp?: [number, number]; o?: 0 | 1 | 2;
+  /** Control: a team taking the point and how far through the capture they are (0-100). */
+  q?: [Side, number];
   /** Attack modes: who is attacking, how far each team got (0-1 of the map), the status text, the part of the map being
    * played (a point: got = % captured; a payload leg: got = metres of `full`), the clock, and overtime. */
   a?: 1 | 2; p?: [number, number]; c?: string; g?: { n: string; full: number; got: number };
@@ -378,11 +380,12 @@ export interface RoundPlay { winner: Side; frames: Keyframe[]; end: number; cp: 
  * gains 1% every 1.2 s while nobody contests it. First to 100% wins; at 99% the round goes to overtime while it is contested. */
 export function playRound(n: number, names: [string, string], t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, won: [number, number], t0: number, rng: Rng): RoundPlay {
   const frames: Keyframe[] = [];
-  let t = t0, owner: 0 | 1 | 2 = 0, status = "Point unlocks in 30 s", ww: [Act, Act] = ["", ""];
+  let t = t0, owner: 0 | 1 | 2 = 0, status = "Point unlocks in 30 s", ww: [Act, Act] = ["", ""], q: [Side, number] | null = null;
   const acts = (side: Side, a: Act) => { ww = side === 1 ? [a, "R"] : ["R", a]; };
   const cp: [number, number] = [0, 0];
   const snap = (text = "", ot = false) => {
     const st: MapState = { r: [won[0], won[1]], cp: [Math.round(cp[0] * 10) / 10, Math.round(cp[1] * 10) / 10], o: owner, c: status, w: [ww[0], ww[1]] };
+    if (q) st.q = [q[0], Math.round(q[1] * 10) / 10];
     if (ot) st.ot = true;
     frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: pend.k } : {}) }); pend = null;
   };
@@ -401,8 +404,11 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
     pend = { s: f.lines, f0, k: deathTimes(f.lines, f0, Math.round(t), ot, rng) };
     if (owner !== w) {
       // The winners take the point: a few seconds to capture it, then it is theirs.
-      status = `${names[w - 1]} capturing`; acts(w, "K"); snap(line, ot);
-      t += Math.round(between(rng, 5, 9));
+      // The ring fills in the capturers' colour, a frame a second.
+      const capT = Math.round(between(rng, 5, 9));
+      status = `${names[w - 1]} capturing`; acts(w, "K"); q = [w, 0]; snap(line, ot);
+      for (let i = 1; i < capT; i++) { t += 1; q = [w, (i / capT) * 100]; snap("", ot); }
+      t += 1; q = null;
       owner = w; status = `${names[w - 1]} hold the point`; acts(w, "H"); snap(`${names[w - 1]} take the point.`);
     } else {
       if (cp[w - 1]! >= 99) { cp[w - 1] = 100; status = "Round won"; ww = ["", ""]; snap(line); break; }

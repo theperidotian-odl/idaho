@@ -92,6 +92,8 @@
     if (!prev || !next) return st;
     var f = Math.max(0, Math.min(1, (t - prev.t) / (next.t - prev.t))), a = prev.st, b = next.st;
     if (b.cp && a.cp) st.cp = [lerp(a.cp[0], b.cp[0], f), lerp(a.cp[1], b.cp[1], f)];
+    if (a.q && b.q && a.q[0] === b.q[0]) st.q = [a.q[0], lerp(a.q[1], b.q[1], f)];
+    else if (a.q && b.o === a.q[0]) st.q = [a.q[0], lerp(a.q[1], 100, f)];
     if (b.p && a.p && a.a === b.a) st.p = [lerp(a.p[0], b.p[0], f), lerp(a.p[1], b.p[1], f)];
     if (b.g && a.a === b.a) {
       var from = a.g && a.g.n === b.g.n ? a.g.got : 0;
@@ -190,7 +192,7 @@
       // The point: in the holder's colour (empty while nobody holds it); crossed swords while it is fought over.
       var lc = own === 2 ? c2 : c1, mark = st.ot ? "OT" : busy ? "⚔" : "◆";
       h += '<div class="ctl-hud" role="img" aria-label="' + esc(m.t1.id) + " " + Math.floor(cp[0]) + "%, " + esc(m.t2.id) + " " + Math.floor(cp[1]) + '%">' + sideBox(1) +
-        '<div class="cring' + (st.ot ? " ot" : "") + '">' + ring(own ? 100 : 0, lc, mark, 92) + bubbles(x, st, t, c1, c2) + "</div>" + sideBox(2) + "</div>" +
+        '<div class="cring' + (st.ot ? " ot" : "") + '">' + (st.q ? ring(Math.min(99, st.q[1]), st.q[0] === 2 ? c2 : c1, Math.floor(Math.min(99, st.q[1])) + "%", 92) : ring(own ? 100 : 0, lc, mark, 92)) + bubbles(x, st, t, c1, c2) + "</div>" + sideBox(2) + "</div>" +
         (st.c ? '<p class="seg"><b>' + esc(st.c) + "</b></p>" : "");
     } else {
       var att = st.a || 1, col = att === 1 ? c1 : c2, side = att === 1 ? m.t1 : m.t2;
