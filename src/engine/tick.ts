@@ -58,6 +58,19 @@ export function deathTimes(lines: [Line[], Line[]], f0: number, f1: number, ot: 
       out.push(kl ? [side, i, Math.round(at), Math.round(back), kl[2], kl[3]] : [side, i, Math.round(at), Math.round(back)]);
     }
   });
+  // Nobody gets a kill after they died (spectator report, 2026-12-10): death times are spread at random, so a final blow
+  // can land on someone already dead. Hand it to the credited teammate alive longest, else any teammate still alive then.
+  // No random draws, so results don't change.
+  const diedAt = (sd: Side, p: number) => { const d = out.find((x) => x[0] === sd && x[1] === p); return d ? d[2] : Infinity; };
+  for (const d of out) {
+    if (d.length < 6) continue;
+    const ks = (3 - d[0]) as Side, at = d[2];
+    if (diedAt(ks, d[4]!) > at) continue;
+    const alive = lines[ks - 1]!.map((_, p) => p).filter((p) => diedAt(ks, p) > at);
+    if (!alive.length) { d.length = 4; continue; } // the whole killing side was already down: show only who died
+    alive.sort((a, b) => (lines[ks - 1]![b]!.elims - lines[ks - 1]![a]!.elims) || (diedAt(ks, b) - diedAt(ks, a)));
+    d[4] = alive[0]!;
+  }
   return out;
 }
 export interface Attack { progress: number[]; time: number }
