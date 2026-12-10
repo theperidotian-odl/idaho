@@ -147,13 +147,18 @@ export interface FightResult { winner: Side; elims: [number, number]; lines: [Li
  * Overwatch sharing kill credit (KILL_CREDIT: elims per death in the players' own lines), and a team's healing never
  * exceeds the damage the other team dealt. Scored with each role's weights; the team with the higher total wins and the
  * losers lose more players. */
-export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng): FightResult {
+export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng, absent?: [boolean[], boolean[]]): FightResult {
   const draw = (team: FightTeam) => team.lines.map((l, i) => {
     const x = {} as Line;
     for (const k of KEYS) x[k] = statDraw(l.med[k], l.max[k], rng, team.forms[i]);
     return x;
   });
   const d1 = draw(t1), d2 = draw(t2);
+  // Players still respawning or walking back when the fight starts take no part in it (fight research 2026-12-10: the side
+  // with more players usually wins). Their draws still happen, so the dice stay in step.
+  const out = (d: Line[], a?: boolean[]) => d.forEach((x, i) => { if (a?.[i]) for (const k of KEYS) x[k] = 0; });
+  out(d1, absent?.[0]); out(d2, absent?.[1]);
+  const here1 = 6 - (absent?.[0]?.filter(Boolean).length ?? 0), here2 = 6 - (absent?.[1]?.filter(Boolean).length ?? 0);
   const sum = (d: Line[], k: keyof Line) => d.reduce((s, x) => s + x[k], 0);
   const scale = (d: Line[], k: keyof Line, f: number) => d.forEach((x) => { x[k] *= f; });
   const credit = killCredit(t1, t2);
@@ -175,8 +180,9 @@ export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWe
   // Players lost: the linked kills, rounded by chance; the losers lose at least one, and more than the winners.
   const round = (x: number) => Math.floor(x) + (rng() < x - Math.floor(x) ? 1 : 0);
   const [kw, kl] = winner === 1 ? [k1, k2] : [k2, k1]; // kills by the winners, by the losers
-  const lostL = Math.max(1, Math.min(6, round(kw * (1 + margin))));
-  const lostW = Math.max(0, Math.min(lostL - 1, round(kl * (1 - margin))));
+  const [hereW, hereL] = winner === 1 ? [here1, here2] : [here2, here1];
+  const lostL = Math.max(hereL > 0 ? 1 : 0, Math.min(hereL, round(kw * (1 + margin))));
+  const lostW = Math.max(0, Math.min(lostL - 1, hereW - 1, round(kl * (1 - margin))));
   const elims: [number, number] = winner === 1 ? [lostL, lostW] : [lostW, lostL];
   // The match stats (published as rolled numbers; commissioner 2026-12-09): whole elims and deaths that add up. Each of
   // the other side's deaths goes to one player of theirs (by who tends to die), and each kill is credited to about
@@ -239,6 +245,8 @@ const HYBRID_POINT: Record<string, number> = { "Blizzard World": 25, Eichenwalde
 /** Where along the last leg a door stops the payload (Eichenwalde's castle gate): a share of the leg. */
 const DOOR_AT = 0.5;
 const ROLLBACK = 0.3, ROLLBACK_DELAY = 10;
+/** After a regroup, the seconds a team takes to gather once its last player is back, before it fights again. */
+const GATHER: [number, number] = [8, 16];
 
 /** pause: seconds the payload waits before it can move on this leg; door: a stop partway along it ([metres, seconds]). */
 interface Phase { kind: "point" | "leg"; name: string; full: number; rate?: [number, number, number]; pause?: number; door?: [number, number] }
@@ -309,6 +317,9 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
   type Regime = "approach" | "window" | "fight" | "dead";
   // The first approach: walking to the point, or pushing the payload out before the defenders meet it.
   let regime: Regime = "approach", left = Math.round(between(rng, 15, 28)), sinceFight = 999;
+  // Defenders who lost a fight but kept 4+ alive stay on it and contest: the
+  // attackers can't move it until the next fight (fight research, commissioner 2026-12-10).
+  let contested = false, heldLast = false;
   status = phases[0]!.kind === "point" ? `Moving to ${low(phases[0]!.name)}` : "Pushing the payload";
   const passed = () => beat !== null && compare(beat, asAttack(phases, done, cur, x, 0)) === 2;
   const finishPhase = () => {
@@ -333,7 +344,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     const ph = phases[cur]!;
     let moved = false;
     if (regime === "window" || (regime === "approach" && ph.kind === "leg")) {
-      const n = regime === "window" ? onObj(side) : 6; // attackers on the objective this second
+      const n = regime === "window" ? (contested ? 0 : onObj(side)) : 6; // attackers on the objective this second (none count while contested)
       if (ph.kind === "point") { x = Math.min(3, x + (n > 0 && ph.rate ? ph.rate[Math.min(n, 3) - 1]! : 0)); moved = true; if (Math.round(t) % 2 === 0 || x >= 3 - 1e-9) snap(); } // a frame every 2 s so the ring fills smoothly
       else if (hold > 0) { /* the payload can't move yet */ }
       else {
@@ -368,23 +379,42 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     if (left > 0) continue;
     // The regime ends.
     if (regime === "approach" || regime === "window" || regime === "dead") {
-      regime = "fight"; left = Math.round(between(rng, 8, 14)); status = "Contested"; aw = dw = "F"; fStart = Math.round(t); snap();
+      // A follow-up fight against a short-handed side is quicker.
+      regime = "fight"; left = Math.round(contested ? between(rng, 5, 9) : between(rng, 8, 14)); contested = false; status = "Contested"; aw = dw = "F"; fStart = Math.round(t); snap();
       continue;
     }
     // A fight ends.
-    const f = side === 1 ? fight(att, def, weights, rng) : fight(def, att, weights, rng);
+    const gone = (s: Side) => onAt[s - 1]!.map((v) => v > fStart);
+    const f = fight(side === 1 ? att : def, side === 1 ? def : att, weights, rng, [gone(1), gone(2)]);
     const k = deathTimes(f.lines, fStart, Math.round(t), ot, rng, f.kills);
     k.forEach((d) => { onAt[d[0] - 1]![d[1]] = Math.max(onAt[d[0] - 1]![d[1]]!, d[3] + WALK); });
     pend = { s: f.lines, f0: fStart, k };
     const won = f.winner === side, kw = f.elims[f.winner - 1]!, kl = f.elims[2 - f.winner]!;
     const line = `${won ? team : foe} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
+    // How long until a side's last dead player is back on the objective (respawn, then the walk back).
+    const backIn = (s: Side) => Math.max(0, ...onAt[s - 1]!.map((v) => Math.ceil(v - t)));
+    // Defenders down: everyone not yet back on the objective, so a second lost fight while short-handed counts the first one's dead too.
+    const defSide = (3 - side) as Side, defLost = onAt[defSide - 1]!.filter((v) => v > t).length;
     if (won) {
-      regime = "window"; left = Math.round(ph.kind === "point" ? between(rng, 10, 22) : between(rng, 18, 32)); sinceFight = 0;
-      status = ph.kind === "point" ? `Capturing ${low(ph.name)}` : "Pushing the payload"; aw = ph.kind === "point" ? "K" : "P"; dw = "R";
+      regime = "window"; sinceFight = 0;
+      // Two lost fights in a row break the hold: the second one always concedes a push.
+      if (defLost <= 2 && !heldLast) {
+        heldLast = true;
+        // Fight research (2026-12-10): defenders down only 1-2 hold and keep contesting. The next fight comes quickly,
+        // before their dead are back, and they fight it short-handed.
+        contested = true; left = Math.round(between(rng, 3, 6));
+        status = "Defenders holding"; aw = ph.kind === "point" ? "K" : "P"; dw = "C";
+      } else {
+        // 3+ down: the defenders regroup and concede a push until their last player is back.
+        contested = false; heldLast = false; left = Math.max(8, backIn(defSide) + Math.round(between(rng, GATHER[0], GATHER[1])));
+        status = ph.kind === "point" ? `Capturing ${low(ph.name)}` : "Pushing the payload"; aw = ph.kind === "point" ? "K" : "P"; dw = "R";
+      }
       snap(line);
     } else {
       if (ot) { endedAt = t; aw = dw = ""; snap(line); break; }
-      regime = "dead"; left = Math.round(between(rng, 22, 34)); sinceFight = 0;
+      heldLast = false;
+      // Attackers back off even after losing 1-2, until their last dead player is back (fight research, 2026-12-10).
+      regime = "dead"; left = Math.max(6, backIn(side) + Math.round(between(rng, GATHER[0], GATHER[1]))); sinceFight = 0;
       status = "Attackers regrouping"; aw = "R"; dw = "C"; snap(line);
     }
   }

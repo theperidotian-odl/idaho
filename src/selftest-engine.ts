@@ -101,7 +101,8 @@ for (let i = 0; i < N; i++) {
     assert.equal(regular.length, 5);
     for (const t of m.maps.filter((x) => x.tiebreak)) assert.equal(t.mode, "Control");
   } else {
-    assert.equal(Math.max(m.wins1, m.wins2), 3);
+    // First to 3, unless drawn maps leave it short after all five (e.g. 2-1 with two draws): then the leader wins.
+    assert.ok(Math.max(m.wins1, m.wins2) === 3 || regular.length === 5);
   }
   // No map is played after a team reaches 3.
   let s1 = 0, s2 = 0;
