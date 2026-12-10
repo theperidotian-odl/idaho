@@ -123,14 +123,14 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .pts .link { flex: 0 1 120px; height: 4px; background: var(--line); margin: 0 10px 22px; border-radius: 2px; }
 .route { display: flex; align-items: center; gap: 10px; }
 .trkwrap { flex: 1; min-width: 0; }
-.trk { position: relative; height: 56px; margin: 0 16px; }
-.trk .tbg, .trk .tfill { position: absolute; left: 0; top: 22px; height: 12px; border-radius: 6px; }
+.trk { position: relative; height: 92px; margin: 0 36px; }
+.trk .tbg, .trk .tfill { position: absolute; left: 0; top: 40px; height: 12px; border-radius: 6px; }
 .trk .tbg { right: 0; background: var(--hover); border: 1px solid var(--line); }
 .trk .tfill { border: 2px solid; box-sizing: border-box; }
-.trk .cpm { position: absolute; top: 19px; width: 16px; height: 16px; margin-left: -8px; transform: rotate(45deg); background: var(--panel); border: 2px solid var(--muted); box-sizing: border-box; }
-.trk .cart { position: absolute; top: 10px; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; border: 3px solid; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); display: flex; align-items: center; justify-content: center; }
-.trk .cart .truck { display: inline-block; font-size: 20px; line-height: 1; transform: scaleX(-1); }
-.trk .bflag { position: absolute; top: 2px; height: 50px; width: 0; border-left: 2px solid var(--be); }
+.trk .cpm { position: absolute; top: 37px; width: 16px; height: 16px; margin-left: -8px; transform: rotate(45deg); background: var(--panel); border: 2px solid var(--muted); box-sizing: border-box; }
+.trk .cart { position: absolute; top: 10px; width: 72px; height: 72px; margin-left: -36px; z-index: 1; border-radius: 50%; border: 3px solid; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); display: flex; align-items: center; justify-content: center; }
+.trk .cart .truck { display: inline-block; font-size: 40px; line-height: 1; transform: scaleX(-1); }
+.trk .bflag { position: absolute; top: 20px; height: 50px; width: 0; border-left: 2px solid var(--be); }
 .trk .bflag::after { content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 12px; background: var(--bf); border: 1.5px solid var(--be); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 @media (max-width: 560px) { .cside .big { font-size: 1.5rem; } .atk-top .clock { font-size: 1.25rem; } }
 .mp .onp { font-weight: 400; color: var(--muted); font-size: .76rem; }
