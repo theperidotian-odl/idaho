@@ -98,3 +98,5 @@ main h2 { font-size: 1.15rem; margin: 26px 0 8px; scroll-margin-top: 12px; }
 .mday a.cam.live { color: #fff; background: #c62828; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
 html.cb .mday a.cam.live { background: #a64500; }
 .mday a.cam:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.gcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gres { margin-top: 0; }

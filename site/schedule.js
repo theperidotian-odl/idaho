@@ -133,9 +133,24 @@
   function bmatch(m) {
     return '<div class="bmatch"><div class="bwhen">' + esc(m.stage) + " · " + esc(dayText(m.date)) + ", " + esc(timeText(m.date, m.hour)) + "</div>" + bteam(m, 1) + bteam(m, 2) + "</div>";
   }
+  // A group's own results, in the same card as Results by day: a band per day and start time, with a Show/Hide toggle.
+  function groupResults(c, r, g) {
+    var k = c.id + "|" + r.code + "|" + g.name, hide = !!hiddenDays()[k], now = NOW || Date.now();
+    var ms = c.matches.filter(function (m) { return m.region === r.code && m.stage === g.name; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.hour - b.hour; });
+    var played = ms.filter(function (m) { return m.result; }).length, slots = [];
+    ms.forEach(function (m) { var s = m.date + "|" + m.hour; if (slots.indexOf(s) < 0) slots.push(s); });
+    var body = hide ? "" : '<div class="mbody">' + slots.map(function (s) {
+      var d = s.split("|")[0], hr = +s.split("|")[1];
+      return '<div class="slot">' + esc(dayText(d)) + " · " + esc(timeText(d, hr)) + "</div>" +
+        ms.filter(function (m) { return m.date === d && m.hour === hr; }).map(function (m) { return '<div class="match' + (isMine(m) ? " mine" : "") + '">' + side(m, 1) + midCell(m, now) + side(m, 2) + "</div>"; }).join("");
+    }).join("") + "</div>";
+    return '<section class="mday gres' + (hide ? " off" : "") + '" aria-label="' + esc(regionName(c, r.code) + " " + g.name) + ' results"><header><span><b>Results</b><span class="date">' + played + " of " + ms.length + " played</span></span>" +
+      '<button type="button" class="hide" data-day="' + esc(k) + '" aria-expanded="' + String(!hide) + '">' + (hide ? "Show" : "Hide") + "</button></header>" + body + "</section>";
+  }
   function standings(c, r) {
     return '<section class="region" id="standings-' + esc(r.code) + '" aria-labelledby="sh-' + esc(r.code) + '"><h3 id="sh-' + esc(r.code) + '">' + esc(r.name) + "</h3>" +
-      '<div class="groups">' + r.groups.map(function (g) { return groupTable(g, g.standings.some(function (x) { return x.played > 0; }) ? 2 : 0); }).join("") + "</div></section>";
+      '<div class="groups">' + r.groups.map(function (g) { return '<div class="gcol">' + groupTable(g, g.standings.some(function (x) { return x.played > 0; }) ? 2 : 0) + groupResults(c, r, g) + "</div>"; }).join("") + "</div></section>";
   }
   function playoffs(c, r) {
     var ms = c.matches.filter(function (m) { return m.region === r.code; });
