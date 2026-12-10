@@ -71,7 +71,7 @@
   <p>Every map is played out second by second, one fight at a time, by the sim. Here's how a Hybrid map is decided, with <b>King's Row</b> as the example: first capture the point in the streets, then escort the payload through two legs.</p>
 
   <ol class="flow" aria-label="How a map is decided, step by step">
-    <li class="node"><span class="num" aria-hidden="true">1</span><div><b>Line-ups lock in.</b> Each team puts out its six for King's Row. Every player brings their own stat line for the map: somewhere between a typical day and a career day.</div></li>
+    <li class="node"><span class="num" aria-hidden="true">1</span><div><b>Line-ups lock in.</b> Each team puts out its six for King's Row. Every player brings their own stat lines: a typical map (their median) and their best (their max).</div></li>
     <li class="node"><span class="num" aria-hidden="true">2</span><div><b>Team 1 attacks, with 4:00 on the clock.</b> They walk out to the point while the defenders set up.</div></li>
     <li class="node loop">
       <span class="num" aria-hidden="true">3</span>
@@ -93,7 +93,7 @@
   <h3>Inside a fight</h3>
   <div class="fightbox">
     <ol class="fsteps">
-      <li><span class="fi" aria-hidden="true">🎲</span><div><b>Each player's numbers for this fight</b> are drawn around their own stat line for the map: elims, assists, deaths, damage, healing and mitigation. Some fights they pop off, some they don't.</div></li>
+      <li><span class="fi" aria-hidden="true">🎲</span><div><b>Each player's numbers for this fight</b> (elims, assists, deaths, damage, healing and mitigation) land anywhere between zero and their max, and over many fights they average out at their median. Some fights they pop off, some they don't.</div></li>
       <li><span class="fi" aria-hidden="true">🧮</span><div><b>Each player's fight is scored</b> with their role's weights. That's the same formula behind every player's rating: elims and assists add, deaths take away, and damage, healing and mitigation count for each role in their own measure.</div></li>
       <li><span class="fi" aria-hidden="true">⚖️</span><div><b>The six scores are added up for each team.</b> The higher total wins the fight.</div></li>
       <li><span class="fi" aria-hidden="true">💥</span><div><b>The margin matters.</b> A one-sided fight costs the losers more players (the "4 elims to 1" in the match feed) and gets the winners onto the objective at full strength.</div></li>
