@@ -363,12 +363,6 @@
     });
     return h + "</div>";
   }
-  function feed(m, t) {
-    var items = [];
-    m.m.forEach(function (x) { x.ev.forEach(function (e) { if (e.t <= t && e.x) items.push({ t: e.t, x: e.x, end: e === x.ev[x.ev.length - 1] && x.e <= t }); }); });
-    items.reverse();
-    return '<ul class="feed" aria-label="Events, newest first">' + items.map(function (e) { return '<li class="' + (e.end ? "mapend" : "") + '"><span class="ft">' + esc(clock(e.t)) + "</span> " + esc(e.x) + "</li>"; }).join("") + "</ul>";
-  }
   // The card is tinted with the home team's colour (Team 1: the higher seed, listed first) for the whole match, and both
   // teams' emoji sit faintly behind the panels in an askew grey checkerboard (the Blaseball site's pattern: a square lattice
   // tilted about 18 degrees, steps (3,1) and (-1,3) x 25px, so it repeats seamlessly on a 250px tile).
@@ -412,7 +406,8 @@
       '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button>" +
       '<div class="board">' + scoreboard(m, st) + mapStrip(m, st, t) +
       (st.cur ? progress(m, st.cur, t) + h2h(m, st.cur, t) : breakBox(m, t)) +
-      (x ? sbView(m, x, t, k, false) : "") + '</div><div class="plays"><h3 class="fh">Match feed</h3>' + feed(m, t) + "</div></section>";
+      // The match feed is gone (commissioner 2026-12-10: the card shows enough); the player scoreboard takes its column.
+      '</div>' + (x ? '<div class="plays">' + sbView(m, x, t, k, false) + "</div>" : "") + "</section>";
   }
   var openRes = {};
   function resultRow(m, t) {
