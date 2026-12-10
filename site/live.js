@@ -198,14 +198,34 @@
   // played so far and the whole match. Only rolled numbers are here, never the Command Center's lines.
   var COLS = [["E", "Eliminations"], ["A", "Assists"], ["D", "Deaths"], ["DMG", "Damage"], ["H", "Healing"], ["MIT", "Mitigated"]];
   var sbMode = {};
+  // A player's numbers only grow while they are alive: within each fight's window, their share comes in over the time they
+  // were up (their respawn waits are skipped), and a death counts the moment it happens.
   function mapStats(x, t) {
-    var out = [[], []], prev = x.s;
-    for (var s = 0; s < 2; s++) for (var i = 0; i < 6; i++) out[s].push([0, 0, 0, 0, 0, 0]);
+    var out = [[], []], prev = x.s, dead = [[], []];
+    for (var s = 0; s < 2; s++) for (var i = 0; i < 6; i++) { out[s].push([0, 0, 0, 0, 0, 0]); dead[s].push([]); }
+    (x.k || []).forEach(function (d) { dead[d[0] - 1][d[1]].push([x.s + d[2] * 1000, x.s + d[3] * 1000]); });
+    function up(s, i, from, to) { // time alive between from and to
+      var u = Math.max(0, to - from);
+      dead[s][i].forEach(function (w) { u -= Math.max(0, Math.min(to, w[1]) - Math.max(from, w[0])); });
+      return Math.max(0, u);
+    }
+    function share(s, i, from, to) { // how much of this window's numbers have come in by t
+      if (t >= to) return 1; if (t <= from) return 0;
+      var all = up(s, i, from, to);
+      return all > 0 ? up(s, i, from, t) / all : 0;
+    }
     (x.f || []).forEach(function (f) {
       var a = x.s + f[0] * 1000, b = x.s + f[1] * 1000;
-      if (t <= prev) { prev = b; return; }
-      var fe = t >= b ? 1 : t <= a ? 0 : (t - a) / Math.max(1, b - a), fl = t >= b ? 1 : (t - prev) / Math.max(1, b - prev);
-      for (var p = 0; p < 12; p++) for (var k = 0; k < 6; k++) out[p < 6 ? 0 : 1][p % 6][k] += f[2 + p * 6 + k] * (k < 3 ? fe : fl);
+      if (t > prev) for (var p = 0; p < 12; p++) {
+        var s = p < 6 ? 0 : 1, i = p % 6, fe = share(s, i, a, b), fl = share(s, i, prev, b);
+        for (var k = 0; k < 6; k++) {
+          var v = f[2 + p * 6 + k];
+          if (k === 2) { // deaths: counted when they happen
+            if (t >= b) out[s][i][2] += v;
+            else out[s][i][2] += dead[s][i].filter(function (w) { return w[0] >= a && w[0] <= t; }).length > 0 ? v : 0;
+          } else out[s][i][k] += v * (k < 2 ? fe : fl);
+        }
+      }
       prev = b;
     });
     return out;

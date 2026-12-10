@@ -149,9 +149,5 @@ tr.followed > :first-child { box-shadow: inset 4px 0 0 var(--accent); }
 /* The site title: the letters of IDAHO stand out (bigger, heaviest weight) in the header's own text colour */
 h1.idaho { font-weight: 600; }
 h1.idaho b { font-weight: 900; font-size: 1.32em; line-height: 1; letter-spacing: .01em; }
-/* Top-right link to the sister league's live games (ODL's Blaseball). */
-.top { position: relative; }
-.top .xsite { position: absolute; top: 12px; right: 14px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; text-decoration: none; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
-.top .xsite:hover { background: var(--hover); }
-.top .xsite:focus-visible { outline: 3px solid var(--head-ink); outline-offset: 2px; }
-.top h1 { padding-right: 56px; }
+/* Link to the sister league's live games (ODL's Blaseball), a pill next to the light/dark toggle. */
+.prefs a.pill.xsite { text-decoration: none; font-size: 1.1rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }

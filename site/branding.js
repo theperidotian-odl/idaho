@@ -38,7 +38,9 @@
       teams.map(function (t) { return '<li role="none"><button type="button" role="menuitemradio" data-id="' + esc(t.id) + '">' + esc(t.name) + (t.emoji ? " " + esc(t.emoji) : "") + "</button></li>"; }).join("") +
       "</ul></div>" +
       '<button type="button" class="pill" id="cbbtn" aria-pressed="false">Colorblind</button>' +
-      '<button type="button" class="pill" id="themebtn" aria-pressed="false"></button></div>';
+      '<button type="button" class="pill" id="themebtn" aria-pressed="false"></button>' +
+      // The sister league's live games (ODL's Blaseball), next to the light/dark toggle.
+      '<a class="pill xsite" href="https://theperidotian-odl.github.io/blaseball/live.html" title="Blaseball live games" aria-label="Blaseball live games (ODL\'s Blaseball site)"><span aria-hidden="true">⚾</span></a></div>';
     // the title and these controls share the title strip, a deeper shade than the rest of the header
     var strip = document.createElement("div");
     strip.className = "titlebar";
