@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { playMatch } from "./engine/match.js";
 import { liveMatch, scramble, unscramble } from "./live.js";
-import { exhibitions } from "./livetest.js";
+import { exhibitions, olympicsField } from "./livetest.js";
 import { makeRng } from "./rng.js";
 
 const PH = ["ID", "Name", "Role", "Club team", "Olympics team", "Max Elims", "Max Assists", "Max Deaths", "Max Damage", "Max Healing", "Max Mitigated", "Sub-role override"];
 const players = [PH];
 const slots = ["Damage 1", "Damage 2", "Tank 1", "Tank 2", "Support 1", "Support 2"];
-for (const team of ["United States", "Korea"]) slots.forEach((s, i) => players.push([`${team}${i}`, `${team.slice(0, 2)}${i}`, s.split(" ")[0]!, "", team, "20", "8", "6", "12000", "3000", "3000", s]));
+for (const team of ["United States", "Korea", "France", "Japan"]) slots.forEach((s, i) => players.push([`${team}${i}`, `${team.slice(0, 2)}${i}`, s.split(" ")[0]!, "", team, "20", "8", "6", "12000", "3000", "3000", s]));
 const league = parseLeague({
   players,
   weights: [["Role", "Elims (x)", "Assists (x)", "Deaths (x)", "Damage (÷)", "Healing (÷)", "Mitigated (÷)"], ["Damage", "1.5", "1", "-1", "500", "5000", "5000"], ["Tank", "1", "1", "-2", "1500", "5000", "500"], ["Support", "1", "2", "-1", "2000", "500", "5000"]],
@@ -59,5 +59,24 @@ assert.equal(ex.length, 5);
 assert.equal(ex[1]!.s, start);
 assert.deepEqual(exhibitions(league, "secret", start + 50 * 60000, 1, 3)[1], ex[1], "the same hour gives the same match on every rebuild");
 assert.notDeepEqual(ex[1]!.m.map((x) => x.map + x.w), ex[2]!.m.map((x) => x.map + x.w).concat(["x"]));
+// All the Olympics teams: two matches an hour, four different teams, the same draw on every rebuild.
+{
+  const field = [["United States", "USA"], ["Korea", "KOR"], ["France", "FRA"], ["Japan", "JPN"]].map(([name, id]) => ({ name: name!, id: id! }));
+  const ox = exhibitions(league, "secret", start + 10 * 60000, 0, 23, field);
+  assert.equal(ox.length, 48, "two matches every hour");
+  const seen = new Set<string>();
+  for (let h = 0; h < 24; h++) {
+    const pair = ox.slice(2 * h, 2 * h + 2), ids = pair.flatMap((m) => [m.t1.id, m.t2.id]);
+    assert.equal(new Set(ids).size, 4, "nobody plays twice in one hour");
+    assert.ok(pair.every((m) => m.s === start + h * 3600_000));
+    ids.forEach((x) => seen.add(x));
+  }
+  assert.equal(seen.size, 4, "every team gets games");
+  assert.deepEqual(exhibitions(league, "secret", start + 40 * 60000, 0, 23, field)[5], ox[5], "same draw on every rebuild");
+  const brand = (name: string, competition: string) => ({ id: name.slice(0, 3), name, emoji: "", primary: "", secondary: "", competition, region: "" });
+  const lu = { ...league, lineups: slots.map((slot) => ({ team: "France", slot, lineup: "x", byMap: {} })) } as typeof league;
+  assert.deepEqual(olympicsField([brand("France", "Olympics"), brand("Japan", "Olympics"), brand("LYON", "Contenders")], lu).map((t) => t.name), ["France"], "only Olympics teams with a full line-up");
+  console.log("Olympics exhibitions OK");
+}
 assert.deepEqual(unscramble(scramble({ a: "Korea ✓" })), { a: "Korea ✓" });
 console.log("exhibition + scrambling OK");
