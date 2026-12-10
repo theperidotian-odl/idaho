@@ -6,6 +6,8 @@ main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .game.followed-card { outline: 3px solid var(--accent); outline-offset: 1px; }
 @media (min-width: 860px) { .game { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
 .board { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.board.wide { grid-column: 1 / -1; }
+.board.wide .maps { margin-bottom: 0; }
 .sb { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
 .sbt { font-size: 1.25rem; font-weight: 700; }
 .sbt.r { text-align: right; }

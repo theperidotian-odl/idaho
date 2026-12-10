@@ -404,7 +404,8 @@
     var mine = B.isFollowed(m.t1.id) || B.isFollowed(m.t2.id), tint = tintStyle(m), k = m.s + "-" + m.t1.id + "-" + m.t2.id;
     return '<section class="game' + (mine ? " followed-card" : "") + (tint ? " tinted" : "") + '"' + (tint ? ' style="' + tint + '"' : "") + ' aria-label="' + esc(teamOf(m.t1).name + " vs " + teamOf(m.t2).name) + '">' +
       '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button>" +
-      '<div class="board">' + scoreboard(m, st) + mapStrip(m, st, t) +
+      // Score and map results span the card (commissioner 2026-12-10); the action and the player stats sit side by side below.
+      '<div class="board wide">' + scoreboard(m, st) + mapStrip(m, st, t) + '</div><div class="board">' +
       (st.cur ? progress(m, st.cur, t) + h2h(m, st.cur, t) : breakBox(m, t)) +
       // The match feed is gone (commissioner 2026-12-10: the card shows enough); the player scoreboard takes its column.
       '</div>' + (x ? '<div class="plays">' + sbView(m, x, t, k, false) + "</div>" : "") + "</section>";
