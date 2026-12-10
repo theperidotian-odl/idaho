@@ -198,8 +198,12 @@ export function newTeam(players: Player[], form?: (p: Player) => Form): FightTea
 const CLOCK0 = 240;
 /** Time added when a phase is completed, by mode (the last phase adds nothing). */
 const BONUS: Record<string, number[]> = { Escort: [150, 90], Assault: [180], Hybrid: [150, 90] };
-/** Point capture speed in thirds per second with most of the team on it [fast, slower]: Assault A 15 s / 20 s, B 10 s / 12 s. */
-const POINT_RATE = { A: [3 / 15, 3 / 20], B: [3 / 10, 3 / 12] };
+/** Capture speed in thirds per second with 1, 2 and 3+ attackers on the point (two capture 1.5x as fast as one, three or
+ * more twice as fast, as on Hybrid points): Assault A 30/20/15 s, B 20/13.3/10 s. */
+const byCount = (base: number): [number, number, number] => [3 / base, 3 / (base / 1.5), 3 / (base / 2)];
+const POINT_RATE = { A: byCount(30), B: byCount(20) };
+/** Seconds from respawning to being back on the objective (the walk from spawn). */
+export const WALK = 8;
 /** Hybrid first point, full capture with one attacker (wiki); three or more capture twice as fast. */
 const HYBRID_POINT: Record<string, number> = { "Blizzard World": 25, Eichenwalde: 20, Hollywood: 30, "King's Row": 32, Midtown: 30, "Neon Junction": 32, Numbani: 25, "Paraíso": 30 };
 /** Where along the last leg a door stops the payload (Eichenwalde's castle gate): a share of the leg. */
@@ -207,13 +211,13 @@ const DOOR_AT = 0.5;
 const ROLLBACK = 0.3, ROLLBACK_DELAY = 10;
 
 /** pause: seconds the payload waits before it can move on this leg; door: a stop partway along it ([metres, seconds]). */
-interface Phase { kind: "point" | "leg"; name: string; full: number; rate?: [number, number]; pause?: number; door?: [number, number] }
+interface Phase { kind: "point" | "leg"; name: string; full: number; rate?: [number, number, number]; pause?: number; door?: [number, number] }
 export function phasesOf(mode: string, info: MapInfo | undefined): Phase[] {
   const d = info?.distances ?? [];
-  if (mode === "Assault") return [{ kind: "point", name: "Point A", full: 3, rate: POINT_RATE.A as [number, number] }, { kind: "point", name: "Point B", full: 3, rate: POINT_RATE.B as [number, number] }];
+  if (mode === "Assault") return [{ kind: "point", name: "Point A", full: 3, rate: POINT_RATE.A }, { kind: "point", name: "Point B", full: 3, rate: POINT_RATE.B }];
   if (mode === "Hybrid") {
     const base = info?.capture ?? HYBRID_POINT[info?.name ?? ""] ?? 28, ps = info?.pauses ?? [0, 0, 0], l2 = d[1] ?? 80;
-    return [{ kind: "point", name: "The point", full: 3, rate: [3 / (base / 2), 3 / (base / 1.5)] },
+    return [{ kind: "point", name: "The point", full: 3, rate: byCount(base) },
       { kind: "leg", name: "Leg 1", full: d[0] ?? 100, pause: ps[0] }, { kind: "leg", name: "Leg 2", full: l2, pause: ps[1], ...(ps[2] > 0 ? { door: [l2 * DOOR_AT, ps[2]] as [number, number] } : {}) }];
   }
   const ps = info?.pauses ?? [0, 0, 0], legs = [0, 1, 2].map((i) => ({ kind: "leg" as const, name: `Leg ${i + 1}`, full: d[i] ?? 90, pause: i === 0 ? 0 : i === 1 ? ps[1] : 0 }));
@@ -240,8 +244,14 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
   const phases = phasesOf(mode, info), bonus = BONUS[mode] ?? [];
   const team = names[side - 1]!, foe = names[2 - side]!;
   const frames: Keyframe[] = [];
-  let pend: { s: [Line[], Line[]]; f0: number } | null = null, fStart = t0;
+  let pend: { s: [Line[], Line[]]; f0: number; k: Death[] } | null = null, fStart = t0;
   const speeds = info?.speeds ?? [1.5, 2];
+  // Payload speed with 1, 2 and 3+ attackers on it: the Maps tab's min speed is one pusher, max is three or more, and two
+  // push at the average (commissioner's tables, 2026-12-10).
+  const pushSpeed = (n: number) => (n >= 3 ? speeds[1] : n === 2 ? (speeds[0] + speeds[1]) / 2 : n === 1 ? speeds[0] : 0);
+  // When each player is next on the objective (Team 1, Team 2): after a death, their respawn plus the walk back.
+  const onAt: number[][] = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]];
+  const onObj = (s: Side) => onAt[s - 1]!.filter((v) => v <= t).length;
   let t = t0, clock = CLOCK0, ot = false, cur = 0, x = 0, endedAt: number | null = null, completed = false;
   let hold = 0, doorDone = false; // seconds the payload must still wait (after the point, at a checkpoint, at a door)
   const done: number[] = [];
@@ -260,13 +270,13 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     st.w = side === 1 ? [aw, dw] : [dw, aw];
     const last = frames[frames.length - 1];
     if (last && last.t === Math.round(t) && !text && !last.x && !last.s) frames.pop(); // same second: keep the newest state
-    frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: deathTimes(pend.s, pend.f0, Math.round(t), ot, rng) } : {}) }); pend = null;
+    frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: pend.k } : {}) }); pend = null;
   };
   snap(`${team} attack.`);
 
   type Regime = "approach" | "window" | "fight" | "dead";
   // The first approach: walking to the point, or pushing the payload out before the defenders meet it.
-  let regime: Regime = "approach", left = Math.round(between(rng, 15, 28)), sinceFight = 999, speed = speeds[0], rate = 0;
+  let regime: Regime = "approach", left = Math.round(between(rng, 15, 28)), sinceFight = 999;
   status = phases[0]!.kind === "point" ? `Moving to ${low(phases[0]!.name)}` : "Pushing the payload";
   const passed = () => beat !== null && compare(beat, asAttack(phases, done, cur, x, 0)) === 2;
   const finishPhase = () => {
@@ -291,11 +301,12 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     const ph = phases[cur]!;
     let moved = false;
     if (regime === "window" || (regime === "approach" && ph.kind === "leg")) {
-      if (ph.kind === "point") { x = Math.min(3, x + rate); moved = true; if (Math.round(t) % 2 === 0 || x >= 3 - 1e-9) snap(); } // a frame every 2 s so the ring fills smoothly
+      const n = regime === "window" ? onObj(side) : 6; // attackers on the objective this second
+      if (ph.kind === "point") { x = Math.min(3, x + (n > 0 && ph.rate ? ph.rate[Math.min(n, 3) - 1]! : 0)); moved = true; if (Math.round(t) % 2 === 0 || x >= 3 - 1e-9) snap(); } // a frame every 2 s so the ring fills smoothly
       else if (hold > 0) { /* the payload can't move yet */ }
       else {
         const was = x;
-        x = Math.min(ph.full, x + (regime === "approach" ? speeds[0] * 0.8 : speed)); moved = true;
+        x = Math.min(ph.full, x + (regime === "approach" ? speeds[0] * 0.8 : pushSpeed(n))); moved = true;
         if (ph.door && !doorDone && was < ph.door[0] && x >= ph.door[0]) { x = ph.door[0]; doorDone = true; hold = ph.door[1]; status = "Payload waiting at the door"; snap(); }
       }
     } else if (regime === "dead") {
@@ -330,13 +341,13 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     }
     // A fight ends.
     const f = side === 1 ? fight(att, def, weights, rng) : fight(def, att, weights, rng);
-    pend = { s: f.lines, f0: fStart };
+    const k = deathTimes(f.lines, fStart, Math.round(t), ot, rng);
+    k.forEach((d) => { onAt[d[0] - 1]![d[1]] = Math.max(onAt[d[0] - 1]![d[1]]!, d[3] + WALK); });
+    pend = { s: f.lines, f0: fStart, k };
     const won = f.winner === side, kw = f.elims[f.winner - 1]!, kl = f.elims[2 - f.winner]!;
     const line = `${won ? team : foe} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
     if (won) {
-      const clean = kl <= 1;
       regime = "window"; left = Math.round(ph.kind === "point" ? between(rng, 10, 22) : between(rng, 18, 32)); sinceFight = 0;
-      speed = clean ? speeds[1] : (speeds[0] + speeds[1]) / 2; rate = ph.rate ? (clean ? ph.rate[0] : ph.rate[1]) : 0;
       status = ph.kind === "point" ? `Capturing ${low(ph.name)}` : "Pushing the payload"; aw = ph.kind === "point" ? "K" : "P"; dw = "R";
       snap(line);
     } else {
@@ -372,9 +383,9 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
   const snap = (text = "", ot = false) => {
     const st: MapState = { r: [won[0], won[1]], cp: [Math.round(cp[0] * 10) / 10, Math.round(cp[1] * 10) / 10], o: owner, c: status, w: [ww[0], ww[1]] };
     if (ot) st.ot = true;
-    frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: deathTimes(pend.s, pend.f0, Math.round(t), ot, rng) } : {}) }); pend = null;
+    frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: pend.k } : {}) }); pend = null;
   };
-  let pend: { s: [Line[], Line[]]; f0: number } | null = null;
+  let pend: { s: [Line[], Line[]]; f0: number; k: Death[] } | null = null;
   snap(n > 1 ? `Round ${n} begins.` : "");
   t += 30; status = "Point unlocked"; snap();
   t += Math.round(between(rng, 4, 10));
@@ -386,7 +397,7 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
     t += Math.round(between(rng, 8, 14));
     const f = fight(t1, t2, weights, rng), w = f.winner, kw = f.elims[w - 1]!, kl = f.elims[2 - w]!;
     const line = `${names[w - 1]} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
-    pend = { s: f.lines, f0 };
+    pend = { s: f.lines, f0, k: deathTimes(f.lines, f0, Math.round(t), ot, rng) };
     if (owner !== w) {
       // The winners take the point: a few seconds to capture it, then it is theirs.
       status = `${names[w - 1]} capturing`; acts(w, "K"); snap(line, ot);

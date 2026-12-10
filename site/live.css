@@ -155,8 +155,12 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .sbtab abbr { text-decoration: none; }
 .sbtab .pl { text-align: left; font-weight: 600; white-space: nowrap; }
 .sbtab .role { display: inline-block; width: 1.4em; }
-.sbtab tr.dead .pl, .sbtab tr.dead td { color: var(--muted); }
-.sbtab tr.dead s { text-decoration-thickness: 2px; }
+/* An eliminated player's whole row turns grey and is struck through, numbers included (commissioner, 2026-12-10). */
+:root { --deadbg: #c9cdd2; --deadink: #3d434a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --deadbg: #3a4048; --deadink: #b4bcc5; } }
+:root[data-theme="dark"] { --deadbg: #3a4048; --deadink: #b4bcc5; }
+.sbtab tr.dead .pl, .sbtab tr.dead td { background: var(--deadbg); color: var(--deadink); }
+.sbtab tr.dead td, .sbtab tr.dead s { text-decoration: line-through; text-decoration-thickness: 2px; }
 .sbtab .rsp { font-size: .75rem; font-weight: 700; color: var(--muted); margin-left: 2px; }
 .results details summary { cursor: pointer; list-style: revert; }
 .results details[open] { padding-bottom: 8px; }
@@ -180,3 +184,10 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .act.cont { border-color: #58a6ff; border-style: double; border-width: 4px; padding: 3px 10px; }
 .act.regr { border-color: #8b949e; border-style: dashed; }
 .act.none { opacity: .7; }
+
+/* Players on the objective: Team 1 top left, Team 2 top right of the point ring or the payload. */
+.rw, .cring { position: relative; display: inline-flex; }
+.bub { position: absolute; top: -8px; min-width: 26px; height: 26px; padding: 0 4px; box-sizing: border-box; border-radius: 13px; border: 2px solid; font-weight: 900; font-size: .9rem; line-height: 22px; text-align: center; font-variant-numeric: tabular-nums; z-index: 2; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.bub.b1 { left: -10px; } .bub.b2 { right: -10px; }
+.bub.zero { background: var(--hover); border-color: var(--line); color: var(--muted); box-shadow: none; }
+.cring .bub { top: -4px; } .cring .bub.b1 { left: -14px; } .cring .bub.b2 { right: -14px; }

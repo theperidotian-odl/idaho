@@ -143,13 +143,13 @@
     var before = 0; for (var i = 0; i < legIdx; i++) before += d[i] || 0;
     return (before + r.f * (d[legIdx] || 0)) / tot;
   }
-  function track(x, pos, col, beat, beatCol) {
+  function track(x, pos, col, beat, beatCol, bub) {
     var d = x.d || [], tot = d.reduce(function (a, b) { return a + b; }, 0) || 1, run = 0, pc = function (v) { return (Math.max(0, Math.min(1, v)) * 100).toFixed(2) + "%"; };
     var h = '<div class="trk" aria-hidden="true"><span class="tbg"></span><span class="tfill" style="width:' + pc(pos) + ";background:" + col.fill + ";border-color:" + col.edge + '"></span>';
     d.forEach(function (len) { run += len; var at = run / tot, hit = pos >= at - 0.001; h += '<span class="cpm' + (hit ? " hit" : "") + '" style="left:' + pc(at) + (hit ? ";background:" + col.fill + ";border-color:" + col.edge : "") + '"></span>'; });
     if (beat !== null && beat > 0) h += '<span class="bflag" style="left:' + pc(beat) + ";--bf:" + beatCol.fill + ";--be:" + beatCol.edge + '"></span>';
     // The payload: 🚚, flipped to face the way it is pushed (left to right), on a disc in the attackers' colour.
-    return h + '<span class="cart" style="left:' + pc(pos) + ";background:" + col.fill + ";border-color:" + col.edge + '"><span class="truck">🚚</span></span></div>';
+    return h + '<span class="cart" style="left:' + pc(pos) + ";background:" + col.fill + ";border-color:" + col.edge + '"><span class="truck">🚚</span>' + (bub || "") + "</span></div>";
   }
   // What each team is doing right now, as two pills (Team 1 left, Team 2 right). The icon and word carry the meaning; the
   // pill's colour only repeats it.
@@ -163,6 +163,23 @@
     };
     return '<div class="acts">' + one(1) + one(2) + "</div>";
   }
+  // How many of each team's players are on the objective: from the deaths in the live data, a player is off it from the
+  // moment they die until they respawn and walk back (WALK, as in the engine), and a regrouping team has nobody on it. Shown
+  // as two bubbles, Team 1 top left and Team 2 top right of the point or the payload; hidden until both teams are in play.
+  var WALK = 8;
+  function bubbles(x, st, t, c1, c2) {
+    if (!st.w || !st.w[0] || !st.w[1]) return "";
+    var one = function (s) {
+      var n = 0, col = s === 1 ? c1 : c2;
+      if (st.w[s - 1] !== "R") {
+        var down = {};
+        (x.k || []).forEach(function (d) { if (d[0] === s && t >= x.s + d[2] * 1000 && t < x.s + (d[3] + WALK) * 1000) down[d[1]] = 1; });
+        n = 6 - Object.keys(down).length;
+      }
+      return '<span class="bub b' + s + (n ? "" : " zero") + '" title="' + n + ' on the objective"' + (n ? ' style="background:' + col.fill + ";border-color:" + col.edge + ";color:" + col.ink + '"' : "") + ">" + n + "</span>";
+    };
+    return one(1) + one(2);
+  }
   function progress(m, x, t) {
     var st = stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
     var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>" + actsRow(m, st, c1, c2);
@@ -173,7 +190,7 @@
       // The point: in the holder's colour (empty while nobody holds it); crossed swords while it is fought over.
       var lc = own === 2 ? c2 : c1, mark = st.ot ? "OT" : busy ? "⚔" : "◆";
       h += '<div class="ctl-hud" role="img" aria-label="' + esc(m.t1.id) + " " + Math.floor(cp[0]) + "%, " + esc(m.t2.id) + " " + Math.floor(cp[1]) + '%">' + sideBox(1) +
-        '<div class="cring' + (st.ot ? " ot" : "") + '">' + ring(own ? 100 : 0, lc, mark, 92) + "</div>" + sideBox(2) + "</div>" +
+        '<div class="cring' + (st.ot ? " ot" : "") + '">' + ring(own ? 100 : 0, lc, mark, 92) + bubbles(x, st, t, c1, c2) + "</div>" + sideBox(2) + "</div>" +
         (st.c ? '<p class="seg"><b>' + esc(st.c) + "</b></p>" : "");
     } else {
       var att = st.a || 1, col = att === 1 ? c1 : c2, side = att === 1 ? m.t1 : m.t2;
@@ -186,16 +203,16 @@
         h += '<div class="pts">' + [0, 1].map(function (k) {
           var pct = mine.ph > k ? 100 : mine.ph === k ? mine.f * 100 : 0;
           var bt = other ? (other.ph > k ? 100 : other.ph === k ? other.f * 100 : 0) : undefined;
-          return '<div class="pt">' + ring(pct, col, k ? "B" : "A", 84, { thirds: true, beat: bt, beatCol: c1 }) + '<span class="ptl">' + Math.floor(pct) + "%" + (bt !== undefined ? ' <span class="muted">(' + esc(m.t1.id) + " " + Math.floor(bt) + "%)</span>" : "") + "</span></div>";
+          return '<div class="pt">' + '<span class="rw">' + ring(pct, col, k ? "B" : "A", 84, { thirds: true, beat: bt, beatCol: c1 }) + (mine.ph === k ? bubbles(x, st, t, c1, c2) : "") + "</span>" + '<span class="ptl">' + Math.floor(pct) + "%" + (bt !== undefined ? ' <span class="muted">(' + esc(m.t1.id) + " " + Math.floor(bt) + "%)</span>" : "") + "</span></div>";
         }).join('<span class="link"></span>') + "</div>";
       } else {
         var lead0 = "";
         if (x.mode === "Hybrid") {
           var pp = mine.ph > 0 ? 100 : mine.f * 100, bp = other ? (other.ph > 0 ? 100 : other.f * 100) : undefined;
-          lead0 = '<div class="pt">' + ring(pp, col, "A", 72, { thirds: true, beat: bp, beatCol: c1 }) + "</div>";
+          lead0 = '<div class="pt">' + '<span class="rw">' + ring(pp, col, "A", 72, { thirds: true, beat: bp, beatCol: c1 }) + (mine.ph === 0 ? bubbles(x, st, t, c1, c2) : "") + "</span>" + "</div>";
         }
         var pos = x.mode === "Hybrid" && mine.ph === 0 ? 0 : routePos(x, mine), bpos = other ? routePos(x, other) : null;
-        h += '<div class="route">' + lead0 + '<div class="trkwrap">' + track(x, pos, col, bpos, c1) + "</div></div>";
+        h += '<div class="route">' + lead0 + '<div class="trkwrap">' + track(x, pos, col, bpos, c1, x.mode === "Hybrid" && mine.ph === 0 ? "" : bubbles(x, st, t, c1, c2)) + "</div></div>";
       }
       if (st.g) {
         var g = st.g, txt = g.full ? g.n + ": " + g.got.toFixed(1) + " m of " + g.full.toFixed(1) + " m" : g.n + ": " + Math.floor(g.got) + "% captured";
