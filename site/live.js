@@ -160,13 +160,15 @@
   }
   // What each team is doing right now, as two pills (Team 1 left, Team 2 right). The icon and word carry the meaning; the
   // pill's colour only repeats it.
-  var ACTS = { P: ["▶️", "Pushing", "push"], K: ["▶️", "Capturing", "push"], H: ["▶️", "Holding", "push"], F: ["⚔️", "Fighting", "fight"], C: ["✋", "Contesting", "cont"], R: ["🔄", "Regrouping", "regr"] };
+  var ACTS = { P: ["▶️", "Pushing", "push"], K: ["▶️", "Capturing", "push"], H: ["▶️", "Holding", "push"], F: ["💥", "Fighting", "fight"], C: ["✋", "Contesting", "cont"], R: ["🔄", "Regrouping", "regr"] };
   function actsRow(m, st, c1, c2) {
     if (!st.w) return "";
     var one = function (s) {
       var a = ACTS[st.w[s - 1]], col = s === 1 ? c1 : c2, side = s === 1 ? m.t1 : m.t2;
+      // Attack modes: ⚔️ on the attacking team, 🛡️ on the defending team.
+      var role = st.a ? (st.a === s ? '<span class="atkdef" title="Attacking">⚔️</span> ' : '<span class="atkdef" title="Defending">🛡️</span> ') : "";
       return '<span class="act s' + s + (a ? " " + a[2] : " none") + '"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span>' +
-        esc(side.id) + " " + (a ? '<span aria-hidden="true">' + a[0] + "</span> <b>" + a[1] + "</b>" : '<span class="muted">–</span>') + "</span>";
+        role + esc(side.id) + " " + (a ? '<span aria-hidden="true">' + a[0] + "</span> <b>" + a[1] + "</b>" : '<span class="muted">–</span>') + "</span>";
     };
     return '<div class="acts">' + one(1) + one(2) + "</div>";
   }
@@ -190,24 +192,40 @@
   // Fight progress: during a fight, a tug-of-war bar from who is alive on each side, with the kills so far; between fights,
   // one line on how the last fight went. Only what viewers can already see (deaths, the feed): no odds, since every fight on
   // a map has the same odds and a percentage would give the hidden ratings away (commissioner, 2026-12-10).
+  // Always shown (commissioner, 2026-12-10): faded between fights with who is up right now, full during a fight.
   function fightBar(m, x, t, c1, c2) {
     var cur = (x.f || []).filter(function (f) { return t >= x.s + f[0] * 1000 && t < x.s + f[1] * 1000; })[0];
-    if (!cur) {
-      var last = null;
-      x.ev.forEach(function (e) { if (e.t <= t && / win the fight \(/.test(e.x || "")) last = e; });
-      return last ? '<p class="fightlast"><span class="muted">Last fight:</span> ' + esc(last.x.replace(/\.$/, "")) + "</p>" : "";
-    }
-    var a = x.s + cur[0] * 1000, alive = [6, 6], kills = [0, 0];
+    var a = cur ? x.s + cur[0] * 1000 : 0, alive = [6, 6], kills = [0, 0];
     (x.k || []).forEach(function (d) {
       var died = x.s + d[2] * 1000, back = x.s + d[3] * 1000;
       if (t >= died && t < back) alive[d[0] - 1]--;
-      if (died >= a && died <= t) kills[2 - d[0]]++;
+      if (cur && died >= a && died <= t) kills[2 - d[0]]++;
     });
+    var last = null;
+    if (!cur) x.ev.forEach(function (e) { if (e.t <= t && / win the fight \(/.test(e.x || "")) last = e; });
     var tot = alive[0] + alive[1], w1 = tot ? (alive[0] / tot) * 100 : 50;
-    return '<div class="fbar" role="img" aria-label="Fight: ' + esc(m.t1.id) + " " + alive[0] + " alive, " + kills[0] + " kills; " + esc(m.t2.id) + " " + alive[1] + " alive, " + kills[1] + ' kills">' +
-      '<div class="fbl"><b>' + esc(m.t1.id) + " " + alive[0] + '</b><span class="fbt">⚔️ Fight · ' + alive[0] + " v " + alive[1] + '</span><b>' + alive[1] + " " + esc(m.t2.id) + "</b></div>" +
+    var label = cur ? "💥 Fight · " + alive[0] + " v " + alive[1] : "No fight · " + alive[0] + " v " + alive[1];
+    var foot = cur ? '<span>' + kills[0] + " kill" + (kills[0] === 1 ? "" : "s") + "</span><span>" + kills[1] + " kill" + (kills[1] === 1 ? "" : "s") + "</span>"
+      : "<span>" + (last ? "Last fight: " + esc(last.x.replace(/\.$/, "")) : "No fights yet") + "</span>";
+    return '<div class="fbar' + (cur ? " on" : " idle") + '" role="img" aria-label="' + esc(label) + '">' +
+      '<div class="fbl"><b>' + esc(m.t1.id) + " " + alive[0] + '</b><span class="fbt">' + label + '</span><b>' + alive[1] + " " + esc(m.t2.id) + "</b></div>" +
       '<div class="fbtrack"><span style="width:' + w1.toFixed(1) + "%;background:" + c1.fill + ";border-color:" + c1.edge + '"></span><span style="width:' + (100 - w1).toFixed(1) + "%;background:" + c2.fill + ";border-color:" + c2.edge + '"></span></div>' +
-      '<div class="fbl small"><span>' + kills[0] + " kill" + (kills[0] === 1 ? "" : "s") + "</span><span>" + kills[1] + " kill" + (kills[1] === 1 ? "" : "s") + "</span></div></div>";
+      '<div class="fbl small">' + foot + "</div></div>" + killFeed(m, x, t, c1, c2);
+  }
+  // Kill feed: the last few eliminations on this map (newest first, from the deaths in the live data), each with the
+  // player's team and their respawn countdown, so nobody has to scroll the scoreboard to see who is down.
+  var FEED_N = 5, FEED_MS = 30000;
+  function killFeed(m, x, t, c1, c2) {
+    var ds = (x.k || []).filter(function (d) { var died = x.s + d[2] * 1000; return died <= t && t - died < FEED_MS; })
+      .sort(function (a, b) { return b[2] - a[2]; }).slice(0, FEED_N);
+    var h = '<ol class="kfeed" aria-label="Kill feed">';
+    if (!ds.length) return h + '<li class="kempty muted">No eliminations in the last 30 s</li></ol>';
+    return h + ds.map(function (d) {
+      var col = d[0] === 1 ? c1 : c2, side = d[0] === 1 ? m.t1 : m.t2, name = (d[0] === 1 ? x.l1 : x.l2 || [])[d[1]] || "?";
+      var back = x.s + d[3] * 1000, left = Math.ceil((back - t) / 1000);
+      return '<li><span class="kx" aria-hidden="true">💀</span><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><b>' + esc(side.id) + "</b> " + esc(name) +
+        ' <span class="muted">' + (left > 0 ? "back in " + left + " s" : "respawned") + "</span></li>";
+    }).join("") + "</ol>";
   }
   function progress(m, x, t) {
     var st = stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
@@ -246,6 +264,8 @@
       if (st.g) {
         var g = st.g, txt = g.full ? g.n + ": " + g.got.toFixed(1) + " m of " + g.full.toFixed(1) + " m" : g.n + ": " + Math.floor(g.got) + "% captured";
         h += '<p class="seg"><b>' + esc(txt) + "</b>" + (st.c ? " · " + esc(st.c) : "") + "</p>";
+        // While the payload waits (after a capture, at a checkpoint, at a door): a countdown to the next section.
+        if (st.hu && st.hu > t) h += '<p class="holdcd" role="timer">⏸ Payload moves in <b>' + mmss((st.hu - t) / 1000) + "</b></p>";
       } else if (st.c) h += '<p class="muted small">' + esc(st.c) + "</p>";
     }
     return h + "</div>";

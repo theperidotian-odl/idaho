@@ -69,7 +69,7 @@ export function liveMatch(key: string, m: MatchResult, ids: [string, string], le
     const ev: LiveEvent[] = [{ t: ms(t), x: `Map ${r.n}${r.tiebreak ? " (tiebreak)" : ""}: ${r.mode}, ${r.map}.`, st: r.mode === "Control" ? { r: [0, 0], cp: [0, 0], o: 0, c: "Point unlocks in 30 s" } : { a: 1, p: [0, 0], c: "Setting up" } }];
     const fights: number[][] = [], deaths: number[][] = [];
     for (const f of r.frames) {
-      const st: MapState = f.st.ck?.e !== undefined ? { ...f.st, ck: { e: ms(mapStart + f.st.ck.e) } } : f.st;
+      const st: MapState = { ...f.st, ...(f.st.ck?.e !== undefined ? { ck: { e: ms(mapStart + f.st.ck.e) } } : {}), ...(f.st.hu !== undefined ? { hu: ms(mapStart + f.st.hu) } : {}) };
       ev.push({ t: ms(mapStart + f.t), x: f.x, st });
       (f.k ?? []).forEach((d) => deaths.push([d[0], d[1], d[2], d[3]]));
       if (f.s) fights.push([f.f0 ?? f.t, f.t, ...f.s[0].concat(f.s[1]).flatMap((x) => [x.elims, Math.round(x.assists * 100) / 100, x.deaths, Math.round(x.damage), Math.round(x.healing), Math.round(x.mitigated)])]);

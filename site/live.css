@@ -202,3 +202,18 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .fbtrack span + span { border-left-width: 3px; border-left-color: var(--panel); }
 .fightlast { margin: 0 0 10px; font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) { .fbtrack span { transition: none; } }
+
+/* ⚔️ attacking / 🛡️ defending on the team pills. */
+.act .atkdef { font-size: 1.05em; }
+/* The fight display is always there: faded between fights, full during one. */
+.fbar > .fbl:first-child, .fbar .fbtrack { transition: opacity .3s ease; }
+.fbar.idle > .fbl:first-child, .fbar.idle .fbtrack { opacity: .45; } /* the "Last fight" line under it stays readable */
+@media (prefers-reduced-motion: reduce) { .fbar > .fbl:first-child, .fbar .fbtrack { transition: none; } }
+/* Kill feed: newest elimination first. */
+.kfeed { list-style: none; margin: 0 0 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--hover); font-size: .85rem; min-height: 1.6em; }
+.kfeed li { display: flex; align-items: center; gap: 6px; padding: 1px 0; }
+.kfeed .chip { width: 12px; height: 12px; margin-right: 0; }
+.kfeed .kempty { font-size: .8rem; }
+/* Payload pause countdown. */
+.holdcd { margin: 6px 0 0; font-size: .95rem; }
+.holdcd b { font-variant-numeric: tabular-nums; font-size: 1.1rem; }

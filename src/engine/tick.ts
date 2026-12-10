@@ -26,6 +26,9 @@ export interface MapState {
   a?: 1 | 2; p?: [number, number]; c?: string; g?: { n: string; full: number; got: number };
   /** The attack clock: `e` = the moment (seconds from the map start; the live data turns it into ms) it reaches 0:00, or `l` = seconds left when stopped. */
   ck?: { e?: number; l?: number }; ot?: boolean;
+  /** While the payload waits (after a capture, at a checkpoint, at a door): when it can move again (seconds from the map
+   * start; the live data turns it into ms). */
+  hu?: number;
   /** What each team is doing (Team 1, Team 2): P pushing, K capturing a point, H holding a point, F fighting, C contesting
    * (standing on the objective so it can't move), R regrouping; "" nothing to show (walking in, setting up, map over). */
   w?: [Act, Act];
@@ -271,6 +274,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
       ck: endedAt !== null || completed ? { l: Math.max(0, Math.round(clock)) } : ot ? { l: 0 } : { e: Math.round(t + clock) } };
     if (ot) st.ot = true;
     st.w = side === 1 ? [aw, dw] : [dw, aw];
+    if (hold > 0 && !completed && endedAt === null) st.hu = Math.round(t + hold);
     const last = frames[frames.length - 1];
     if (last && last.t === Math.round(t) && !text && !last.x && !last.s) frames.pop(); // same second: keep the newest state
     frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: pend.k } : {}) }); pend = null;
