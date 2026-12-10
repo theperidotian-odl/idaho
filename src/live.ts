@@ -5,7 +5,7 @@
 // progress and results only: no player stats or ratings.
 //
 // Since 2026-12-10 the maps are played fight by fight by the engine (src/engine/tick.ts), which also records what the page
-// shows second by second; this file lays the maps out on the clock with a 3-minute break between them.
+// shows second by second; this file lays the maps out on the clock with a 1-minute break between them.
 import type { Attack, MapResult, MatchResult } from "./engine/match.js";
 import type { League, MapInfo } from "./engine/types.js";
 
@@ -40,7 +40,7 @@ export interface LiveMap {
 export interface LiveMatch { k: string; t1: { id: string; n: string }; t2: { id: string; n: string }; s: number; e: number; m: LiveMap[]; w: 1 | 2; label: string }
 
 /** The break between maps (the live page counts it down). */
-export const BREAK = 180;
+export const BREAK = 60; // commissioner 2026-12-10: 1 minute, down from 3
 
 /** Points scored on an attack map: each point captured and each checkpoint reached counts 1. */
 export function mapPoints(mode: string, info: MapInfo | undefined, a: Attack): number {
@@ -55,7 +55,7 @@ export function mapPoints(mode: string, info: MapInfo | undefined, a: Attack): n
 }
 
 /** Lays one played match out on the clock, from `start` (ms since 1970). The maps are played fight by fight by the engine
- * (MapResult.frames); this only places them one after another with a 3-minute break between maps. Nothing private (ratings,
+ * (MapResult.frames); this only places them one after another with a 1-minute break between maps. Nothing private (ratings,
  * sim stats) is copied. */
 export function liveMatch(key: string, m: MatchResult, ids: [string, string], league: League, start: number, label = ""): LiveMatch {
   const maps: LiveMap[] = [];

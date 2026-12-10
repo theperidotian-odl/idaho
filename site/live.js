@@ -347,7 +347,7 @@
     return (tileCache[key] = st);
   }
 
-  // Between maps: a 3-minute countdown to the next one.
+  // Between maps: a 1-minute countdown to the next one.
   function breakBox(m, t) {
     var nx = m.m.filter(function (x) { return x.s > t; })[0];
     if (!nx) return '<div class="cur"><p class="muted">The match is over.</p></div>';
