@@ -37,13 +37,16 @@ export type Act = "P" | "K" | "H" | "F" | "C" | "R" | "";
 /** `s`: each player's numbers from the fight that ends at this frame (team 1's six, then team 2's), and `f0` when that fight
  * began; the live page builds the match stats from them. */
 export interface Keyframe { t: number; x: string; st: MapState; s?: [Line[], Line[]]; f0?: number; k?: Death[] }
-/** One death in a fight: team, player (0-5 in line-up order), when they died and when they are back (seconds from the map start). */
-export type Death = [Side, number, number, number];
+/** One death in a fight: team, player (0-5 in line-up order), when they died and when they are back (seconds from the map start),
+ * then (when known) the killer (0-5 in the other team's line-up) and how many of the other team assisted. */
+export type Death = [Side, number, number, number] | [Side, number, number, number, number, number];
+/** Who killed whom in one fight: the victim's side and index, the killer's index (other side) and the assist count. */
+export type Kill = [Side, number, number, number];
 /** Respawn (Overwatch 2, Season 12 on): 12 s, 14 s in overtime; a player who dies while a teammate's wave is pending joins it
  * if at least 6 s are left, so their wait is 6 to 12 s. */
 export const RESPAWN = 12, RESPAWN_OT = 14, WAVE_MIN = 6;
 /** When each of a fight's dead died (spread over the fight) and when they respawn, waves included. */
-export function deathTimes(lines: [Line[], Line[]], f0: number, f1: number, ot: boolean, rng: Rng): Death[] {
+export function deathTimes(lines: [Line[], Line[]], f0: number, f1: number, ot: boolean, rng: Rng, kills: Kill[] = []): Death[] {
   const out: Death[] = [], wait = ot ? RESPAWN_OT : RESPAWN;
   ([1, 2] as Side[]).forEach((side) => {
     const ds = lines[side - 1]!.flatMap((x, i) => (x.deaths > 0 ? [[i, f0 + rng() * Math.max(1, f1 - f0)] as [number, number]] : [])).sort((a, b) => a[1] - b[1]);
@@ -51,7 +54,8 @@ export function deathTimes(lines: [Line[], Line[]], f0: number, f1: number, ot: 
     for (const [i, at] of ds) {
       const back = wave - at >= WAVE_MIN ? wave : at + wait;
       wave = back;
-      out.push([side, i, Math.round(at), Math.round(back)]);
+      const kl = kills.find((k) => k[0] === side && k[1] === i);
+      out.push(kl ? [side, i, Math.round(at), Math.round(back), kl[2], kl[3]] : [side, i, Math.round(at), Math.round(back)]);
     }
   });
   return out;
@@ -123,7 +127,7 @@ export function fightScore(x: Line, w: RoleWeights): number {
 
 export interface FightTeam { players: Player[]; lines: Lines[]; forms: Form[]; totals: Line[] }
 /** `lines`: each player's numbers from this fight (whole elims and deaths), for the match stats. */
-export interface FightResult { winner: Side; elims: [number, number]; lines: [Line[], Line[]] }
+export interface FightResult { winner: Side; elims: [number, number]; lines: [Line[], Line[]]; kills: Kill[] }
 
 /** One fight: each player's numbers for this fight are drawn around their per-fight line, then the two teams' numbers are
  * tied together (commissioner, 2026-12-09): a team's elims and the other team's deaths meet in the middle, allowing for
@@ -175,16 +179,24 @@ export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWe
     }
     return out;
   };
-  const add = (team: FightTeam, d: Line[], lost: number, killed: number): Line[] => {
+  // Who killed whom (commissioner 2026-12-10): kill j goes to the j-th player who died on the other side; the first
+  // credited player takes the final blow and the rest are assists. This uses the same draws, so results don't change.
+  const victims: [number[], number[]] = [[], []], credits: [number[][], number[][]] = [[], []];
+  const add = (si: 0 | 1, team: FightTeam, d: Line[], lost: number, killed: number): Line[] => {
     const inc = d.map((x) => ({ elims: 0, assists: x.assists, deaths: 0, damage: x.damage, healing: x.healing, mitigated: x.mitigated }));
-    pick(d, "deaths", lost).forEach((i) => { inc[i]!.deaths += 1; }); // nobody dies twice in one fight
-    for (let j = 0; j < killed; j++) pick(d, "elims", Math.max(1, round(credit))).forEach((i) => { inc[i]!.elims += 1; });
+    pick(d, "deaths", lost).forEach((i) => { inc[i]!.deaths += 1; victims[si].push(i); }); // nobody dies twice in one fight
+    for (let j = 0; j < killed; j++) { const c = pick(d, "elims", Math.max(1, round(credit))); c.forEach((i) => { inc[i]!.elims += 1; }); credits[si].push(c); }
     inc.forEach((x, i) => { const tot = team.totals[i]!; for (const k of KEYS) tot[k] += x[k]; });
     return inc;
   };
   const lost1 = winner === 1 ? lostW : lostL, lost2 = winner === 2 ? lostW : lostL;
-  const lines: [Line[], Line[]] = [add(t1, d1, lost1, lost2), add(t2, d2, lost2, lost1)];
-  return { winner, elims, lines };
+  const lines: [Line[], Line[]] = [add(0, t1, d1, lost1, lost2), add(1, t2, d2, lost2, lost1)];
+  const kills: Kill[] = [];
+  ([0, 1] as const).forEach((vi) => victims[vi].forEach((v, j) => {
+    const c = credits[1 - vi]![j];
+    if (c && c.length) kills.push([(vi + 1) as Side, v, c[0]!, c.length - 1]);
+  }));
+  return { winner, elims, lines, kills };
 }
 
 /** `form` gives each player's form for the match day (even form when there is none). */
@@ -348,7 +360,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     }
     // A fight ends.
     const f = side === 1 ? fight(att, def, weights, rng) : fight(def, att, weights, rng);
-    const k = deathTimes(f.lines, fStart, Math.round(t), ot, rng);
+    const k = deathTimes(f.lines, fStart, Math.round(t), ot, rng, f.kills);
     k.forEach((d) => { onAt[d[0] - 1]![d[1]] = Math.max(onAt[d[0] - 1]![d[1]]!, d[3] + WALK); });
     pend = { s: f.lines, f0: fStart, k };
     const won = f.winner === side, kw = f.elims[f.winner - 1]!, kl = f.elims[2 - f.winner]!;
@@ -411,7 +423,7 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
     }
     const f = fight(t1, t2, weights, rng), w = f.winner, kw = f.elims[w - 1]!, kl = f.elims[2 - w]!;
     const line = `${names[w - 1]} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
-    pend = { s: f.lines, f0, k: deathTimes(f.lines, f0, Math.round(t), ot, rng) };
+    pend = { s: f.lines, f0, k: deathTimes(f.lines, f0, Math.round(t), ot, rng, f.kills) };
     if (owner !== w) {
       // The winners take the point: a few seconds to capture it, then it is theirs.
       // The ring fills in the capturers' colour, a frame a second.

@@ -71,7 +71,7 @@ export function liveMatch(key: string, m: MatchResult, ids: [string, string], le
     for (const f of r.frames) {
       const st: MapState = { ...f.st, ...(f.st.ck?.e !== undefined ? { ck: { e: ms(mapStart + f.st.ck.e) } } : {}), ...(f.st.hu !== undefined ? { hu: ms(mapStart + f.st.hu) } : {}) };
       ev.push({ t: ms(mapStart + f.t), x: f.x, st });
-      (f.k ?? []).forEach((d) => deaths.push([d[0], d[1], d[2], d[3]]));
+      (f.k ?? []).forEach((d) => deaths.push(d.slice(0, 6)));
       if (f.s) fights.push([f.f0 ?? f.t, f.t, ...f.s[0].concat(f.s[1]).flatMap((x) => [x.elims, Math.round(x.assists * 100) / 100, x.deaths, Math.round(x.damage), Math.round(x.healing), Math.round(x.mitigated)])]);
     }
     t = mapStart + (r.dur ?? 0);

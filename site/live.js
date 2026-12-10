@@ -220,9 +220,16 @@
       .sort(function (a, b) { return b[2] - a[2]; }).slice(0, FEED_N);
     var h = '<ol class="kfeed" aria-label="Kill feed">';
     if (!ds.length) return h + '<li class="kempty muted">No eliminations in the last 30 s</li></ol>';
+    // Overwatch style: killer (with "+N" assists) ⚔ victim. Older data without a killer shows only who died.
+    function who(sd, i) {
+      var col = sd === 1 ? c1 : c2, side = sd === 1 ? m.t1 : m.t2, name = ((sd === 1 ? x.l1 : x.l2) || [])[i] || "?";
+      return '<span class="kp"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><b>' + esc(side.id) + "</b> " + esc(name) + "</span>";
+    }
     return h + ds.map(function (d) {
-      var col = d[0] === 1 ? c1 : c2, side = d[0] === 1 ? m.t1 : m.t2, name = (d[0] === 1 ? x.l1 : x.l2 || [])[d[1]] || "?";
-      return '<li><span class="kx" aria-hidden="true">💀</span><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><b>' + esc(side.id) + "</b> " + esc(name) + "</li>";
+      var ks = 3 - d[0];
+      if (d.length < 6) return '<li><span class="kx" aria-hidden="true">💀</span>' + who(d[0], d[1]) + "</li>";
+      return '<li>' + who(ks, d[4]) + (d[5] > 0 ? ' <span class="kas muted" aria-label="plus ' + d[5] + " assist" + (d[5] === 1 ? "" : "s") + '">+' + d[5] + "</span>" : "") +
+        ' <span class="kx" role="img" aria-label="eliminated">⚔</span> ' + who(d[0], d[1]) + "</li>";
     }).join("") + "</ol>";
   }
   function progress(m, x, t) {
