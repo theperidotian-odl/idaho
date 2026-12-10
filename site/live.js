@@ -219,18 +219,21 @@
     // the fight; each player's steps are their own, fixed per fight so every viewer sees the same.
     var POKE = 0.25, STEPS = 7;
     function rnd(seed) { seed = (seed ^ 0x9e3779b9) >>> 0; return function () { seed = (seed + 0x6d2b79f5) >>> 0; var z = seed; z = Math.imul(z ^ (z >>> 15), z | 1); z ^= z + Math.imul(z ^ (z >>> 7), z | 61); return ((z ^ (z >>> 14)) >>> 0) / 4294967296; }; }
-    function steps(seed) { // a jagged curve from 0 to 1: some steps big, some nothing
+    function steps(seed, n, zero, pw) { // a jagged curve from 0 to 1 in n steps: some big, some nothing
+      n = n || STEPS; zero = zero === undefined ? 0.3 : zero; pw = pw || 2.2;
       var r = rnd(seed), w = [], tot = 0, c = [0];
-      for (var j = 0; j < STEPS; j++) { var v = r() < 0.3 ? 0 : Math.pow(r(), 2.2); w.push(v); tot += v; }
-      if (tot <= 0) { w[STEPS - 1] = 1; tot = 1; }
+      for (var j = 0; j < n; j++) { var v = r() < zero ? 0 : Math.pow(r(), pw); w.push(v); tot += v; }
+      if (tot <= 0) { w[n - 1] = 1; tot = 1; }
       w.forEach(function (v) { c.push(c[c.length - 1] + v / tot); });
-      return function (u) { return u >= 1 ? 1 : c[Math.floor(u * STEPS)]; };
+      return function (u) { return u >= 1 ? 1 : c[Math.floor(u * n)]; };
     }
     (x.f || []).forEach(function (f, fi) {
       var a = x.s + f[0] * 1000, b = x.s + f[1] * 1000;
       if (t > prev) for (var p = 0; p < 12; p++) {
         var s = p < 6 ? 0 : 1, i = p % 6, seed = (x.s / 1000 | 0) * 131 + fi * 977 + p * 7919;
-        var fe = steps(seed)(share(s, i, a, b)), fp = steps(seed + 1)(share(s, i, prev, a)), fb = steps(seed + 2)(share(s, i, a, b));
+        // In a fight (status Contested) the numbers move about every second the player is alive, still unevenly.
+        var n = Math.max(3, Math.round(up(s, i, a, b) / 1000)), fe = steps(seed, n, 0.4, 1.6)(share(s, i, a, b)),
+          fp = steps(seed + 1)(share(s, i, prev, a)), fb = steps(seed + 2, n, 0.1, 1.6)(share(s, i, a, b));
         var fl = t >= b ? 1 : POKE * fp + (1 - POKE) * fb;
         for (var k = 0; k < 6; k++) {
           var v = f[2 + p * 6 + k];
