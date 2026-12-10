@@ -4,6 +4,9 @@
 // Calendar tab: Real start (ET) | Sim start | Competition | Stage | Notes. From each row's real start, the sim clock runs
 // at real speed from its sim start until the next row begins, so a row can jump the sim ahead (several sim days can fall
 // in one real day). Before the first row there is no sim date.
+// Match rows (commissioner, 2026-12-10: the OWL 2018-19 matches live in this tab too): a row with Team 1 filled is a match
+// (F Week, G Match type, H Team 1, I Team 2; its sim time in Sim start, its Real start blank until known). Match rows never
+// move the sim clock and are never warned about.
 // Run: npm run calendar -- <output path>   (needs GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -44,12 +47,13 @@ export function easternToMs(y: number, mo: number, d: number, h: number, mi: num
 export function parseCalendar(rows: string[][]): { rows: CalRow[]; warnings: string[] } {
   const [head = [], ...body] = rows, warnings: string[] = [];
   const col = (h: string) => head.findIndex((x) => x.trim().toLowerCase().startsWith(h));
-  const c = { real: col("real start"), sim: col("sim start"), comp: col("competition"), stage: col("stage") };
+  const c = { real: col("real start"), sim: col("sim start"), comp: col("competition"), stage: col("stage"), team1: col("team 1") };
   if (c.real < 0 || c.sim < 0) throw new Error("The Calendar tab needs the columns Real start (ET) and Sim start.");
   const out: CalRow[] = [];
   body.forEach((r, i) => {
     const rs = (r[c.real] ?? "").trim(), ss = (r[c.sim] ?? "").trim();
     if (!rs && !ss) return;
+    if (c.team1 >= 0 && (r[c.team1] ?? "").trim()) return; // a match row, not a clock anchor
     const a = parseWhen(rs), b = parseWhen(ss);
     if (!a || !b) { warnings.push(`Calendar tab row ${i + 2}: can't read "${rs}" / "${ss}" as dates (use 2026-12-18 8:00).`); return; }
     out.push({ real: easternToMs(...a), sim: Date.UTC(b[0], b[1] - 1, b[2], b[3], b[4]), competition: (r[c.comp] ?? "").trim(), stage: (r[c.stage] ?? "").trim() });
@@ -69,7 +73,7 @@ async function main(): Promise<void> {
   const out = process.argv[2];
   if (!out) throw new Error("Give the path to write, e.g. npm run calendar -- _site/calendar.json");
   const sheet: SheetsApi = new GoogleSheetsApi(sheetIdFrom(process.env.COMMAND_CENTER_SHEET_ID ?? ""), parseServiceAccountKey(process.env.GOOGLE_SERVICE_ACCOUNT_JSON ?? ""));
-  const { rows, warnings } = parseCalendar(await sheet.getValues("Calendar!A1:F500"));
+  const { rows, warnings } = parseCalendar(await sheet.getValues("Calendar!A1:Z3000"));
   for (const w of warnings) console.log(`::warning::${w}`);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify({ rows }) + "\n");

@@ -34,5 +34,9 @@ console.log("rosters from sheet OK");
   assert.equal(simAt(rows, Date.UTC(2026, 11, 10, 4)), null, "no sim date before the calendar starts");
   assert.equal(simAt(rows, Date.UTC(2026, 11, 10, 18, 30)), Date.UTC(2017, 5, 18, 13, 30), "sim runs at real speed");
   assert.equal(simAt(rows, Date.UTC(2026, 11, 18, 19, 5)), Date.UTC(2017, 5, 20, 9, 5), "a row jumps the sim clock");
+  const withMatches = parseCalendar([["Real start (ET)", "Sim start", "Competition", "Stage", "Notes", "Week", "Match type", "Team 1", "Team 2"],
+    ["2026-12-10 0:00", "2017-06-18 0:00", "Olympics", "Exhibitions"], ["", "2018-01-10 19:00", "OWL", "Stage 1", "", "1", "Regular", "Los Angeles Valiant", "San Francisco Shock"],
+    ["2026-12-20 8:00", "2018-01-11 19:00", "OWL", "Stage 1", "", "1", "Regular", "Shanghai Dragons", "Los Angeles Gladiators"]]);
+  assert.equal(withMatches.rows.length, 1, "match rows never move the sim clock"); assert.equal(withMatches.warnings.length, 0, "and are never warned about");
   console.log("sim calendar OK");
 }
