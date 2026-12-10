@@ -222,9 +222,7 @@
     if (!ds.length) return h + '<li class="kempty muted">No eliminations in the last 30 s</li></ol>';
     return h + ds.map(function (d) {
       var col = d[0] === 1 ? c1 : c2, side = d[0] === 1 ? m.t1 : m.t2, name = (d[0] === 1 ? x.l1 : x.l2 || [])[d[1]] || "?";
-      var back = x.s + d[3] * 1000, left = Math.ceil((back - t) / 1000);
-      return '<li><span class="kx" aria-hidden="true">💀</span><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><b>' + esc(side.id) + "</b> " + esc(name) +
-        ' <span class="muted">' + (left > 0 ? "back in " + left + " s" : "respawned") + "</span></li>";
+      return '<li><span class="kx" aria-hidden="true">💀</span><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><b>' + esc(side.id) + "</b> " + esc(name) + "</li>";
     }).join("") + "</ol>";
   }
   function progress(m, x, t) {
