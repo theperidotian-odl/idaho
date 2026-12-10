@@ -30,8 +30,8 @@ export interface Attack { progress: number[]; time: number }
 
 /** How many fights a typical map has: turns a per-map stat line into a per-fight one. */
 export const FIGHTS_PER_MAP = 15;
-/** How much a player's numbers vary from fight to fight (the spread of a log-normal around their per-fight line). */
-export const FIGHT_NOISE = 0.55;
+/** How tightly a player's fights gather around their median (the Beta distribution's concentration). */
+export const FIGHT_SPREAD = 4;
 
 const between = (rng: Rng, lo: number, hi: number) => lo + rng() * (hi - lo);
 function normal(rng: Rng): number { // Box-Muller
@@ -39,17 +39,34 @@ function normal(rng: Rng): number { // Box-Muller
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-/** A player's line for this map: their form on the day, somewhere between their Median line and their Max line (mostly near
- * the median, now and then a career day). */
-export function mapLine(p: Player, rng: Rng): Line {
-  const form = rng() ** 2;
+/** A player's Median and Max lines (the Players tab's per-map columns). With no Median columns, the Max line stands for both. */
+export interface Lines { med: Line; max: Line }
+export function linesOf(p: Player): Lines {
   const max: Line = { elims: p.maxElims, assists: p.maxAssists, deaths: p.maxDeaths, damage: p.maxDamage, healing: p.maxHealing, mitigated: p.maxMitigated };
-  const med = p.med ?? max;
-  const out = {} as Line;
-  for (const k of KEYS) out[k] = med[k] + (max[k] - med[k]) * form;
-  // Deaths are the one line where more is worse: a good day keeps them at or below the median.
-  out.deaths = med.deaths * (1 - 0.3 * form);
-  return out;
+  return { med: p.med ?? max, max };
+}
+
+/** Gamma(shape, 1) (Marsaglia and Tsang), for the Beta draw below. */
+function gamma(rng: Rng, shape: number): number {
+  if (shape < 1) return gamma(rng, shape + 1) * Math.pow(Math.max(1e-12, rng()), 1 / shape);
+  const d = shape - 1 / 3, c = 1 / Math.sqrt(9 * d);
+  for (;;) {
+    let x: number, v: number;
+    do { x = normal(rng); v = 1 + c * x; } while (v <= 0);
+    v = v * v * v;
+    const u = rng();
+    if (u < 1 - 0.0331 * x ** 4 || Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
+  }
+}
+
+/** One fight's number for one stat (commissioner, 2026-12-10): between 0 and the player's max, averaging out at their median.
+ * Drawn from a Beta distribution on [0, max] whose mean is median/max; FIGHT_SPREAD sets how tightly fights gather around the
+ * median (higher = steadier players, fewer upsets). Per fight = the per-map numbers divided by FIGHTS_PER_MAP. */
+export function statDraw(med: number, max: number, rng: Rng): number {
+  if (max <= 0) return 0;
+  const m = Math.min(0.95, Math.max(0.02, med / max)); // a median equal to the max still gets a little spread
+  const a = gamma(rng, m * FIGHT_SPREAD), b = gamma(rng, (1 - m) * FIGHT_SPREAD);
+  return (max / FIGHTS_PER_MAP) * (a / (a + b));
 }
 
 /** The commissioner's fantasy score (the "Real" formula) for one fight's numbers. */
@@ -57,7 +74,7 @@ export function fightScore(x: Line, w: RoleWeights): number {
   return x.elims * w.elims + x.assists * w.assists + x.deaths * w.deaths + x.damage / w.damage + x.healing / w.healing + x.mitigated / w.mitigated;
 }
 
-export interface FightTeam { players: Player[]; lines: Line[]; totals: Line[] }
+export interface FightTeam { players: Player[]; lines: Lines[]; totals: Line[] }
 export interface FightResult { winner: Side; elims: [number, number] }
 
 /** One fight: each player's numbers for this fight are drawn around their per-fight line and scored with their role's
@@ -65,7 +82,7 @@ export interface FightResult { winner: Side; elims: [number, number] }
 export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng): FightResult {
   const draw = (team: FightTeam) => team.lines.map((l) => {
     const x = {} as Line;
-    for (const k of KEYS) x[k] = (l[k] / FIGHTS_PER_MAP) * Math.exp(FIGHT_NOISE * normal(rng) - (FIGHT_NOISE * FIGHT_NOISE) / 2);
+    for (const k of KEYS) x[k] = statDraw(l.med[k], l.max[k], rng);
     return x;
   });
   const d1 = draw(t1), d2 = draw(t2);
@@ -93,7 +110,8 @@ export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWe
 }
 
 export function newTeam(players: Player[], rng: Rng): FightTeam {
-  return { players, lines: players.map((p) => mapLine(p, rng)), totals: players.map(() => ({ elims: 0, assists: 0, deaths: 0, damage: 0, healing: 0, mitigated: 0 })) };
+  void rng;
+  return { players, lines: players.map((p) => linesOf(p)), totals: players.map(() => ({ elims: 0, assists: 0, deaths: 0, damage: 0, healing: 0, mitigated: 0 })) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
