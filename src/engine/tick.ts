@@ -220,7 +220,8 @@ export function phasesOf(mode: string, info: MapInfo | undefined): Phase[] {
     return [{ kind: "point", name: "The point", full: 3, rate: byCount(base) },
       { kind: "leg", name: "Leg 1", full: d[0] ?? 100, pause: ps[0] }, { kind: "leg", name: "Leg 2", full: l2, pause: ps[1], ...(ps[2] > 0 ? { door: [l2 * DOOR_AT, ps[2]] as [number, number] } : {}) }];
   }
-  const ps = info?.pauses ?? [0, 0, 0], legs = [0, 1, 2].map((i) => ({ kind: "leg" as const, name: `Leg ${i + 1}`, full: d[i] ?? 90, pause: i === 0 ? 0 : i === 1 ? ps[1] : 0 }));
+  // Escort: Pause 1 is the wait at checkpoint 1 (before leg 2), Pause 2 the wait at checkpoint 2 (before leg 3).
+  const ps = info?.pauses ?? [0, 0, 0], legs = [0, 1, 2].map((i) => ({ kind: "leg" as const, name: `Leg ${i + 1}`, full: d[i] ?? 90, pause: i === 0 ? 0 : ps[i - 1] }));
   if (ps[2] > 0) (legs[2] as Phase).door = [legs[2]!.full * DOOR_AT, ps[2]];
   return legs;
 }

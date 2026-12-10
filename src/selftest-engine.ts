@@ -176,5 +176,7 @@ console.log(`fairness OK: team 1 won ${firstWins}/${M} between equal sides`);
   const ph = phasesOf("Hybrid", { name: "Eichenwalde", mode: "Hybrid", distances: [127.96, 67.74], inPool: true, capture: 20, pauses: [4, 10, 7] }) as { kind: string; pause?: number; door?: [number, number]; rate?: number[] }[];
   assert.equal(ph[1]!.pause, 4); assert.equal(ph[2]!.pause, 10); assert.deepEqual(ph[2]!.door, [67.74 * 0.5, 7]);
   assert.ok(Math.abs(ph[0]!.rate![0]! - 3 / 20) < 1e-9 && Math.abs(ph[0]!.rate![1]! - 3 / (20 / 1.5)) < 1e-9 && Math.abs(ph[0]!.rate![2]! - 3 / 10) < 1e-9, "capture time from the sheet, for 1/2/3 players");
-  console.log("hybrid pauses OK");
+  const es = phasesOf("Escort", { name: "Dorado", mode: "Escort", distances: [84.94, 96.25, 85.79], inPool: true, pauses: [15, 5, 0] }) as { pause?: number; door?: unknown }[];
+  assert.deepEqual(es.map((x) => x.pause), [0, 15, 5]); assert.ok(!es[2]!.door);
+  console.log("hybrid + escort pauses OK");
 }
