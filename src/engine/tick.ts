@@ -277,7 +277,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     const ph = phases[cur]!;
     let moved = false;
     if (regime === "window" || (regime === "approach" && ph.kind === "leg")) {
-      if (ph.kind === "point") { x = Math.min(3, x + rate); moved = true; }
+      if (ph.kind === "point") { x = Math.min(3, x + rate); moved = true; if (Math.round(t) % 2 === 0 || x >= 3 - 1e-9) snap(); } // a frame every 2 s so the ring fills smoothly
       else { x = Math.min(ph.full, x + (regime === "approach" ? speeds[0] * 0.8 : speed)); moved = true; }
     } else if (regime === "dead") {
       sinceFight++;
@@ -286,7 +286,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
         const lock = Math.floor(x + 1e-9);
         if (x > lock + 1e-9 && sinceFight > 2) {
           if (sinceFight === 3) { status = "Capture slipping"; snap(); }
-          x = Math.max(lock, x - 0.3);
+          x = Math.max(lock, x - 0.3); if (Math.round(t) % 2 === 0) snap();
           if (x <= lock + 1e-9) { x = lock; status = "Attackers regrouping"; snap(); }
         }
       } else if (sinceFight > ROLLBACK_DELAY && x > 0) {

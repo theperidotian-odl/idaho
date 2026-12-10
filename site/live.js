@@ -148,7 +148,8 @@
     var h = '<div class="trk" aria-hidden="true"><span class="tbg"></span><span class="tfill" style="width:' + pc(pos) + ";background:" + col.fill + ";border-color:" + col.edge + '"></span>';
     d.forEach(function (len) { run += len; var at = run / tot, hit = pos >= at - 0.001; h += '<span class="cpm' + (hit ? " hit" : "") + '" style="left:' + pc(at) + (hit ? ";background:" + col.fill + ";border-color:" + col.edge : "") + '"></span>'; });
     if (beat !== null && beat > 0) h += '<span class="bflag" style="left:' + pc(beat) + ";--bf:" + beatCol.fill + ";--be:" + beatCol.edge + '"></span>';
-    return h + '<span class="cart" style="left:' + pc(pos) + ";background:" + col.fill + ";border-color:" + col.edge + '"></span></div>';
+    // The payload: 🚚, flipped to face the way it is pushed (left to right), on a disc in the attackers' colour.
+    return h + '<span class="cart" style="left:' + pc(pos) + ";background:" + col.fill + ";border-color:" + col.edge + '"><span class="truck">🚚</span></span></div>';
   }
   function progress(m, x, t) {
     var st = stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
