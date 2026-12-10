@@ -269,7 +269,7 @@
       return '<button type="button" data-sb="' + esc(key) + '" data-mode="' + b[0] + '" aria-pressed="' + String(mode === b[0]) + '">' + esc(b[1]) + "</button>";
     }).join("") + "</div>";
     [m.t1, m.t2].forEach(function (side, s) {
-      h += '<table class="sbtab"><caption>' + tname(side) + '</caption><thead><tr><th scope="col" class="pl">Player</th>' +
+      h += '<table class="sbtab"><caption>' + tname(side) + '</caption><colgroup><col class="c-pl"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-b"><col class="c-b"><col class="c-b"></colgroup><thead><tr><th scope="col" class="pl">Player</th>' +
         COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>" +
         rows[s].map(function (r) {
           return '<tr' + (r.dead !== null ? ' class="dead"' : "") + '><th scope="row" class="pl"><span class="role" title="' + r.role[1] + '" aria-hidden="true">' + r.role[0] + "</span> " +

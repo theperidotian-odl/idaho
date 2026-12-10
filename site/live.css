@@ -164,3 +164,9 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .h2h { margin: 8px 0 0; font-size: .88rem; color: var(--ink); }
 .h2h b { font-weight: 700; }
 .game.tinted .h2h { background: var(--tpanel); padding: 6px 12px; border-radius: 10px; }
+/* Fixed columns: the same widths for both teams, and numbers growing never shift them. */
+.sbtab { table-layout: fixed; }
+.sbtab col.c-pl { width: 34%; }
+.sbtab col.c-n { width: 7%; }
+.sbtab col.c-b { width: 15%; }
+.sbtab .pl { overflow: hidden; text-overflow: ellipsis; }
