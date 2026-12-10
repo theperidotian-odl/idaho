@@ -135,6 +135,7 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 @media (max-width: 560px) { .cside .big { font-size: 1.5rem; } .atk-top .clock { font-size: 1.25rem; } }
 .mp .onp { font-weight: 400; color: var(--muted); font-size: .76rem; }
 .atk-top .clock.ot, .cring.ot .rl { color: var(--live); fill: var(--live); }
+.atk-top .clock.paused { border: 2px solid var(--accent); }
 .atk-top .clock.ot { font-size: 1.2rem; letter-spacing: .08em; animation: otpulse 1s ease-in-out infinite alternate; }
 @keyframes otpulse { from { opacity: 1; } to { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .atk-top .clock.ot { animation: none; } }
@@ -215,5 +216,3 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .kfeed .chip { width: 12px; height: 12px; margin-right: 0; }
 .kfeed .kempty { font-size: .8rem; }
 /* Payload pause countdown. */
-.holdcd { margin: 6px 0 0; font-size: .95rem; }
-.holdcd b { font-variant-numeric: tabular-nums; font-size: 1.1rem; }

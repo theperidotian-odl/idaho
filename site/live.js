@@ -244,7 +244,7 @@
       var ck = st.ck, left = ck ? (ck.e !== undefined ? (ck.e - t) / 1000 : ck.l) : null;
       var mine = st.g ? { ph: phaseOfName(x.mode, st.g.n), f: st.g.full ? st.g.got / st.g.full : st.g.got / 100 } : reach(x, att, t) || { ph: 0, f: 0 }, other = att === 2 ? reach(x, 1, x.e) : null;
       h += '<div class="atk-top"><span class="who"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span>' + esc(side.id) + ' <span class="atk">attacking</span></span>' +
-        (st.ot ? '<span class="clock ot">OVERTIME</span>' : left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : '<span class="clock muted">–:––</span>') +
+        (st.hu && st.hu > t ? '<span class="clock paused" role="timer" aria-label="Payload paused, moves in ' + mmss((st.hu - t) / 1000) + '">⏸️ ' + mmss((st.hu - t) / 1000) + "</span>" : st.ot ? '<span class="clock ot">OVERTIME</span>' : left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : '<span class="clock muted">–:––</span>') +
         (other ? '<span class="tobeat"><span class="flag" style="background:' + c1.fill + ";border-color:" + c1.edge + '"></span>' + esc(m.t1.id) + " to beat</span>" : "<span></span>") + "</div>";
       if (x.mode === "Assault") {
         h += '<div class="pts">' + [0, 1].map(function (k) {
@@ -264,8 +264,6 @@
       if (st.g) {
         var g = st.g, txt = g.full ? g.n + ": " + g.got.toFixed(1) + " m of " + g.full.toFixed(1) + " m" : g.n + ": " + Math.floor(g.got) + "% captured";
         h += '<p class="seg"><b>' + esc(txt) + "</b>" + (st.c ? " · " + esc(st.c) : "") + "</p>";
-        // While the payload waits (after a capture, at a checkpoint, at a door): a countdown to the next section.
-        if (st.hu && st.hu > t) h += '<p class="holdcd" role="timer">⏸ Payload moves in <b>' + mmss((st.hu - t) / 1000) + "</b></p>";
       } else if (st.c) h += '<p class="muted small">' + esc(st.c) + "</p>";
     }
     return h + "</div>";
