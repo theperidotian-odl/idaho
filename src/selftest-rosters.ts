@@ -16,8 +16,23 @@ const sheet = new MemorySheets({
 });
 const { players, warnings } = await rostersFromSheet(sheet);
 assert.deepEqual(players.map((p) => p.name), ["Alpha", "Beta"]);
-assert.deepEqual(Object.keys(players[0]!).sort(), ["club", "flag", "name", "nation", "olympics", "role"]);
+assert.deepEqual(Object.keys(players[0]!).sort(), ["birthday", "club", "flag", "name", "nation", "olympics", "role"]);
 assert.equal(players[0]!.flag, "🇰🇷");
 assert.equal(warnings.length, 1);
-assert.ok(!JSON.stringify(players).includes("2000-01-01"), "no birthdays on the public site");
+assert.equal(players[0]!.birthday, "2000-01-01", "birthdays are public (commissioner, 2026-12-10), for age and OWL eligibility");
+assert.ok(!JSON.stringify(players).includes("\"20\""), "no stats on the public site");
 console.log("rosters from sheet OK");
+
+// The sim calendar: real start (Eastern) -> sim start, running at real speed until the next row.
+{
+  const { parseCalendar, simAt, parseWhen } = await import("./calendar.js");
+  assert.deepEqual(parseWhen("2026-12-10 0:00"), [2026, 12, 10, 0, 0]);
+  assert.deepEqual(parseWhen("12/18/2026 2:30 PM"), [2026, 12, 18, 14, 30]);
+  const { rows, warnings } = parseCalendar([["Real start (ET)", "Sim start", "Competition", "Stage"], ["2026-12-10 0:00", "2017-06-18 0:00", "Olympics", "Exhibitions"], ["2026-12-18 14:00", "2017-06-20 9:00", "Contenders", ""], ["junk", "x"]]);
+  assert.equal(warnings.length, 1);
+  assert.equal(rows[0]!.real, Date.UTC(2026, 11, 10, 5), "midnight Eastern is 5 AM UTC in December");
+  assert.equal(simAt(rows, Date.UTC(2026, 11, 10, 4)), null, "no sim date before the calendar starts");
+  assert.equal(simAt(rows, Date.UTC(2026, 11, 10, 18, 30)), Date.UTC(2017, 5, 18, 13, 30), "sim runs at real speed");
+  assert.equal(simAt(rows, Date.UTC(2026, 11, 18, 19, 5)), Date.UTC(2017, 5, 20, 9, 5), "a row jumps the sim clock");
+  console.log("sim calendar OK");
+}

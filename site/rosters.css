@@ -29,3 +29,8 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .mapl-l .mname { font-weight: 700; }
 .mapl-l .bench { font-size: .8rem; }
 .mapl .swap { font-weight: 800; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+
+/* Age and OWL eligibility on the sim date, under the player's row. */
+.plist .age { grid-column: 2 / -1; font-size: .8rem; color: var(--muted); margin-top: -4px; }
+.plist .elig.yes { color: var(--ink); }
+.plist .elig.no { font-weight: 700; color: var(--ink); }

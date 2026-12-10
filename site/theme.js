@@ -102,14 +102,36 @@
     clock();
   }
 
-  // The header's clock: the league's time-of-day block and the time in New York, to the minute.
+  // The simulation calendar (commissioner, 2026-12-10): calendar.json, built from the Command Center's Calendar tab, maps
+  // real time to the sim's own date. From each row's real start the sim clock runs at real speed until the next row.
+  // Kept on this device too, so the header shows the sim date before the file loads.
+  var cal = null;
+  try { cal = JSON.parse(localStorage.getItem("idaho.cal") || "null"); } catch (e) { cal = null; }
+  var SimClock = window.SimClock = {
+    /** The sim moment (ms of a clock with no time zone: read it as UTC) at a real moment, or null before the calendar starts. */
+    at: function (ms) {
+      var rows = (cal && cal.rows) || [], row = null;
+      rows.forEach(function (r) { if (r.real <= ms) row = r; });
+      return row ? row.sim + (ms - row.real) : null;
+    },
+    /** "Sun, June 18, 2017", with " · 8:55 AM" when time is true. */
+    fmt: function (sim, time) {
+      var d = new Date(sim), o = { timeZone: "UTC", weekday: "short", month: "long", day: "numeric", year: "numeric" };
+      return d.toLocaleDateString("en-US", o) + (time ? " · " + d.toLocaleTimeString("en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" }) : "");
+    },
+    ready: null
+  };
+  SimClock.ready = (window.fetch ? fetch("calendar.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }) : Promise.resolve(null))
+    .then(function (j) { if (j && j.rows) { cal = j; try { localStorage.setItem("idaho.cal", JSON.stringify(j)); } catch (e) { /* private mode */ } clock(); } })
+    .catch(function () { /* keep the saved copy */ });
+
+  // The header's clock: the sim's weekday, date and time (the page colours still follow the Eastern time of day).
   function clock() {
     var el = document.getElementById("todclock");
-    if (!el) return;
-    var t = new Date().toLocaleTimeString("en-US", { timeZone: ET, hour: "numeric", minute: "2-digit" });
-    if (preview && /^\d{1,2}:\d\d$/.test(preview)) { var hm = preview.split(":"); t = ((+hm[0] + 11) % 12 + 1) + ":" + hm[1] + (+hm[0] < 12 ? " AM" : " PM"); }
-    var text = LABEL[phaseAt(Date.now()).block] + " · " + t + " ET";
-    if (el.textContent !== text) el.textContent = text;
+    if (!el || !window.SimClock) return;
+    var sim = window.SimClock.at(Date.now());
+    var text = sim === null ? "" : "📅 " + window.SimClock.fmt(sim, true);
+    if (el.textContent !== text) { el.textContent = text; el.title = sim === null ? "" : "Simulation date"; }
   }
 
   // The tracker bar (built in branding.js): how far through this block the Eastern clock is, with the next block's emoji at the end.

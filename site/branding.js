@@ -31,7 +31,7 @@
     var bar = document.createElement("div");
     bar.id = "prefs";
     bar.className = "prefs";
-    bar.innerHTML = '<div class="tod" id="todclock" title="The league\'s time of day and the time in New York. The site\'s colours follow it."></div><div class="prefrow">' +
+    bar.innerHTML = '<div class="tod" id="todclock" title="Simulation date"></div><div class="prefrow">' +
       '<div class="follow"><button type="button" class="pill" id="followbtn" aria-haspopup="true" aria-expanded="false" aria-controls="followmenu"></button>' +
       '<ul class="menu" id="followmenu" role="menu" hidden>' +
       '<li role="none"><button type="button" role="menuitemradio" data-id="">No team</button></li>' +

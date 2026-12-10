@@ -13,6 +13,21 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
 
+  // Age and OWL eligibility (18 or older) on the current sim date (commissioner, 2026-12-10). Birthdays are public.
+  function simToday() { var s = window.SimClock ? window.SimClock.at(Date.now()) : null; return s === null ? null : new Date(s); }
+  function ageLine(p) {
+    var now = simToday(), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.birthday || "");
+    if (!now || !m) return "";
+    var by = +m[1], bm = +m[2] - 1, bd = +m[3];
+    var age = now.getUTCFullYear() - by - ((now.getUTCMonth() < bm || (now.getUTCMonth() === bm && now.getUTCDate() < bd)) ? 1 : 0);
+    var at18 = Date.UTC(by + 18, bm, bd), elig;
+    if (age >= 18) elig = '<span class="elig yes">✓ OWL eligible</span>';
+    else {
+      var days = Math.ceil((at18 - now.getTime()) / 86400000);
+      elig = '<span class="elig no">✗ OWL eligible in ' + days + (days === 1 ? " day" : " days") + " (" + esc(new Date(at18).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" })) + ")</span>";
+    }
+    return '<span class="age">Age ' + age + " · " + elig + "</span>";
+  }
   function card(t, key) {
     var f = window.Brand.isFollowed(t.id);
     var list = players.filter(function (p) { return p[key] === t.name; }).sort(function (a, b) {
@@ -21,7 +36,7 @@
     var rows = list.length ? '<ul class="plist">' + list.map(function (p) {
       return '<li><span class="role" title="' + esc(p.role) + '"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + "</span> " + esc(p.role) + "</span>" +
         '<span class="pname">' + esc(p.name) + "</span>" +
-        '<span class="nation"><span aria-hidden="true">' + esc(p.flag) + "</span> " + esc(p.nation) + "</span></li>";
+        '<span class="nation"><span aria-hidden="true">' + esc(p.flag) + "</span> " + esc(p.nation) + "</span>" + ageLine(p) + "</li>";
     }).join("") + "</ul>" : '<p class="muted empty">No players yet.</p>';
     return '<li class="rcard' + (f ? " followed-card" : "") + '" id="team-' + slug(t.id) + '">' +
       '<h4 class="rhead" style="' + window.Brand.cardStyle(t.id) + '">' + (f ? '<span class="star-follow" aria-label="Your team"></span>' : "") +
@@ -78,6 +93,6 @@
     players = res[1].players || [];
     roleEmoji = res[1].roleEmoji || { Tank: "🛡️", Damage: "⚔️", Support: "💉" };
     return window.Brand.ready;
-  }).then(function () { draw(); window.addEventListener("prefs", draw); })
+  }).then(function () { draw(); window.addEventListener("prefs", draw); if (window.SimClock && window.SimClock.ready) window.SimClock.ready.then(draw); })
     .catch(function () { document.getElementById("rosters").innerHTML = '<p class="error">Could not load the rosters.</p>'; });
 })();

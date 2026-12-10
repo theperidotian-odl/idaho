@@ -1,12 +1,12 @@
 // The Team Rosters page's data: for every player on a team, their name, role and nation (with emoji), and which club team
-// and Olympics team they are on. Built from the Players tab at deploy time. Nothing else from the tab (no birthdays, no
-// stats) is written, because the site is public.
+// and Olympics team they are on, and their birthday (public, commissioner 2026-12-10: for age and OWL eligibility on the sim
+// date). Built from the Players tab at deploy time. Nothing else from the tab (no stats) is written, because the site is public.
 // Run: npm run rosters -- <output path>   (needs GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID)
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom, type SheetsApi } from "./sheet/api.js";
 
-export interface RosterPlayer { name: string; role: string; nation: string; flag: string; club: string; olympics: string }
+export interface RosterPlayer { name: string; role: string; nation: string; flag: string; club: string; olympics: string; birthday: string }
 
 export const ROLE_EMOJI: Record<string, string> = { Tank: "🛡️", Damage: "⚔️", Support: "💉" };
 
@@ -34,13 +34,13 @@ export function flagFor(nation: string): string {
 export async function rostersFromSheet(sheet: SheetsApi): Promise<{ players: RosterPlayer[]; warnings: string[] }> {
   const [head = [], ...rows] = await sheet.getValues("Players!A1:Z2000");
   const col = (h: string) => head.findIndex((x) => x.trim() === h);
-  const c = { name: col("Name"), role: col("Role"), nation: col("Nation"), club: col("Club team"), olympics: col("Olympics team") };
-  const missing = Object.entries(c).filter(([, i]) => i < 0).map(([k]) => k);
+  const c = { name: col("Name"), role: col("Role"), nation: col("Nation"), club: col("Club team"), olympics: col("Olympics team"), birthday: col("Birthday") };
+  const missing = Object.entries(c).filter(([k, i]) => i < 0 && k !== "birthday").map(([k]) => k);
   if (missing.length) throw new Error(`The Players tab is missing columns: ${missing.join(", ")}`);
   const players: RosterPlayer[] = [], warnings: string[] = [], noFlag = new Set<string>();
   for (const r of rows) {
     const get = (i: number) => (r[i] ?? "").trim();
-    const p = { name: get(c.name), role: get(c.role), nation: get(c.nation), flag: "", club: get(c.club), olympics: get(c.olympics) };
+    const p = { name: get(c.name), role: get(c.role), nation: get(c.nation), flag: "", club: get(c.club), olympics: get(c.olympics), birthday: /^\d{4}-\d{2}-\d{2}$/.test(get(c.birthday)) ? get(c.birthday) : "" };
     if (!p.name || (!p.club && !p.olympics)) continue;
     p.flag = flagFor(p.nation);
     if (p.nation && !p.flag) noFlag.add(p.nation);

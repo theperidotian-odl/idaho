@@ -51,6 +51,11 @@
   function clock(ms) { return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
   function clockZ(ms) { return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZoneName: "short" }); }
   function teamOf(side) { var t = B.byId(side.id); return { id: side.id, name: t ? t.name : side.n, emoji: t && t.emoji ? t.emoji : "" }; }
+  // The sim date the match was played on (Calendar tab, via theme.js), so it reads as a moment in the league's history.
+  function simDay(ms) {
+    var sim = window.SimClock ? window.SimClock.at(ms) : null;
+    return sim === null ? "" : ' · <span class="simday">📅 ' + esc(window.SimClock.fmt(sim, false)) + "</span>";
+  }
   function tname(side) { return B.label(teamOf(side).name); }
 
   // What is known at time `t`: maps started, the events so far, the map score.
@@ -67,7 +72,7 @@
     return '<div class="sb"><div class="sbt' + (w1 ? " won" : "") + '"><span class="tn">' + tname(m.t1) + "</span></div>" +
       '<div class="sbs" aria-label="Maps ' + st.s1 + " to " + st.s2 + '"><span>' + st.s1 + '</span><span class="dash">–</span><span>' + st.s2 + "</span></div>" +
       '<div class="sbt r' + (w2 ? " won" : "") + '"><span class="tn">' + tname(m.t2) + "</span></div></div>" +
-      '<p class="sbmeta">' + (live ? '<span class="tag-live">Live</span> · ' : '<span class="final">Final</span> · ') + esc(m.label ? m.label + " · " : "") + "First to 3 maps · started " + esc(clock(m.s)) + "</p>";
+      '<p class="sbmeta">' + (live ? '<span class="tag-live">Live</span> · ' : '<span class="final">Final</span> · ') + esc(m.label ? m.label + " · " : "") + "First to 3 maps · started " + esc(clock(m.s)) + simDay(m.s) + "</p>";
   }
   function mapStrip(m, st, t) {
     var MODES = ["Control", "Assault", "Hybrid", "Escort", "Control"];
