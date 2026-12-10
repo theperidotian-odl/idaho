@@ -436,7 +436,24 @@
     if (next) h += '<h2>Up next</h2><p class="next">' + tname(next.t1) + " vs " + tname(next.t2) + " · " + esc(clockZ(next.s)) + "</p>";
     if (done.length) h += '<h2>Recent results</h2><ul class="results">' + done.map(function (m) { return resultRow(m, t); }).join("") + "</ul>";
     h += '<p class="note">Times are in your time zone. Map progress is how much of the map a team got through on attack. A match can run past the hour, so two may be live at once.</p>';
-    if (h !== lastHtml) { view.innerHTML = h; lastHtml = h; }
+    if (h !== lastHtml) { var sc = keepScroll(); view.innerHTML = h; lastHtml = h; sc(); }
+  }
+  // Redrawing replaces the cards, which would throw any scrolled box (the focus view, the event feed, a wide scoreboard)
+  // back to the top or left on every tick. Remember each scrolled box by its class and position among boxes of that
+  // class, and put it back after the redraw.
+  function keepScroll() {
+    var saved = [], all = view.querySelectorAll("*"), seen = {};
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i], k = el.tagName + "." + el.className;
+      seen[k] = (seen[k] || 0) + 1;
+      if (el.scrollTop || el.scrollLeft) saved.push([k, seen[k], el.scrollTop, el.scrollLeft]);
+    }
+    return function () {
+      if (!saved.length) return;
+      var now2 = view.querySelectorAll("*"), cnt = {}, map = {};
+      for (var j = 0; j < now2.length; j++) { var e2 = now2[j], k2 = e2.tagName + "." + e2.className; cnt[k2] = (cnt[k2] || 0) + 1; map[k2 + "#" + cnt[k2]] = e2; }
+      saved.forEach(function (s) { var el2 = map[s[0] + "#" + s[1]]; if (el2) { el2.scrollTop = s[2]; el2.scrollLeft = s[3]; } });
+    };
   }
 
   // Focus view: the ⛶ button blows one match up to fill the window; ✕, Esc or a click on the dimmed area goes back.
