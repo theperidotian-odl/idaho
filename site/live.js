@@ -91,7 +91,7 @@
     opts = opts || {};
     var r = size / 2 - 5, c = 2 * Math.PI * r, done = pct >= 99.5, f = Math.max(0, Math.min(100, pct)) / 100;
     var h = '<svg class="ring" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '" aria-hidden="true">' +
-      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" class="rbg"' + (done ? ' style="fill:' + col.fill + ";stroke:" + col.edge + '"' : "") + "/>";
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" class="rbg"' + (done ? ' style="fill:' + col.fill + '"' : "") /* a full point keeps the grey track ring for both teams */ + "/>";
     // The arc is drawn twice: a wider edge-coloured stroke under the fill, so a white (away) arc still shows on a light page.
     if (!done && f > 0) [[col.edge, 9], [col.fill, 5]].forEach(function (k) { h += '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + k[0] + '" stroke-width="' + k[1] + '" stroke-dasharray="' + (f * c).toFixed(1) + " " + c.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + " " + size / 2 + ')" class="rarc"/>'; });
     if (opts.thirds) [0, 1, 2].forEach(function (k) { var ang = (k / 3) * 2 * Math.PI - Math.PI / 2, x1 = size / 2 + Math.cos(ang) * (r - 6), y1 = size / 2 + Math.sin(ang) * (r - 6), x2 = size / 2 + Math.cos(ang) * (r + 5), y2 = size / 2 + Math.sin(ang) * (r + 5); h += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" class="tick"/>'; });
@@ -138,7 +138,7 @@
       var lc = own === 2 ? c2 : c1, mark = st.ot ? "OT" : busy ? "⚔" : "◆";
       h += '<div class="ctl-hud" role="img" aria-label="' + esc(m.t1.id) + " " + Math.floor(cp[0]) + "%, " + esc(m.t2.id) + " " + Math.floor(cp[1]) + '%">' + sideBox(1) +
         '<div class="cring' + (st.ot ? " ot" : "") + '">' + ring(own ? 100 : 0, lc, mark, 92) + "</div>" + sideBox(2) + "</div>" +
-        '<p class="seg"><b>' + esc(st.c || "") + '</b> · <span class="muted">Round ' + Math.min(r[0] + r[1] + 1, 3) + " of up to 3 · the team holding the point gains, first to 100% wins</span></p>";
+        (st.c ? '<p class="seg"><b>' + esc(st.c) + "</b></p>" : "");
     } else {
       var att = st.a || 1, col = att === 1 ? c1 : c2, side = att === 1 ? m.t1 : m.t2;
       var ck = st.ck, left = ck ? (ck.e !== undefined ? (ck.e - t) / 1000 : ck.l) : null;
