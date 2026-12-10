@@ -381,6 +381,8 @@ export interface RoundPlay { winner: Side; frames: Keyframe[]; end: number; cp: 
 export function playRound(n: number, names: [string, string], t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, won: [number, number], t0: number, rng: Rng): RoundPlay {
   const frames: Keyframe[] = [];
   let t = t0, owner: 0 | 1 | 2 = 0, status = "Point unlocks in 30 s", ww: [Act, Act] = ["", ""], q: [Side, number] | null = null;
+  // The holders' 1% every 1.2 s, for one second; it stops at 99% (overtime).
+  const holderGains = () => { if (owner !== 0) cp[owner - 1] = Math.min(99, cp[owner - 1]! + 1 / 1.2); };
   const acts = (side: Side, a: Act) => { ww = side === 1 ? [a, "R"] : ["R", a]; };
   const cp: [number, number] = [0, 0];
   const snap = (text = "", ot = false) => {
@@ -394,11 +396,15 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
   t += 30; status = "Point unlocked"; snap();
   t += Math.round(between(rng, 4, 10));
   for (let guard = 0; guard < 200; guard++) {
-    // A fight on the point (nobody gains while it is contested).
-    const ot = owner !== 0 && cp[owner - 1]! >= 99;
+    // A fight on the point. As in Overwatch, the team holding it keeps gaining while it is contested (commissioner,
+    // 2026-12-10), but not past 99%: there the round goes to overtime until the point is clear.
+    let ot = owner !== 0 && cp[owner - 1]! >= 99;
     status = ot ? "Overtime" : "Contested"; ww = ["F", "F"]; snap(ot ? "Overtime." : "", ot);
-    const f0 = Math.round(t);
-    t += Math.round(between(rng, 8, 14));
+    const f0 = Math.round(t), fd = Math.round(between(rng, 8, 14));
+    for (let i = 0; i < fd; i++) {
+      t += 1; holderGains();
+      if (!ot && owner !== 0 && cp[owner - 1]! >= 99) { ot = true; status = "Overtime"; snap("Overtime.", true); }
+    }
     const f = fight(t1, t2, weights, rng), w = f.winner, kw = f.elims[w - 1]!, kl = f.elims[2 - w]!;
     const line = `${names[w - 1]} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
     pend = { s: f.lines, f0, k: deathTimes(f.lines, f0, Math.round(t), ot, rng) };
@@ -407,8 +413,8 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
       // The ring fills in the capturers' colour, a frame a second.
       const capT = Math.round(between(rng, 5, 9));
       status = `${names[w - 1]} capturing`; acts(w, "K"); q = [w, 0]; snap(line, ot);
-      for (let i = 1; i < capT; i++) { t += 1; q = [w, (i / capT) * 100]; snap("", ot); }
-      t += 1; q = null;
+      for (let i = 1; i < capT; i++) { t += 1; holderGains(); q = [w, (i / capT) * 100]; snap("", ot); }
+      t += 1; holderGains(); q = null;
       owner = w; status = `${names[w - 1]} hold the point`; acts(w, "H"); snap(`${names[w - 1]} take the point.`);
     } else {
       if (cp[w - 1]! >= 99) { cp[w - 1] = 100; status = "Round won"; ww = ["", ""]; snap(line); break; }
