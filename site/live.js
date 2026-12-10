@@ -428,7 +428,7 @@
     view.classList.toggle("focusing", focusK !== null);
     document.documentElement.classList.toggle("focusmode", focusK !== null);
     var shown = focusK !== null ? live.filter(function (m) { return key(m) === focusK; }) : live;
-    var h = "<h2>Live now</h2>" + (shown.length ? shown.sort(function (a, b) { return b.s - a.s; }).map(function (m) { return liveGame(m, t); }).join("") : '<p class="muted">No match is being played right now.</p>');
+    var h = "<h2>Live now</h2>" + (shown.length ? shown.sort(function (a, b) { return a.s - b.s || (a.k < b.k ? -1 : 1); }) /* matches carried over from an earlier slot stay on top (commissioner 2026-12-10) */.map(function (m) { return liveGame(m, t); }).join("") : '<p class="muted">No match is being played right now.</p>');
     if (next) h += '<h2>Up next</h2><p class="next">' + tname(next.t1) + " vs " + tname(next.t2) + " · " + esc(clockZ(next.s)) + "</p>";
     if (done.length) h += '<h2>Recent results</h2><ul class="results">' + done.map(function (m) { return resultRow(m, t); }).join("") + "</ul>";
     h += '<p class="note">Times are in your time zone. Map progress is how much of the map a team got through on attack. A match can run past the hour, so two may be live at once.</p>';
