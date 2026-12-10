@@ -6,6 +6,7 @@
 //
 // Since 2026-12-10 the maps are played fight by fight by the engine (src/engine/tick.ts), which also records what the page
 // shows second by second; this file lays the maps out on the clock with a 1-minute break between them.
+import { compareAttacks } from "./engine/match.js";
 import type { Attack, MapResult, MatchResult } from "./engine/match.js";
 import type { League, MapInfo } from "./engine/types.js";
 
@@ -29,6 +30,8 @@ export interface LiveMap {
   s: number; e: number; w: 0 | 1 | 2; ev: LiveEvent[];
   /** The map's score: Control rounds won; on attack maps, points and checkpoints taken (as Overwatch counts them). */
   sc: [number, number];
+  /** How a level-score attack map was won: "t" = more time banked (same progress), "p" = more progress. */
+  by?: "t" | "p";
   /** Payload maps: each leg's length in metres (for the track and its checkpoints). */
   d?: number[];
   /** The match stats, fight by fight (rolled numbers only, never the sheet's lines): [start s, end s (seconds from the map's start), then for each player of
@@ -77,8 +80,11 @@ export function liveMatch(key: string, m: MatchResult, ids: [string, string], le
     t = mapStart + (r.dur ?? 0);
     const sc: [number, number] = r.mode === "Control" ? [(r.rounds ?? []).filter((x) => x === 1).length, (r.rounds ?? []).filter((x) => x === 2).length] : [mapPoints(r.mode, info, r.attack1!), mapPoints(r.mode, info, r.attack2!)];
     if (r.winner === 1) s1++; else if (r.winner === 2) s2++;
-    ev.push({ t: ms(t), x: r.winner ? `${name(r.winner)} take ${r.map} ${Math.max(...sc)}–${Math.min(...sc)}${sc[0] === sc[1] ? " on progress" : ""}. ${m.team1} ${s1}–${s2} ${m.team2}.` : `${r.map} is drawn ${sc[0]}–${sc[1]}. ${m.team1} ${s1}–${s2} ${m.team2}.`, st: ev[ev.length - 1]!.st });
-    maps.push({ n: r.n, mode: r.mode, map: r.map, tb: r.tiebreak, l1: r.lineup1, l2: r.lineup2, s: ms(mapStart), e: ms(t), w: r.winner, sc,
+    // Level score on an attack map: the same progress means it went to time banked (commissioner 2026-12-10), not "progress".
+    const by = r.winner && r.mode !== "Control" && sc[0] === sc[1] ? (compareAttacks(r.mode, { ...r.attack1!, time: 0 }, { ...r.attack2!, time: 0 }) === 0 ? "t" : "p") : undefined;
+    const how = by === "t" ? " on time bank" : " on progress";
+    ev.push({ t: ms(t), x: r.winner ? `${name(r.winner)} take ${r.map} ${Math.max(...sc)}–${Math.min(...sc)}${sc[0] === sc[1] ? how : ""}. ${m.team1} ${s1}–${s2} ${m.team2}.` : `${r.map} is drawn ${sc[0]}–${sc[1]}. ${m.team1} ${s1}–${s2} ${m.team2}.`, st: ev[ev.length - 1]!.st });
+    maps.push({ n: r.n, mode: r.mode, map: r.map, tb: r.tiebreak, l1: r.lineup1, l2: r.lineup2, s: ms(mapStart), e: ms(t), w: r.winner, sc, ...(by ? { by } : {}),
       ...(r.mode === "Escort" || r.mode === "Hybrid" ? { d: (info?.distances ?? []).slice(0, r.mode === "Hybrid" ? 2 : 3) } : {}), ev, f: fights, k: deaths });
     t += BREAK;
   }
