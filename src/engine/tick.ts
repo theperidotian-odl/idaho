@@ -43,7 +43,22 @@ function normal(rng: Rng): number { // Box-Muller
 export interface Lines { med: Line; max: Line }
 export function linesOf(p: Player): Lines {
   const max: Line = { elims: p.maxElims, assists: p.maxAssists, deaths: p.maxDeaths, damage: p.maxDamage, healing: p.maxHealing, mitigated: p.maxMitigated };
-  return { med: p.med ?? max, max };
+  const med = p.med ?? max;
+  // One game in their data (commissioner, 2026-12-10): every Median equals its Max, so the median is taken as half the max.
+  const oneGame = p.med !== undefined && KEYS.some((k) => max[k] > 0) && KEYS.every((k) => med[k] === max[k]);
+  return { med: oneGame ? halve(max) : med, max };
+}
+const halve = (x: Line): Line => ({ elims: x.elims / 2, assists: x.assists / 2, deaths: x.deaths / 2, damage: x.damage / 2, healing: x.healing / 2, mitigated: x.mitigated / 2 });
+
+/** A player's form for one day (commissioner, 2026-12-10: good days and bad days). The same all day for that player, while
+ * every fight on every map is still its own draw. `lift` moves the day's average toward the max (good day, > 0) or toward
+ * zero (bad day, < 0), as a share of the room left; `spread` scales FIGHT_SPREAD (below 1 = a streaky day, above 1 = steady). */
+export interface Form { lift: number; spread: number }
+export const FORM_LIFT = 0.2, FORM_SPREAD = 0.5;
+export const EVEN_FORM: Form = { lift: 0, spread: 1 };
+/** Draws one player's form for a day from that player-and-day's own seeded stream. */
+export function dayForm(rng: Rng): Form {
+  return { lift: Math.max(-1, Math.min(1, normal(rng) / 2)) * FORM_LIFT, spread: Math.exp(normal(rng) * FORM_SPREAD) };
 }
 
 /** Gamma(shape, 1) (Marsaglia and Tsang), for the Beta draw below. */
@@ -62,10 +77,12 @@ function gamma(rng: Rng, shape: number): number {
 /** One fight's number for one stat (commissioner, 2026-12-10): between 0 and the player's max, averaging out at their median.
  * Drawn from a Beta distribution on [0, max] whose mean is median/max; FIGHT_SPREAD sets how tightly fights gather around the
  * median (higher = steadier players, fewer upsets). Per fight = the per-map numbers divided by FIGHTS_PER_MAP. */
-export function statDraw(med: number, max: number, rng: Rng): number {
+export function statDraw(med: number, max: number, rng: Rng, form: Form = EVEN_FORM): number {
   if (max <= 0) return 0;
-  const m = Math.min(0.95, Math.max(0.02, med / max)); // a median equal to the max still gets a little spread
-  const a = gamma(rng, m * FIGHT_SPREAD), b = gamma(rng, (1 - m) * FIGHT_SPREAD);
+  let m = Math.min(0.95, Math.max(0.02, med / max)); // a median equal to the max still gets a little spread
+  m = form.lift >= 0 ? m + form.lift * (0.95 - m) : m + form.lift * (m - 0.02); // the day's form, still inside 0 to max
+  const k = FIGHT_SPREAD * form.spread;
+  const a = gamma(rng, m * k), b = gamma(rng, (1 - m) * k);
   return (max / FIGHTS_PER_MAP) * (a / (a + b));
 }
 
@@ -74,15 +91,15 @@ export function fightScore(x: Line, w: RoleWeights): number {
   return x.elims * w.elims + x.assists * w.assists + x.deaths * w.deaths + x.damage / w.damage + x.healing / w.healing + x.mitigated / w.mitigated;
 }
 
-export interface FightTeam { players: Player[]; lines: Lines[]; totals: Line[] }
+export interface FightTeam { players: Player[]; lines: Lines[]; forms: Form[]; totals: Line[] }
 export interface FightResult { winner: Side; elims: [number, number] }
 
 /** One fight: each player's numbers for this fight are drawn around their per-fight line and scored with their role's
  * weights; the team with the higher total wins. The losers lose more players. */
 export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng): FightResult {
-  const draw = (team: FightTeam) => team.lines.map((l) => {
+  const draw = (team: FightTeam) => team.lines.map((l, i) => {
     const x = {} as Line;
-    for (const k of KEYS) x[k] = statDraw(l.med[k], l.max[k], rng);
+    for (const k of KEYS) x[k] = statDraw(l.med[k], l.max[k], rng, team.forms[i]);
     return x;
   });
   const d1 = draw(t1), d2 = draw(t2);
@@ -109,9 +126,9 @@ export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWe
   return { winner, elims };
 }
 
-export function newTeam(players: Player[], rng: Rng): FightTeam {
-  void rng;
-  return { players, lines: players.map((p) => linesOf(p)), totals: players.map(() => ({ elims: 0, assists: 0, deaths: 0, damage: 0, healing: 0, mitigated: 0 })) };
+/** `form` gives each player's form for the match day (even form when there is none). */
+export function newTeam(players: Player[], form?: (p: Player) => Form): FightTeam {
+  return { players, lines: players.map((p) => linesOf(p)), forms: players.map((p) => (form ? form(p) : EVEN_FORM)), totals: players.map(() => ({ elims: 0, assists: 0, deaths: 0, damage: 0, healing: 0, mitigated: 0 })) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -306,3 +323,16 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
   const winner: Side = cp[0] >= 100 ? 1 : 2;
   return { winner, frames, end: t, cp };
 }
+
+/** Everyone's form for one match day: seeded by the secret, the day (YYYY-MM-DD, Eastern) and the player, so a player keeps
+ * the same form in every match that day and a new one the next day. */
+export function formsForDay(secret: string, day: string, makeRng: (seed: string) => Rng): (p: Player) => Form {
+  const cache = new Map<string, Form>();
+  return (p) => {
+    let f = cache.get(p.id);
+    if (!f) { f = dayForm(makeRng(`${secret}|form|${day}|${p.id}`)); cache.set(p.id, f); }
+    return f;
+  };
+}
+/** The Eastern calendar day of a moment, as YYYY-MM-DD. */
+export const easternDay = (ms: number): string => new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/New_York" });

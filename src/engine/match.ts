@@ -10,7 +10,7 @@
 import { randBetween, type Rng } from "../rng.js";
 import { lineupFor, realScore, sheetRound } from "./ratings.js";
 import type { League, MapInfo, Mode, Player } from "./types.js";
-import { newTeam, playAttack, playRound, type Keyframe, type Line } from "./tick.js";
+import { newTeam, playAttack, playRound, type Form, type Keyframe, type Line } from "./tick.js";
 
 export type Side = 1 | 2;
 export interface Attack { progress: number[]; time: number } // progress per phase (points or distance); time banked in seconds
@@ -144,9 +144,9 @@ export function compareAttacks(mode: Mode, a1: Attack, a2: Attack): Side | 0 {
 const ROUND_GAP = 45, SWAP = 60;
 
 /** One map, fight by fight (the engine the commissioner chose on 2026-12-10). */
-function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: Player[], l2: Player[], league: League, rng: Rng):
+function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: Player[], l2: Player[], league: League, rng: Rng, form?: (p: Player) => Form):
   Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2" | "frames" | "dur" | "simStats"> {
-  const t1 = newTeam(l1, rng), t2 = newTeam(l2, rng), names: [string, string] = [team1, team2];
+  const t1 = newTeam(l1, form), t2 = newTeam(l2, form), names: [string, string] = [team1, team2];
   const frames: Keyframe[] = [];
   let out: Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2">;
   let t = 0;
@@ -180,8 +180,9 @@ function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: P
 export type EngineKind = "fights" | "sheet";
 
 /** Plays a match between team 1 and team 2 (the two teams of the block, B2 and B10). `engine`: "fights" (fight by fight,
- * the default since 2026-12-10) or "sheet" (one roll per phase, as The Process did; kept for comparison). */
-export function playMatch(team1: string, team2: string, league: League, rng: Rng, engine: EngineKind = "fights"): MatchResult {
+ * the default since 2026-12-10) or "sheet" (one roll per phase, as The Process did; kept for comparison). `form`: each player's
+ * form on the match day (see dayForm); without it everyone plays to their usual lines. */
+export function playMatch(team1: string, team2: string, league: League, rng: Rng, engine: EngineKind = "fights", form?: (p: Player) => Form): MatchResult {
   const { maps, tiebreak } = pickMaps(league, rng);
   // The sheet works out every map's line-ups and chances up front (C3:G10, A8:A16).
   const setup = (m: MapInfo) => {
@@ -195,7 +196,7 @@ export function playMatch(team1: string, team2: string, league: League, rng: Rng
   const play = (i: number, s: ReturnType<typeof setup>, isTiebreak: boolean) => {
     const base = { n: out.length + 1, mode: s.m.mode, map: s.m.name, tiebreak: isTiebreak, lineup1: s.l1.map((p) => p.name), lineup2: s.l2.map((p) => p.name), strength1: s.s1, strength2: s.s2, p2: s.p2 };
     let r: MapResult;
-    if (engine === "fights") r = { ...base, ...fightMap(s.m.mode, s.m, team1, team2, s.l1, s.l2, league, rng) };
+    if (engine === "fights") r = { ...base, ...fightMap(s.m.mode, s.m, team1, team2, s.l1, s.l2, league, rng, form) };
     else if (s.m.mode === "Control") { const c = control(s.p2, rng); r = { ...base, winner: c.winner, rounds: c.rounds }; }
     else {
       const a = s.m.mode === "Assault" ? assault(s.p2, rng) : s.m.mode === "Hybrid" ? hybrid(s.p2, s.m.distances, rng) : escort(s.p2, s.m.distances, rng);

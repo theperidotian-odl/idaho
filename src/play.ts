@@ -5,6 +5,7 @@ import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom } from "./sheet/ap
 import { loadLeague } from "./engine/data.js";
 import { playMatch, type MapResult } from "./engine/match.js";
 import { makeRng } from "./rng.js";
+import { easternDay, formsForDay } from "./engine/tick.js";
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -20,7 +21,7 @@ async function main(): Promise<void> {
   const keyText = process.env.GOOGLE_SERVICE_ACCOUNT_JSON ?? "", idText = process.env.COMMAND_CENTER_SHEET_ID ?? "";
   if (!keyText || !idText) throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID are needed.");
   const league = await loadLeague(new GoogleSheetsApi(sheetIdFrom(idText), parseServiceAccountKey(keyText)));
-  const m = playMatch(t1, t2, league, makeRng(seed));
+  const m = playMatch(t1, t2, league, makeRng(seed), "fights", formsForDay(seed, easternDay(Date.now()), makeRng));
   console.log(`${t1} vs ${t2} (test seed "${seed}")`);
   for (const x of m.maps) {
     const who = x.winner === 1 ? t1 : x.winner === 2 ? t2 : "draw";

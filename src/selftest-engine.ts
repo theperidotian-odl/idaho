@@ -5,6 +5,7 @@ import { loadLeague } from "./engine/data.js";
 import { lineupFor, realScore, sheetRound, subRole } from "./engine/ratings.js";
 import { compareAttacks, playMatch } from "./engine/match.js";
 import { makeRng } from "./rng.js";
+import { dayForm, easternDay, formsForDay, linesOf, statDraw } from "./engine/tick.js";
 
 // sheetRound: halves away from zero, like Google Sheets.
 assert.equal(sheetRound(2.5), 3);
@@ -128,4 +129,28 @@ console.log(`fairness OK: team 1 won ${firstWins}/${M} between equal sides`);
   assert.ok(neu.maps.every((x) => x.frames && x.frames.length > 3 && x.dur! > 120), "every fight-engine map has a timeline");
   assert.ok(neu.maps.every((x) => x.frames!.some((f) => / win the fight \(\d elims? to \d\)\./.test(f.x))), "fights show in the feed");
   console.log("both engines OK");
+}
+
+// Daily form and the one-game rule (commissioner, 2026-12-10).
+{
+  const p = { ...league.players[0]!, id: "X1", maxElims: 20, maxAssists: 10, maxDeaths: 8, maxDamage: 9000, maxHealing: 0, maxMitigated: 0,
+    med: { elims: 20, assists: 10, deaths: 8, damage: 9000, healing: 0, mitigated: 0 } };
+  assert.deepEqual(linesOf(p).med, { elims: 10, assists: 5, deaths: 4, damage: 4500, healing: 0, mitigated: 0 }, "one game: median = half the max");
+  const q = { ...p, med: { ...p.med, elims: 12 } };
+  assert.equal(linesOf(q).med.elims, 12, "more than one game: the median stays");
+  const a = formsForDay("s", "2026-12-18", makeRng), b = formsForDay("s", "2026-12-18", makeRng), c = formsForDay("s", "2026-12-19", makeRng);
+  assert.deepEqual(a(p), b(p), "same player, same day, same form");
+  assert.notDeepEqual(a(p), c(p), "a new day brings a new form");
+  assert.equal(easternDay(Date.UTC(2026, 11, 18, 3)), "2026-12-17", "days are Eastern");
+  const forms = Array.from({ length: 2000 }, (_, i) => dayForm(makeRng(`f|${i}`)));
+  const good = forms.filter((f) => f.lift > 0).length;
+  assert.ok(Math.abs(good / 2000 - 0.5) < 0.05, `good and bad days balance: ${good}/2000 good`);
+  const r = makeRng("draws"), avg = (f: { lift: number; spread: number }) => { let s = 0; for (let i = 0; i < 4000; i++) s += statDraw(10, 20, r, f); return s / 4000; };
+  const even = avg({ lift: 0, spread: 1 }), hot = avg({ lift: 0.2, spread: 1 }), cold = avg({ lift: -0.2, spread: 1 });
+  assert.ok(hot > even && even > cold, `form moves the day's average: ${cold.toFixed(3)} < ${even.toFixed(3)} < ${hot.toFixed(3)}`);
+  for (let i = 0; i < 2000; i++) { const x = statDraw(10, 20, r, forms[i]!); assert.ok(x >= 0 && x <= 20 / 15, "a fight stays between 0 and max"); }
+  const m1 = playMatch("Strong", "Weak", league, makeRng("form|1"), "fights", formsForDay("s", "2026-12-18", makeRng));
+  const m2 = playMatch("Strong", "Weak", league, makeRng("form|1"), "fights", formsForDay("s", "2026-12-18", makeRng));
+  assert.deepEqual(m1.maps.map((x) => x.winner), m2.maps.map((x) => x.winner), "same seed and day replay the same");
+  console.log(`daily form OK (cold ${cold.toFixed(3)}, even ${even.toFixed(3)}, hot ${hot.toFixed(3)} per fight on a 10/20 line)`);
 }

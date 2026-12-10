@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom } from "./sheet/api.js";
 import { loadLeague } from "./engine/data.js";
 import { playMatch } from "./engine/match.js";
+import { easternDay, formsForDay } from "./engine/tick.js";
 import type { League } from "./engine/types.js";
 import { liveMatch, scramble, type LiveMatch } from "./live.js";
 import { makeRng } from "./rng.js";
@@ -22,7 +23,8 @@ export function exhibitions(league: League, secret: string, now: number, back = 
   const first = Math.floor(now / HOUR) * HOUR - back * HOUR, out: LiveMatch[] = [];
   for (let s = first; s <= now + ahead * HOUR; s += HOUR) {
     const key = new Date(s).toISOString().slice(0, 13);
-    const m = playMatch(EXHIBITION.team1, EXHIBITION.team2, league, makeRng(`${secret}|exhibition|${key}`));
+    const form = formsForDay(secret, easternDay(s), makeRng);
+    const m = playMatch(EXHIBITION.team1, EXHIBITION.team2, league, makeRng(`${secret}|exhibition|${key}`), "fights", form);
     out.push(liveMatch(`EXH-${key}`, m, EXHIBITION.ids, league, s, "Exhibition"));
   }
   return out;
