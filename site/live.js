@@ -151,9 +151,21 @@
     // The payload: 🚚, flipped to face the way it is pushed (left to right), on a disc in the attackers' colour.
     return h + '<span class="cart" style="left:' + pc(pos) + ";background:" + col.fill + ";border-color:" + col.edge + '"><span class="truck">🚚</span></span></div>';
   }
+  // What each team is doing right now, as two pills (Team 1 left, Team 2 right). The icon and word carry the meaning; the
+  // pill's colour only repeats it.
+  var ACTS = { P: ["▶️", "Pushing", "push"], K: ["▶️", "Capturing", "push"], H: ["▶️", "Holding", "push"], F: ["⚔️", "Fighting", "fight"], C: ["✋", "Contesting", "cont"], R: ["🔄", "Regrouping", "regr"] };
+  function actsRow(m, st, c1, c2) {
+    if (!st.w) return "";
+    var one = function (s) {
+      var a = ACTS[st.w[s - 1]], col = s === 1 ? c1 : c2, side = s === 1 ? m.t1 : m.t2;
+      return '<span class="act s' + s + (a ? " " + a[2] : " none") + '"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span>' +
+        esc(side.id) + " " + (a ? '<span aria-hidden="true">' + a[0] + "</span> <b>" + a[1] + "</b>" : '<span class="muted">–</span>') + "</span>";
+    };
+    return '<div class="acts">' + one(1) + one(2) + "</div>";
+  }
   function progress(m, x, t) {
     var st = stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
-    var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>";
+    var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>" + actsRow(m, st, c1, c2);
     if (x.mode === "Control") {
       var r = st.r || [0, 0], cp = st.cp || [0, 0], own = st.o || 0, busy = /Contested|Overtime|capturing/.test(st.c || "");
       var pips = function (s) { return '<span class="pips" aria-label="' + r[s - 1] + ' rounds won">' + [0, 1].map(function (k) { return '<span class="pip' + (k < r[s - 1] ? " on" : "") + '" style="' + (k < r[s - 1] ? "background:" + (s === 1 ? c1 : c2).fill + ";border-color:" + (s === 1 ? c1 : c2).edge : "") + '"></span>'; }).join("") + "</span>"; };

@@ -170,3 +170,13 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .sbtab col.c-n { width: 7%; }
 .sbtab col.c-b { width: 15%; }
 .sbtab .pl { overflow: hidden; text-overflow: ellipsis; }
+
+/* What each team is doing: Pushing / Fighting / Contesting / Regrouping pills, Team 1 left, Team 2 right. */
+.acts { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 10px; flex-wrap: wrap; }
+.act { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: .95rem; font-weight: 700; border: 2px solid var(--line); background: var(--hover); }
+.act b { font-weight: 900; letter-spacing: .02em; }
+.act.push { border-color: #3fb950; }
+.act.fight { border-color: #f0883e; border-style: solid; }
+.act.cont { border-color: #58a6ff; border-style: double; border-width: 4px; padding: 3px 10px; }
+.act.regr { border-color: #8b949e; border-style: dashed; }
+.act.none { opacity: .7; }

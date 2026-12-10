@@ -24,7 +24,11 @@ export interface MapState {
   a?: 1 | 2; p?: [number, number]; c?: string; g?: { n: string; full: number; got: number };
   /** The attack clock: `e` = the moment (seconds from the map start; the live data turns it into ms) it reaches 0:00, or `l` = seconds left when stopped. */
   ck?: { e?: number; l?: number }; ot?: boolean;
+  /** What each team is doing (Team 1, Team 2): P pushing, K capturing a point, H holding a point, F fighting, C contesting
+   * (standing on the objective so it can't move), R regrouping; "" nothing to show (walking in, setting up, map over). */
+  w?: [Act, Act];
 }
+export type Act = "P" | "K" | "H" | "F" | "C" | "R" | "";
 /** `s`: each player's numbers from the fight that ends at this frame (team 1's six, then team 2's), and `f0` when that fight
  * began; the live page builds the match stats from them. */
 export interface Keyframe { t: number; x: string; st: MapState; s?: [Line[], Line[]]; f0?: number; k?: Death[] }
@@ -244,7 +248,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
   const total = phases.length;
   const low = (n: string) => n.replace(/^The /, "the ").replace(/^Leg /, "leg ");
   const frac = () => Math.min(1, (cur + (phases[cur] ? x / phases[cur]!.full : 0)) / total);
-  let status = "Attackers move out";
+  let status = "Attackers move out", aw: Act = "P", dw: Act = "";
   const snap = (text = "") => {
     const ph = phases[cur] ?? phases[total - 1]!;
     const got = ph.kind === "point" ? (cur >= total ? 100 : Math.min(100, (x / 3) * 100)) : cur >= total ? ph.full : x;
@@ -253,6 +257,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     const st: MapState = { a: side, p, c: status, g: { n: ph.name, full: ph.kind === "leg" ? Math.round(ph.full * 100) / 100 : 0, got: Math.round(got * 100) / 100 },
       ck: endedAt !== null || completed ? { l: Math.max(0, Math.round(clock)) } : ot ? { l: 0 } : { e: Math.round(t + clock) } };
     if (ot) st.ot = true;
+    st.w = side === 1 ? [aw, dw] : [dw, aw];
     const last = frames[frames.length - 1];
     if (last && last.t === Math.round(t) && !text && !last.x && !last.s) frames.pop(); // same second: keep the newest state
     frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: deathTimes(pend.s, pend.f0, Math.round(t), ot, rng) } : {}) }); pend = null;
@@ -269,11 +274,11 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     done.push(ph.kind === "point" ? 3 : Math.round(ph.full * 100) / 100);
     const b = bonus[cur];
     cur++; x = 0; doorDone = false;
-    if (cur >= total) { completed = true; status = ph.kind === "point" ? "Both points taken" : "Payload delivered"; snap(ph.kind === "point" ? `${team} capture ${low(ph.name)}.` : `${team} deliver the payload.`); return; }
+    if (cur >= total) { completed = true; aw = dw = ""; status = ph.kind === "point" ? "Both points taken" : "Payload delivered"; snap(ph.kind === "point" ? `${team} capture ${low(ph.name)}.` : `${team} deliver the payload.`); return; }
     if (b) { clock = Math.max(clock, 0) + b; ot = false; }
     const next = phases[cur]!;
     hold = next.kind === "leg" ? Math.round(next.pause ?? 0) : 0;
-    if (ph.kind === "point" && next.kind === "point") { regime = "approach"; left = Math.round(between(rng, 15, 25)); status = `Moving to ${low(next.name)}`; }
+    if (ph.kind === "point" && next.kind === "point") { regime = "approach"; left = Math.round(between(rng, 15, 25)); status = `Moving to ${low(next.name)}`; aw = "P"; dw = ""; }
     else if (ph.kind === "point") status = "Payload unlocked";
     else status = `Checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)} reached`;
     snap(ph.kind === "point" ? `${team} capture ${low(ph.name)}.` : `${team} reach checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)}.`);
@@ -312,7 +317,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     t += 1; clock -= 1; left -= 1;
     if (hold > 0) { hold--; if (hold === 0 && regime === "window") { status = "Pushing the payload"; snap(); } }
     if (moved && (ph.kind === "point" ? x >= 3 - 1e-9 : x >= ph.full - 1e-9)) { finishPhase(); if (completed) break; }
-    if (passed()) { endedAt = t; status = "Map won"; snap(); break; }
+    if (passed()) { endedAt = t; aw = dw = ""; status = "Map won"; snap(); break; }
     if (clock <= 0 && !ot) {
       if (regime === "dead" || regime === "approach" && ph.kind === "point") { endedAt = t; clock = 0; break; }
       ot = true; status = "Overtime"; snap("Overtime.");
@@ -320,7 +325,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     if (left > 0) continue;
     // The regime ends.
     if (regime === "approach" || regime === "window" || regime === "dead") {
-      regime = "fight"; left = Math.round(between(rng, 8, 14)); status = "Contested"; fStart = Math.round(t); snap();
+      regime = "fight"; left = Math.round(between(rng, 8, 14)); status = "Contested"; aw = dw = "F"; fStart = Math.round(t); snap();
       continue;
     }
     // A fight ends.
@@ -332,18 +337,18 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
       const clean = kl <= 1;
       regime = "window"; left = Math.round(ph.kind === "point" ? between(rng, 10, 22) : between(rng, 18, 32)); sinceFight = 0;
       speed = clean ? speeds[1] : (speeds[0] + speeds[1]) / 2; rate = ph.rate ? (clean ? ph.rate[0] : ph.rate[1]) : 0;
-      status = ph.kind === "point" ? `Capturing ${low(ph.name)}` : "Pushing the payload";
+      status = ph.kind === "point" ? `Capturing ${low(ph.name)}` : "Pushing the payload"; aw = ph.kind === "point" ? "K" : "P"; dw = "R";
       snap(line);
     } else {
-      if (ot) { endedAt = t; snap(line); break; }
+      if (ot) { endedAt = t; aw = dw = ""; snap(line); break; }
       regime = "dead"; left = Math.round(between(rng, 22, 34)); sinceFight = 0;
-      status = "Attackers regrouping"; snap(line);
+      status = "Attackers regrouping"; aw = "R"; dw = "C"; snap(line);
     }
   }
   if (!completed && endedAt === null) endedAt = t;
   const attack = asAttack(phases, done, completed ? total : cur, x, completed ? Math.max(0, Math.round(clock)) : 0);
   if (completed) attack.progress = done.slice();
-  ot = false;
+  ot = false; aw = dw = "";
   if (!completed && status !== "Map won") {
     const ph = phases[cur]!;
     status = ph.kind === "point" ? `Held at ${low(ph.name)}` : `Stopped in ${low(ph.name)}`;
@@ -361,10 +366,11 @@ export interface RoundPlay { winner: Side; frames: Keyframe[]; end: number; cp: 
  * gains 1% every 1.2 s while nobody contests it. First to 100% wins; at 99% the round goes to overtime while it is contested. */
 export function playRound(n: number, names: [string, string], t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, won: [number, number], t0: number, rng: Rng): RoundPlay {
   const frames: Keyframe[] = [];
-  let t = t0, owner: 0 | 1 | 2 = 0, status = "Point unlocks in 30 s";
+  let t = t0, owner: 0 | 1 | 2 = 0, status = "Point unlocks in 30 s", ww: [Act, Act] = ["", ""];
+  const acts = (side: Side, a: Act) => { ww = side === 1 ? [a, "R"] : ["R", a]; };
   const cp: [number, number] = [0, 0];
   const snap = (text = "", ot = false) => {
-    const st: MapState = { r: [won[0], won[1]], cp: [Math.round(cp[0] * 10) / 10, Math.round(cp[1] * 10) / 10], o: owner, c: status };
+    const st: MapState = { r: [won[0], won[1]], cp: [Math.round(cp[0] * 10) / 10, Math.round(cp[1] * 10) / 10], o: owner, c: status, w: [ww[0], ww[1]] };
     if (ot) st.ot = true;
     frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: deathTimes(pend.s, pend.f0, Math.round(t), ot, rng) } : {}) }); pend = null;
   };
@@ -375,7 +381,7 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
   for (let guard = 0; guard < 200; guard++) {
     // A fight on the point (nobody gains while it is contested).
     const ot = owner !== 0 && cp[owner - 1]! >= 99;
-    status = ot ? "Overtime" : "Contested"; snap(ot ? "Overtime." : "", ot);
+    status = ot ? "Overtime" : "Contested"; ww = ["F", "F"]; snap(ot ? "Overtime." : "", ot);
     const f0 = Math.round(t);
     t += Math.round(between(rng, 8, 14));
     const f = fight(t1, t2, weights, rng), w = f.winner, kw = f.elims[w - 1]!, kl = f.elims[2 - w]!;
@@ -383,17 +389,17 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
     pend = { s: f.lines, f0 };
     if (owner !== w) {
       // The winners take the point: a few seconds to capture it, then it is theirs.
-      status = `${names[w - 1]} capturing`; snap(line, ot);
+      status = `${names[w - 1]} capturing`; acts(w, "K"); snap(line, ot);
       t += Math.round(between(rng, 5, 9));
-      owner = w; status = `${names[w - 1]} hold the point`; snap(`${names[w - 1]} take the point.`);
+      owner = w; status = `${names[w - 1]} hold the point`; acts(w, "H"); snap(`${names[w - 1]} take the point.`);
     } else {
-      if (cp[w - 1]! >= 99) { cp[w - 1] = 100; status = "Round won"; snap(line); break; }
-      status = `${names[w - 1]} hold the point`; snap(line);
+      if (cp[w - 1]! >= 99) { cp[w - 1] = 100; status = "Round won"; ww = ["", ""]; snap(line); break; }
+      status = `${names[w - 1]} hold the point`; acts(w, "H"); snap(line);
     }
     // The holders gain until the losers are back (a fresh fight about every 40 s).
     const gain = Math.round(between(rng, 20, 32)) / 1.2;
     const o = owner - 1, need = 100 - cp[o]!;
-    if (gain >= need) { t += Math.round(need * 1.2); cp[o] = 100; status = "Round won"; snap(); break; }
+    if (gain >= need) { t += Math.round(need * 1.2); cp[o] = 100; status = "Round won"; ww = ["", ""]; snap(); break; }
     cp[o] = Math.min(99.9, cp[o]! + gain); t += Math.round(gain * 1.2);
     if (cp[o]! >= 99) cp[o] = 99;
   }
