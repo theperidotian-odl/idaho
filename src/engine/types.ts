@@ -19,7 +19,9 @@ export interface Player {
 export interface RoleWeights { elims: number; assists: number; deaths: number; damage: number; healing: number; mitigated: number }
 
 /** speeds: the payload's speed range in metres per second (Maps tab Min/Max speed), for Escort and Hybrid timing. */
-export interface MapInfo { name: string; mode: Mode; distances: number[]; inPool: boolean; speeds?: [number, number] }
+/** capture: Hybrid point capture time in seconds with one attacker. pauses: seconds the payload waits before it can move
+ * [after the point (or at the start), at the checkpoint, at the door partway along the last leg]. */
+export interface MapInfo { name: string; mode: Mode; distances: number[]; inPool: boolean; speeds?: [number, number]; capture?: number; pauses?: [number, number, number] }
 
 /** Line-ups tab: one row per team and slot; `byMap` holds only the cells filled in (blank = use `lineup`). */
 export interface LineupRow { team: string; slot: SubRole; lineup: string; byMap: Record<string, string> }

@@ -62,7 +62,10 @@ export function parseLeague(t: { players: string[][]; weights: string[][]; heroM
         throw new Error(`Maps tab: ${r["Map"]} (${mode}) is missing distances.`);
       }
       const lo = num("Maps", `Min speed for ${r["Map"]}`, r["Min speed"] ?? ""), hi = num("Maps", `Max speed for ${r["Map"]}`, r["Max speed"] ?? "");
-      return { name: r["Map"]!, mode, distances, inPool: /^y/i.test(r["In match pool"] ?? ""), ...(lo > 0 && hi >= lo ? { speeds: [lo, hi] as [number, number] } : {}) };
+      const opt = (h: string) => num("Maps", `${h} for ${r["Map"]}`, r[h] ?? "");
+      const capture = opt("Point capture (s)"), pauses: [number, number, number] = [opt("Pause 1 (s)"), opt("Pause 2 (s)"), opt("Door (s)")];
+      return { name: r["Map"]!, mode, distances, inPool: /^y/i.test(r["In match pool"] ?? ""), ...(lo > 0 && hi >= lo ? { speeds: [lo, hi] as [number, number] } : {}),
+        ...(capture > 0 ? { capture } : {}), ...(pauses.some((v) => v > 0) ? { pauses } : {}) };
     });
 
   const [lhead = []] = t.lineups;

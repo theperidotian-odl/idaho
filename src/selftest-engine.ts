@@ -5,7 +5,7 @@ import { loadLeague } from "./engine/data.js";
 import { lineupFor, realScore, sheetRound, subRole } from "./engine/ratings.js";
 import { compareAttacks, playMatch } from "./engine/match.js";
 import { makeRng } from "./rng.js";
-import { dayForm, easternDay, fight, formsForDay, killCredit, linesOf, newTeam, statDraw } from "./engine/tick.js";
+import { dayForm, easternDay, fight, formsForDay, killCredit, linesOf, newTeam, phasesOf, statDraw } from "./engine/tick.js";
 
 // sheetRound: halves away from zero, like Google Sheets.
 assert.equal(sheetRound(2.5), 3);
@@ -169,4 +169,12 @@ console.log(`fairness OK: team 1 won ${firstWins}/${M} between equal sides`);
   assert.ok(ratioA > 0.6 && ratioA < 1.6 && ratioB > 0.6 && ratioB < 1.6, `elims track the other side's deaths: ${ratioA.toFixed(2)}, ${ratioB.toFixed(2)} (credit ${credit.toFixed(2)})`);
   assert.ok(tot(a, "healing") <= tot(b, "damage") + 1e-6 && tot(b, "healing") <= tot(a, "damage") + 1e-6, "healing never beats the other side's damage");
   console.log(`linked stats OK (kill credit ${credit.toFixed(2)}, elims/deaths ${ratioA.toFixed(2)} and ${ratioB.toFixed(2)})`);
+}
+
+// Hybrid pauses (commissioner's table, 2026-12-10): the payload waits after the point, at the checkpoint, and at a door.
+{
+  const ph = phasesOf("Hybrid", { name: "Eichenwalde", mode: "Hybrid", distances: [127.96, 67.74], inPool: true, capture: 20, pauses: [4, 10, 7] }) as { kind: string; pause?: number; door?: [number, number]; rate?: number[] }[];
+  assert.equal(ph[1]!.pause, 4); assert.equal(ph[2]!.pause, 10); assert.deepEqual(ph[2]!.door, [67.74 * 0.5, 7]);
+  assert.ok(Math.abs(ph[0]!.rate![0]! - 3 / 10) < 1e-9, "capture time from the sheet");
+  console.log("hybrid pauses OK");
 }

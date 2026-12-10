@@ -197,18 +197,24 @@ const BONUS: Record<string, number[]> = { Escort: [150, 90], Assault: [180], Hyb
 /** Point capture speed in thirds per second with most of the team on it [fast, slower]: Assault A 15 s / 20 s, B 10 s / 12 s. */
 const POINT_RATE = { A: [3 / 15, 3 / 20], B: [3 / 10, 3 / 12] };
 /** Hybrid first point, full capture with one attacker (wiki); three or more capture twice as fast. */
-const HYBRID_POINT: Record<string, number> = { "Blizzard World": 25, Eichenwalde: 20, Hollywood: 30, "King's Row": 32, Midtown: 30, Numbani: 25, "Paraíso": 30 };
+const HYBRID_POINT: Record<string, number> = { "Blizzard World": 25, Eichenwalde: 20, Hollywood: 30, "King's Row": 32, Midtown: 30, "Neon Junction": 32, Numbani: 25, "Paraíso": 30 };
+/** Where along the last leg a door stops the payload (Eichenwalde's castle gate): a share of the leg. */
+const DOOR_AT = 0.5;
 const ROLLBACK = 0.3, ROLLBACK_DELAY = 10;
 
-interface Phase { kind: "point" | "leg"; name: string; full: number; rate?: [number, number] }
+/** pause: seconds the payload waits before it can move on this leg; door: a stop partway along it ([metres, seconds]). */
+interface Phase { kind: "point" | "leg"; name: string; full: number; rate?: [number, number]; pause?: number; door?: [number, number] }
 export function phasesOf(mode: string, info: MapInfo | undefined): Phase[] {
   const d = info?.distances ?? [];
   if (mode === "Assault") return [{ kind: "point", name: "Point A", full: 3, rate: POINT_RATE.A as [number, number] }, { kind: "point", name: "Point B", full: 3, rate: POINT_RATE.B as [number, number] }];
   if (mode === "Hybrid") {
-    const base = HYBRID_POINT[info?.name ?? ""] ?? 28;
-    return [{ kind: "point", name: "The point", full: 3, rate: [3 / (base / 2), 3 / (base / 1.5)] }, { kind: "leg", name: "Leg 1", full: d[0] ?? 100 }, { kind: "leg", name: "Leg 2", full: d[1] ?? 80 }];
+    const base = info?.capture ?? HYBRID_POINT[info?.name ?? ""] ?? 28, ps = info?.pauses ?? [0, 0, 0], l2 = d[1] ?? 80;
+    return [{ kind: "point", name: "The point", full: 3, rate: [3 / (base / 2), 3 / (base / 1.5)] },
+      { kind: "leg", name: "Leg 1", full: d[0] ?? 100, pause: ps[0] }, { kind: "leg", name: "Leg 2", full: l2, pause: ps[1], ...(ps[2] > 0 ? { door: [l2 * DOOR_AT, ps[2]] as [number, number] } : {}) }];
   }
-  return [0, 1, 2].map((i) => ({ kind: "leg" as const, name: `Leg ${i + 1}`, full: d[i] ?? 90 }));
+  const ps = info?.pauses ?? [0, 0, 0], legs = [0, 1, 2].map((i) => ({ kind: "leg" as const, name: `Leg ${i + 1}`, full: d[i] ?? 90, pause: i === 0 ? 0 : i === 1 ? ps[1] : 0 }));
+  if (ps[2] > 0) (legs[2] as Phase).door = [legs[2]!.full * DOOR_AT, ps[2]];
+  return legs;
 }
 
 /** Progress for comparing two attacks: locked thirds on points, metres (2 decimals) on legs. */
@@ -233,6 +239,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
   let pend: { s: [Line[], Line[]]; f0: number } | null = null, fStart = t0;
   const speeds = info?.speeds ?? [1.5, 2];
   let t = t0, clock = CLOCK0, ot = false, cur = 0, x = 0, endedAt: number | null = null, completed = false;
+  let hold = 0, doorDone = false; // seconds the payload must still wait (after the point, at a checkpoint, at a door)
   const done: number[] = [];
   const total = phases.length;
   const low = (n: string) => n.replace(/^The /, "the ").replace(/^Leg /, "leg ");
@@ -261,15 +268,17 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     const ph = phases[cur]!;
     done.push(ph.kind === "point" ? 3 : Math.round(ph.full * 100) / 100);
     const b = bonus[cur];
-    cur++; x = 0;
+    cur++; x = 0; doorDone = false;
     if (cur >= total) { completed = true; status = ph.kind === "point" ? "Both points taken" : "Payload delivered"; snap(ph.kind === "point" ? `${team} capture ${low(ph.name)}.` : `${team} deliver the payload.`); return; }
     if (b) { clock = Math.max(clock, 0) + b; ot = false; }
     const next = phases[cur]!;
+    hold = next.kind === "leg" ? Math.round(next.pause ?? 0) : 0;
     if (ph.kind === "point" && next.kind === "point") { regime = "approach"; left = Math.round(between(rng, 15, 25)); status = `Moving to ${low(next.name)}`; }
     else if (ph.kind === "point") status = "Payload unlocked";
     else status = `Checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)} reached`;
     snap(ph.kind === "point" ? `${team} capture ${low(ph.name)}.` : `${team} reach checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)}.`);
-    if (ph.kind === "point" && next.kind === "leg") status = "Pushing the payload";
+    if (ph.kind === "point" && next.kind === "leg") status = hold > 0 ? "Payload getting ready" : "Pushing the payload";
+    else if (hold > 0) status = "Payload paused at the checkpoint";
   };
 
   for (let guard = 0; guard < 4000 && !completed && endedAt === null; guard++) {
@@ -278,7 +287,12 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     let moved = false;
     if (regime === "window" || (regime === "approach" && ph.kind === "leg")) {
       if (ph.kind === "point") { x = Math.min(3, x + rate); moved = true; if (Math.round(t) % 2 === 0 || x >= 3 - 1e-9) snap(); } // a frame every 2 s so the ring fills smoothly
-      else { x = Math.min(ph.full, x + (regime === "approach" ? speeds[0] * 0.8 : speed)); moved = true; }
+      else if (hold > 0) { /* the payload can't move yet */ }
+      else {
+        const was = x;
+        x = Math.min(ph.full, x + (regime === "approach" ? speeds[0] * 0.8 : speed)); moved = true;
+        if (ph.door && !doorDone && was < ph.door[0] && x >= ph.door[0]) { x = ph.door[0]; doorDone = true; hold = ph.door[1]; status = "Payload waiting at the door"; snap(); }
+      }
     } else if (regime === "dead") {
       sinceFight++;
       if (ph.kind === "point") {
@@ -296,6 +310,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
       }
     }
     t += 1; clock -= 1; left -= 1;
+    if (hold > 0) { hold--; if (hold === 0 && regime === "window") { status = "Pushing the payload"; snap(); } }
     if (moved && (ph.kind === "point" ? x >= 3 - 1e-9 : x >= ph.full - 1e-9)) { finishPhase(); if (completed) break; }
     if (passed()) { endedAt = t; status = "Map won"; snap(); break; }
     if (clock <= 0 && !ot) {
