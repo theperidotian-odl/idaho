@@ -201,6 +201,10 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .fbtrack { display: flex; height: 16px; margin: 4px 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
 .fbtrack span { display: block; height: 100%; box-sizing: border-box; border: 2px solid; transition: width .4s ease; }
 .fbtrack span + span { border-left-width: 3px; border-left-color: var(--panel); }
+/* Round each segment's outer end to match the track, so its coloured edge follows the bend instead of being clipped. */
+.fbtrack span:first-child { border-radius: 7px 0 0 7px; }
+.fbtrack span:last-child { border-radius: 0 7px 7px 0; }
+.fbtrack span:only-child { border-radius: 7px; }
 .fightlast { margin: 0 0 10px; font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) { .fbtrack span { transition: none; } }
 
