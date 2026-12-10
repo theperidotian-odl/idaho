@@ -182,9 +182,31 @@
     };
     return one(1) + one(2);
   }
+  // Fight progress: during a fight, a tug-of-war bar from who is alive on each side, with the kills so far; between fights,
+  // one line on how the last fight went. Only what viewers can already see (deaths, the feed): no odds, since every fight on
+  // a map has the same odds and a percentage would give the hidden ratings away (commissioner, 2026-12-10).
+  function fightBar(m, x, t, c1, c2) {
+    var cur = (x.f || []).filter(function (f) { return t >= x.s + f[0] * 1000 && t < x.s + f[1] * 1000; })[0];
+    if (!cur) {
+      var last = null;
+      x.ev.forEach(function (e) { if (e.t <= t && / win the fight \(/.test(e.x || "")) last = e; });
+      return last ? '<p class="fightlast"><span class="muted">Last fight:</span> ' + esc(last.x.replace(/\.$/, "")) + "</p>" : "";
+    }
+    var a = x.s + cur[0] * 1000, alive = [6, 6], kills = [0, 0];
+    (x.k || []).forEach(function (d) {
+      var died = x.s + d[2] * 1000, back = x.s + d[3] * 1000;
+      if (t >= died && t < back) alive[d[0] - 1]--;
+      if (died >= a && died <= t) kills[2 - d[0]]++;
+    });
+    var tot = alive[0] + alive[1], w1 = tot ? (alive[0] / tot) * 100 : 50;
+    return '<div class="fbar" role="img" aria-label="Fight: ' + esc(m.t1.id) + " " + alive[0] + " alive, " + kills[0] + " kills; " + esc(m.t2.id) + " " + alive[1] + " alive, " + kills[1] + ' kills">' +
+      '<div class="fbl"><b>' + esc(m.t1.id) + " " + alive[0] + '</b><span class="fbt">⚔️ Fight · ' + alive[0] + " v " + alive[1] + '</span><b>' + alive[1] + " " + esc(m.t2.id) + "</b></div>" +
+      '<div class="fbtrack"><span style="width:' + w1.toFixed(1) + "%;background:" + c1.fill + ";border-color:" + c1.edge + '"></span><span style="width:' + (100 - w1).toFixed(1) + "%;background:" + c2.fill + ";border-color:" + c2.edge + '"></span></div>' +
+      '<div class="fbl small"><span>' + kills[0] + " kill" + (kills[0] === 1 ? "" : "s") + "</span><span>" + kills[1] + " kill" + (kills[1] === 1 ? "" : "s") + "</span></div></div>";
+  }
   function progress(m, x, t) {
     var st = stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
-    var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>" + actsRow(m, st, c1, c2);
+    var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>" + actsRow(m, st, c1, c2) + fightBar(m, x, t, c1, c2);
     if (x.mode === "Control") {
       var r = st.r || [0, 0], cp = st.cp || [0, 0], own = st.o || 0, busy = /Contested|Overtime|capturing/.test(st.c || "");
       var pips = function (s) { return '<span class="pips" aria-label="' + r[s - 1] + ' rounds won">' + [0, 1].map(function (k) { return '<span class="pip' + (k < r[s - 1] ? " on" : "") + '" style="' + (k < r[s - 1] ? "background:" + (s === 1 ? c1 : c2).fill + ";border-color:" + (s === 1 ? c1 : c2).edge : "") + '"></span>'; }).join("") + "</span>"; };

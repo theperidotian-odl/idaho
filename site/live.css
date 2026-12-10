@@ -191,3 +191,14 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .bub.b1 { left: -10px; } .bub.b2 { right: -10px; }
 .bub.zero { background: var(--hover); border-color: var(--line); color: var(--muted); box-shadow: none; }
 .cring .bub { top: -4px; } .cring .bub.b1 { left: -14px; } .cring .bub.b2 { right: -14px; }
+
+/* Fight progress: who is alive on each side during a fight (tug of war), kills so far; the last fight's result between fights. */
+.fbar { margin: 0 0 10px; }
+.fbl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.fbl .fbt { font-weight: 800; }
+.fbl.small { font-size: .85rem; color: var(--muted); }
+.fbtrack { display: flex; height: 16px; margin: 4px 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.fbtrack span { display: block; height: 100%; box-sizing: border-box; border: 2px solid; transition: width .4s ease; }
+.fbtrack span + span { border-left-width: 3px; border-left-color: var(--panel); }
+.fightlast { margin: 0 0 10px; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .fbtrack span { transition: none; } }
