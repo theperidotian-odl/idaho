@@ -40,7 +40,7 @@ export function hourMatches(league: League, secret: string, s: number, field: Fi
   const form = formsForDay(secret, easternDay(s), makeRng);
   for (let i = 0; i < n; i++) {
     const a = pool[2 * i]!, b = pool[2 * i + 1]!;
-    const m = playMatch(a.name, b.name, league, makeRng(`${secret}|exhibition|${key}|${a.id}|${b.id}`), "fights", form);
+    const m = playMatch(a.name, b.name, { ...league, competition: "Olympics" }, makeRng(`${secret}|exhibition|${key}|${a.id}|${b.id}`), "fights", form);
     out.push(liveMatch(`EXH-${key}-${a.id}-${b.id}`, m, [a.id, b.id], league, s, "Exhibition"));
   }
   return out;
@@ -57,9 +57,9 @@ export function exhibitions(league: League, secret: string, now: number, back = 
 export const LIVE_BACK = 3;
 export { HOUR };
 
-/** The Olympics teams that have a full line-up in the Line-ups tab. */
+/** The Olympics teams that have a full line-up in the Line-ups tab (tested, or the old Lineup column). */
 export function olympicsField(teams: BrandTeam[], league: League): FieldTeam[] {
-  const slots = (name: string) => league.lineups.filter((r) => r.team === name && r.lineup).length;
+  const slots = (name: string) => league.lineups.filter((r) => r.team === name && r.competition === "Olympics" && (r.fallback || Object.keys(r.tested).length)).length;
   return teams.filter((t) => t.competition === "Olympics" && slots(t.name) >= 6).map((t) => ({ name: t.name, id: t.id }));
 }
 

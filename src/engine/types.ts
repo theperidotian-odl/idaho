@@ -23,8 +23,10 @@ export interface RoleWeights { elims: number; assists: number; deaths: number; d
  * [after the point (or at the start), at the checkpoint, at the door partway along the last leg]. */
 export interface MapInfo { name: string; mode: Mode; distances: number[]; inPool: boolean; speeds?: [number, number]; capture?: number; pauses?: [number, number, number] }
 
-/** Line-ups tab: one row per team and slot; `byMap` holds only the cells filled in (blank = use `lineup`). */
-export interface LineupRow { team: string; slot: SubRole; lineup: string; byMap: Record<string, string> }
+/** Line-ups tab: one row per competition, team and slot. `tested`: the player testing put in this slot, by map (written by
+ * the line-ups job); `override`: a name typed in the map's "override" column, which wins. `fallback`: the old tab's single
+ * Lineup column (before testing). Only filled cells are kept. */
+export interface LineupRow { competition: string; team: string; slot: SubRole; tested: Record<string, string>; override: Record<string, string>; fallback: string }
 
 export interface League {
   players: Player[];
@@ -32,4 +34,6 @@ export interface League {
   heroMeta: Record<string, string>; // hero -> sub-role ("" when the hero is off-meta)
   maps: MapInfo[];
   lineups: LineupRow[];
+  /** The competition being played: picks that competition's rows of the Line-ups tab. */
+  competition?: string;
 }

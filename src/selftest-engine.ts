@@ -180,3 +180,42 @@ console.log(`fairness OK: team 1 won ${firstWins}/${M} between equal sides`);
   assert.deepEqual(es.map((x) => x.pause), [0, 15, 5]); assert.ok(!es[2]!.door);
   console.log("hybrid + escort pauses OK");
 }
+
+// Map line-ups by testing (commissioner, 2026-12-10): raw rolls per map, best per sub-role, overrides win, blanks only.
+{
+  const { pickLineup, testTeam } = await import("./engine/testing.js");
+  const { testedRows, lineupsGrid, publicLineups } = await import("./lineups.js");
+  const { parseLineups } = await import("./engine/data.js");
+  const strong = league.players.filter((p) => p.clubTeam === "Strong");
+  // Sub-roles respected: the bench Damage 1 (Strong7) can only take Damage 1, never Damage 2.
+  const fav7 = (p: { name: string }) => (p.name === "Strong7" ? 1e9 : 1);
+  assert.deepEqual(pickLineup(strong, fav7, league.heroMeta)!.map((p) => p.name), ["Strong7", "Strong2", "Strong3", "Strong4", "Strong5", "Strong6"]);
+  // A slot nobody of that sub-role can fill goes to the best player left in the role.
+  const noD2 = strong.filter((p) => p.name !== "Strong2");
+  assert.deepEqual(pickLineup(noD2, (p) => (p.name === "Strong1" ? 2 : 1), league.heroMeta)!.slice(0, 2).map((p) => p.name), ["Strong1", "Strong7"]);
+  assert.equal(pickLineup(strong.filter((p) => p.role !== "Tank" || p.name === "Strong3"), () => 1, league.heroMeta), null, "two tanks needed");
+  // Seeded: the same every run; a weaker bench player sometimes wins a spot over many maps and teams.
+  const maps = league.maps.filter((m) => m.inPool).map((m) => m.name);
+  const a = testTeam(strong, maps, "Olympics", "Strong", "s", league, makeRng), b = testTeam(strong, maps, "Olympics", "Strong", "s", league, makeRng);
+  assert.deepEqual(a, b);
+  let benchWins = 0;
+  for (let i = 0; i < 40; i++) { const r = testTeam(strong, maps, "Olympics", `T${i}`, "s", league, makeRng)!; for (const m of maps) if (r[m]!.some((p) => p.name === "Strong7" || p.name === "Strong8")) benchWins++; }
+  assert.ok(benchWins < 240 * 0.5, `bench players win a spot sometimes (${benchWins} of 240 map line-ups)`);
+  // The job: old tab -> new layout; overrides kept; only blank tested cells filled; a second run changes nothing.
+  const teams = [{ id: "STR", name: "Strong", emoji: "", primary: "", secondary: "", competition: "Olympics", region: "" }];
+  const lg = { ...league, players: league.players.map((p) => (p.clubTeam === "Strong" ? { ...p, olympicsTeam: "Strong" } : p)) };
+  const old = [["Team", "Slot", "Lineup", "Alpha"], ["Strong", "Damage 1", "Strong1", "Strong7"], ...["Damage 2", "Tank 1", "Tank 2", "Support 1", "Support 2"].map((s, i) => ["Strong", s, `Strong${i + 2}`, ""])];
+  const run1 = testedRows(lg, parseLineups(old), teams, "s");
+  const grid = lineupsGrid(lg, run1.rows);
+  assert.deepEqual(grid[0]!.slice(0, 4), ["Competition", "Team", "Slot", "Alpha"]);
+  assert.ok(grid[0]!.includes("Alpha override"));
+  const back = parseLineups(grid);
+  assert.equal(back.find((r) => r.slot === "Damage 1")!.override["Alpha"], "Strong7", "old map cells become overrides");
+  assert.ok(back.every((r) => maps.every((m) => r.tested[m])), "every pool map tested");
+  assert.deepEqual(lineupsGrid(lg, testedRows(lg, back, teams, "s").rows), grid, "a second run changes nothing");
+  assert.equal(lineupFor("Strong", "Alpha", { ...lg, lineups: back, competition: "Olympics" }, makeRng("x"))[0]!.name, "Strong7", "override wins");
+  const pub = publicLineups(lg, back, teams).competitions["Olympics"]!["Strong"]!;
+  assert.equal(pub.maps.length, maps.length); assert.equal(pub.maps[0]!.six.length + pub.maps[0]!.bench.length, 8);
+  assert.ok(!JSON.stringify(pub).match(/\d{3,}/), "no scores in the public line-ups");
+  console.log(`map testing OK (bench won ${benchWins} of 240 map spots)`);
+}

@@ -75,7 +75,7 @@ assert.notDeepEqual(ex[1]!.m.map((x) => x.map + x.w), ex[2]!.m.map((x) => x.map 
   assert.equal(seen.size, 4, "every team gets games");
   assert.deepEqual(exhibitions(league, "secret", start + 40 * 60000, 0, 23, field)[5], ox[5], "same draw on every rebuild");
   const brand = (name: string, competition: string) => ({ id: name.slice(0, 3), name, emoji: "", primary: "", secondary: "", competition, region: "" });
-  const lu = { ...league, lineups: slots.map((slot) => ({ team: "France", slot, lineup: "x", byMap: {} })) } as typeof league;
+  const lu = { ...league, lineups: slots.map((slot) => ({ competition: "Olympics", team: "France", slot, tested: { Nepal: "x" }, override: {}, fallback: "" })) } as typeof league;
   assert.deepEqual(olympicsField([brand("France", "Olympics"), brand("Japan", "Olympics"), brand("LYON", "Contenders")], lu).map((t) => t.name), ["France"], "only Olympics teams with a full line-up");
   console.log("Olympics exhibitions OK");
 }

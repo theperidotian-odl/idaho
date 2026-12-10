@@ -9,7 +9,7 @@
   ];
   var REGIONS = ["AMER", "EMEA", "PAC", "KR"];
   var ROLE_ORDER = { Tank: 0, Damage: 1, Support: 2 };
-  var teams = [], players = [], roleEmoji = {};
+  var teams = [], players = [], roleEmoji = {}, lineups = {};
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
 
@@ -26,7 +26,27 @@
     return '<li class="rcard' + (f ? " followed-card" : "") + '" id="team-' + slug(t.id) + '">' +
       '<h4 class="rhead" style="' + window.Brand.cardStyle(t.id) + '">' + (f ? '<span class="star-follow" aria-label="Your team"></span>' : "") +
       window.Brand.label(t.name) + ' <span class="tcode">' + esc(t.id) + "</span>" +
-      '<span class="count">' + list.length + (list.length === 1 ? " player" : " players") + "</span></h4>" + rows + "</li>";
+      '<span class="count">' + list.length + (list.length === 1 ? " player" : " players") + "</span></h4>" + rows + mapLineups(t) + "</li>";
+  }
+  // Who starts on each map this competition (from testing at the start of the competition; names only), and the bench.
+  // A player who isn't in the team's usual six (the most common starter in that slot) is marked, so a bench player who
+  // tested their way into a map stands out.
+  var MODE_ORDER = { Control: 0, Assault: 1, Hybrid: 2, Escort: 3, Push: 4, Flashpoint: 5 };
+  function mapLineups(t) {
+    var l = (lineups[t.competition] || {})[t.name];
+    if (!l || !l.maps.length) return "";
+    var usual = [0, 1, 2, 3, 4, 5].map(function (i) {
+      var c = {}; l.maps.forEach(function (m) { c[m.six[i]] = (c[m.six[i]] || 0) + 1; });
+      return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; })[0];
+    });
+    var maps = l.maps.slice().sort(function (a, b) { return (MODE_ORDER[a.mode] - MODE_ORDER[b.mode]) || a.map.localeCompare(b.map); });
+    var nm = function (n) { return usual.indexOf(n) >= 0 ? esc(n) : '<b class="swap" title="Not in the usual six">' + esc(n) + "</b>"; };
+    return '<details class="mapl"><summary>Map line-ups</summary><p class="muted small">Starting six on each map, from testing at the start of the competition. <b class="swap">Marked</b> players start ahead of the usual six.</p><ul class="mapl-l">' +
+      maps.map(function (m) {
+        return '<li><span class="mname">' + esc(m.map) + ' <span class="muted">' + esc(m.mode) + "</span></span>" +
+          '<span class="six">⚔️ ' + nm(m.six[0], 0) + ", " + nm(m.six[1], 1) + " · 🛡️ " + nm(m.six[2], 2) + ", " + nm(m.six[3], 3) + " · 💉 " + nm(m.six[4], 4) + ", " + nm(m.six[5], 5) + "</span>" +
+          (m.bench.length ? '<span class="bench muted">Bench: ' + esc(m.bench.join(", ")) + "</span>" : "") + "</li>";
+      }).join("") + "</ul></details>";
   }
   function grid(list, key) {
     list = list.slice().sort(function (a, b) {
@@ -52,7 +72,8 @@
     }).join("");
   }
   function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }); }
-  Promise.all([getJson("branding.json"), getJson("rosters.json")]).then(function (res) {
+  Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json")]).then(function (res) {
+    lineups = (res[2] && res[2].competitions) || {};
     teams = res[0].teams || [];
     players = res[1].players || [];
     roleEmoji = res[1].roleEmoji || { Tank: "🛡️", Damage: "⚔️", Support: "💉" };

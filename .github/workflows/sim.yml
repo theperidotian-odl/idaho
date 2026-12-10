@@ -99,6 +99,8 @@ jobs:
           npm run -s teams -- _site/branding.json || echo "::warning::Could not read the Teams tab; the site keeps its previous team list"
           # Team rosters (name, role, nation, club and Olympics team only) from the Players tab.
           npm run -s rosters -- _site/rosters.json || echo "::warning::Could not read the Players tab; the rosters page shows no players"
+          # Map line-ups: tests any team not yet tested for a map (written to the Line-ups tab) and the public line-ups.
+          npm run -s lineups -- _site/lineups.json || echo "::warning::Could not test or read the line-ups; matches use the Line-ups tab as it is"
           # The schedule (Contenders groups from the Groups tab, laid out on the event dates).
           npm run -s schedule -- _site/data/schedule.json || echo "::warning::Could not build the schedule; the schedule page says it is not published yet"
           # The hourly exhibition for the live page (next 24 hours), unless LIVE_TEST is "off".

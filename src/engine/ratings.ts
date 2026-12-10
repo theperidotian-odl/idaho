@@ -51,19 +51,18 @@ export function roster(team: string, league: League): Player[] {
 }
 
 /**
- * The six players for one map, slot by slot (Damage 1, Damage 2, Tank 1, Tank 2, Support 1, Support 2).
- * Line-ups tab first: the map's own cell, else the Lineup column. A team with no Line-ups rows gets 'Team Preferences'!H:
- * the best line-up score for each sub-role on its roster.
+ * The six players for one map, slot by slot (Damage 1, Damage 2, Tank 1, Tank 2, Support 1, Support 2), from the
+ * Line-ups tab rows of the competition being played: the map's override if typed, else the tested player, else the old
+ * Lineup column. A team with no usable rows gets 'Team Preferences'!H: the best line-up score for each sub-role.
  */
 export function lineupFor(team: string, map: string, league: League, rng: Rng): Player[] {
   const byName = new Map(league.players.map((p) => [p.name, p]));
-  const rows = league.lineups.filter((r) => r.team === team);
-  if (rows.length) {
-    return SUB_ROLES.map((slot) => {
-      const row = rows.find((r) => r.slot === slot);
-      const name = row ? (row.byMap[map] || row.lineup) : "";
-      const p = byName.get(name);
-      if (!p) throw new Error(`${team} has no player for ${slot} on ${map} (Line-ups tab: "${name}" is not on the Players tab).`);
+  const rows = league.lineups.filter((r) => r.team === team && (!league.competition || r.competition === league.competition));
+  const names = SUB_ROLES.map((slot) => { const row = rows.find((r) => r.slot === slot); return row ? (row.override[map] || row.tested[map] || row.fallback) : ""; });
+  if (names.some(Boolean)) {
+    return SUB_ROLES.map((slot, i) => {
+      const p = byName.get(names[i]!);
+      if (!p) throw new Error(`${team} has no player for ${slot} on ${map} (Line-ups tab: "${names[i]}" is not on the Players tab).`);
       return p;
     });
   }

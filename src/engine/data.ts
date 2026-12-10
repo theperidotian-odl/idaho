@@ -22,6 +22,35 @@ function num(tab: string, what: string, text: string): number {
   return n;
 }
 
+/** Header of the Line-ups tab's override column for a map. */
+export const OVERRIDE = " override";
+/**
+ * The Line-ups tab. Current layout: Competition, Team, Slot, then one column per map with the tested line-up, then one
+ * "<map> override" column per map. The old layout (Team, Slot, Lineup, then one column per map) is still read: its map
+ * cells become overrides and its Lineup column the fallback, all for the Olympics.
+ */
+export function parseLineups(rows: string[][]): LineupRow[] {
+  const [head = []] = rows;
+  const h = head.map((x) => x.trim());
+  const old = !h.includes("Competition");
+  const first = old ? 3 : 3;
+  const cols = h.map((name, i) => ({ name, i })).slice(first).filter((c) => c.name);
+  const idx = (n: string) => h.indexOf(n);
+  return rows.slice(1).map((r) => r.map((x) => (x ?? "").trim())).filter((r) => r[idx("Team")] && r[idx("Slot")]).map((r) => {
+    const team = r[idx("Team")]!, slot = r[idx("Slot")]!;
+    if (!(SUB_ROLES as readonly string[]).includes(slot)) throw new Error(`Line-ups tab: ${team} has the slot "${slot}".`);
+    const tested: Record<string, string> = {}, override: Record<string, string> = {};
+    for (const c of cols) {
+      const v = r[c.i] ?? "";
+      if (!v) continue;
+      if (old) override[c.name] = v;
+      else if (c.name.endsWith(OVERRIDE)) override[c.name.slice(0, -OVERRIDE.length)] = v;
+      else tested[c.name] = v;
+    }
+    return { competition: old ? "Olympics" : r[idx("Competition")] ?? "", team, slot: slot as SubRole, tested, override, fallback: old ? r[idx("Lineup")] ?? "" : "" };
+  });
+}
+
 export function parseLeague(t: { players: string[][]; weights: string[][]; heroMeta: string[][]; maps: string[][]; lineups: string[][] }): League {
   const players: Player[] = table("Players", t.players, ["ID", "Name", "Role", "Club team", "Olympics team", "Max Elims", "Max Assists", "Max Deaths", "Max Damage", "Max Healing", "Max Mitigated"])
     .filter((r) => r["ID"] && r["Name"])
@@ -68,16 +97,7 @@ export function parseLeague(t: { players: string[][]; weights: string[][]; heroM
         ...(capture > 0 ? { capture } : {}), ...(pauses.some((v) => v > 0) ? { pauses } : {}) };
     });
 
-  const [lhead = []] = t.lineups;
-  const mapCols = lhead.slice(3).map((h) => h.trim()).filter(Boolean);
-  const lineups: LineupRow[] = table("Line-ups", t.lineups, ["Team", "Slot", "Lineup"])
-    .filter((r) => r["Team"] && r["Slot"])
-    .map((r) => {
-      if (!(SUB_ROLES as readonly string[]).includes(r["Slot"]!)) throw new Error(`Line-ups tab: ${r["Team"]} has the slot "${r["Slot"]}".`);
-      const byMap: Record<string, string> = {};
-      for (const m of mapCols) if (r[m]) byMap[m] = r[m]!;
-      return { team: r["Team"]!, slot: r["Slot"] as SubRole, lineup: r["Lineup"] ?? "", byMap };
-    });
+  const lineups = parseLineups(t.lineups);
 
   return { players, weights, heroMeta, maps, lineups };
 }
@@ -87,8 +107,8 @@ export async function loadLeague(sheet: SheetsApi): Promise<League> {
     sheet.getValues("Players!A1:Z2000"),
     sheet.getValues("'Role weights'!A1:G20"),
     sheet.getValues("'Hero meta'!A1:B200"),
-    sheet.getValues("Maps!A1:H200"),
-    sheet.getValues("'Line-ups'!A1:Z2000"),
+    sheet.getValues("Maps!A1:Z200"),
+    sheet.getValues("'Line-ups'!A1:ZZ2000"),
   ]);
   return parseLeague({ players, weights, heroMeta, maps, lineups });
 }

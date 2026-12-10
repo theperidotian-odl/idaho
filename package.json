@@ -13,7 +13,8 @@
     "play": "tsx src/play.ts",
     "schedule": "tsx src/schedule.ts",
     "livetest": "tsx src/livetest.ts",
-    "stats": "tsx src/stats.ts"
+    "stats": "tsx src/stats.ts",
+    "lineups": "tsx src/lineups.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
