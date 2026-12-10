@@ -23,26 +23,39 @@ export interface FieldTeam { name: string; id: string }
 /** Matches at once each hour (commissioner's go, 2026-12-09: test matches with all the Olympics teams). */
 export const PER_HOUR = 2;
 
-/** The exhibition matches starting from `back` hours before `now` up to `ahead` hours after it. Each hour, `perHour` pairings
- * are drawn at random (seeded by the hour) from `field`; the first team drawn is team 1 (home). */
+/** Exhibitions stop for good at 3 PM Eastern on 12/15 (commissioner, 2026-12-09): after that only official matches are played,
+ * and the exhibitions' stats are wiped from the Stats page. */
+export const EXHIBITIONS_END = Date.UTC(2026, 11, 15, 20);
+/** Exhibition stats count from midnight Eastern on 12/10 (the first full day of the Olympics field and the scoreboard). */
+export const STATS_FROM = Date.UTC(2026, 11, 10, 5);
+
+/** One hour's exhibitions: `perHour` pairings drawn at random (seeded by the hour) from `field`; the first team drawn is
+ * team 1 (home). None from EXHIBITIONS_END on. */
+export function hourMatches(league: League, secret: string, s: number, field: FieldTeam[], perHour = PER_HOUR): LiveMatch[] {
+  if (s >= EXHIBITIONS_END) return [];
+  const key = new Date(s).toISOString().slice(0, 13), out: LiveMatch[] = [];
+  const n = Math.max(1, Math.min(perHour, Math.floor(field.length / 2)));
+  const draw = makeRng(`${secret}|exhibition-draw|${key}`), pool = field.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(draw() * (i + 1)); [pool[i], pool[j]] = [pool[j]!, pool[i]!]; }
+  const form = formsForDay(secret, easternDay(s), makeRng);
+  for (let i = 0; i < n; i++) {
+    const a = pool[2 * i]!, b = pool[2 * i + 1]!;
+    const m = playMatch(a.name, b.name, league, makeRng(`${secret}|exhibition|${key}|${a.id}|${b.id}`), "fights", form);
+    out.push(liveMatch(`EXH-${key}-${a.id}-${b.id}`, m, [a.id, b.id], league, s, "Exhibition"));
+  }
+  return out;
+}
+
+/** The exhibition matches starting from `back` hours before `now` up to `ahead` hours after it. */
 export function exhibitions(league: League, secret: string, now: number, back = 3, ahead = 24,
   field: FieldTeam[] = [{ name: EXHIBITION.team1, id: EXHIBITION.ids[0] }, { name: EXHIBITION.team2, id: EXHIBITION.ids[1] }],
   perHour = PER_HOUR): LiveMatch[] {
   const first = Math.floor(now / HOUR) * HOUR - back * HOUR, out: LiveMatch[] = [];
-  const n = Math.max(1, Math.min(perHour, Math.floor(field.length / 2)));
-  for (let s = first; s <= now + ahead * HOUR; s += HOUR) {
-    const key = new Date(s).toISOString().slice(0, 13);
-    const draw = makeRng(`${secret}|exhibition-draw|${key}`), pool = field.slice();
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(draw() * (i + 1)); [pool[i], pool[j]] = [pool[j]!, pool[i]!]; }
-    const form = formsForDay(secret, easternDay(s), makeRng);
-    for (let i = 0; i < n; i++) {
-      const a = pool[2 * i]!, b = pool[2 * i + 1]!;
-      const m = playMatch(a.name, b.name, league, makeRng(`${secret}|exhibition|${key}|${a.id}|${b.id}`), "fights", form);
-      out.push(liveMatch(`EXH-${key}-${a.id}-${b.id}`, m, [a.id, b.id], league, s, "Exhibition"));
-    }
-  }
+  for (let s = first; s <= now + ahead * HOUR; s += HOUR) out.push(...hourMatches(league, secret, s, field, perHour));
   return out;
 }
+export const LIVE_BACK = 3;
+export { HOUR };
 
 /** The Olympics teams that have a full line-up in the Line-ups tab. */
 export function olympicsField(teams: BrandTeam[], league: League): FieldTeam[] {
@@ -59,7 +72,7 @@ async function main(): Promise<void> {
   const field = olympicsField((await teamsFromSheet(sheet)).teams, league);
   if (field.length < 2) throw new Error("Fewer than two Olympics teams have a full line-up.");
   const secret = createHash("sha256").update(key.private_key).digest("hex");
-  const matches = exhibitions(league, secret, Date.now(), 3, 24, field);
+  const matches = exhibitions(league, secret, Date.now(), LIVE_BACK, 24, field);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, scramble({ v: 1, built: Date.now(), matches }) + "\n");
   console.log(`Wrote ${matches.length} exhibition matches (${field.length} Olympics teams, ${PER_HOUR} an hour) to ${out}`);

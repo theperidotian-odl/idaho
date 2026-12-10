@@ -21,6 +21,29 @@
     for (var j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
     return JSON.parse(new TextDecoder().decode(bytes));
   }
+  // Head to head (commissioner, 2026-12-09): the two teams' earlier map results on the current mode and on this very map, from
+  // the Stats data (older matches) plus the finished maps in the live data. Exhibitions count until 3 PM ET on 12/15.
+  var EXH_END = Date.UTC(2026, 11, 15, 20), pastMaps = [], statsUntil = 0;
+  function loadPast() {
+    return fetch("data/stats.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) { if (s && s.maps && !(now() >= EXH_END && s.label === "Exhibitions")) { pastMaps = s.maps; statsUntil = s.until; } }).catch(function () { /* none yet */ });
+  }
+  function h2h(m, x, t) {
+    var a = m.t1.id, b = m.t2.id, mode = [0, 0], map = [0, 0], wiped = t >= EXH_END;
+    function count(id1, id2, md, mp, w) {
+      if (!w || !((id1 === a && id2 === b) || (id1 === b && id2 === a))) return;
+      var winA = (w === 1 ? id1 : id2) === a ? 0 : 1;
+      if (md === x.mode) mode[winA]++;
+      if (mp === x.map) map[winA]++;
+    }
+    pastMaps.forEach(function (r) { count(r[1], r[2], r[3], r[4], r[5]); });
+    (data.matches || []).forEach(function (mm) {
+      if (mm.s < statsUntil || (wiped && mm.label === "Exhibition")) return;
+      mm.m.forEach(function (y) { if (y.e <= t && y !== x) count(mm.t1.id, mm.t2.id, y.mode, y.map, y.w); });
+    });
+    function rec(v) { return esc(a) + " " + v[0] + "–" + v[1] + " " + esc(b); }
+    return '<p class="h2h"><b>Head to head</b> · ' + esc(x.mode) + ": " + rec(mode) + " · " + esc(x.map) + ": " + rec(map) + "</p>";
+  }
   function load() {
     return fetch("data/live.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
       .then(function (t) { data = decode(t); loadedAt = Date.now(); lastHtml = ""; }).catch(function () { data = data || { matches: [] }; loadedAt = Date.now(); });
@@ -178,7 +201,7 @@
     var out = [[], []], prev = x.s;
     for (var s = 0; s < 2; s++) for (var i = 0; i < 6; i++) out[s].push([0, 0, 0, 0, 0, 0]);
     (x.f || []).forEach(function (f) {
-      var a = f[0], b = f[1];
+      var a = x.s + f[0] * 1000, b = x.s + f[1] * 1000;
       if (t <= prev) { prev = b; return; }
       var fe = t >= b ? 1 : t <= a ? 0 : (t - a) / Math.max(1, b - a), fl = t >= b ? 1 : (t - prev) / Math.max(1, b - prev);
       for (var p = 0; p < 12; p++) for (var k = 0; k < 6; k++) out[p < 6 ? 0 : 1][p % 6][k] += f[2 + p * 6 + k] * (k < 3 ? fe : fl);
@@ -203,7 +226,7 @@
     }
     (shownMap ? [shownMap] : played).forEach(function (y) { addRows(y, mapStats(y, t)); });
     if (shownMap && shownMap.e > t) (shownMap.k || []).forEach(function (d) {
-      if (d[2] <= t && t < d[3]) { var r = rows[d[0] - 1].filter(function (q) { return q.n === shownMap["l" + d[0]][d[1]]; })[0]; if (r) r.dead = Math.ceil((d[3] - t) / 1000); }
+      var d2 = shownMap.s + d[2] * 1000, d3 = shownMap.s + d[3] * 1000; if (d2 <= t && t < d3) { var r = rows[d[0] - 1].filter(function (q) { return q.n === shownMap["l" + d[0]][d[1]]; })[0]; if (r) r.dead = Math.ceil((d3 - t) / 1000); }
     });
     var fmt = function (v, k) { v = Math.floor(v + 1e-6); return k < 3 ? String(v) : v.toLocaleString(); };
     var btns = (done ? [] : [["map", "This map"]]).concat(played.length > 1 || done ? played.map(function (y) { return ["m" + y.n, "Map " + y.n]; }) : []).concat([["match", "Match"]]);
@@ -269,7 +292,7 @@
     return '<section class="game' + (mine ? " followed-card" : "") + (tint ? " tinted" : "") + '"' + (tint ? ' style="' + tint + '"' : "") + ' aria-label="' + esc(teamOf(m.t1).name + " vs " + teamOf(m.t2).name) + '">' +
       '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button>" +
       '<div class="board">' + scoreboard(m, st) + mapStrip(m, st, t) +
-      (st.cur ? progress(m, st.cur, t) : breakBox(m, t)) +
+      (st.cur ? progress(m, st.cur, t) + h2h(m, st.cur, t) : breakBox(m, t)) +
       (x ? sbView(m, x, t, k, false) : "") + '</div><div class="plays"><h3 class="fh">Match feed</h3>' + feed(m, t) + "</div></section>";
   }
   var openRes = {};
@@ -310,7 +333,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && focusK !== null) setFocus(null); });
   view.addEventListener("toggle", function (e) { var d = e.target; if (d.dataset && d.dataset.res) { var was = !!openRes[d.dataset.res]; openRes[d.dataset.res] = d.open; if (was !== d.open) { lastHtml = ""; draw(); } } }, true);
   window.addEventListener("prefs", function () { lastHtml = ""; tileCache = {}; draw(); });
-  load().then(function () { return B.ready; }).then(function () {
+  Promise.all([load(), loadPast()]).then(function () { return B.ready; }).then(function () {
     draw();
     setInterval(function () { if (Date.now() - loadedAt > 10 * 60000) load().then(draw); else draw(); }, 1000);
   });

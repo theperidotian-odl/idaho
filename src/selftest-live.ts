@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { playMatch } from "./engine/match.js";
 import { liveMatch, scramble, unscramble } from "./live.js";
-import { exhibitions, olympicsField } from "./livetest.js";
+import { exhibitions, olympicsField, STATS_FROM, EXHIBITIONS_END } from "./livetest.js";
+import { statsData } from "./stats.js";
 import { makeRng } from "./rng.js";
 
 const PH = ["ID", "Name", "Role", "Club team", "Olympics team", "Max Elims", "Max Assists", "Max Deaths", "Max Damage", "Max Healing", "Max Mitigated", "Sub-role override"];
@@ -77,6 +78,22 @@ assert.notDeepEqual(ex[1]!.m.map((x) => x.map + x.w), ex[2]!.m.map((x) => x.map 
   const lu = { ...league, lineups: slots.map((slot) => ({ team: "France", slot, lineup: "x", byMap: {} })) } as typeof league;
   assert.deepEqual(olympicsField([brand("France", "Olympics"), brand("Japan", "Olympics"), brand("LYON", "Contenders")], lu).map((t) => t.name), ["France"], "only Olympics teams with a full line-up");
   console.log("Olympics exhibitions OK");
+}
+// Stats: only finished matches before the live data's first hour; exhibitions stop (and are wiped) at 3 PM ET on 12/15.
+{
+  const field = [["United States", "USA"], ["Korea", "KOR"], ["France", "FRA"], ["Japan", "JPN"]].map(([name, id]) => ({ name: name!, id: id! }));
+  const now = STATS_FROM + 10 * 3600_000 + 20 * 60000;
+  const sd = statsData(league, "secret", field, now);
+  assert.equal(sd.until, STATS_FROM + 7 * 3600_000, "stats stop where the live data starts");
+  const lines = sd.players.flatMap((p) => p.r);
+  assert.ok(lines.length > 0 && lines.every((r) => r[0] < sd.until), "only matches before the live data");
+  assert.equal(sd.maps.length > 0 && sd.maps.every((r) => r[0] <= now), true, "only finished maps");
+  assert.ok(!/"med"|maxElims|strength/.test(JSON.stringify(sd)), "no sheet lines in the stats");
+  const e = lines.reduce((s, r) => s + r[5], 0), d = lines.reduce((s, r) => s + r[7], 0);
+  assert.ok(e > d, "elims share kill credit, so they outnumber deaths");
+  assert.equal(exhibitions(league, "secret", EXHIBITIONS_END + 3600_000, 3, 5, field).filter((m) => m.s >= EXHIBITIONS_END).length, 0, "no exhibitions after 12/15 3 PM ET");
+  assert.equal(statsData(league, "secret", field, EXHIBITIONS_END + 60000).players.length, 0, "exhibition stats wiped after 12/15 3 PM ET");
+  console.log(`stats OK (${sd.players.length} players, ${lines.length} match lines, ${sd.maps.length} maps)`);
 }
 assert.deepEqual(unscramble(scramble({ a: "Korea ✓" })), { a: "Korea ✓" });
 console.log("exhibition + scrambling OK");

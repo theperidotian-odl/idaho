@@ -27,7 +27,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/engine/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
@@ -103,6 +103,7 @@ jobs:
           npm run -s schedule -- _site/data/schedule.json || echo "::warning::Could not build the schedule; the schedule page says it is not published yet"
           # The hourly exhibition for the live page (next 24 hours), unless LIVE_TEST is "off".
           if [ "$LIVE_TEST" = on ]; then npm run -s livetest -- _site/data/live.dat || echo "::warning::Could not build the exhibition matches"; fi
+          npm run -s stats -- _site/data/stats.json || echo "::warning::Could not build the stats; the Stats page shows only the newest matches"
           # The saved play-by-play of finished games (committed in data/plays), for the game pages the standings grid links to.
           if [ -d data/plays ]; then mkdir -p _site/data && cp -r data/plays _site/data/; fi
       - uses: actions/upload-pages-artifact@v3

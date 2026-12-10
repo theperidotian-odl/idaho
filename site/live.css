@@ -160,3 +160,6 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .results details summary { cursor: pointer; list-style: revert; }
 .results details[open] { padding-bottom: 8px; }
 @media (max-width: 560px) { .sbtab th, .sbtab td { padding: 3px 3px; font-size: .78rem; } }
+.h2h { margin: 8px 0 0; font-size: .88rem; color: var(--ink); }
+.h2h b { font-weight: 700; }
+.game.tinted .h2h { background: var(--tpanel); padding: 6px 12px; border-radius: 10px; }

@@ -1,0 +1,26 @@
+/* Stats page: a sortable table of rolled player stats. */
+.ctrls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 10px 0 12px; }
+.ctrls label { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; }
+.ctrls select { font: inherit; padding: 4px 8px; min-height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.seg { display: inline-flex; gap: 6px; }
+.seg button { font: inherit; font-size: .85rem; padding: 4px 12px; min-height: 32px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tw { overflow-x: auto; }
+.tw:focus-visible, .seg button:focus-visible, .ctrls select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.st, .mt { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; background: var(--panel); }
+.st th, .st td, .mt th, .mt td { padding: 5px 8px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; font-size: .9rem; }
+.st thead th, .mt thead th { border-top: 0; color: var(--accent-ink); }
+.st thead th button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 2px 0; cursor: pointer; }
+.st thead th button:focus-visible, .pn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.st .pl, .mt td:first-child, .mt td:nth-child(2) { text-align: left; }
+.st td:nth-child(2), .st td:nth-child(3) { text-align: left; }
+.pn { font: inherit; font-weight: 700; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.st tr.followed { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.det > td { padding: 0 !important; }
+.detbox { padding: 10px 12px 14px; background: var(--stripe); }
+.detbox h3 { margin: 0 0 8px; font-size: 1rem; text-align: left; }
+.wl { display: inline-block; min-width: 1.4em; text-align: center; font-weight: 800; border-radius: 4px; }
+.wl.w { color: var(--win, #7ee2a8); }
+.wl.l { color: var(--loss, #ff9a9a); }
+.mt thead th:nth-child(-n+2) { text-align: left; }
+.mt th:nth-child(3), .mt td:nth-child(3) { text-align: center; }

@@ -31,10 +31,10 @@ export interface LiveMap {
   sc: [number, number];
   /** Payload maps: each leg's length in metres (for the track and its checkpoints). */
   d?: number[];
-  /** The match stats, fight by fight (rolled numbers only, never the sheet's lines): [start ms, end ms, then for each player of
+  /** The match stats, fight by fight (rolled numbers only, never the sheet's lines): [start s, end s (seconds from the map's start), then for each player of
    * l1 and then l2: elims, assists, deaths, damage, healing, mitigated]. The page adds them up as the fights happen. */
   f?: number[][];
-  /** Deaths: [team, player 0-5, died ms, back ms]; the page strikes the name through with a skull until they are back. */
+  /** Deaths: [team, player 0-5, died s, back s] (seconds from the map's start); the page strikes the name through with a skull until they are back. */
   k?: number[][];
 }
 export interface LiveMatch { k: string; t1: { id: string; n: string }; t2: { id: string; n: string }; s: number; e: number; m: LiveMap[]; w: 1 | 2; label: string }
@@ -71,8 +71,8 @@ export function liveMatch(key: string, m: MatchResult, ids: [string, string], le
     for (const f of r.frames) {
       const st: MapState = f.st.ck?.e !== undefined ? { ...f.st, ck: { e: ms(mapStart + f.st.ck.e) } } : f.st;
       ev.push({ t: ms(mapStart + f.t), x: f.x, st });
-      (f.k ?? []).forEach((d) => deaths.push([d[0], d[1], ms(mapStart + d[2]), ms(mapStart + d[3])]));
-      if (f.s) fights.push([ms(mapStart + (f.f0 ?? f.t)), ms(mapStart + f.t), ...f.s[0].concat(f.s[1]).flatMap((x) => [x.elims, Math.round(x.assists * 100) / 100, x.deaths, Math.round(x.damage), Math.round(x.healing), Math.round(x.mitigated)])]);
+      (f.k ?? []).forEach((d) => deaths.push([d[0], d[1], d[2], d[3]]));
+      if (f.s) fights.push([f.f0 ?? f.t, f.t, ...f.s[0].concat(f.s[1]).flatMap((x) => [x.elims, Math.round(x.assists * 100) / 100, x.deaths, Math.round(x.damage), Math.round(x.healing), Math.round(x.mitigated)])]);
     }
     t = mapStart + (r.dur ?? 0);
     const sc: [number, number] = r.mode === "Control" ? [(r.rounds ?? []).filter((x) => x === 1).length, (r.rounds ?? []).filter((x) => x === 2).length] : [mapPoints(r.mode, info, r.attack1!), mapPoints(r.mode, info, r.attack2!)];
