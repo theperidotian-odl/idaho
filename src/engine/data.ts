@@ -1,6 +1,7 @@
 // Reads everything the match engine needs from the Command Center tabs: Players, Role weights, Hero meta, Maps, Line-ups.
 // Columns are found by their header text, so adding or moving a column in the sheet does not break the job.
 import type { SheetsApi } from "../sheet/api.js";
+import { applyRoleMax } from "./ratings.js";
 import { SUB_ROLES, type League, type LineupRow, type MapInfo, type Mode, type Player, type Role, type RoleWeights, type SubRole } from "./types.js";
 
 const ROLES: Role[] = ["Damage", "Tank", "Support"];
@@ -66,6 +67,8 @@ export function parseLeague(t: { players: string[][]; weights: string[][]; heroM
         ...("Median Elims" in r ? { med: { elims: n("Median Elims"), assists: n("Median Assists"), deaths: n("Median Deaths"), damage: n("Median Damage"), healing: n("Median Healing"), mitigated: n("Median Mitigated") } } : {}),
         heroes: [r["Hero 1"] ?? "", r["Hero 2"] ?? "", r["Hero 3"] ?? ""].filter(Boolean),
         subRoleOverride: r["Sub-role override"] ?? "",
+        ...((r["Role Max"] ?? "") !== "" ? { roleMax: n("Role Max") } : {}),
+        ...((r["Floor"] ?? "") !== "" ? { floor: Math.max(0, Math.min(1, n("Floor") / 200)) } : {}),
       };
     });
 
@@ -77,6 +80,7 @@ export function parseLeague(t: { players: string[][]; weights: string[][]; heroM
   }
   const noWeights = ROLES.filter((r) => !weights[r]);
   if (noWeights.length) throw new Error(`The Role weights tab has no row for: ${noWeights.join(", ")}`);
+  for (let i = 0; i < players.length; i++) players[i] = applyRoleMax(players[i]!, weights);
 
   const heroMeta: Record<string, string> = {};
   for (const r of table("Hero meta", t.heroMeta, ["Hero", "Sub-Role"])) if (r["Hero"]) heroMeta[r["Hero"]] = r["Sub-Role"] ?? "";
@@ -104,7 +108,7 @@ export function parseLeague(t: { players: string[][]; weights: string[][]; heroM
 
 export async function loadLeague(sheet: SheetsApi): Promise<League> {
   const [players, weights, heroMeta, maps, lineups] = await Promise.all([
-    sheet.getValues("Players!A1:Z2000"),
+    sheet.getValues("Players!A1:AZ2000"),
     sheet.getValues("'Role weights'!A1:G20"),
     sheet.getValues("'Hero meta'!A1:B200"),
     sheet.getValues("Maps!A1:Z200"),

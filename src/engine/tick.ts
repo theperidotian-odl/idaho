@@ -10,6 +10,8 @@
 // 30 s and the team holding the point gains 1% every 1.2 s; overtime while attackers are still on the objective at 0:00.
 import type { Rng } from "../rng.js";
 import type { MapInfo, Player, Role, RoleWeights } from "./types.js";
+import { SUB_ROLES } from "./types.js";
+import { scalePlayer, sigFactor } from "./ratings.js";
 
 export type Side = 1 | 2;
 export interface Line { elims: number; assists: number; deaths: number; damage: number; healing: number; mitigated: number }
@@ -87,13 +89,13 @@ function normal(rng: Rng): number { // Box-Muller
 }
 
 /** A player's Median and Max lines (the Players tab's per-map columns). With no Median columns, the Max line stands for both. */
-export interface Lines { med: Line; max: Line }
+export interface Lines { med: Line; max: Line; /** Floor: the share of the max every fight starts from (deaths: the share kept off). */ lo: number }
 export function linesOf(p: Player): Lines {
   const max: Line = { elims: p.maxElims, assists: p.maxAssists, deaths: p.maxDeaths, damage: p.maxDamage, healing: p.maxHealing, mitigated: p.maxMitigated };
   const med = p.med ?? max;
   // One game in their data (commissioner, 2026-12-10): every Median equals its Max, so the median is taken as half the max.
   const oneGame = p.med !== undefined && KEYS.some((k) => max[k] > 0) && KEYS.every((k) => med[k] === max[k]);
-  return { med: oneGame ? halve(max) : med, max };
+  return { med: oneGame ? halve(max) : med, max, lo: p.floor ?? 0 };
 }
 const halve = (x: Line): Line => ({ elims: x.elims / 2, assists: x.assists / 2, deaths: x.deaths / 2, damage: x.damage / 2, healing: x.healing / 2, mitigated: x.mitigated / 2 });
 
@@ -124,13 +126,16 @@ function gamma(rng: Rng, shape: number): number {
 /** One fight's number for one stat (commissioner, 2026-12-10): between 0 and the player's max, averaging out at their median.
  * Drawn from a Beta distribution on [0, max] whose mean is median/max; FIGHT_SPREAD sets how tightly fights gather around the
  * median (higher = steadier players, fewer upsets). Per fight = the per-map numbers divided by FIGHTS_PER_MAP. */
-export function statDraw(med: number, max: number, rng: Rng, form: Form = EVEN_FORM): number {
+/** `lo` is the Floor (commissioner, 2026-12-11): the draw is lifted onto [lo*max, max]; for deaths (`inverse`) it is pressed
+ * onto [0, (1-lo)*max] instead, so a high Floor also means fewer deaths. */
+export function statDraw(med: number, max: number, rng: Rng, form: Form = EVEN_FORM, lo = 0, inverse = false): number {
   if (max <= 0) return 0;
   let m = Math.min(0.95, Math.max(0.02, med / max)); // a median equal to the max still gets a little spread
   m = form.lift >= 0 ? m + form.lift * (0.95 - m) : m + form.lift * (m - 0.02); // the day's form, still inside 0 to max
   const k = FIGHT_SPREAD * form.spread;
   const a = gamma(rng, m * k), b = gamma(rng, (1 - m) * k);
-  return (max / FIGHTS_PER_MAP) * (a / (a + b));
+  const x = a / (a + b);
+  return (max / FIGHTS_PER_MAP) * (inverse ? (1 - lo) * x : lo + (1 - lo) * x);
 }
 
 /** The commissioner's fantasy score (the "Real" formula) for one fight's numbers. */
@@ -150,7 +155,7 @@ export interface FightResult { winner: Side; elims: [number, number]; lines: [Li
 export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng, absent?: [boolean[], boolean[]]): FightResult {
   const draw = (team: FightTeam) => team.lines.map((l, i) => {
     const x = {} as Line;
-    for (const k of KEYS) x[k] = statDraw(l.med[k], l.max[k], rng, team.forms[i]);
+    for (const k of KEYS) x[k] = statDraw(l.med[k], l.max[k], rng, team.forms[i], l.lo, k === "deaths");
     return x;
   });
   const d1 = draw(t1), d2 = draw(t2);
@@ -224,8 +229,10 @@ export function killCredit(t1: FightTeam, t2: FightTeam): number {
   const all = [...t1.lines, ...t2.lines], e = all.reduce((s, l) => s + l.med.elims, 0), d = all.reduce((s, l) => s + l.med.deaths, 0);
   return e > 0 && d > 0 ? Math.min(6, Math.max(1, e / d)) : 1;
 }
-export function newTeam(players: Player[], form?: (p: Player) => Form): FightTeam {
-  return { players, lines: players.map((p) => linesOf(p)), forms: players.map((p) => (form ? form(p) : EVEN_FORM)), totals: players.map(() => ({ elims: 0, assists: 0, deaths: 0, damage: 0, healing: 0, mitigated: 0 })) };
+/** `heroMeta`: when given, the six are in slot order (Damage 1 ... Support 2) and each gets their Sig Heroes bonus for their slot. */
+export function newTeam(players: Player[], form?: (p: Player) => Form, heroMeta?: Record<string, string>): FightTeam {
+  const slotted = heroMeta && players.length === SUB_ROLES.length;
+  return { players, lines: players.map((p, i) => linesOf(slotted ? scalePlayer(p, sigFactor(p, SUB_ROLES[i]!, heroMeta)) : p)), forms: players.map((p) => (form ? form(p) : EVEN_FORM)), totals: players.map(() => ({ elims: 0, assists: 0, deaths: 0, damage: 0, healing: 0, mitigated: 0 })) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

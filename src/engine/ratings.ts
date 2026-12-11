@@ -73,3 +73,42 @@ export function lineupFor(team: string, map: string, league: League, rng: Rng): 
     return best.p;
   });
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Stat mechanics (commissioner, 2026-12-11)
+
+/** Sig Heroes: each of a player's signature heroes (Hero 1-3) in the meta for the slot they play adds this much; none in
+ * the meta takes it away. Players with no signature heroes listed are left as they are. */
+export const SIG_BONUS = 0.03;
+
+/** The player with every stat line (max and median) multiplied by `m`, deaths divided by it: a better player also dies less. */
+export function scalePlayer(p: Player, m: number): Player {
+  if (m === 1) return p;
+  const med = p.med && { elims: p.med.elims * m, assists: p.med.assists * m, deaths: p.med.deaths / m, damage: p.med.damage * m, healing: p.med.healing * m, mitigated: p.med.mitigated * m };
+  return { ...p, maxElims: p.maxElims * m, maxAssists: p.maxAssists * m, maxDeaths: p.maxDeaths / m, maxDamage: p.maxDamage * m,
+    maxHealing: p.maxHealing * m, maxMitigated: p.maxMitigated * m, ...(med ? { med } : {}) };
+}
+
+/** Role Max: the factor that makes the player's Max line score their Role Max. With the good stats scaled by f and deaths
+ * by 1/f, the score is good*f + deaths/f, so f solves good*f^2 - RoleMax*f + deaths = 0 (deaths count negative). */
+export function roleMaxFactor(p: Player, w: Record<Role, RoleWeights>): number {
+  if (p.roleMax === undefined) return 1;
+  const r = w[p.role];
+  const good = p.maxElims * r.elims + p.maxAssists * r.assists + p.maxDamage / r.damage + p.maxHealing / r.healing + p.maxMitigated / r.mitigated;
+  const bad = p.maxDeaths * r.deaths;
+  if (good <= 0) return 1;
+  const target = Math.max(0, p.roleMax);
+  return Math.max(0.01, (target + Math.sqrt(target * target - 4 * good * bad)) / (2 * good));
+}
+
+/** The player as the engine plays them: stat lines scaled to their Role Max. */
+export function applyRoleMax(p: Player, w: Record<Role, RoleWeights>): Player {
+  return scalePlayer(p, roleMaxFactor(p, w));
+}
+
+/** Sig Heroes multiplier for a player in a slot (Damage 1 etc.), from the Hero meta tab. */
+export function sigFactor(p: Player, slot: SubRole, heroMeta: Record<string, string>): number {
+  if (!p.heroes.length) return 1;
+  const n = p.heroes.filter((h) => heroMeta[h] === slot).length;
+  return n > 0 ? 1 + SIG_BONUS * n : 1 - SIG_BONUS;
+}

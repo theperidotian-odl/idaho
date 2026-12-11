@@ -6,16 +6,16 @@
 import type { League, Player, RoleWeights, SubRole } from "./types.js";
 import { SUB_ROLES } from "./types.js";
 import { FIGHTS_PER_MAP, fightScore, linesOf, statDraw, type Line } from "./tick.js";
-import { subRole } from "./ratings.js";
+import { scalePlayer, sigFactor, subRole } from "./ratings.js";
 import type { Rng } from "../rng.js";
 
 const KEYS = ["elims", "assists", "deaths", "damage", "healing", "mitigated"] as const;
 
 /** One raw map for a player, rolled as the engine rolls a map (a typical map's worth of fights, each stat drawn on
  * [0, max] around the median), without the day's form; scored with the role weights. */
-export function testScore(p: Player, w: RoleWeights, rng: Rng): number {
-  const l = linesOf(p), x = { elims: 0, assists: 0, deaths: 0, damage: 0, healing: 0, mitigated: 0 } as Line;
-  for (let f = 0; f < FIGHTS_PER_MAP; f++) for (const k of KEYS) x[k] += statDraw(l.med[k], l.max[k], rng);
+export function testScore(p: Player, w: RoleWeights, rng: Rng, heroMeta?: Record<string, string>): number {
+  const l = linesOf(heroMeta ? scalePlayer(p, sigFactor(p, subRole(p, heroMeta), heroMeta)) : p), x = { elims: 0, assists: 0, deaths: 0, damage: 0, healing: 0, mitigated: 0 } as Line;
+  for (let f = 0; f < FIGHTS_PER_MAP; f++) for (const k of KEYS) x[k] += statDraw(l.med[k], l.max[k], rng, undefined, l.lo, k === "deaths");
   return fightScore(x, w);
 }
 
@@ -49,7 +49,7 @@ export function testTeam(roster: Player[], maps: string[], competition: string, 
     const memo = new Map<string, number>();
     const score = (p: Player) => {
       let s = memo.get(p.id);
-      if (s === undefined) { s = testScore(p, league.weights[p.role], makeRng(`${secret}|test|${competition}|${team}|${map}|${p.id}`)); memo.set(p.id, s); }
+      if (s === undefined) { s = testScore(p, league.weights[p.role], makeRng(`${secret}|test|${competition}|${team}|${map}|${p.id}`), league.heroMeta); memo.set(p.id, s); }
       return s;
     };
     const l = pickLineup(roster, score, league.heroMeta);

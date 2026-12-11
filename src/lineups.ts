@@ -82,7 +82,7 @@ async function main(): Promise<void> {
   const key = parseServiceAccountKey(process.env.GOOGLE_SERVICE_ACCOUNT_JSON ?? "");
   const sheet: SheetsApi = new GoogleSheetsApi(sheetIdFrom(process.env.COMMAND_CENTER_SHEET_ID ?? ""), key);
   const [players, weights, heroMeta, maps, raw] = await Promise.all([
-    sheet.getValues("Players!A1:Z2000"), sheet.getValues("'Role weights'!A1:G20"), sheet.getValues("'Hero meta'!A1:B200"),
+    sheet.getValues("Players!A1:AZ2000"), sheet.getValues("'Role weights'!A1:G20"), sheet.getValues("'Hero meta'!A1:B200"),
     sheet.getValues("Maps!A1:Z200"), sheet.getValues("'Line-ups'!A1:ZZ2000"),
   ]);
   const league = parseLeague({ players, weights, heroMeta, maps, lineups: raw });

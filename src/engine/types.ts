@@ -13,6 +13,10 @@ export interface Player {
   /** The Median stat lines (a typical map). Optional: when the sheet has no Median columns, the Max line is used. */
   med?: { elims: number; assists: number; deaths: number; damage: number; healing: number; mitigated: number };
   heroes: string[]; subRoleOverride: string;
+  /** Stat mechanics (commissioner, 2026-12-11), from the Players tab. `roleMax`: the Role Max column, the best map score
+   * the player can put up (Drift, Degradation, Ceiling and the 200 cap already in it); the stat lines are scaled to it when
+   * the league is read. `floor`: the Floor column as a share of the max (Floor 50 = 0.25). Both absent on older sheets. */
+  roleMax?: number; floor?: number;
 }
 
 /** Role weights tab: elims, assists and deaths are multiplied; damage, healing and mitigated are divided. */

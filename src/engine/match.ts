@@ -146,7 +146,7 @@ const ROUND_GAP = 45, SWAP = 60;
 /** One map, fight by fight (the engine the commissioner chose on 2026-12-10). */
 function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: Player[], l2: Player[], league: League, rng: Rng, form?: (p: Player) => Form):
   Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2" | "frames" | "dur" | "simStats"> {
-  const t1 = newTeam(l1, form), t2 = newTeam(l2, form), names: [string, string] = [team1, team2];
+  const t1 = newTeam(l1, form, league.heroMeta), t2 = newTeam(l2, form, league.heroMeta), names: [string, string] = [team1, team2];
   const frames: Keyframe[] = [];
   let out: Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2">;
   let t = 0;

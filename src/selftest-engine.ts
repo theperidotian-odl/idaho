@@ -220,3 +220,31 @@ console.log(`fairness OK: team 1 won ${firstWins}/${M} between equal sides`);
   assert.ok(!JSON.stringify(pub).match(/\d{3,}/), "no scores in the public line-ups");
   console.log(`map testing OK (bench won ${benchWins} of 240 map spots)`);
 }
+
+// Stat mechanics (2026-12-11): Role Max scales the whole line, Floor lifts every fight, Sig Heroes add or take 3%.
+{
+  const { applyRoleMax, sigFactor, realScore: rs } = await import("./engine/ratings.js");
+  const W = { Damage: { elims: 1.5, assists: 1, deaths: -1, damage: 500, healing: 5000, mitigated: 5000 },
+    Tank: { elims: 1, assists: 1, deaths: -2, damage: 1500, healing: 5000, mitigated: 500 },
+    Support: { elims: 1, assists: 2, deaths: -1, damage: 2000, healing: 500, mitigated: 5000 } };
+  const base = { id: "X", name: "X", nation: "", region: "", role: "Damage" as const, clubTeam: "", olympicsTeam: "",
+    maxElims: 30, maxAssists: 10, maxDeaths: 12, maxDamage: 15000, maxHealing: 1000, maxMitigated: 500, heroes: ["Tracer", "Ashe"], subRoleOverride: "" };
+  const irl = rs(base, W);
+  for (const target of [60, irl, 200]) {
+    const p = applyRoleMax({ ...base, roleMax: target }, W);
+    assert.ok(Math.abs(rs(p, W) - target) <= 4, `Role Max ${target}: max line scores ${rs(p, W)}`);
+    if (target < irl) assert.ok(p.maxDeaths > base.maxDeaths, "a weaker player dies more");
+  }
+  assert.equal(applyRoleMax(base, W), base, "no Role Max column: unchanged");
+  // Floor 100 = half the max: no fight below half, and deaths at most half.
+  const r = makeRng("floor");
+  for (let i = 0; i < 2000; i++) {
+    assert.ok(statDraw(5, 15, r, undefined, 0.5) >= 0.5 * 15 / 15 - 1e-9);
+    assert.ok(statDraw(5, 15, r, undefined, 0.5, true) <= 0.5 * 15 / 15 + 1e-9);
+  }
+  const meta = { Tracer: "Damage 1", Ashe: "Damage 1", Genji: "Damage 2" };
+  assert.equal(sigFactor(base, "Damage 1", meta), 1.06);
+  assert.equal(sigFactor(base, "Damage 2", meta), 0.97);
+  assert.equal(sigFactor({ ...base, heroes: [] }, "Damage 2", meta), 1, "no sig heroes listed: no effect");
+  console.log(`stat mechanics OK (IRL ${irl} scaled to 60 / 200)`);
+}
