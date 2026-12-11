@@ -5,7 +5,7 @@
   "use strict";
   var view = document.getElementById("view");
   var B = window.Brand, ET = "America/New_York";
-  var data = null, tab = "Contenders";
+  var data = null, tab = "Contenders", pick = {}; // pick: the day picked on phones, per competition (not saved)
   var NOW = (function () { var m = /[?&]now=(\d+)/.exec(location.search); return m ? +m[1] : 0; })(); // for screenshots: ?now=<ms>
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
@@ -47,6 +47,42 @@
   function score(m) { return m.result ? '<span class="sc">' + m.result.wins1 + "–" + m.result.wins2 + "</span>" : '<span class="vs">vs</span>'; }
   function stageShort(m) { return m.stage.replace("Group ", "Grp ").replace("Semifinal ", "SF").replace("Final", "Final"); }
 
+  // What one start time holds: region (+ group) and its matches. Shared by the grid and the phone day view.
+  function cellInner(c, ms) {
+    var reg = ms[0].region, grp = ms.every(function (m) { return m.stage === ms[0].stage && m.stage.indexOf("Group") === 0; });
+    return '<div class="rg">' + esc(regionName(c, reg)) + (grp ? ' <span class="gp">· ' + esc(ms[0].stage) + "</span>" : "") + "</div>" + ms.map(function (m) {
+      return '<div class="m' + (grp ? " nost" : "") + (isMine(m) ? " followed" : "") + '">' + (grp ? "" : '<span class="st">' + esc(stageShort(m)) + "</span>") + chip(m.team1, m.from1, won(m, 1), 1) + score(m) + chip(m.team2, m.from2, won(m, 2), 2) + "</div>";
+    }).join("");
+  }
+  function stageName(c, d) {
+    var m = c.matches.filter(function (x) { return x.date === d; })[0];
+    return !m ? "" : m.stage.indexOf("Group") === 0 ? "Groups" : m.stage.indexOf("Semi") === 0 ? "Semifinals" : "Final";
+  }
+  // The day a phone opens on: today if it has matches, else the next match day, else (event over) the last day.
+  function defaultDay(c) {
+    var t = todayET(), ds = c.dates;
+    if (ds.indexOf(t) >= 0) return t;
+    for (var i = 0; i < ds.length; i++) if (ds[i] > t) return ds[i];
+    return ds[ds.length - 1];
+  }
+  // Phones and narrow windows: one day at a time, picked from a dropdown (with ◀ ▶ to step), start times stacked down the page.
+  function dayView(c) {
+    var ds = c.dates, d = pick[c.id] && ds.indexOf(pick[c.id]) >= 0 ? pick[c.id] : defaultDay(c), i = ds.indexOf(d), t = todayET();
+    var hours = []; c.matches.forEach(function (m) { if (m.date === d && hours.indexOf(m.hour) < 0) hours.push(m.hour); });
+    hours.sort(function (a, b) { return a - b; });
+    var h = '<div class="dayview"><div class="daypick"><button type="button" class="step" data-step="-1" aria-label="Previous day"' + (i <= 0 ? " disabled" : "") + '>◀</button>' +
+      '<label class="vh" for="daysel">Match day</label><select id="daysel">' + ds.map(function (x, j) {
+        return '<option value="' + esc(x) + '"' + (x === d ? " selected" : "") + ">Day " + (j + 1) + " · " + esc(dayText(x)) + " · " + esc(stageName(c, x).replace("Semifinals", "Semis")) + (x === t ? " (today)" : "") + "</option>";
+      }).join("") + '</select><button type="button" class="step" data-step="1" aria-label="Next day"' + (i >= ds.length - 1 ? " disabled" : "") + ">▶</button></div>" +
+      '<div class="dlist" aria-live="polite">';
+    hours.forEach(function (hr) {
+      var ms = c.matches.filter(function (m) { return m.date === d && m.hour === hr; });
+      h += '<div class="cell r-' + esc(ms[0].region) + (d < t ? " past" : "") + '"><div class="dt">' + esc(timeText(d, hr)) + "</div>" + cellInner(c, ms) + "</div>";
+    });
+    if (!hours.length) h += '<p class="muted">No matches on this day.</p>';
+    return h + "</div></div>";
+  }
+
   function grid(c) {
     var hours = [], dates = c.dates.slice();
     c.matches.forEach(function (m) { if (hours.indexOf(m.hour) < 0) hours.push(m.hour); });
@@ -56,7 +92,7 @@
       return s.length ? s[0] : "";
     });
     var t = todayET();
-    var h = '<div class="gridwrap" tabindex="0" role="region" aria-label="Match grid, scrolls sideways"><table class="sgrid"><thead><tr><th class="l" rowspan="2">Start</th>' +
+    var h = dayView(c) + '<div class="gridwrap" tabindex="0" role="region" aria-label="Match grid, scrolls sideways"><table class="sgrid"><thead><tr><th class="l" rowspan="2">Start</th>' +
       dates.map(function (d, i) { return '<th class="stage' + (d === t ? " today" : "") + '">' + esc(stageOf[i]) + "</th>"; }).join("") + "</tr><tr>" +
       dates.map(function (d) { return '<th class="day' + (d === t ? " today" : "") + '">' + esc(dayText(d)) + (d === t ? ' <span class="tag">Today</span>' : "") + "</th>"; }).join("") + "</tr></thead><tbody>";
     hours.forEach(function (hr) {
@@ -64,10 +100,7 @@
       dates.forEach(function (d) {
         var ms = c.matches.filter(function (m) { return m.date === d && m.hour === hr; });
         if (!ms.length) { h += '<td class="empty"></td>'; return; }
-        var reg = ms[0].region, grp = ms.every(function (m) { return m.stage === ms[0].stage && m.stage.indexOf("Group") === 0; });
-        h += '<td class="cell r-' + esc(reg) + (d < t ? " past" : "") + '"><div class="rg">' + esc(regionName(c, reg)) + (grp ? ' <span class="gp">· ' + esc(ms[0].stage) + "</span>" : "") + "</div>" + ms.map(function (m) {
-          return '<div class="m' + (grp ? " nost" : "") + (isMine(m) ? " followed" : "") + '">' + (grp ? "" : '<span class="st">' + esc(stageShort(m)) + "</span>") + chip(m.team1, m.from1, won(m, 1), 1) + score(m) + chip(m.team2, m.from2, won(m, 2), 2) + "</div>";
-        }).join("") + "</td>";
+        h += '<td class="cell r-' + esc(ms[0].region) + (d < t ? " past" : "") + '">' + cellInner(c, ms) + "</td>";
       });
       h += "</tr>";
     });
@@ -180,7 +213,19 @@
     view.innerHTML = h;
   }
 
+  function showDay(d) {
+    pick[tab] = d; draw();
+  }
+  view.addEventListener("change", function (ev) {
+    if (ev.target && ev.target.id === "daysel") { showDay(ev.target.value); var s = document.getElementById("daysel"); if (s) s.focus(); }
+  });
   view.addEventListener("click", function (ev) {
+    var st = ev.target.closest && ev.target.closest("button.step[data-step]");
+    if (st) {
+      var sel = document.getElementById("daysel"), j = sel.selectedIndex + +st.getAttribute("data-step");
+      if (j >= 0 && j < sel.options.length) { showDay(sel.options[j].value); var nb = view.querySelector('button.step[data-step="' + st.getAttribute("data-step") + '"]'); if (nb && !nb.disabled) nb.focus(); else { var s2 = document.getElementById("daysel"); if (s2) s2.focus(); } }
+      return;
+    }
     var b = ev.target.closest && ev.target.closest("button[data-tab]");
     if (b) { tab = b.dataset.tab; draw(); return; }
     var hb = ev.target.closest && ev.target.closest("button.hide[data-day]");

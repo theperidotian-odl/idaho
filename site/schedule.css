@@ -32,6 +32,36 @@ main h2 { font-size: 1.15rem; margin: 26px 0 8px; scroll-margin-top: 12px; }
 .sgrid .sc { font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
 .sgrid .vs { color: var(--muted); font-size: .75rem; text-align: center; }
 /* region bands: a left edge pattern, not colour alone (the region name is always written) */
+/* phones: one day at a time (the full grid scrolls sideways, so it is desktop only) */
+.dayview { display: none; }
+@media (max-width: 700px) {
+  .dayview { display: block; }
+  .gridwrap { display: none; }
+}
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.daypick { display: flex; gap: 6px; align-items: stretch; margin: 12px 0 10px; }
+.daypick select { flex: 1; min-width: 0; font: inherit; font-size: .92rem; font-weight: 600; min-height: 44px; padding: 6px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.daypick .step { font: inherit; min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.daypick .step:disabled { opacity: .4; cursor: default; }
+.dlist { display: flex; flex-direction: column; gap: 8px; }
+.dlist .cell { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 8px 10px 8px 14px; font-size: .9rem; }
+.dlist .cell.past { opacity: .7; }
+.dlist .dt { font-weight: 700; font-size: .8rem; color: var(--muted); margin-bottom: 2px; }
+.dlist .rg { font-weight: 700; font-size: .86rem; margin-bottom: 4px; }
+.dlist .rg .gp { font-weight: 600; color: var(--muted); }
+.dlist .m { display: grid; grid-template-columns: 3.2em 1fr auto 1fr; gap: 6px; align-items: center; padding: 3px 0; white-space: nowrap; }
+.dlist .m.nost { grid-template-columns: 1fr auto 1fr; }
+.dlist .m.followed { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
+.dlist .st { color: var(--muted); font-size: .78rem; }
+.dlist .t1 { text-align: right; } .dlist .t2 { text-align: left; }
+.dlist .tm.win { font-weight: 800; }
+.dlist .tbd { color: var(--muted); font-style: italic; }
+.dlist .sc { font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.dlist .vs { color: var(--muted); font-size: .78rem; text-align: center; }
+.dlist .cell.r-KR { box-shadow: inset 4px 0 0 #b07cd8; }
+.dlist .cell.r-PAC { box-shadow: inset 4px 0 0 #3aa58f; }
+.dlist .cell.r-EMEA { box-shadow: inset 4px 0 0 #d9973a; }
+.dlist .cell.r-AMER { box-shadow: inset 4px 0 0 #5b8fd9; }
 .sgrid td.r-KR { box-shadow: inset 4px 0 0 #b07cd8; }
 .sgrid td.r-PAC { box-shadow: inset 4px 0 0 #3aa58f; }
 .sgrid td.r-EMEA { box-shadow: inset 4px 0 0 #d9973a; }
