@@ -66,9 +66,15 @@ main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 
 /* Home team tint (Team 1, the higher seed): the rim and the panels take the home colour for the whole match, and both teams'
    emoji sit faintly behind the panels. The data sits on solid tinted panes, so the pattern shows only in the gaps. */
-.game.tinted { --tpanel: color-mix(in srgb, var(--tint) 6%, var(--panel));
+.game.tinted { --tpanel: color-mix(in srgb, var(--tint) 14%, var(--panel)); --thover: color-mix(in srgb, var(--tint) 24%, var(--panel));
   background: color-mix(in srgb, var(--tint) 15%, var(--stripe)); border-color: color-mix(in srgb, var(--tint) 28%, var(--line)); }
 .game.tinted { --tile: var(--tile-l, none); }
+/* The whole card takes the home tint (commissioner 2026-12-11): everything inside that used the plain panel or hover colour
+   (stats tables, kill feed, clock, fight bar) uses the tinted ones. */
+.game.tinted { --tstripe: color-mix(in srgb, var(--tint) 20%, var(--panel)); }
+.game.tinted * { --panel: var(--tpanel); --hover: var(--thover); --stripe: var(--tstripe); }
+/* ⚙️ Settings > Emoji background off: no team-emoji pattern, the tint stays. */
+:root.noemoji .game.tinted { --tile: none !important; --tile-l: none; --tile-d: none; }
 :root[data-theme="dark"] .game.tinted { --tile: var(--tile-d, none); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .game.tinted { --tile: var(--tile-d, none); } }
 .game.tinted .board, .game.tinted .feed { background: var(--tile, none) 0 0 / 250px 250px repeat, var(--tpanel); background-color: var(--tpanel);

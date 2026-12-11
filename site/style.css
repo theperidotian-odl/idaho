@@ -100,6 +100,13 @@ body { transition: background-color .6s; }
 .menu button:hover, .menu button:focus-visible { background: var(--hover); }
 .menu button[aria-checked="true"] { background: var(--follow); font-weight: 700; }
 .menu button[aria-checked="true"]::before { content: "★ "; color: var(--accent); }
+/* The ⚙️ Settings menu: on/off switches, ticked when on (not the starred "followed" look). */
+.setmenu { min-width: 210px; }
+.setmenu button { text-align: left; display: flex; justify-content: space-between; gap: 14px; }
+.setmenu button[aria-checked="true"] { background: none; font-weight: 400; }
+.setmenu button[aria-checked="true"]::before { content: none; }
+.setmenu button::after { content: "Off"; font-size: .8em; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.setmenu button[aria-checked="true"]::after { content: "On"; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .prefs .tod { font-variant-numeric: tabular-nums; font-weight: 600; opacity: .95; }
 @media (max-width: 700px) { .prefs { justify-content: flex-start; } .menu { right: auto; left: 0; } }
 

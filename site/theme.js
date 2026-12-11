@@ -175,14 +175,17 @@
 
   function read(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function write(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* private mode: keep it for this page only */ } }
-  var prefs = { follow: read("idaho.follow"), cb: read("idaho.colorblind") === "1", theme: read("idaho.theme") };
-  function applyCb() { root.classList.toggle("cb", prefs.cb); }
+  // emoji: the team-emoji pattern behind live cards, on unless the viewer turned it off (commissioner 2026-12-11).
+  var prefs = { follow: read("idaho.follow"), cb: read("idaho.colorblind") === "1", theme: read("idaho.theme"), emoji: read("idaho.noemoji") !== "1" };
+  function applyCb() { root.classList.toggle("cb", prefs.cb); root.classList.toggle("noemoji", !prefs.emoji); }
 
   window.Prefs = {
     followed: function () { return prefs.follow; },
     setFollowed: function (id) { prefs.follow = id || ""; write("idaho.follow", prefs.follow); changed(); },
     colorblind: function () { return prefs.cb; },
     setColorblind: function (on) { prefs.cb = !!on; write("idaho.colorblind", on ? "1" : ""); applyCb(); changed(); },
+    emojiBg: function () { return prefs.emoji; },
+    setEmojiBg: function (on) { prefs.emoji = !!on; write("idaho.noemoji", on ? "" : "1"); applyCb(); changed(); },
     /** "light" or "dark", as the page is showing now. */
     scheme: function () { return scheme(); },
     /** Switches between light and dark and remembers it on this device. */

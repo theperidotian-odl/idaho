@@ -37,8 +37,14 @@
       '<li role="none"><button type="button" role="menuitemradio" data-id="">No team</button></li>' +
       teams.map(function (t) { return '<li role="none"><button type="button" role="menuitemradio" data-id="' + esc(t.id) + '">' + esc(t.name) + (t.emoji ? " " + esc(t.emoji) : "") + "</button></li>"; }).join("") +
       "</ul></div>" +
-      '<button type="button" class="pill" id="cbbtn" aria-pressed="false">Colorblind</button>' +
-      '<button type="button" class="pill" id="themebtn" aria-pressed="false"></button>' +
+      // Settings (commissioner 2026-12-11): colorblind, light/dark and the emoji background, together under one ⚙️ menu.
+      '<div class="follow settings"><button type="button" class="pill" id="setbtn" aria-haspopup="true" aria-expanded="false" aria-controls="setmenu" title="Settings">' +
+      '<span aria-hidden="true">⚙️</span> Settings</button>' +
+      '<ul class="menu setmenu" id="setmenu" role="menu" hidden>' +
+      '<li role="none"><button type="button" role="menuitemcheckbox" data-set="cb">Colorblind mode</button></li>' +
+      '<li role="none"><button type="button" role="menuitemcheckbox" data-set="dark">Dark mode</button></li>' +
+      '<li role="none"><button type="button" role="menuitemcheckbox" data-set="emoji">Emoji background</button></li>' +
+      "</ul></div>" +
       // The sister league's live games (ODL's Blaseball), next to the light/dark toggle.
       '<a class="pill xsite" href="https://theperidotian-odl.github.io/blaseball/live.html" title="Blaseball live games" aria-label="Blaseball live games (ODL\'s Blaseball site)"><span aria-hidden="true">⚾</span></a></div>';
     // the title and these controls share the title strip, a deeper shade than the rest of the header
@@ -50,17 +56,14 @@
     // (Idaho has no time-of-day tracker bar; the colours still follow the time of day.)
     strip.appendChild(bar);
     if (window.Prefs && window.Prefs.tick) window.Prefs.tick();
-    var btn = bar.querySelector("#followbtn"), menu = bar.querySelector("#followmenu"), cbb = bar.querySelector("#cbbtn"), thb = bar.querySelector("#themebtn");
+    var btn = bar.querySelector("#followbtn"), menu = bar.querySelector("#followmenu"), sbtn = bar.querySelector("#setbtn"), smenu = bar.querySelector("#setmenu");
     function sync() {
       var t = byId[window.Prefs.followed()];
       btn.innerHTML = "Your team" + (t && t.emoji ? " " + esc(t.emoji) : "") + ' <span aria-hidden="true">▾</span>';
       btn.title = t ? "Following " + t.name : "Follow a team";
       Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-id") === (t ? t.id : ""))); });
-      cbb.setAttribute("aria-pressed", String(cb()));
-      var dark = window.Prefs.scheme && window.Prefs.scheme() === "dark";
-      thb.textContent = dark ? "🌙 Dark" : "☀️ Light";
-      thb.setAttribute("aria-pressed", String(dark));
-      thb.title = dark ? "Dark mode is on. Switch to light mode" : "Light mode is on. Switch to dark mode";
+      var on = { cb: cb(), dark: !!(window.Prefs.scheme && window.Prefs.scheme() === "dark"), emoji: !window.Prefs.emojiBg || window.Prefs.emojiBg() };
+      Array.prototype.forEach.call(smenu.querySelectorAll("button"), function (b) { b.setAttribute("aria-checked", String(!!on[b.getAttribute("data-set")])); });
     }
     function open(on) { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) { var c = menu.querySelector('[aria-checked="true"]') || menu.querySelector("button"); c.focus(); } }
     btn.addEventListener("click", function () { open(menu.hidden); });
@@ -77,8 +80,24 @@
       else if (e.key === "Escape") { open(false); btn.focus(); }
     });
     document.addEventListener("click", function (e) { if (!menu.hidden && !e.target.closest(".follow")) open(false); });
-    cbb.addEventListener("click", function () { window.Prefs.setColorblind(!cb()); });
-    thb.addEventListener("click", function () { window.Prefs.setScheme(window.Prefs.scheme() === "dark" ? "light" : "dark"); });
+    function openSet(on) { smenu.hidden = !on; sbtn.setAttribute("aria-expanded", String(on)); if (on) smenu.querySelector("button").focus(); }
+    sbtn.addEventListener("click", function () { openSet(smenu.hidden); });
+    smenu.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-set]");
+      if (!b) return;
+      var k = b.getAttribute("data-set");
+      if (k === "cb") window.Prefs.setColorblind(!cb());
+      else if (k === "dark") window.Prefs.setScheme(window.Prefs.scheme() === "dark" ? "light" : "dark");
+      else if (k === "emoji") window.Prefs.setEmojiBg(!window.Prefs.emojiBg());
+      b.focus(); // the menu stays open so several settings can be changed at once
+    });
+    smenu.addEventListener("keydown", function (e) {
+      var items = Array.prototype.slice.call(smenu.querySelectorAll("button")), i = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") { e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
+      else if (e.key === "Escape") { openSet(false); sbtn.focus(); }
+    });
+    document.addEventListener("click", function (e) { if (!smenu.hidden && !e.target.closest(".settings")) openSet(false); });
     window.addEventListener("prefs", sync);
     sync();
     if (window.Prefs.tick) window.Prefs.tick();
