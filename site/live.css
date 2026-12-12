@@ -260,6 +260,7 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .metabar button.hide { font: inherit; font-size: .8rem; padding: 3px 10px; min-height: 28px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
 .metabar button.hide:hover { background: var(--hover); }
 .metabar button.hide:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.metabar .mbody[hidden] { display: none; }
 .metabar .mbody { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; }
 .metabar .mslot { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .metabar .mlabel { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-right: 2px; white-space: nowrap; }
