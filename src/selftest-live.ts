@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { playMatch } from "./engine/match.js";
 import { liveMatch, scramble, unscramble } from "./live.js";
-import { exhibitions, olympicsField, STATS_FROM, EXHIBITIONS_END } from "./livetest.js";
+import { exhibitions, olympicsField, contendersField, STATS_FROM, EXHIBITIONS_END, EXH_STATS_END } from "./livetest.js";
 import { statsData } from "./stats.js";
 import { makeRng } from "./rng.js";
 
@@ -78,6 +78,16 @@ assert.notDeepEqual(ex[1]!.m.map((x) => x.map + x.w), ex[2]!.m.map((x) => x.map 
   const lu = { ...league, lineups: slots.map((slot) => ({ competition: "Olympics", team: "France", slot, tested: { Nepal: "x" }, override: {}, fallback: "" })) } as typeof league;
   assert.deepEqual(olympicsField([brand("France", "Olympics"), brand("Japan", "Olympics"), brand("LYON", "Contenders")], lu).map((t) => t.name), ["France"], "only Olympics teams with a full line-up");
   console.log("Olympics exhibitions OK");
+  // Contenders exhibitions (commissioner 2026-12-12): never two teams of the same region.
+  const reg = [["United States", "USA", "AMER"], ["Korea", "KOR", "AMER"], ["France", "FRA", "EMEA"], ["Japan", "JPN", "EMEA"]].map(([name, id, region]) => ({ name: name!, id: id!, region: region! }));
+  const cx = exhibitions(league, "secret", start + 10 * 60000, 0, 47, reg);
+  assert.equal(cx.length, 96, "still two matches an hour");
+  const rOf = (id: string) => reg.find((t) => t.id === id)!.region;
+  assert.ok(cx.every((m) => rOf(m.t1.id) !== rOf(m.t2.id)), "no same-region match-ups");
+  for (let h = 0; h < 48; h++) assert.equal(new Set(cx.slice(2 * h, 2 * h + 2).flatMap((m) => [m.t1.id, m.t2.id])).size, 4, "once per hour");
+  const cbrand = (name: string, competition: string, region: string) => ({ id: name.slice(0, 3), name, emoji: "", primary: "", secondary: "", competition, region });
+  assert.deepEqual(contendersField([cbrand("France", "Contenders", "EMEA"), cbrand("Nobody", "Contenders", "KR"), cbrand("Japan", "Olympics", "PAC")], league).map((t) => [t.name, t.region]), [["France", "EMEA"]], "Contenders teams that can field six");
+  console.log("Contenders exhibitions OK");
 }
 // Stats: only finished matches before the live data's first hour; exhibitions stop (and are wiped) at 3 PM ET on 12/15.
 {
@@ -92,7 +102,7 @@ assert.notDeepEqual(ex[1]!.m.map((x) => x.map + x.w), ex[2]!.m.map((x) => x.map 
   const e = lines.reduce((s, r) => s + r[5], 0), d = lines.reduce((s, r) => s + r[7], 0);
   assert.ok(e > d, "elims share kill credit, so they outnumber deaths");
   assert.equal(exhibitions(league, "secret", EXHIBITIONS_END + 3600_000, 3, 5, field).filter((m) => m.s >= EXHIBITIONS_END).length, 0, "no exhibitions after 12/15 3 PM ET");
-  assert.equal(statsData(league, "secret", field, EXHIBITIONS_END + 60000).players.length, 0, "exhibition stats wiped after 12/15 3 PM ET");
+  assert.equal(statsData(league, "secret", field, EXH_STATS_END + 60000).players.length, 0, "exhibition stats wiped from 12/12");
   console.log(`stats OK (${sd.players.length} players, ${lines.length} match lines, ${sd.maps.length} maps)`);
 }
 assert.deepEqual(unscramble(scramble({ a: "Korea ✓" })), { a: "Korea ✓" });

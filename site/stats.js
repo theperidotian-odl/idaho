@@ -6,7 +6,8 @@
 (function () {
   "use strict";
   var SHIFT = 19, ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  var EXH_END = Date.UTC(2026, 11, 15, 20); // EXHIBITIONS_END in src/livetest.ts
+  // Exhibitions no longer count at all (commissioner 2026-12-12): the page stays blank until Contenders starts on 12/18.
+  var EXH_END = Date.UTC(2026, 11, 12, 5); // EXH_STATS_END in src/livetest.ts
   var ROLE = ["Damage", "Damage", "Tank", "Tank", "Support", "Support"], ICON = { Damage: "⚔️", Tank: "🛡️", Support: "💉" };
   var COLS = [["E", "Eliminations"], ["A", "Assists"], ["D", "Deaths"], ["DMG", "Damage"], ["H", "Healing"], ["MIT", "Mitigated"]];
   var B = window.Brand, view = document.getElementById("view");
@@ -96,7 +97,7 @@
       }).join("") + "</div>" +
       '<label>Team <select id="fteam"><option value="">All teams</option>' + Object.keys(teams).sort().map(function (id) { return '<option value="' + esc(id) + '"' + (fTeam === id ? " selected" : "") + ">" + esc(team(id).name) + "</option>"; }).join("") + "</select></label>" +
       '<label>Role <select id="frole"><option value="">All roles</option>' + ["Tank", "Damage", "Support"].map(function (r) { return '<option' + (fRole === r ? " selected" : "") + ">" + r + "</option>"; }).join("") + "</select></label></div>";
-    if (!players.length) { view.innerHTML = h + '<p class="muted">No finished matches yet.</p>'; return; }
+    if (!players.length) { view.innerHTML = h + '<p class="muted">No official matches yet. Stats start with Contenders on Friday, December 18.</p>'; return; }
     h += '<div class="tw" tabindex="0" role="region" aria-label="Player stats, scrolls sideways"><table class="st"><thead><tr>' + heads.map(function (c) {
       var on = sortK === c[1], dir = on ? (sortDir < 0 ? "descending" : "ascending") : "none";
       return '<th scope="col" aria-sort="' + dir + '"' + (c[1] === 0 ? ' class="pl"' : "") + '><button type="button" data-sort="' + c[1] + '"' + (c[2] ? ' title="' + c[2] + '"' : "") + ">" + esc(c[0]) + "</button></th>";

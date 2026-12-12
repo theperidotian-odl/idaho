@@ -12,7 +12,7 @@ import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom } from "./sheet/ap
 import { loadLeague } from "./engine/data.js";
 import type { League } from "./engine/types.js";
 import type { LiveMatch } from "./live.js";
-import { EXHIBITIONS_END, HOUR, LIVE_BACK, STATS_FROM, hourMatches, olympicsField, type FieldTeam } from "./livetest.js";
+import { EXH_STATS_END, HOUR, LIVE_BACK, STATS_FROM, contendersField, hourMatches, type FieldTeam } from "./livetest.js";
 import { teamsFromSheet } from "./teams.js";
 
 const ROLE = ["Damage", "Damage", "Tank", "Tank", "Support", "Support"];
@@ -48,14 +48,14 @@ export function recordsOf(m: LiveMatch, byName: Map<string, StatsPlayer>): void 
 
 /** The exhibitions from STATS_FROM up to (not including) the live data's first hour, all finished by then. */
 export function statsData(league: League, secret: string, field: FieldTeam[], now: number): StatsData {
-  const until = Math.min(Math.floor(now / HOUR) * HOUR - LIVE_BACK * HOUR, EXHIBITIONS_END);
+  const until = Math.min(Math.floor(now / HOUR) * HOUR - LIVE_BACK * HOUR, EXH_STATS_END);
   const byName = new Map<string, StatsPlayer>(), maps: MapRec[] = [];
-  if (now < EXHIBITIONS_END) for (let s = STATS_FROM; s < until; s += HOUR) for (const m of hourMatches(league, secret, s, field)) {
+  if (now < EXH_STATS_END) for (let s = STATS_FROM; s < until; s += HOUR) for (const m of hourMatches(league, secret, s, field)) {
     recordsOf(m, byName);
     for (const x of m.m) maps.push([x.e, m.t1.id, m.t2.id, x.mode, x.map, x.w]);
   }
   const players = [...byName.values()];
-  return { v: 1, built: now, until: Math.max(until, STATS_FROM), label: now < EXHIBITIONS_END ? "Exhibitions" : "Official", players, maps };
+  return { v: 1, built: now, until: Math.max(until, STATS_FROM), label: now < EXH_STATS_END ? "Exhibitions" : "Official", players, maps };
 }
 
 async function main(): Promise<void> {
@@ -64,7 +64,7 @@ async function main(): Promise<void> {
   const key = parseServiceAccountKey(process.env.GOOGLE_SERVICE_ACCOUNT_JSON ?? "");
   const sheet = new GoogleSheetsApi(sheetIdFrom(process.env.COMMAND_CENTER_SHEET_ID ?? ""), key);
   const league = await loadLeague(sheet);
-  const field = olympicsField((await teamsFromSheet(sheet)).teams, league);
+  const field = contendersField((await teamsFromSheet(sheet)).teams, league);
   const secret = createHash("sha256").update(key.private_key).digest("hex");
   const data = statsData(league, secret, field, Date.now());
   mkdirSync(dirname(out), { recursive: true });

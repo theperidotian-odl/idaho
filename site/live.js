@@ -22,8 +22,8 @@
     return JSON.parse(new TextDecoder().decode(bytes));
   }
   // Head to head (commissioner, 2026-12-09): the two teams' earlier map results on the current mode and on this very map, from
-  // the Stats data (older matches) plus the finished maps in the live data. Exhibitions count until 3 PM ET on 12/15.
-  var EXH_END = Date.UTC(2026, 11, 15, 20), pastMaps = [], statsUntil = 0;
+  // the Stats data (older matches) plus the finished maps in the live data. Exhibitions no longer count (commissioner 2026-12-12).
+  var EXH_END = Date.UTC(2026, 11, 12, 5), pastMaps = [], statsUntil = 0;
   function loadPast() {
     return fetch("data/stats.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (s) { if (s && s.maps && !(now() >= EXH_END && s.label === "Exhibitions")) { pastMaps = s.maps; statsUntil = s.until; } }).catch(function () { /* none yet */ });

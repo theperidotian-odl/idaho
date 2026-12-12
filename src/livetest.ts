@@ -15,11 +15,14 @@ import type { League } from "./engine/types.js";
 import { teamsFromSheet, type BrandTeam } from "./teams.js";
 import { liveMatch, scramble, type LiveMatch } from "./live.js";
 import { makeRng } from "./rng.js";
+import { lineupFor } from "./engine/ratings.js";
 
 export const EXHIBITION = { team1: "United States", team2: "Korea", ids: ["USA", "KOR"] as [string, string] };
 const HOUR = 3600_000;
 /** A team that can play exhibitions: its name (as in the Line-ups tab) and its code. */
-export interface FieldTeam { name: string; id: string }
+export interface FieldTeam { name: string; id: string; region?: string }
+/** The competition the exhibitions are played as (commissioner 2026-12-12: Contenders teams, was Olympics). */
+export const EXHIBITION_COMP = "Contenders";
 /** Matches at once each hour (commissioner's go, 2026-12-09: test matches with all the Olympics teams). */
 export const PER_HOUR = 2;
 
@@ -28,6 +31,9 @@ export const PER_HOUR = 2;
 export const EXHIBITIONS_END = Date.UTC(2026, 11, 15, 20);
 /** Exhibition stats count from midnight Eastern on 12/10 (the first full day of the Olympics field and the scoreboard). */
 export const STATS_FROM = Date.UTC(2026, 11, 10, 5);
+/** Exhibition stats were wiped for good from midnight Eastern on 12/12 (commissioner 2026-12-12): exhibitions are no longer
+ * recorded, and the Stats page stays blank until the official matches start on 12/18. */
+export const EXH_STATS_END = Date.UTC(2026, 11, 12, 5);
 
 /** One hour's exhibitions: `perHour` pairings drawn at random (seeded by the hour) from `field`; the first team drawn is
  * team 1 (home). None from EXHIBITIONS_END on. */
@@ -38,9 +44,16 @@ export function hourMatches(league: League, secret: string, s: number, field: Fi
   const draw = makeRng(`${secret}|exhibition-draw|${key}`), pool = field.slice();
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(draw() * (i + 1)); [pool[i], pool[j]] = [pool[j]!, pool[i]!]; }
   const form = formsForDay(secret, easternDay(s), makeRng);
-  for (let i = 0; i < n; i++) {
-    const a = pool[2 * i]!, b = pool[2 * i + 1]!;
-    const m = playMatch(a.name, b.name, { ...league, competition: "Olympics" }, makeRng(`${secret}|exhibition|${key}|${a.id}|${b.id}`), "fights", form);
+  // Pairs: the first team left in the shuffled pool, against the next one from another region (commissioner 2026-12-12:
+  // never two teams of the same region). Teams without a region are treated as their own region. Nobody plays twice an hour.
+  const pairs: [FieldTeam, FieldTeam][] = [];
+  while (pairs.length < n && pool.length >= 2) {
+    const a = pool.shift()!, j = pool.findIndex((x) => !a.region || !x.region || x.region !== a.region);
+    if (j < 0) continue;
+    pairs.push([a, pool.splice(j, 1)[0]!]);
+  }
+  for (const [a, b] of pairs) {
+    const m = playMatch(a.name, b.name, { ...league, competition: EXHIBITION_COMP }, makeRng(`${secret}|exhibition|${key}|${a.id}|${b.id}`), "fights", form);
     out.push(liveMatch(`EXH-${key}-${a.id}-${b.id}`, m, [a.id, b.id], league, s, "Exhibition"));
   }
   return out;
@@ -57,6 +70,14 @@ export function exhibitions(league: League, secret: string, now: number, back = 
 export const LIVE_BACK = 3;
 export { HOUR };
 
+/** The Contenders teams that can field six (one per slot) on every map in the pool, with their regions. */
+export function contendersField(teams: BrandTeam[], league: League): FieldTeam[] {
+  const maps = league.maps.filter((m) => m.inPool).map((m) => m.name), lg = { ...league, competition: EXHIBITION_COMP };
+  return teams.filter((t) => t.competition === EXHIBITION_COMP).filter((t) => {
+    try { for (const m of maps.slice(0, 1)) lineupFor(t.name, m, lg, makeRng("field")); return true; } catch { return false; }
+  }).map((t) => ({ name: t.name, id: t.id, region: t.region }));
+}
+
 /** The Olympics teams that have a full line-up in the Line-ups tab (tested, or the old Lineup column). */
 export function olympicsField(teams: BrandTeam[], league: League): FieldTeam[] {
   const slots = (name: string) => league.lineups.filter((r) => r.team === name && r.competition === "Olympics" && (r.fallback || Object.keys(r.tested).length)).length;
@@ -69,13 +90,13 @@ async function main(): Promise<void> {
   const key = parseServiceAccountKey(process.env.GOOGLE_SERVICE_ACCOUNT_JSON ?? "");
   const sheet = new GoogleSheetsApi(sheetIdFrom(process.env.COMMAND_CENTER_SHEET_ID ?? ""), key);
   const league = await loadLeague(sheet);
-  const field = olympicsField((await teamsFromSheet(sheet)).teams, league);
-  if (field.length < 2) throw new Error("Fewer than two Olympics teams have a full line-up.");
+  const field = contendersField((await teamsFromSheet(sheet)).teams, league);
+  if (field.length < 2) throw new Error("Fewer than two Contenders teams can field a full line-up.");
   const secret = createHash("sha256").update(key.private_key).digest("hex");
   const matches = exhibitions(league, secret, Date.now(), LIVE_BACK, 24, field);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, scramble({ v: 1, built: Date.now(), matches }) + "\n");
-  console.log(`Wrote ${matches.length} exhibition matches (${field.length} Olympics teams, ${PER_HOUR} an hour) to ${out}`);
+  console.log(`Wrote ${matches.length} exhibition matches (${field.length} Contenders teams, ${PER_HOUR} an hour) to ${out}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
