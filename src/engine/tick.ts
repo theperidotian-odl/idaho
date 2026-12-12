@@ -304,7 +304,8 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
   const total = phases.length;
   const low = (n: string) => n.replace(/^The /, "the ").replace(/^Leg /, "leg ");
   const frac = () => Math.min(1, (cur + (phases[cur] ? x / phases[cur]!.full : 0)) / total);
-  let status = "Attackers move out", aw: Act = "P", dw: Act = "";
+  // Defenders hold until the first fight, and again while the attackers move up to the next point (commissioner 2026-12-12).
+  let status = "Attackers move out", aw: Act = "P", dw: Act = "H";
   const snap = (text = "") => {
     const ph = phases[cur] ?? phases[total - 1]!;
     const got = ph.kind === "point" ? (cur >= total ? 100 : Math.min(100, (x / 3) * 100)) : cur >= total ? ph.full : x;
@@ -338,7 +339,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     if (b) { clock = Math.max(clock, 0) + b; ot = false; }
     const next = phases[cur]!;
     hold = next.kind === "leg" ? Math.round(next.pause ?? 0) : 0;
-    if (ph.kind === "point" && next.kind === "point") { regime = "approach"; left = Math.round(between(rng, 15, 25)); status = `Moving to ${low(next.name)}`; aw = "P"; dw = ""; }
+    if (ph.kind === "point" && next.kind === "point") { regime = "approach"; left = Math.round(between(rng, 15, 25)); status = `Moving to ${low(next.name)}`; aw = "P"; dw = "H"; }
     else if (ph.kind === "point") status = "Payload unlocked";
     else status = `Checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)} reached`;
     snap(ph.kind === "point" ? `${team} capture ${low(ph.name)}.` : `${team} reach checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)}.`);
