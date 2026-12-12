@@ -239,7 +239,7 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 :root[data-theme="dark"] .livepage { --pane-edge: #c4c9cf; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .livepage { --pane-edge: #c4c9cf; } }
 @media (max-width: 560px) { .livepage { --pane-w: 1.5px; } }
-.game .sb, .game .cur { border: var(--pane-w) solid var(--pane-edge); border-radius: 10px; padding: 8px 12px; }
+.game .sb, .game .cur, .game.tinted .cur { border: var(--pane-w) solid var(--pane-edge); border-radius: 10px; padding: 8px 12px; }
 .game .cur { margin-top: 0; }
 .game .mp { border: var(--pane-w) solid var(--pane-edge); }
 .game .mp.next { border-style: dashed; }
