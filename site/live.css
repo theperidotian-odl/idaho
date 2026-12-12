@@ -231,3 +231,24 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .kfeed .kas { font-size: .8rem; font-weight: 700; }
 .kfeed .kx { padding: 0 2px; }
 /* Payload pause countdown. */
+
+/* Pane outlines (commissioner 2026-12-12): the boxes inside a live card (score header, map tiles, current-map panel) get a
+   thicker outline: black in light mode, light grey in dark mode. 2px, 1.5px on phones. The card's own rim, the home tint and the
+   colorblind stripe are unchanged; the current map tile keeps its red "Now" edge, upcoming maps stay dashed. */
+.livepage { --pane-edge: #000; --pane-w: 2px; }
+:root[data-theme="dark"] .livepage { --pane-edge: #c4c9cf; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .livepage { --pane-edge: #c4c9cf; } }
+@media (max-width: 560px) { .livepage { --pane-w: 1.5px; } }
+.game .sb, .game .cur { border: var(--pane-w) solid var(--pane-edge); border-radius: 10px; padding: 8px 12px; }
+.game .cur { margin-top: 0; }
+.game .mp { border: var(--pane-w) solid var(--pane-edge); }
+.game .mp.next { border-style: dashed; }
+.game .mp.now { border-color: var(--live); box-shadow: none; }
+.game.tinted .sb, .game.tinted .cur { box-shadow: none; }
+
+/* Flag pattern everywhere on the card (commissioner 2026-12-12): the team-emoji pattern sits on the card itself, so the gaps
+   (beside the This map / Match toggle, under the map panel) show it too. The two boards are see-through, so the pattern runs
+   on unbroken behind them; their rims stay. */
+.game.tinted, #view.focusing .game.tinted { background: var(--tile, none) 0 0 / 250px 250px repeat, color-mix(in srgb, var(--tint) 15%, var(--stripe));
+  background-color: color-mix(in srgb, var(--tint) 15%, var(--stripe)); }
+.game.tinted .board { background: transparent; }
