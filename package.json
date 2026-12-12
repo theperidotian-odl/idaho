@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts && tsx src/selftest-rosters.ts && tsx src/selftest-engine.ts && tsx src/selftest-contenders.ts && tsx src/selftest-live.ts",
+    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts && tsx src/selftest-rosters.ts && tsx src/selftest-engine.ts && tsx src/selftest-contenders.ts && tsx src/selftest-live.ts && tsx src/selftest-meta.ts",
     "typecheck": "tsc --noEmit",
     "contrast": "node tools/contrast.mjs",
     "sheetcheck": "tsx src/sheetcheck.ts",
@@ -15,7 +15,8 @@
     "livetest": "tsx src/livetest.ts",
     "stats": "tsx src/stats.ts",
     "lineups": "tsx src/lineups.ts",
-    "calendar": "tsx src/calendar.ts"
+    "calendar": "tsx src/calendar.ts",
+    "meta": "tsx src/meta.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

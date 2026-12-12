@@ -252,3 +252,15 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .game.tinted, #view.focusing .game.tinted { background: var(--tile, none) 0 0 / 250px 250px repeat, color-mix(in srgb, var(--tint) 15%, var(--stripe));
   background-color: color-mix(in srgb, var(--tint) 15%, var(--stripe)); }
 .game.tinted .board { background: var(--tpanel); }
+
+/* Meta Heroes bar (commissioner 2026-12-12): one bar across the top; slot groups wrap onto more lines as the screen needs. */
+.metabar { width: calc(100% - 32px); max-width: 1168px; margin: 12px auto 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.metabar .mhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.metabar h2 { font-size: 1rem; margin: 0; }
+.metabar button.hide { font: inherit; font-size: .8rem; padding: 3px 10px; min-height: 28px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.metabar button.hide:hover { background: var(--hover); }
+.metabar button.hide:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.metabar .mbody { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; }
+.metabar .mslot { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.metabar .mlabel { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-right: 2px; white-space: nowrap; }
+.metabar .hero { font-size: .82rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--hover); white-space: nowrap; }
