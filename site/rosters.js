@@ -3,7 +3,8 @@
 (function () {
   "use strict";
   var SECTIONS = [
-    { id: "owl", comp: "OWL", title: "Overwatch League", key: "club" },
+    // Hidden for now (commissioner 2026-12-12): the OWL teams are still placeholders. Remove `hidden` to bring the section back.
+    { id: "owl", comp: "OWL", title: "Overwatch League", key: "club", hidden: true },
     { id: "contenders", comp: "Contenders", title: "Contenders", key: "club", byRegion: true },
     { id: "olympics", comp: "Olympics", title: "Olympics", key: "olympics" }
   ];
@@ -71,7 +72,7 @@
     return '<ul class="rgrid">' + list.map(function (t) { return card(t, key); }).join("") + "</ul>";
   }
   function draw() {
-    document.getElementById("rosters").innerHTML = SECTIONS.map(function (s) {
+    document.getElementById("rosters").innerHTML = SECTIONS.filter(function (s) { return !s.hidden; }).map(function (s) {
       var list = teams.filter(function (t) { return t.competition === s.comp; });
       var body;
       if (!list.length) body = '<p class="muted">No teams yet.</p>';
