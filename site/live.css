@@ -247,8 +247,8 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .game.tinted .sb, .game.tinted .cur { box-shadow: none; }
 
 /* Flag pattern everywhere on the card (commissioner 2026-12-12): the team-emoji pattern sits on the card itself, so the gaps
-   (beside the This map / Match toggle, under the map panel) show it too. The two boards are see-through, so the pattern runs
-   on unbroken behind them; their rims stay. */
+   (beside the This map / Match toggle, under the map panel) show it too. Inside the two boards the
+   band around the inner panes is solid (no flags). */
 .game.tinted, #view.focusing .game.tinted { background: var(--tile, none) 0 0 / 250px 250px repeat, color-mix(in srgb, var(--tint) 15%, var(--stripe));
   background-color: color-mix(in srgb, var(--tint) 15%, var(--stripe)); }
-.game.tinted .board { background: transparent; }
+.game.tinted .board { background: var(--tpanel); }
