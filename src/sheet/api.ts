@@ -43,6 +43,23 @@ export function sheetIdFrom(raw: string): string {
   return id;
 }
 
+/** An access token for the service account with the given scope (the account signs its own token request). */
+export async function serviceAccountToken(key: ServiceAccountKey, scope: string, fetchFn: typeof fetch = fetch): Promise<{ value: string; expires: number }> {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const uri = key.token_uri ?? "https://oauth2.googleapis.com/token";
+  const claims = b64url(JSON.stringify({ iss: key.client_email, scope, aud: uri, iat: nowSec, exp: nowSec + 3600 }));
+  const unsigned = `${b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }))}.${claims}`;
+  const signature = createSign("RSA-SHA256").update(unsigned).sign(key.private_key);
+  const res = await fetchFn(uri, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${unsigned}.${b64url(signature)}` }),
+  });
+  const body = (await res.json()) as { access_token?: string; expires_in?: number; error_description?: string };
+  if (!res.ok || !body.access_token) throw new Error(`Google refused the service account (${res.status}): ${body.error_description ?? "no reason given"}`);
+  return { value: body.access_token, expires: nowSec + (body.expires_in ?? 3600) };
+}
+
 export class GoogleSheetsApi implements SheetsApi {
   private token: { value: string; expires: number } | undefined;
 
@@ -55,18 +72,7 @@ export class GoogleSheetsApi implements SheetsApi {
   private async accessToken(): Promise<string> {
     const nowSec = Math.floor(Date.now() / 1000);
     if (this.token && this.token.expires > nowSec + 60) return this.token.value;
-    const uri = this.key.token_uri ?? "https://oauth2.googleapis.com/token";
-    const claims = b64url(JSON.stringify({ iss: this.key.client_email, scope: SCOPE, aud: uri, iat: nowSec, exp: nowSec + 3600 }));
-    const unsigned = `${b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }))}.${claims}`;
-    const signature = createSign("RSA-SHA256").update(unsigned).sign(this.key.private_key);
-    const res = await this.fetchFn(uri, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${unsigned}.${b64url(signature)}` }),
-    });
-    const body = (await res.json()) as { access_token?: string; expires_in?: number; error_description?: string };
-    if (!res.ok || !body.access_token) throw new Error(`Google refused the service account (${res.status}): ${body.error_description ?? "no reason given"}`);
-    this.token = { value: body.access_token, expires: nowSec + (body.expires_in ?? 3600) };
+    this.token = await serviceAccountToken(this.key, SCOPE, this.fetchFn);
     return this.token.value;
   }
 

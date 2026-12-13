@@ -16,7 +16,8 @@
     "stats": "tsx src/stats.ts",
     "lineups": "tsx src/lineups.ts",
     "calendar": "tsx src/calendar.ts",
-    "meta": "tsx src/meta.ts"
+    "meta": "tsx src/meta.ts",
+    "logos": "tsx src/logos.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

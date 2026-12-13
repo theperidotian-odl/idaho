@@ -1,0 +1,21 @@
+name: Logos preview (temporary, branch only)
+on:
+  push:
+    branches: [claude/project-thread-s8b1l6]
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: mkdir -p out && npm run -s logos -- out
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: logos
+          path: out
