@@ -32,6 +32,9 @@ export interface LiveMap {
   sc: [number, number];
   /** How a level-score attack map was won: "t" = more time banked (same progress), "p" = more progress. */
   by?: "t" | "p";
+  /** Attack maps: the time each team had left when they cleared the map, in seconds (0 = cleared in overtime), or null if
+   * they didn't clear it (commissioner 2026-12-13). Left out when neither team cleared. */
+  cl?: [number | null, number | null];
   /** Payload maps: each leg's length in metres (for the track and its checkpoints). */
   d?: number[];
   /** The match stats, fight by fight (rolled numbers only, never the sheet's lines): [start s, end s (seconds from the map's start), then for each player of
@@ -84,7 +87,10 @@ export function liveMatch(key: string, m: MatchResult, ids: [string, string], le
     const by = r.winner && r.mode !== "Control" && sc[0] === sc[1] ? (compareAttacks(r.mode, { ...r.attack1!, time: 0 }, { ...r.attack2!, time: 0 }) === 0 ? "t" : "p") : undefined;
     const how = by === "t" ? " on time bank" : " on progress";
     ev.push({ t: ms(t), x: r.winner ? `${name(r.winner)} take ${r.map} ${Math.max(...sc)}–${Math.min(...sc)}${sc[0] === sc[1] ? how : ""}. ${m.team1} ${s1}–${s2} ${m.team2}.` : `${r.map} is drawn ${sc[0]}–${sc[1]}. ${m.team1} ${s1}–${s2} ${m.team2}.`, st: ev[ev.length - 1]!.st });
+    const phases = r.mode === "Assault" ? 2 : 3, cleared = (a?: Attack) => (a && mapPoints(r.mode, info, a) >= phases ? a.time : null);
+    const cl: [number | null, number | null] = r.mode === "Control" ? [null, null] : [cleared(r.attack1), cleared(r.attack2)];
     maps.push({ n: r.n, mode: r.mode, map: r.map, tb: r.tiebreak, l1: r.lineup1, l2: r.lineup2, s: ms(mapStart), e: ms(t), w: r.winner, sc, ...(by ? { by } : {}),
+      ...(cl[0] !== null || cl[1] !== null ? { cl } : {}),
       ...(r.mode === "Escort" || r.mode === "Hybrid" ? { d: (info?.distances ?? []).slice(0, r.mode === "Hybrid" ? 2 : 3) } : {}), ev, f: fights, k: deaths });
     t += BREAK;
   }
