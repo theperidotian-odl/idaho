@@ -160,3 +160,4 @@ h1.idaho b { font-weight: 900; font-size: 1.32em; line-height: 1; letter-spacing
 
 /* Team logos (Drive "Team logos" folder): inline with the text, the size of an emoji. A team without one shows its emoji. */
 img.tlogo { width: 1.3em; height: 1.3em; object-fit: contain; vertical-align: -0.3em; display: inline-block; }
+.rhead img.tlogo { width: 2em; height: 2em; vertical-align: middle; margin: -0.35em 0.1em -0.35em 0; }
