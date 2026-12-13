@@ -54,6 +54,22 @@ for (let i = 0; i < 300; i++) {
   assert.ok(!/strength|simStats|"elims"|mitigated/.test(JSON.stringify(lm)), "no ratings or sim stats in the live data");
 }
 console.log(`live timeline OK: matches last ${shortest.toFixed(0)}-${longest.toFixed(0)} minutes`);
+// Every clear carries the time left (commissioner 2026-12-13; 0:00 for an overtime clear). No early end: overtime exists.
+{
+  let clears = 0;
+  for (let i = 0; i < 100; i++) {
+    const m = playMatch("United States", "Korea", league, makeRng(`live|${i}`));
+    const lm = liveMatch(`k${i}`, m, ["USA", "KOR"], league, start);
+    m.maps.forEach((r, j) => {
+      if (r.mode === "Control") return;
+      const x = lm.m[j]!;
+      if (x.cl) { clears++; x.cl.forEach((v) => assert.ok(v === null || (v >= 0 && Number.isInteger(v)))); }
+      r.frames!.filter((f) => /clear the map with/.test(f.x)).forEach((f) => assert.match(f.x, /with \d+:\d\d left/));
+    });
+  }
+  assert.ok(clears > 0);
+  console.log(`clear times OK: ${clears} maps with a clear`);
+}
 
 const ex = exhibitions(league, "secret", start + 10 * 60000, 1, 3);
 assert.equal(ex.length, 5);

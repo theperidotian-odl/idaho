@@ -252,6 +252,10 @@ const HYBRID_POINT: Record<string, number> = { "Blizzard World": 25, Eichenwalde
 /** Where along the last leg a door stops the payload (Eichenwalde's castle gate): a share of the leg. */
 const DOOR_AT = 0.5;
 const ROLLBACK = 0.3, ROLLBACK_DELAY = 10;
+/** The walk from a captured Assault point to the next one, in seconds (shortest, longest). */
+const APPROACH: [number, number] = [15, 25];
+/** Seconds as m:ss (0:00 for none). */
+export const mmss = (s: number) => { const r = Math.max(0, Math.round(s)); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}`; };
 /** After a regroup, the seconds a team takes to gather once its last player is back, before it fights again. */
 const GATHER: [number, number] = [8, 16];
 
@@ -339,7 +343,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     if (b) { clock = Math.max(clock, 0) + b; ot = false; }
     const next = phases[cur]!;
     hold = next.kind === "leg" ? Math.round(next.pause ?? 0) : 0;
-    if (ph.kind === "point" && next.kind === "point") { regime = "approach"; left = Math.round(between(rng, 15, 25)); status = `Moving to ${low(next.name)}`; aw = "P"; dw = "H"; }
+    if (ph.kind === "point" && next.kind === "point") { regime = "approach"; left = Math.round(between(rng, APPROACH[0], APPROACH[1])); status = `Moving to ${low(next.name)}`; aw = "P"; dw = "H"; }
     else if (ph.kind === "point") status = "Payload unlocked";
     else status = `Checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)} reached`;
     snap(ph.kind === "point" ? `${team} capture ${low(ph.name)}.` : `${team} reach checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)}.`);
@@ -434,7 +438,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     const ph = phases[cur]!;
     status = ph.kind === "point" ? `Held at ${low(ph.name)}` : `Stopped in ${low(ph.name)}`;
     snap(ph.kind === "point" ? `${team} are held at ${low(ph.name)} (${Math.round((Math.floor(x + 1e-9) / 3) * 100)}% captured).` : `${team} are stopped ${x.toFixed(1)} m into ${low(ph.name)}.`);
-  } else if (completed && attack.time > 0) { snap(`${team} finish with ${Math.floor(attack.time / 60)}:${String(attack.time % 60).padStart(2, "0")} banked.`); }
+  } else if (completed) { status = `Cleared with ${mmss(attack.time)} left`; snap(`${team} clear the map with ${mmss(attack.time)} left.`); } // overtime clears show 0:00 (commissioner 2026-12-13)
   return { attack, frames, end: t, frac: frac() };
 }
 
