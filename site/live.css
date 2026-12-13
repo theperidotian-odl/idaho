@@ -202,9 +202,10 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 /* A team with a logo: a bigger round bubble with the logo faint behind the count (commissioner 2026-12-13). The count keeps a
    halo in the bubble's colour so it stays readable over the logo. */
 .bub.lg { width: 34px; min-width: 34px; height: 34px; border-radius: 50%; padding: 0; line-height: 30px; font-size: 1rem; overflow: hidden; }
-.bub .bublogo { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; opacity: .35; pointer-events: none; }
+.bub .bublogo { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; opacity: .6; pointer-events: none; }
 .bub .bn { position: relative; text-shadow: 0 0 2px var(--halo, transparent), 0 0 4px var(--halo, transparent), 0 0 6px var(--halo, transparent); }
-.bub.zero .bublogo { opacity: .2; filter: grayscale(1); }
+.bub.zero .bublogo { opacity: .4; filter: grayscale(1); }
+.bub.zero { --halo: var(--hover); }
 .cring .bub { top: -4px; } .cring .bub.b1 { left: -14px; } .cring .bub.b2 { right: -14px; }
 
 /* Fight progress: who is alive on each side during a fight (tug of war), kills so far; the last fight's result between fights. */
