@@ -334,26 +334,6 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
   let contested = false, heldLast = false;
   status = phases[0]!.kind === "point" ? `Moving to ${low(phases[0]!.name)}` : "Pushing the payload";
   const passed = () => beat !== null && compare(beat, asAttack(phases, done, cur, x, 0)) === 2;
-  // Out of reach (commissioner 2026-12-13): when the team to beat cleared the whole map, the time they had left decides it.
-  // Each second, the most time this attack could still bank is worked out: everything left done at full speed (three or
-  // more on the objective, no fights), the payload's pauses and doors waited out, the walk to Assault's point B at its
-  // quickest, and every checkpoint's added time; overtime is allowed to carry them to the next checkpoint. If even that
-  // can't bank more than the time to beat, the map ends there.
-  const fulls = phases.map((p) => (p.kind === "point" ? 3 : Math.round(p.full * 100) / 100));
-  const beatCleared = beat !== null && beat.progress.length === total && beat.progress.every((v, i) => Math.abs(v - fulls[i]!) < 0.01);
-  const bestBank = (): number => {
-    let c = Math.max(0, clock);
-    for (let i = cur; i < total; i++) {
-      const p = phases[i]!, from = i === cur ? x : 0;
-      let need = p.kind === "point" ? Math.max(0, 3 - from) / p.rate![2] : Math.max(0, p.full - from) / speeds[1];
-      if (i === cur) need += hold; else need += p.kind === "leg" ? Math.round(p.pause ?? 0) : APPROACH[0];
-      if (p.door && !(i === cur && (doorDone || x >= p.door[0]))) need += p.door[1];
-      c = Math.max(0, c - need);
-      if (i < total - 1) c += bonus[i] ?? 0;
-    }
-    return c;
-  };
-  const outOfReach = () => beatCleared && bestBank() <= beat!.time;
   const finishPhase = () => {
     const ph = phases[cur]!;
     done.push(ph.kind === "point" ? 3 : Math.round(ph.full * 100) / 100);
@@ -404,7 +384,6 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     if (hold > 0) { hold--; if (hold === 0 && regime === "window") { status = "Pushing the payload"; snap(); } }
     if (moved && (ph.kind === "point" ? x >= 3 - 1e-9 : x >= ph.full - 1e-9)) { finishPhase(); if (completed) break; }
     if (passed()) { endedAt = t; aw = dw = ""; status = "Map won"; snap(); break; }
-    if (outOfReach()) { endedAt = t; aw = dw = ""; status = `${foe} can't be caught`; snap(`${team} can't beat ${foe}'s ${mmss(beat!.time)} left. Map over.`); break; }
     if (clock <= 0 && !ot) {
       if (regime === "dead" || regime === "approach" && ph.kind === "point") { endedAt = t; clock = 0; break; }
       ot = true; status = "Overtime"; snap("Overtime.");
@@ -455,7 +434,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
   const attack = asAttack(phases, done, completed ? total : cur, x, completed ? Math.max(0, Math.round(clock)) : 0);
   if (completed) attack.progress = done.slice();
   ot = false; aw = dw = "";
-  if (!completed && status !== "Map won" && !status.endsWith("can't be caught")) {
+  if (!completed && status !== "Map won") {
     const ph = phases[cur]!;
     status = ph.kind === "point" ? `Held at ${low(ph.name)}` : `Stopped in ${low(ph.name)}`;
     snap(ph.kind === "point" ? `${team} are held at ${low(ph.name)} (${Math.round((Math.floor(x + 1e-9) / 3) * 100)}% captured).` : `${team} are stopped ${x.toFixed(1)} m into ${low(ph.name)}.`);

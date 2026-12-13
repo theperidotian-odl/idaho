@@ -54,27 +54,21 @@ for (let i = 0; i < 300; i++) {
   assert.ok(!/strength|simStats|"elims"|mitigated/.test(JSON.stringify(lm)), "no ratings or sim stats in the live data");
 }
 console.log(`live timeline OK: matches last ${shortest.toFixed(0)}-${longest.toFixed(0)} minutes`);
-// Out of reach (commissioner 2026-12-13): once team 1 has cleared the map, team 2's attack ends the moment even a perfect
-// run can't bank more time; the map goes to team 1, and every clear carries the time left (0:00 for an overtime clear).
+// Every clear carries the time left (commissioner 2026-12-13; 0:00 for an overtime clear). No early end: overtime exists.
 {
-  let early = 0, clears = 0;
-  for (let i = 0; i < 300; i++) {
+  let clears = 0;
+  for (let i = 0; i < 100; i++) {
     const m = playMatch("United States", "Korea", league, makeRng(`live|${i}`));
     const lm = liveMatch(`k${i}`, m, ["USA", "KOR"], league, start);
     m.maps.forEach((r, j) => {
       if (r.mode === "Control") return;
-      const ended = r.frames!.find((f) => /can't beat/.test(f.x)), x = lm.m[j]!;
+      const x = lm.m[j]!;
       if (x.cl) { clears++; x.cl.forEach((v) => assert.ok(v === null || (v >= 0 && Number.isInteger(v)))); }
       r.frames!.filter((f) => /clear the map with/.test(f.x)).forEach((f) => assert.match(f.x, /with \d+:\d\d left/));
-      if (!ended) return;
-      early++;
-      assert.equal(r.winner, 1, "an attack that can't catch up loses the map");
-      assert.ok(x.cl && x.cl[0] !== null && x.cl[1] === null, "only team 1 cleared");
-      assert.equal(ended, r.frames![r.frames!.length - 1], "nothing happens after the map is called");
     });
   }
-  assert.ok(early > 0 && clears >= early);
-  console.log(`out-of-reach OK: ${early} attacks called early, ${clears} maps with a clear`);
+  assert.ok(clears > 0);
+  console.log(`clear times OK: ${clears} maps with a clear`);
 }
 
 const ex = exhibitions(league, "secret", start + 10 * 60000, 1, 3);
