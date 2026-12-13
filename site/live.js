@@ -69,7 +69,9 @@
   function scoreboard(m, st) {
     var a = teamOf(m.t1), b = teamOf(m.t2), live = !st.done;
     var w1 = st.done && m.w === 1, w2 = st.done && m.w === 2;
-    return '<div class="sb"><div class="sbt' + (w1 ? " won" : "") + '"><span class="tn">' + tname(m.t1) + "</span></div>" +
+    // Team 1's logo sits on the score side of its name, mirroring Team 2 (commissioner 2026-12-13): "Name 🔵 1 – 1 🔴 Name".
+    var mk1 = B.mark(m.t1.id), n1 = B.colorblind() ? '<span class="abbr">' + esc(m.t1.id) + "</span> " : "";
+    return '<div class="sb"><div class="sbt' + (w1 ? " won" : "") + '"><span class="tn">' + n1 + esc(a.name) + (mk1 ? " " + mk1 : "") + "</span></div>" +
       '<div class="sbs" aria-label="Maps ' + st.s1 + " to " + st.s2 + '"><span>' + st.s1 + '</span><span class="dash">–</span><span>' + st.s2 + "</span></div>" +
       '<div class="sbt r' + (w2 ? " won" : "") + '"><span class="tn">' + tname(m.t2) + "</span></div></div>" +
       '<p class="sbmeta">' + (live ? '<span class="tag-live">Live</span> · ' : '<span class="final">Final</span> · ') + esc(m.label ? m.label + " · " : "") + "First to 3 maps · started " + esc(clock(m.s)) + simDay(m.s) + "</p>";
