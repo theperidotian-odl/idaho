@@ -3,7 +3,7 @@
 
 (function () {
   "use strict";
-  var byId = {}, byName = {};
+  var byId = {}, byName = {}, logos = {};
   var HEX = /^#[0-9a-fA-F]{6}$/;
 
   function luminance(hex) {
@@ -36,7 +36,7 @@
       '<div class="follow"><button type="button" class="pill" id="followbtn" aria-haspopup="true" aria-expanded="false" aria-controls="followmenu"></button>' +
       '<ul class="menu" id="followmenu" role="menu" hidden>' +
       '<li role="none"><button type="button" role="menuitemradio" data-id="">No team</button></li>' +
-      teams.map(function (t) { return '<li role="none"><button type="button" role="menuitemradio" data-id="' + esc(t.id) + '">' + esc(t.name) + (t.emoji ? " " + esc(t.emoji) : "") + "</button></li>"; }).join("") +
+      teams.map(function (t) { return '<li role="none"><button type="button" role="menuitemradio" data-id="' + esc(t.id) + '">' + esc(t.name) + (mark(t) ? " " + mark(t) : "") + "</button></li>"; }).join("") +
       "</ul></div>" +
       // Settings (commissioner 2026-12-11): colorblind, light/dark and the emoji background, together under one ⚙️ menu.
       '<div class="follow settings"><button type="button" class="pill" id="setbtn" aria-haspopup="true" aria-expanded="false" aria-controls="setmenu" title="Settings">' +
@@ -45,9 +45,8 @@
       '<li role="none"><button type="button" role="menuitemcheckbox" data-set="cb">Colorblind mode</button></li>' +
       '<li role="none"><button type="button" role="menuitemcheckbox" data-set="dark">Dark mode</button></li>' +
       '<li role="none"><button type="button" role="menuitemcheckbox" data-set="emoji">Emoji background</button></li>' +
-      "</ul></div>" +
-      // The sister league's live games (ODL's Blaseball), next to the light/dark toggle.
-      '<a class="pill xsite" href="https://theperidotian-odl.github.io/blaseball/live.html" title="Blaseball live games" aria-label="Blaseball live games (ODL\'s Blaseball site)"><span aria-hidden="true">⚾</span></a></div>';
+      // (The ⚾ link to the Blaseball site was removed, commissioner 2026-12-13.)
+      "</ul></div></div>";
     // the title and these controls share the title strip, a deeper shade than the rest of the header
     var strip = document.createElement("div");
     strip.className = "titlebar";
@@ -60,7 +59,7 @@
     var btn = bar.querySelector("#followbtn"), menu = bar.querySelector("#followmenu"), sbtn = bar.querySelector("#setbtn"), smenu = bar.querySelector("#setmenu");
     function sync() {
       var t = byId[window.Prefs.followed()];
-      btn.innerHTML = "Your team" + (t && t.emoji ? " " + esc(t.emoji) : "") + ' <span aria-hidden="true">▾</span>';
+      btn.innerHTML = "Your team" + (t && mark(t) ? " " + mark(t) : "") + ' <span aria-hidden="true">▾</span>';
       btn.title = t ? "Following " + t.name : "Follow a team";
       Array.prototype.forEach.call(menu.querySelectorAll("button"), function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-id") === (t ? t.id : ""))); });
       var on = { cb: cb(), dark: !!(window.Prefs.scheme && window.Prefs.scheme() === "dark"), emoji: !window.Prefs.emojiBg || window.Prefs.emojiBg() };
@@ -107,6 +106,20 @@
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
 
+  // Team logos (Drive "Team logos" folder, copied at deploy as logos/CODE.png; logos.json lists them with a version).
+  // A team without a logo keeps its emoji.
+  function fetchLogos() {
+    return fetch("logos.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      .then(function (b) { logos = (b && b.logos) || {}; });
+  }
+  function logoUrl(id) { return Object.prototype.hasOwnProperty.call(logos, id) ? "logos/" + encodeURIComponent(id) + ".png?v=" + encodeURIComponent(logos[id]) : ""; }
+  /** The team's logo (or its emoji when it has none) as decorative HTML; the name or code next to it says who the team is. */
+  function mark(t, cls) {
+    if (!t) return "";
+    var u = logoUrl(t.id);
+    if (u) return '<img class="tlogo' + (cls ? " " + cls : "") + '" src="' + esc(u) + '" alt="" aria-hidden="true" loading="lazy" decoding="async">';
+    return t.emoji ? '<span class="temoji' + (cls ? " " + cls : "") + '" aria-hidden="true">' + esc(t.emoji) + "</span>" : "";
+  }
   function fetchTeams() {
     return fetch("branding.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { teams: [] }; }).catch(function () { return { teams: [] }; }).then(function (b) {
       (b.teams || []).forEach(function (t) {
@@ -120,7 +133,7 @@
   var refreshing = null;
 
   window.Brand = {
-    ready: fetchTeams().then(function () {
+    ready: Promise.all([fetchTeams(), fetchLogos()]).then(function () {
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", controls); else controls();
     }),
     /** Reads branding.json again (a page left open while a team was renamed or recoloured). Resolves when done. */
@@ -136,8 +149,13 @@
       var t = byName[name];
       if (!t) return esc(name);
       var code = cb() ? '<span class="abbr">' + esc(t.code) + "</span> " : "";
-      return (t.emoji ? esc(t.emoji) + " " : "") + code + esc(name);
+      var m = mark(t);
+      return (m ? m + " " : "") + code + esc(name);
     },
+    /** The team's logo, or its emoji when it has no logo yet (decorative HTML, "" if neither). Takes a team id. */
+    mark: function (id, cls) { return mark(byId[id], cls); },
+    /** The address of the team's logo image ("" when it has none). */
+    logoUrl: logoUrl,
     /** Inline style that fills a card with the team's colours (primary, with a secondary stripe) and a readable text colour.
      *  In colorblind mode the card stays on the page colours and the team's colours become a stripe at its left edge. */
     cardStyle: function (id) {

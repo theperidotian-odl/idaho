@@ -43,7 +43,10 @@ async function main(): Promise<void> {
   do {
     const q = encodeURIComponent(`'${folder}' in parents and trashed = false`);
     const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=200&orderBy=name${page ? `&pageToken=${page}` : ""}`, { headers: auth });
-    if (!res.ok) throw new Error(`Google Drive answered ${res.status} listing the Team logos folder. Check that the folder is shared with the service account.`);
+    if (!res.ok) {
+      const why = ((await res.text()).match(/"message":\s*"([^"]{0,300})/) ?? [])[1] ?? "";
+      throw new Error(`Google Drive answered ${res.status} listing the Team logos folder${why ? ` (${why})` : ""}. Check that the Google Drive API is enabled for the service account's project and that the folder is shared with the service account.`);
+    }
     const body = (await res.json()) as { files?: DriveFile[]; nextPageToken?: string };
     files.push(...(body.files ?? []).filter((f) => f.mimeType !== "application/vnd.google-apps.folder"));
     page = body.nextPageToken ?? "";

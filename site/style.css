@@ -157,4 +157,6 @@ tr.followed > :first-child { box-shadow: inset 4px 0 0 var(--accent); }
 h1.idaho { font-weight: 600; }
 h1.idaho b { font-weight: 900; font-size: 1.32em; line-height: 1; letter-spacing: .01em; }
 /* Link to the sister league's live games (ODL's Blaseball), a pill next to the light/dark toggle. */
-.prefs a.pill.xsite { text-decoration: none; font-size: 1.1rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Team logos (Drive "Team logos" folder): inline with the text, the size of an emoji. A team without one shows its emoji. */
+img.tlogo { width: 1.3em; height: 1.3em; object-fit: contain; vertical-align: -0.3em; display: inline-block; }

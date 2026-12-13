@@ -41,7 +41,7 @@
   function chip(id, from, win, side) {
     var cls = side === 1 ? " t1" : " t2";
     if (!id) return '<span class="tbd' + cls + '">' + esc(shortFrom(from)) + "</span>";
-    var t = team(id), e = t.emoji ? '<span aria-hidden="true">' + esc(t.emoji) + "</span>" : "";
+    var t = team(id), e = B.mark(id);
     return '<span class="tm' + cls + (win ? " win" : "") + '" title="' + esc(t.name) + '">' + (side === 1 ? esc(t.id) + (e ? " " + e : "") : (e ? e + " " : "") + esc(t.id)) + "</span>";
   }
   function score(m) { return m.result ? '<span class="sc">' + m.result.wins1 + "–" + m.result.wins2 + "</span>" : '<span class="vs">vs</span>'; }
@@ -117,7 +117,7 @@
     var w = m.result ? (s === 1 ? m.result.wins1 : m.result.wins2) : null, win = won(m, s);
     var sc = '<span class="sc">' + (w === null ? "–" : w) + "</span>";
     if (!id) return '<div class="side ' + cls + ' tbd">' + (s === 1 ? '<span class="tri">' + esc(shortFrom(from)) + "</span>" + sc : sc + '<span class="tri">' + esc(shortFrom(from)) + "</span>") + "</div>";
-    var t = team(id), em = t.emoji ? '<span class="em" aria-hidden="true">' + esc(t.emoji) + "</span>" : "";
+    var t = team(id), em = B.mark(id, "em");
     var tint = win ? ' style="--tint:' + (t.primary && t.primary !== "#5F6368" ? esc(t.primary) : "var(--accent)") + '"' : "";
     var name = '<span class="tri" title="' + esc(t.name) + '">' + esc(t.id) + "</span>";
     return '<div class="side ' + cls + (win ? " won" : "") + (B.isFollowed(id) ? " followed" : "") + '"' + tint + ">" + (s === 1 ? name + em + sc : sc + em + name) + "</div>";

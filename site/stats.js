@@ -79,7 +79,7 @@
       COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>";
     p.r.forEach(function (r) {
       var o = team(r[2]);
-      h += "<tr><td>" + esc(new Date(r[0]).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + "</td><td>" + (o.emoji ? '<span aria-hidden="true">' + esc(o.emoji) + "</span> " : "") + esc(o.id) +
+      h += "<tr><td>" + esc(new Date(r[0]).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + "</td><td>" + (B.mark(r[2]) ? B.mark(r[2]) + " " : "") + esc(o.id) +
         '</td><td><span class="wl ' + (r[11] ? "w" : "l") + '">' + (r[11] ? "W" : "L") + "</span></td><td>" + r[3] + "</td><td>" + Math.round(r[4]) + "</td>" +
         [5, 6, 7, 8, 9, 10].map(function (j) { return "<td>" + r[j].toLocaleString() + "</td>"; }).join("") + "</tr>";
     });
@@ -105,7 +105,7 @@
     list.forEach(function (p) {
       var t = team(p.team), isOpen = open === p.key;
       h += '<tr class="' + (B.isFollowed(p.team) ? "followed" : "") + '"><th scope="row" class="pl"><button type="button" class="pn" data-open="' + esc(p.key) + '" aria-expanded="' + String(isOpen) + '">' + esc(p.n) + "</button></th>" +
-        "<td>" + (t.emoji ? '<span aria-hidden="true">' + esc(t.emoji) + "</span> " : "") + esc(t.id) + '</td><td><span aria-hidden="true">' + ICON[p.role] + "</span> " + esc(p.role) + "</td><td>" + p.maps + "</td><td>" + p.w + "–" + (p.gp - p.w) + "</td>" +
+        "<td>" + (B.mark(p.team) ? B.mark(p.team) + " " : "") + esc(t.id) + '</td><td><span aria-hidden="true">' + ICON[p.role] + "</span> " + esc(p.role) + "</td><td>" + p.maps + "</td><td>" + p.w + "–" + (p.gp - p.w) + "</td>" +
         [0, 1, 2, 3, 4, 5].map(function (j) { return "<td>" + fmt(val(p, j), j) + "</td>"; }).join("") + "</tr>";
       if (isOpen) h += detail(p);
     });

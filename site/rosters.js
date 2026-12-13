@@ -6,7 +6,8 @@
     // Hidden for now (commissioner 2026-12-12): the OWL teams are still placeholders. Remove `hidden` to bring the section back.
     { id: "owl", comp: "OWL", title: "Overwatch League", key: "club", hidden: true },
     { id: "contenders", comp: "Contenders", title: "Contenders", key: "club", byRegion: true },
-    { id: "olympics", comp: "Olympics", title: "Olympics", key: "olympics" }
+    // Hidden for now (commissioner 2026-12-13). Remove `hidden` (and put the jump link back in rosters.html) to bring it back.
+    { id: "olympics", comp: "Olympics", title: "Olympics", key: "olympics", hidden: true }
   ];
   var REGIONS = ["AMER", "EMEA", "PAC", "KR"];
   var ROLE_ORDER = { Tank: 0, Damage: 1, Support: 2 };
