@@ -83,6 +83,14 @@ assert.deepEqual(sd.competitions.map((c) => c.id), ["Contenders", "OWL", "Olympi
 assert.ok(sd.competitions[0]!.matches.every((m) => !("result" in m) || m.result === undefined), "no results are written here");
 await assert.rejects(scheduleData(new MemorySheets({ Groups: [["Region"], ["Mars", "A", "X", "X"]] })), /not a Contenders region/);
 console.log("schedule from Groups tab OK");
+{
+  // A code changed on the Teams tab after the draw: the schedule follows the Teams tab, found by the team's name.
+  const old = teams.KR![0]!;
+  const sd2 = await scheduleData(new MemorySheets({ Groups: gRows, Teams: [["Code", "Name"], ["NEW1", old]] }));
+  const ids = sd2.competitions[0]!.matches.flatMap((m) => [m.team1, m.team2]);
+  assert.ok(ids.includes("NEW1") && !ids.includes(old), "renamed code used");
+  console.log("Groups tab follows renamed codes OK");
+}
 const fresh = groupStandings(["d", "c", "b", "a"], [], makeRng("coin"));
 assert.deepEqual(fresh.map((r) => r.team), ["d", "c", "b", "a"]);
 assert.ok(fresh.every((r) => !r.coinFlip));

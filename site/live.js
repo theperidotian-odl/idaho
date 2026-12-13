@@ -372,13 +372,20 @@
     if (!CELLS.some(function (c) { return c[0] === px && c[1] === py; })) CELLS.push([px, py, ((ci + cj) % 2 + 2) % 2]);
   }
   function glyph(e, x, y, r, z) { return '<text x="' + x + '" y="' + y + '" font-size="' + z + '" transform="rotate(' + r + " " + x + " " + y + ')">' + e + "</text>"; }
-  function tileOf(e1, e2, op) {
-    var body = "";
+  // A team with a logo (commissioner 2026-12-13) draws its logo in the pattern instead of its emoji: defined once, then reused.
+  function logoMark(id, x, y, r) { return '<use href="#' + id + '" transform="rotate(' + r + " " + x + " " + y + ") translate(" + (x - 18) + " " + (y - 18) + ')"/>'; }
+  function tileOf(e1, e2, op, l1, l2) {
+    var body = "", defs = "";
+    if (l1) defs += '<image id="a" width="36" height="36" href="' + l1 + '"/>';
+    if (l2) defs += '<image id="b" width="36" height="36" href="' + l2 + '"/>';
     CELLS.forEach(function (c) {
-      var e = c[2] ? e1 || e2 : e2 || e1;
-      for (var dx = -P; dx <= P; dx += P) for (var dy = -P; dy <= P; dy += P) body += glyph(e, c[0] + dx + U / 2, c[1] + dy + U / 2, c[2] ? -18 : 14, 44);
+      var one = c[2] ? (e1 || l1 ? 1 : 2) : (e2 || l2 ? 2 : 1), e = one === 1 ? e1 : e2, l = one === 1 ? l1 : l2;
+      for (var dx = -P; dx <= P; dx += P) for (var dy = -P; dy <= P; dy += P) {
+        var x = c[0] + dx + U / 2, y = c[1] + dy + U / 2, r = c[2] ? -18 : 14;
+        body += l ? logoMark(one === 1 ? "a" : "b", x, y, r) : e ? glyph(e, x, y, r, 44) : "";
+      }
     });
-    return "url(&quot;data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + P + '" height="' + P + '"><filter id="g"><feColorMatrix type="saturate" values="0"/></filter>' +
+    return "url(&quot;data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + P + '" height="' + P + '"><defs>' + defs + '</defs><filter id="g"><feColorMatrix type="saturate" values="0"/></filter>' +
       '<g filter="url(#g)" opacity="' + op + '" text-anchor="middle" dominant-baseline="central">' + body + "</g></svg>").replace(/'/g, "%27") + "&quot;)";
   }
   function tintStyle(m) {
@@ -388,7 +395,8 @@
     if (home) {
       // A team with no colour in the Command Center yet takes the page's accent colour.
       st = "--tint:" + (home.primary ? esc(home.primary) : "var(--accent)");
-      if (eh || ea) st += ";--tile-l:" + tileOf(eh, ea, 0.2) + ";--tile-d:" + tileOf(eh, ea, 0.08);
+      var lh = B.logoData ? B.logoData(m.t1.id) : "", la = B.logoData ? B.logoData(m.t2.id) : "";
+      if (eh || ea || lh || la) st += ";--tile-l:" + tileOf(eh, ea, 0.2, lh, la) + ";--tile-d:" + tileOf(eh, ea, 0.08, lh, la);
     }
     return (tileCache[key] = st);
   }
@@ -474,6 +482,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && focusK !== null) setFocus(null); });
   view.addEventListener("toggle", function (e) { var d = e.target; if (d.dataset && d.dataset.res) { var was = !!openRes[d.dataset.res]; openRes[d.dataset.res] = d.open; if (was !== d.open) { lastHtml = ""; draw(); } } }, true);
   window.addEventListener("prefs", function () { lastHtml = ""; tileCache = {}; draw(); });
+  window.addEventListener("logos", function () { lastHtml = ""; tileCache = {}; draw(); });
   Promise.all([load(), loadPast()]).then(function () { return B.ready; }).then(function () {
     draw();
     setInterval(function () { if (Date.now() - loadedAt > 10 * 60000) load().then(draw); else draw(); }, 1000);

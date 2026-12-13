@@ -27,8 +27,9 @@
     var top = document.querySelector("header.top");
     if (!top || !window.Prefs || document.getElementById("prefs")) return;
     // One row per team: byId also holds each renamed team's old codes, which point at the same team.
-    // The Overwatch League teams are left out of the menu for now (commissioner 2026-12-12: still placeholders).
-    var teams = Object.keys(byId).filter(function (k) { return byId[k].id === k && byId[k].competition !== "OWL"; }).map(function (k) { return byId[k]; }).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+    // The Overwatch League teams are left out of the menu for now (commissioner 2026-12-12: still placeholders), and so are
+    // the Olympics teams (commissioner 2026-12-13, with their rosters hidden).
+    var teams = Object.keys(byId).filter(function (k) { return byId[k].id === k && byId[k].competition !== "OWL" && byId[k].competition !== "Olympics"; }).map(function (k) { return byId[k]; }).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
     var bar = document.createElement("div");
     bar.id = "prefs";
     bar.className = "prefs";
@@ -112,6 +113,29 @@
     return fetch("logos.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
       .then(function (b) { logos = (b && b.logos) || {}; });
   }
+  // Small copies (64px data addresses) of the logos, for patterns drawn inside SVG (the live cards' background), where an
+  // outside image can't be loaded. Made once after the page loads; a "logos" event tells pages they are ready.
+  var logoData = {};
+  function makeLogoData() {
+    var ids = Object.keys(logos);
+    if (!ids.length) return;
+    Promise.all(ids.map(function (id) {
+      return new Promise(function (done) {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var c = document.createElement("canvas"); c.width = c.height = 64;
+            var k = Math.min(64 / img.naturalWidth, 64 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+            c.getContext("2d").drawImage(img, (64 - w) / 2, (64 - h) / 2, w, h);
+            logoData[id] = c.toDataURL("image/png");
+          } catch (e) { /* the emoji stays */ }
+          done();
+        };
+        img.onerror = function () { done(); };
+        img.src = logoUrl(id);
+      });
+    })).then(function () { window.dispatchEvent(new Event("logos")); });
+  }
   function logoUrl(id) { return Object.prototype.hasOwnProperty.call(logos, id) ? "logos/" + encodeURIComponent(id) + ".png?v=" + encodeURIComponent(logos[id]) : ""; }
   /** The team's logo (or its emoji when it has none) as decorative HTML; the name or code next to it says who the team is. */
   function mark(t, cls) {
@@ -134,6 +158,7 @@
 
   window.Brand = {
     ready: Promise.all([fetchTeams(), fetchLogos()]).then(function () {
+      makeLogoData();
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", controls); else controls();
     }),
     /** Reads branding.json again (a page left open while a team was renamed or recoloured). Resolves when done. */
@@ -156,6 +181,8 @@
     mark: function (id, cls) { return mark(byId[id], cls); },
     /** The address of the team's logo image ("" when it has none). */
     logoUrl: logoUrl,
+    /** A small copy of the team's logo as a data address ("" until it is ready, or when the team has no logo). */
+    logoData: function (id) { return logoData[id] || ""; },
     /** Inline style that fills a card with the team's colours (primary, with a secondary stripe) and a readable text colour.
      *  In colorblind mode the card stays on the page colours and the team's colours become a stripe at its left edge. */
     cardStyle: function (id) {
@@ -180,6 +207,7 @@
     /** A favicon (SVG data address) showing the team's emoji. */
     favicon: function (id) {
       var t = byId[id];
+      if (t && logoUrl(t.id)) return logoUrl(t.id);
       if (!t || !t.emoji) return "";
       return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">' + t.emoji + "</text></svg>");
     },

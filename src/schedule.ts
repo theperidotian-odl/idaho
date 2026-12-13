@@ -13,9 +13,14 @@ export const ABOUT = "Each region's 8 teams play in two groups of four. The top 
 /** Groups!A:D = Region (name or code), Group (A/B), Code, Team. */
 export async function groupsFromSheet(sheet: SheetsApi): Promise<Season["groups"]> {
   const rows = await sheet.getValues("Groups!A2:D200");
+  // A team's code can change on the Teams tab after the draw (commissioner 2026-12-13): the Team name in column D finds the
+  // team's current code there, so the draw never needs redoing. A name not on the Teams tab keeps the Groups tab's code.
+  const codeByName = new Map<string, string>();
+  for (const t of await sheet.getValues("Teams!A2:B1000").catch(() => [] as string[][])) { const [c = "", n = ""] = t.map((x) => x.trim()); if (c && n) codeByName.set(n, c); }
   const groups: Season["groups"] = {};
   for (const r of rows) {
-    const [region = "", group = "", code = ""] = r.map((c) => c.trim());
+    const [region = "", group = "", groupCode = "", name = ""] = r.map((c) => c.trim());
+    const code = codeByName.get(name) ?? groupCode;
     if (!code) continue;
     const reg = REGIONS.find((x) => x.code === region || x.name === region);
     if (!reg) throw new Error(`Groups tab: "${region}" is not a Contenders region (${REGIONS.map((x) => x.name).join(", ")}).`);
