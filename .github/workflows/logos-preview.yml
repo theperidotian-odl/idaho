@@ -18,7 +18,7 @@ jobs:
       - name: Print small copies for the preview
         run: |
           cat out/logos.json
-          for f in out/logos/*.png; do identify "$f"; convert "$f" -resize 160x160 "/tmp/s.png"; echo "LOGO $(basename $f) $(base64 -w0 /tmp/s.png)"; done
+          ls -l out/logos; for f in out/logos/*.png; do echo "LOGO $(basename $f) $(base64 -w0 "$f")"; done
       - uses: actions/upload-artifact@v4
         with:
           name: logos
