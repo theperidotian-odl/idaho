@@ -185,7 +185,9 @@
         (x.k || []).forEach(function (d) { if (d[0] === s && t >= x.s + d[2] * 1000 && t < x.s + (d[3] + WALK) * 1000) down[d[1]] = 1; });
         n = 6 - Object.keys(down).length;
       }
-      return '<span class="bub b' + s + (n ? "" : " zero") + '" title="' + n + ' on the objective"' + (n ? ' style="background:' + col.fill + ";border-color:" + col.edge + ";color:" + col.ink + '"' : "") + ">" + n + "</span>";
+      var lu = B.logoUrl ? B.logoUrl(bubIds[s - 1]) : "";
+      return '<span class="bub b' + s + (n ? "" : " zero") + (lu ? " lg" : "") + '" title="' + n + ' on the objective"' + (n ? ' style="background:' + col.fill + ";border-color:" + col.edge + ";color:" + col.ink + ";--halo:" + col.fill + '"' : "") + ">" +
+        (lu ? '<img class="bublogo" src="' + esc(lu) + '" alt="" aria-hidden="true">' : "") + '<span class="bn">' + n + "</span></span>";
     };
     return one(1) + one(2);
   }
@@ -232,8 +234,11 @@
         ' <span class="kx" role="img" aria-label="eliminated">⚔</span> ' + who(d[0], d[1]) + "</li>";
     }).join("") + "</ol>";
   }
+  // The teams whose logos sit faintly behind the player-count bubbles (commissioner 2026-12-13), set for each progress panel.
+  var bubIds = ["", ""];
   function progress(m, x, t) {
     var st = stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
+    bubIds = [m.t1.id, m.t2.id];
     var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>" + actsRow(m, st, c1, c2) + fightBar(m, x, t, c1, c2);
     if (x.mode === "Control") {
       var r = st.r || [0, 0], cp = st.cp || [0, 0], own = st.o || 0, busy = /Contested|Overtime|capturing/.test(st.c || "");
