@@ -1,0 +1,24 @@
+name: Discord test post
+
+# Sends one sample match result through the Discord webhook, marked "Test post", so the layout can be checked in the real
+# channel. Run it by hand from the Actions tab. It records nothing and never posts a real match.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run -s announce -- --test
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
