@@ -155,6 +155,8 @@ tr.followed > :first-child { box-shadow: inset 4px 0 0 var(--accent); }
 
 /* The site title: the letters of IDAHO stand out (bigger, heaviest weight) in the header's own text colour */
 h1.idaho { font-weight: 600; }
+/* Link to the sister league's live games (Blalorant), a pill after ⚙️ Settings. */
+.prefs a.pill.xsite { text-decoration: none; font-size: 1.1rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 h1.idaho b { font-weight: 900; font-size: 1.32em; line-height: 1; letter-spacing: .01em; }
 /* Link to the sister league's live games (ODL's Blaseball), a pill next to the light/dark toggle. */
 

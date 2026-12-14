@@ -47,7 +47,9 @@
       '<li role="none"><button type="button" role="menuitemcheckbox" data-set="dark">Dark mode</button></li>' +
       '<li role="none"><button type="button" role="menuitemcheckbox" data-set="emoji">Emoji background</button></li>' +
       // (The ⚾ link to the Blaseball site was removed, commissioner 2026-12-13.)
-      "</ul></div></div>";
+      "</ul></div>" +
+      // The sister league's live games (Blalorant), top right after ⚙️ Settings (commissioner 2026-12-14).
+      '<a class="pill xsite" href="https://theperidotian-odl.github.io/blalorant/live.html" title="Blalorant live games" aria-label="Blalorant live games (the Blalorant site)"><span aria-hidden="true">🅱️</span></a></div>';
     // the title and these controls share the title strip, a deeper shade than the rest of the header
     var strip = document.createElement("div");
     strip.className = "titlebar";
