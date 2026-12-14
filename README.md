@@ -32,3 +32,16 @@ After a publish, viewers may see the old page for up to 10 minutes; a hard refre
 
 If the repository has no activity for 60 days, GitHub switches off scheduled workflows. To switch them back on: open the
 repository on GitHub, go to **Actions**, pick the workflow, and press **Enable workflow**.
+
+## Discord posts
+
+Each finished **official** match (never an exhibition) is posted to Discord once, and on Contenders group days the group
+standings go out at 4:20 PM Eastern (matches still going then are left out). Ported from the Blaseball league's announce job.
+
+- `src/discord.ts`: the post layout (top line with the stage, team 1 first in the title, emoji map line score, one line per
+  map, the MVP, the winner's logo and colour, the sim date) and the ledger `data/announce.json`.
+- The match job records each match as it reveals it (`queueResult(resultPost(...))`, and `queueStandings(groupDayPost(...))`
+  for the day); the `announce` job in `sim.yml` posts what is due after the site is published.
+- `npm run announce -- --dry-run` prints what would be sent; `--baseline` marks everything waiting as posted and sends nothing.
+- The webhook is read only from the `DISCORD_WEBHOOK_URL` secret and is never printed. If it ever leaks, delete it in Discord,
+  make a new one and replace the secret.

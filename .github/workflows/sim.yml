@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       announce_baseline:
-        description: "Mark every game revealed so far as already posted to Discord, and send nothing (run once before going live)"
+        description: "Mark every match waiting for Discord as already posted, and send nothing (run once before going live if needed)"
         type: boolean
         default: false
   # A change to the website's files is published right away (the job is safe to run at any time; before 5am Eastern the gate
@@ -137,7 +137,9 @@ jobs:
   # fails the sim or the deploy: it only shows up as a warning on the run, and the unposted games are tried again next run.
   announce:
     needs: [sim, deploy]
-    if: always() && needs.sim.result == 'success' && (needs.deploy.result == 'success' || needs.deploy.result == 'skipped') && needs.sim.outputs.changed == 'true'
+    # Runs after every successful sim run (it is quick when nothing is waiting), so the 4:20 PM standings go out even when no
+    # match ended in that run. Only official matches are ever queued (by the match job); exhibitions never are.
+    if: always() && needs.sim.result == 'success' && (needs.deploy.result == 'success' || needs.deploy.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     continue-on-error: true
@@ -151,7 +153,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Post the finished games
-        run: npm run league -- announce ${{ inputs.announce_baseline && '--baseline' || '' }}
+        run: npm run -s announce -- ${{ inputs.announce_baseline && '--baseline' || '' }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       - name: Record what was posted
