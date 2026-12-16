@@ -5,8 +5,9 @@
 //
 // Rules (defaults offered 2026-12-16):
 //  1. Signature heroes in the meta for the player's slot: one is rolled each map, Hero 1 : Hero 2 : Hero 3 = 3 : 2 : 1.
-//  2. None of those: the highest-listed signature hero of the player's own role (off-meta).
-//  3. None of their role either: a random meta hero for the slot (any hero of the role if the slot has no meta hero).
+//  2. None of those: a random meta hero for the slot (commissioner 2026-12-16: "hero within subrole that matches the
+//     player's signature heroes, then hero within subrole").
+//  3. Only if the slot has no meta hero left: the highest-listed off-meta signature hero of the role, else any hero of the role.
 //  4. No hero twice on one team (both teams may play it). A clash goes to whoever lists the hero higher; the other picks
 //     again from what is left, by the same rules.
 import type { Rng } from "../rng.js";
@@ -58,11 +59,13 @@ export function pickHeroes(players: Player[], slots: readonly SubRole[], heroMet
       for (const x of meta) { u -= WEIGHTS[x.r] ?? 1; if (u < 0) return { hero: x.h, rank: x.r }; }
       return { hero: meta[meta.length - 1]!.h, rank: meta[meta.length - 1]!.r };
     }
-    // Stay on the sub-role (commissioner 2026-12-16): never a hero the meta puts in another slot (Widowmaker for a Damage 1).
-    const own = list.findIndex((h) => heroRole(h) === roleOf(i) && !heroMeta[h] && !taken.has(h));
-    if (own >= 0) return { hero: list[own]!, rank: own };
+    // Then any meta hero for the slot (commissioner 2026-12-16: "hero within subrole" comes before anything else).
     let pool = Object.keys(heroMeta).filter((h) => heroMeta[h] === slot && !taken.has(h));
-    if (!pool.length) pool = Object.keys(HERO_ROLES).filter((h) => HERO_ROLES[h] === roleOf(i) && !taken.has(h));
+    if (!pool.length) { // the slot has no meta hero left: an off-meta signature hero of the role, else any hero of the role
+      const own = list.findIndex((h) => heroRole(h) === roleOf(i) && !heroMeta[h] && !taken.has(h));
+      if (own >= 0) return { hero: list[own]!, rank: own };
+      pool = Object.keys(HERO_ROLES).filter((h) => HERO_ROLES[h] === roleOf(i) && !taken.has(h));
+    }
     pool.sort((a, b) => a.localeCompare(b));
     return { hero: pool.length ? pool[Math.floor(rng() * pool.length)]! : "", rank: 9 };
   };

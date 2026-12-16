@@ -20,8 +20,7 @@ const team = [pl("a", "Damage", ["Genji", "Sombra", "Tracer"]), pl("b", "Damage"
 let genji = 0;
 for (let i = 0; i < 4000; i++) { const h = pickHeroes(team, SUB_ROLES, meta, makeRng(`h|${i}`)); if (h[0] === "Genji") genji++;
   assert.equal(new Set(h).size, 6, "no hero twice on a team");
-  assert.ok(["Sombra", "Soldier 76"].includes(h[1]!), "2: off-meta signature hero of the own role, highest listed");
-  assert.equal(h[1], "Sombra"); assert.equal(h[2], "Winston"); assert.equal(h[3], "Junker Queen");
+  assert.equal(meta[h[1]!], "Damage 2", "2: a meta Damage 2 hero"); assert.equal(h[2], "Winston"); assert.equal(meta[h[3]!], "Tank 2");
   assert.equal(h[4], "Lucio", "3: no support signature hero -> a meta hero for Support 1");
 }
 assert.ok(genji > 2800 && genji < 3200, `Hero 1 : Hero 3 should be about 3:1 (Genji ${genji} of 4000)`);
@@ -33,19 +32,21 @@ for (let i = 0; i < 200; i++) {
   const h = pickHeroes(clash, SUB_ROLES, meta, makeRng(`c|${i}`));
   assert.equal(h[5], "Ana"); assert.equal(h[4], "Mercy");
 }
-const clash3 = [pl("a", "Damage", ["Mercy", "Sombra"]), pl("b", "Damage", ["Sombra", "Soldier 76"]), pl("c", "Tank", ["Winston"]), pl("d", "Tank", ["Dva"]),
-  pl("e", "Support", ["Lucio"]), pl("f", "Support", ["Ana"])];
+const clash3 = [pl("a", "Damage", ["Tracer"]), pl("b", "Damage", ["Cassidy"]), pl("c", "Tank", ["Winston"]), pl("d", "Tank", ["Dva"]),
+  pl("e", "Support", ["Kiriko", "Lucio"]), pl("f", "Support", ["Kiriko", "Ana"])];
 for (let i = 0; i < 200; i++) {
-  const h = pickHeroes(clash3, SUB_ROLES, meta, makeRng(`d|${i}`));
-  assert.equal(h[1], "Sombra", "b lists Sombra first, so b keeps it");
-  assert.ok(["Genji", "Tracer"].includes(h[0]!), "a falls back to a meta Damage 1 hero");
+  const h = pickHeroes(clash3, SUB_ROLES, { ...meta, Kiriko: "Support 1" }, makeRng(`d|${i}`));
+  assert.equal(h[4], "Kiriko", "Kiriko is meta for Support 1, so e keeps it"); assert.equal(h[5], "Ana");
 }
 
 // Sub-role first: a Damage 1 player whose only meta signature hero is Damage 2's Widowmaker plays a Damage 1 meta hero
 // or an off-meta one of theirs, never Widowmaker.
 const sub = [pl("a", "Damage", ["Widowmaker", "Sombra"]), pl("b", "Damage", ["Cassidy"]), pl("c", "Tank", ["Winston"]), pl("d", "Tank", ["Dva"]),
   pl("e", "Support", ["Lucio"]), pl("f", "Support", ["Ana"])];
-for (let i = 0; i < 200; i++) assert.equal(pickHeroes(sub, SUB_ROLES, meta, makeRng(`s|${i}`))[0], "Sombra");
+for (let i = 0; i < 200; i++) assert.ok(["Genji", "Tracer"].includes(pickHeroes(sub, SUB_ROLES, meta, makeRng(`s|${i}`))[0]!));
+// A slot with no meta hero at all: off-meta signature hero of the role.
+const noMeta = { ...meta, Genji: "", Tracer: "" };
+for (let i = 0; i < 50; i++) assert.equal(pickHeroes(sub, SUB_ROLES, noMeta, makeRng(`n|${i}`))[0], "Sombra");
 const sub2 = [pl("a", "Damage", ["Widowmaker", "Cassidy"]), ...sub.slice(1)];
 for (let i = 0; i < 200; i++) assert.ok(["Genji", "Tracer"].includes(pickHeroes(sub2, SUB_ROLES, meta, makeRng(`t|${i}`))[0]!));
 
