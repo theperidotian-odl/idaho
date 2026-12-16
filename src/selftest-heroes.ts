@@ -41,6 +41,14 @@ for (let i = 0; i < 200; i++) {
   assert.ok(["Genji", "Tracer"].includes(h[0]!), "a falls back to a meta Damage 1 hero");
 }
 
+// Sub-role first: a Damage 1 player whose only meta signature hero is Damage 2's Widowmaker plays a Damage 1 meta hero
+// or an off-meta one of theirs, never Widowmaker.
+const sub = [pl("a", "Damage", ["Widowmaker", "Sombra"]), pl("b", "Damage", ["Cassidy"]), pl("c", "Tank", ["Winston"]), pl("d", "Tank", ["Dva"]),
+  pl("e", "Support", ["Lucio"]), pl("f", "Support", ["Ana"])];
+for (let i = 0; i < 200; i++) assert.equal(pickHeroes(sub, SUB_ROLES, meta, makeRng(`s|${i}`))[0], "Sombra");
+const sub2 = [pl("a", "Damage", ["Widowmaker", "Cassidy"]), ...sub.slice(1)];
+for (let i = 0; i < 200; i++) assert.ok(["Genji", "Tracer"].includes(pickHeroes(sub2, SUB_ROLES, meta, makeRng(`t|${i}`))[0]!));
+
 // Icon files.
 const { picked, warnings } = pickHeroIcons([{ id: "1", name: "Soldier 76.png", mimeType: "image/png" }, { id: "2", name: "Dva.PNG", mimeType: "image/png" },
   { id: "3", name: "notes.txt", mimeType: "text/plain" }, { id: "4", name: "Genjii.png", mimeType: "image/png" }]);

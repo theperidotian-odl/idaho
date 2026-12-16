@@ -58,7 +58,8 @@ export function pickHeroes(players: Player[], slots: readonly SubRole[], heroMet
       for (const x of meta) { u -= WEIGHTS[x.r] ?? 1; if (u < 0) return { hero: x.h, rank: x.r }; }
       return { hero: meta[meta.length - 1]!.h, rank: meta[meta.length - 1]!.r };
     }
-    const own = list.findIndex((h) => heroRole(h) === roleOf(i) && !taken.has(h));
+    // Stay on the sub-role (commissioner 2026-12-16): never a hero the meta puts in another slot (Widowmaker for a Damage 1).
+    const own = list.findIndex((h) => heroRole(h) === roleOf(i) && !heroMeta[h] && !taken.has(h));
     if (own >= 0) return { hero: list[own]!, rank: own };
     let pool = Object.keys(heroMeta).filter((h) => heroMeta[h] === slot && !taken.has(h));
     if (!pool.length) pool = Object.keys(HERO_ROLES).filter((h) => HERO_ROLES[h] === roleOf(i) && !taken.has(h));
