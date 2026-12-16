@@ -30,7 +30,7 @@ const clash = [pl("a", "Damage", ["Tracer"]), pl("b", "Damage", ["Cassidy"]), pl
   pl("e", "Support", ["Mercy", "Ana"]), pl("f", "Support", ["Ana"])];
 for (let i = 0; i < 200; i++) {
   const h = pickHeroes(clash, SUB_ROLES, meta, makeRng(`c|${i}`));
-  assert.equal(h[5], "Ana"); assert.equal(h[4], "Mercy");
+  assert.equal(h[5], "Ana"); assert.equal(h[4], "Lucio", "Mercy is off-meta, so the Support 1 meta hero");
 }
 const clash3 = [pl("a", "Damage", ["Tracer"]), pl("b", "Damage", ["Cassidy"]), pl("c", "Tank", ["Winston"]), pl("d", "Tank", ["Dva"]),
   pl("e", "Support", ["Kiriko", "Lucio"]), pl("f", "Support", ["Kiriko", "Ana"])];
