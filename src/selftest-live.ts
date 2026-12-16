@@ -117,7 +117,7 @@ assert.notDeepEqual(ex[1]!.m.map((x) => x.map + x.w), ex[2]!.m.map((x) => x.map 
   assert.ok(!/"med"|maxElims|strength/.test(JSON.stringify(sd)), "no sheet lines in the stats");
   const e = lines.reduce((s, r) => s + r[5], 0), d = lines.reduce((s, r) => s + r[7], 0);
   assert.ok(e > d, "elims share kill credit, so they outnumber deaths");
-  assert.equal(exhibitions(league, "secret", EXHIBITIONS_END + 3600_000, 3, 5, field).filter((m) => m.s >= EXHIBITIONS_END).length, 0, "no exhibitions after 12/15 3 PM ET");
+  assert.equal(exhibitions(league, "secret", EXHIBITIONS_END + 3600_000, 3, 5, field).filter((m) => m.s >= EXHIBITIONS_END).length, 0, "no exhibitions after the 12/16 2 PM ET matches");
   assert.equal(statsData(league, "secret", field, EXH_STATS_END + 60000).players.length, 0, "exhibition stats wiped from 12/12");
   console.log(`stats OK (${sd.players.length} players, ${lines.length} match lines, ${sd.maps.length} maps)`);
 }

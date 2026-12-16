@@ -26,9 +26,9 @@ export const EXHIBITION_COMP = "Contenders";
 /** Matches at once each hour (commissioner's go, 2026-12-09: test matches with all the Olympics teams). */
 export const PER_HOUR = 2;
 
-/** Exhibitions stop for good at 3 PM Eastern on 12/15 (commissioner, 2026-12-09): after that only official matches are played,
- * and the exhibitions' stats are wiped from the Stats page. */
-export const EXHIBITIONS_END = Date.UTC(2026, 11, 15, 20);
+/** Exhibitions stop for good after the 2 PM Eastern matches on 12/16 (commissioner, 2026-12-16; was 3 PM on 12/15): the last
+ * ones start at 2 PM, nothing starts after that. Their stats are never recorded (EXH_STATS_END). */
+export const EXHIBITIONS_END = Date.UTC(2026, 11, 16, 20);
 /** Exhibition stats count from midnight Eastern on 12/10 (the first full day of the Olympics field and the scoreboard). */
 export const STATS_FROM = Date.UTC(2026, 11, 10, 5);
 /** Exhibition stats were wiped for good from midnight Eastern on 12/12 (commissioner 2026-12-12): exhibitions are no longer
