@@ -27,6 +27,8 @@ import type { MapState } from "./engine/tick.js";
 export interface LiveEvent { t: number; x: string; st: MapState }
 export interface LiveMap {
   n: number; mode: string; map: string; tb: boolean; l1: string[]; l2: string[];
+  /** The hero each player of l1 / l2 plays on this map (public: signature heroes and the meta are public). */
+  h1?: string[]; h2?: string[];
   s: number; e: number; w: 0 | 1 | 2; ev: LiveEvent[];
   /** The map's score: Control rounds won; on attack maps, points and checkpoints taken (as Overwatch counts them). */
   sc: [number, number];
@@ -89,7 +91,7 @@ export function liveMatch(key: string, m: MatchResult, ids: [string, string], le
     ev.push({ t: ms(t), x: r.winner ? `${name(r.winner)} take ${r.map} ${Math.max(...sc)}–${Math.min(...sc)}${sc[0] === sc[1] ? how : ""}. ${m.team1} ${s1}–${s2} ${m.team2}.` : `${r.map} is drawn ${sc[0]}–${sc[1]}. ${m.team1} ${s1}–${s2} ${m.team2}.`, st: ev[ev.length - 1]!.st });
     const phases = r.mode === "Assault" ? 2 : 3, cleared = (a?: Attack) => (a && mapPoints(r.mode, info, a) >= phases ? a.time : null);
     const cl: [number | null, number | null] = r.mode === "Control" ? [null, null] : [cleared(r.attack1), cleared(r.attack2)];
-    maps.push({ n: r.n, mode: r.mode, map: r.map, tb: r.tiebreak, l1: r.lineup1, l2: r.lineup2, s: ms(mapStart), e: ms(t), w: r.winner, sc, ...(by ? { by } : {}),
+    maps.push({ n: r.n, mode: r.mode, map: r.map, tb: r.tiebreak, l1: r.lineup1, l2: r.lineup2, ...(r.heroes1 ? { h1: r.heroes1, h2: r.heroes2 ?? [] } : {}), s: ms(mapStart), e: ms(t), w: r.winner, sc, ...(by ? { by } : {}),
       ...(cl[0] !== null || cl[1] !== null ? { cl } : {}),
       ...(r.mode === "Escort" || r.mode === "Hybrid" ? { d: (info?.distances ?? []).slice(0, r.mode === "Hybrid" ? 2 : 3) } : {}), ev, f: fights, k: deaths });
     t += BREAK;

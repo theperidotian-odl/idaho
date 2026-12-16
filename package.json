@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts && tsx src/selftest-rosters.ts && tsx src/selftest-engine.ts && tsx src/selftest-contenders.ts && tsx src/selftest-live.ts && tsx src/selftest-meta.ts && tsx src/selftest-discord.ts",
+    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts && tsx src/selftest-rosters.ts && tsx src/selftest-engine.ts && tsx src/selftest-contenders.ts && tsx src/selftest-live.ts && tsx src/selftest-meta.ts && tsx src/selftest-discord.ts && tsx src/selftest-heroes.ts",
     "typecheck": "tsc --noEmit",
     "contrast": "node tools/contrast.mjs",
     "sheetcheck": "tsx src/sheetcheck.ts",
@@ -18,6 +18,7 @@
     "calendar": "tsx src/calendar.ts",
     "meta": "tsx src/meta.ts",
     "logos": "tsx src/logos.ts",
+    "heroicons": "tsx src/heroicons.ts",
     "announce": "tsx src/announce.ts"
   },
   "devDependencies": {

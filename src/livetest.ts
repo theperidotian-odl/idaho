@@ -53,7 +53,7 @@ export function hourMatches(league: League, secret: string, s: number, field: Fi
     pairs.push([a, pool.splice(j, 1)[0]!]);
   }
   for (const [a, b] of pairs) {
-    const m = playMatch(a.name, b.name, { ...league, competition: EXHIBITION_COMP }, makeRng(`${secret}|exhibition|${key}|${a.id}|${b.id}`), "fights", form);
+    const m = playMatch(a.name, b.name, { ...league, competition: EXHIBITION_COMP }, makeRng(`${secret}|exhibition|${key}|${a.id}|${b.id}`), "fights", form, `${secret}|exhibition|${key}|${a.id}|${b.id}`);
     out.push(liveMatch(`EXH-${key}-${a.id}-${b.id}`, m, [a.id, b.id], league, s, "Exhibition"));
   }
   return out;

@@ -13,6 +13,17 @@
   var started = Date.now();
   function now() { return NOW ? NOW + (Date.now() - started) : Date.now(); }
 
+  // Hero icons (commissioner 2026-12-16): heroes.json lists the icons copied from Drive at deploy, by key ("soldier76").
+  var heroIcons = {};
+  function heroKey(h) { return String(h || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function hero(h) {
+    if (!h) return "";
+    var k = heroKey(h);
+    if (Object.prototype.hasOwnProperty.call(heroIcons, k)) return '<img class="hicon" src="heroes/' + k + ".png?v=" + encodeURIComponent(heroIcons[k]) + '" alt="' + esc(h) + '" title="' + esc(h) + '" width="20" height="20">';
+    // No icon yet: a short tag the size of an icon (Mercy -> Mer, Junker Queen -> JQ, Soldier 76 -> S76), full name on hover.
+    var w = String(h).split(/\s+/), ab = w.length > 1 ? w.map(function (x) { return /^\d+$/.test(x) ? x : x.charAt(0).toUpperCase(); }).join("") : String(h).slice(0, 3);
+    return '<abbr class="hpill" title="' + esc(h) + '" aria-label="' + esc(h) + '">' + esc(ab) + "</abbr>";
+  }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
   function decode(text) {
     var out = ""; text = text.trim();
@@ -228,8 +239,8 @@
     if (!ds.length) return h + '<li class="kempty muted">No eliminations in the last 30 s</li></ol>';
     // Overwatch style: killer (with "+N" assists) ⚔ victim. Older data without a killer shows only who died.
     function who(sd, i) {
-      var col = sd === 1 ? c1 : c2, side = sd === 1 ? m.t1 : m.t2, name = ((sd === 1 ? x.l1 : x.l2) || [])[i] || "?";
-      return '<span class="kp"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><b>' + esc(side.id) + "</b> " + esc(name) + "</span>";
+      var col = sd === 1 ? c1 : c2, side = sd === 1 ? m.t1 : m.t2, name = ((sd === 1 ? x.l1 : x.l2) || [])[i] || "?", h = ((sd === 1 ? x.h1 : x.h2) || [])[i];
+      return '<span class="kp"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><b>' + esc(side.id) + "</b> " + (h ? hero(h) + " " : "") + esc(name) + "</span>";
     }
     return h + ds.map(function (d) {
       var ks = 3 - d[0];
@@ -345,9 +356,11 @@
     var rows = [[], []];
     function addRows(y, st) {
       [y.l1, y.l2].forEach(function (names, s) {
+        var hs = (s === 0 ? y.h1 : y.h2) || [];
         names.forEach(function (n, i) {
           var r = rows[s].filter(function (q) { return q.n === n; })[0];
           if (!r) { r = { n: n, role: ROLES[i], v: [0, 0, 0, 0, 0, 0], dead: null }; rows[s].push(r); }
+          if (hs[i]) r.h = hs[i]; // the hero on the latest map shown
           for (var k = 0; k < 6; k++) r.v[k] += st[s][i][k];
         });
       });
@@ -365,7 +378,7 @@
       h += '<table class="sbtab"><caption>' + tname(side) + '</caption><colgroup><col class="c-pl"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-b"><col class="c-b"><col class="c-b"></colgroup><thead><tr><th scope="col" class="pl">Player</th>' +
         COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>" +
         rows[s].map(function (r) {
-          return '<tr' + (r.dead !== null ? ' class="dead"' : "") + '><th scope="row" class="pl"><span class="role" title="' + r.role[1] + '" aria-hidden="true">' + r.role[0] + "</span> " +
+          return '<tr' + (r.dead !== null ? ' class="dead"' : "") + '><th scope="row" class="pl"><span class="role" title="' + r.role[1] + '" aria-hidden="true">' + r.role[0] + "</span> " + (r.h ? hero(r.h) + " " : "") +
             (r.dead !== null ? '<span class="skull" role="img" aria-label="dead, back in ' + r.dead + ' seconds">💀</span> <s>' + esc(r.n) + '</s> <span class="rsp">' + r.dead + "</span>" : esc(r.n)) + "</th>" +
             r.v.map(function (v, k) { return "<td>" + fmt(v, k) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table>";
@@ -491,6 +504,8 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && focusK !== null) setFocus(null); });
   view.addEventListener("toggle", function (e) { var d = e.target; if (d.dataset && d.dataset.res) { var was = !!openRes[d.dataset.res]; openRes[d.dataset.res] = d.open; if (was !== d.open) { lastHtml = ""; draw(); } } }, true);
   window.addEventListener("prefs", function () { lastHtml = ""; tileCache = {}; draw(); });
+  fetch("heroes.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    .then(function (b) { heroIcons = (b && b.icons) || {}; lastHtml = ""; draw(); });
   window.addEventListener("logos", function () { lastHtml = ""; tileCache = {}; draw(); });
   Promise.all([load(), loadPast()]).then(function () { return B.ready; }).then(function () {
     draw();

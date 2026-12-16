@@ -233,7 +233,7 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 @media (prefers-reduced-motion: reduce) { .fbar > .fbl:first-child, .fbar .fbtrack { transition: none; } }
 /* Kill feed: newest elimination first. */
 .kfeed { list-style: none; margin: 0 0 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--hover); font-size: .85rem; min-height: 1.6em; }
-.kfeed li { display: flex; align-items: center; gap: 6px; padding: 1px 0; }
+.kfeed li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 1px 0; }
 .kfeed .chip { width: 12px; height: 12px; margin-right: 0; }
 .kfeed .kempty { font-size: .8rem; }
 .kfeed .kp { display: inline-flex; align-items: center; gap: 5px; }
@@ -274,3 +274,14 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .metabar .mslot { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .metabar .mlabel { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-right: 2px; white-space: nowrap; }
 .metabar .hero { font-size: .82rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--hover); white-space: nowrap; }
+
+/* Hero picks (commissioner 2026-12-16): the hero each player is on, just before their name on the scoreboard and in the
+   kill feed. An icon from heroes/ when one is uploaded, else a small grey pill with the hero's name. */
+.hicon { width: 20px; height: 20px; vertical-align: -5px; object-fit: contain; border-radius: 4px; }
+.hpill { display: inline-block; min-width: 20px; text-align: center; box-sizing: border-box; text-decoration: none; font-size: 0.68em;
+  font-weight: 700; line-height: 18px; padding: 0 3px; border-radius: 4px;
+  background: #e4e6e9; color: #2b2f33; border: 1px solid #b9bec4; vertical-align: 1px; }
+:root[data-theme="dark"] .hpill { background: #33373c; color: #e6e8eb; border-color: #5b6168; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hpill { background: #33373c; color: #e6e8eb; border-color: #5b6168; } }
+.sbtab tr.dead .hicon, .sbtab tr.dead .hpill { opacity: 0.55; }
+.kfeed .hicon { width: 18px; height: 18px; }

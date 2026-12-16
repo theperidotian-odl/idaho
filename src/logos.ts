@@ -29,6 +29,24 @@ export function pickLogos(files: DriveFile[]): { picked: { code: string; id: str
   return { picked, warnings };
 }
 
+/** Every file (not sub-folder) in a Drive folder. `label` names the folder in error messages. */
+export async function driveList(folder: string, auth: Record<string, string>, label: string): Promise<DriveFile[]> {
+  const files: DriveFile[] = [];
+  let page = "";
+  do {
+    const q = encodeURIComponent(`'${folder}' in parents and trashed = false`);
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=200&orderBy=name${page ? `&pageToken=${page}` : ""}`, { headers: auth });
+    if (!res.ok) {
+      const why = ((await res.text()).match(/"message":\s*"([^"]{0,300})/) ?? [])[1] ?? "";
+      throw new Error(`Google Drive answered ${res.status} listing the ${label} folder${why ? ` (${why})` : ""}. Check that the Google Drive API is enabled for the service account's project and that the folder is shared with the service account.`);
+    }
+    const body = (await res.json()) as { files?: DriveFile[]; nextPageToken?: string };
+    files.push(...(body.files ?? []).filter((f) => f.mimeType !== "application/vnd.google-apps.folder"));
+    page = body.nextPageToken ?? "";
+  } while (page);
+  return files;
+}
+
 export function isPng(b: Buffer): boolean { return b.length > 8 && b.subarray(0, 8).equals(PNG); }
 
 async function main(): Promise<void> {
@@ -38,19 +56,7 @@ async function main(): Promise<void> {
   const folder = (process.env.LOGOS_FOLDER_ID ?? "").trim() || TEAM_LOGOS_FOLDER;
   const token = (await serviceAccountToken(key, "https://www.googleapis.com/auth/drive.readonly")).value;
   const auth = { authorization: `Bearer ${token}` };
-  const files: DriveFile[] = [];
-  let page = "";
-  do {
-    const q = encodeURIComponent(`'${folder}' in parents and trashed = false`);
-    const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=200&orderBy=name${page ? `&pageToken=${page}` : ""}`, { headers: auth });
-    if (!res.ok) {
-      const why = ((await res.text()).match(/"message":\s*"([^"]{0,300})/) ?? [])[1] ?? "";
-      throw new Error(`Google Drive answered ${res.status} listing the Team logos folder${why ? ` (${why})` : ""}. Check that the Google Drive API is enabled for the service account's project and that the folder is shared with the service account.`);
-    }
-    const body = (await res.json()) as { files?: DriveFile[]; nextPageToken?: string };
-    files.push(...(body.files ?? []).filter((f) => f.mimeType !== "application/vnd.google-apps.folder"));
-    page = body.nextPageToken ?? "";
-  } while (page);
+  const files = await driveList(folder, auth, "Team logos");
   const { picked, warnings } = pickLogos(files);
   const dir = join(out, "logos");
   mkdirSync(dir, { recursive: true });

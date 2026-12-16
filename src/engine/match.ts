@@ -7,9 +7,10 @@
 //  - RAND() is a seeded random number (see rng.ts), so a match can be replayed exactly.
 //  - Hybrid team 2's second and third legs roll in team 2's direction with the map's own chance (the sheet had slips).
 //  - The sheet does not say who wins an Assault, Hybrid or Escort map: more progress, then more time banked, else a draw.
-import { randBetween, type Rng } from "../rng.js";
+import { makeRng, randBetween, type Rng } from "../rng.js";
+import { pickHeroes } from "./heroes.js";
 import { lineupFor, realScore, sheetRound } from "./ratings.js";
-import type { League, MapInfo, Mode, Player } from "./types.js";
+import { SUB_ROLES, type League, type MapInfo, type Mode, type Player } from "./types.js";
 import { newTeam, playAttack, playRound, type Form, type Keyframe, type Line } from "./tick.js";
 
 export type Side = 1 | 2;
@@ -17,6 +18,8 @@ export interface Attack { progress: number[]; time: number } // progress per pha
 export interface MapResult {
   n: number; mode: Mode; map: string; tiebreak: boolean;
   lineup1: string[]; lineup2: string[]; strength1: number; strength2: number;
+  /** The hero each player of lineup1 / lineup2 plays on this map (commissioner 2026-12-16; shown only, no effect on results). */
+  heroes1?: string[]; heroes2?: string[];
   /** P(team 2 wins a draw), the sheet's 1/(1+10^((T1-T2)/400)) */
   p2: number;
   winner: Side | 0; // 0 = draw
@@ -181,8 +184,9 @@ export type EngineKind = "fights" | "sheet";
 
 /** Plays a match between team 1 and team 2 (the two teams of the block, B2 and B10). `engine`: "fights" (fight by fight,
  * the default since 2026-12-10) or "sheet" (one roll per phase, as The Process did; kept for comparison). `form`: each player's
- * form on the match day (see dayForm); without it everyone plays to their usual lines. */
-export function playMatch(team1: string, team2: string, league: League, rng: Rng, engine: EngineKind = "fights", form?: (p: Player) => Form): MatchResult {
+ * form on the match day (see dayForm); without it everyone plays to their usual lines. `heroSeed`: seeds the hero picks
+ * (pickHeroes), which never draw from `rng`, so they can't change a result. Pass a private seed for real matches. */
+export function playMatch(team1: string, team2: string, league: League, rng: Rng, engine: EngineKind = "fights", form?: (p: Player) => Form, heroSeed = `${team1}|${team2}`): MatchResult {
   const { maps, tiebreak } = pickMaps(league, rng);
   // The sheet works out every map's line-ups and chances up front (C3:G10, A8:A16).
   const setup = (m: MapInfo) => {
@@ -194,7 +198,9 @@ export function playMatch(team1: string, team2: string, league: League, rng: Rng
   const out: MapResult[] = [];
   let w1 = 0, w2 = 0;
   const play = (i: number, s: ReturnType<typeof setup>, isTiebreak: boolean) => {
-    const base = { n: out.length + 1, mode: s.m.mode, map: s.m.name, tiebreak: isTiebreak, lineup1: s.l1.map((p) => p.name), lineup2: s.l2.map((p) => p.name), strength1: s.s1, strength2: s.s2, p2: s.p2 };
+    const n = out.length + 1, hr = makeRng(`heroes|${heroSeed}|${n}|${s.m.name}`);
+    const base = { n, mode: s.m.mode, map: s.m.name, tiebreak: isTiebreak, lineup1: s.l1.map((p) => p.name), lineup2: s.l2.map((p) => p.name), strength1: s.s1, strength2: s.s2, p2: s.p2,
+      heroes1: pickHeroes(s.l1, SUB_ROLES, league.heroMeta, hr), heroes2: pickHeroes(s.l2, SUB_ROLES, league.heroMeta, hr) };
     let r: MapResult;
     if (engine === "fights") r = { ...base, ...fightMap(s.m.mode, s.m, team1, team2, s.l1, s.l2, league, rng, form) };
     else if (s.m.mode === "Control") { const c = control(s.p2, rng); r = { ...base, winner: c.winner, rounds: c.rounds }; }
