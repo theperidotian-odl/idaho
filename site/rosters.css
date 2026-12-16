@@ -9,9 +9,11 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .rgrid { list-style: none; padding: 0; margin: 10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .rcard { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
 .rcard.followed-card { outline: 3px solid var(--accent); outline-offset: 1px; }
-.rhead { margin: 0; padding: 10px 14px; font-size: 1rem; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.rhead { margin: 0; padding: 10px 14px; font-size: 1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .rhead .tcode { font-size: .78rem; letter-spacing: .06em; }
-.rhead .count { margin-left: auto; font-size: .8rem; font-weight: 400; }
+/* The logo's own cell: white or black, whichever the logo reads best on, flush with the header's top-left corner. */
+.rhead .lcell { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; margin: -10px 4px -10px -14px; padding: 6px 10px; min-width: 3.4em; }
+.rhead .lcell img.tlogo { width: 2.2em; height: 2.2em; margin: 0; }
 .plist { list-style: none; margin: 0; padding: 4px 0; }
 .plist li { display: grid; grid-template-columns: 6.2em 1fr auto; gap: 8px; align-items: center; padding: 6px 14px; border-top: 1px solid var(--line); }
 .plist li:first-child { border-top: 0; }
@@ -34,3 +36,4 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .plist .age { grid-column: 2 / -1; font-size: .8rem; color: var(--muted); margin-top: -4px; }
 .plist .elig.yes { color: var(--ink); }
 .plist .elig.no { font-weight: 700; color: var(--ink); }
+html.cb .rhead .lcell { margin-left: 0; }

@@ -117,7 +117,20 @@
   }
   // Small copies (64px data addresses) of the logos, for patterns drawn inside SVG (the live cards' background), where an
   // outside image can't be loaded. Made once after the page loads; a "logos" event tells pages they are ready.
-  var logoData = {};
+  var logoData = {}, logoBg = {};
+  // White or black behind a logo, whichever it shows up on better (commissioner 2026-12-16): from the logo's own pixels, the
+  // background that differs most in lightness from them on average (transparent pixels don't count).
+  function pickBg(ctx) {
+    var d = ctx.getImageData(0, 0, 64, 64).data, sum = 0, n = 0;
+    for (var i = 0; i < d.length; i += 4) {
+      var a = d[i + 3] / 255;
+      if (a < 0.1) continue;
+      var lum = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+      sum += lum * a; n += a;
+    }
+    if (!n) return "#ffffff";
+    return sum / n > 0.55 ? "#000000" : "#ffffff";
+  }
   function makeLogoData() {
     var ids = Object.keys(logos);
     if (!ids.length) return;
@@ -128,8 +141,10 @@
           try {
             var c = document.createElement("canvas"); c.width = c.height = 64;
             var k = Math.min(64 / img.naturalWidth, 64 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
-            c.getContext("2d").drawImage(img, (64 - w) / 2, (64 - h) / 2, w, h);
+            var ctx = c.getContext("2d");
+            ctx.drawImage(img, (64 - w) / 2, (64 - h) / 2, w, h);
             logoData[id] = c.toDataURL("image/png");
+            logoBg[id] = pickBg(ctx);
           } catch (e) { /* the emoji stays */ }
           done();
         };
@@ -185,6 +200,10 @@
     logoUrl: logoUrl,
     /** A small copy of the team's logo as a data address ("" until it is ready, or when the team has no logo). */
     logoData: function (id) { return logoData[id] || ""; },
+    /** "#ffffff" or "#000000": the cell colour a team's logo reads best on ("" until worked out, or with no logo). */
+    logoBg: function (id) { return logoBg[id] || ""; },
+    /** True when the team has a logo file (not just an emoji). */
+    hasLogo: function (id) { return !!logoUrl(id); },
     /** Inline style that fills a card with the team's colours (primary, with a secondary stripe) and a readable text colour.
      *  In colorblind mode the card stays on the page colours and the team's colours become a stripe at its left edge. */
     cardStyle: function (id) {

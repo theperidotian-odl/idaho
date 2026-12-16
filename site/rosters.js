@@ -42,8 +42,9 @@
     }).join("") + "</ul>" : '<p class="muted empty">No players yet.</p>';
     return '<li class="rcard' + (f ? " followed-card" : "") + '" id="team-' + slug(t.id) + '">' +
       '<h4 class="rhead" style="' + window.Brand.cardStyle(t.id) + '">' + (f ? '<span class="star-follow" aria-label="Your team"></span>' : "") +
-      window.Brand.label(t.name) + ' <span class="tcode">' + esc(t.id) + "</span>" +
-      '<span class="count">' + list.length + (list.length === 1 ? " player" : " players") + "</span></h4>" + rows + mapLineups(t) + "</li>";
+      // The logo sits in its own white or black cell (commissioner 2026-12-16); no player count.
+      (window.Brand.hasLogo(t.id) ? '<span class="lcell" style="background:' + (window.Brand.logoBg(t.id) || "#ffffff") + '">' + window.Brand.mark(t.id) + "</span>" +
+        '<span class="tname">' + esc(t.name) + "</span>" : window.Brand.label(t.name)) + ' <span class="tcode">' + esc(t.id) + "</span></h4>" + rows + mapLineups(t) + "</li>";
   }
   // Who starts on each map this competition (from testing at the start of the competition; names only), and the bench.
   // A player who isn't in the team's usual six (the most common starter in that slot) is marked, so a bench player who
@@ -95,6 +96,6 @@
     players = res[1].players || [];
     roleEmoji = res[1].roleEmoji || { Tank: "🛡️", Damage: "⚔️", Support: "💉" };
     return window.Brand.ready;
-  }).then(function () { draw(); window.addEventListener("prefs", draw); if (window.SimClock && window.SimClock.ready) window.SimClock.ready.then(draw); })
+  }).then(function () { draw(); window.addEventListener("prefs", draw); window.addEventListener("logos", draw); if (window.SimClock && window.SimClock.ready) window.SimClock.ready.then(draw); })
     .catch(function () { document.getElementById("rosters").innerHTML = '<p class="error">Could not load the rosters.</p>'; });
 })();
