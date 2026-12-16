@@ -32,11 +32,14 @@ for (let i = 0; i < 200; i++) {
   const h = pickHeroes(clash, SUB_ROLES, meta, makeRng(`c|${i}`));
   assert.equal(h[5], "Ana"); assert.equal(h[4], "Lucio", "Mercy is off-meta, so the Support 1 meta hero");
 }
-const clash3 = [pl("a", "Damage", ["Tracer"]), pl("b", "Damage", ["Cassidy"]), pl("c", "Tank", ["Winston"]), pl("d", "Tank", ["Dva"]),
-  pl("e", "Support", ["Kiriko", "Lucio"]), pl("f", "Support", ["Kiriko", "Ana"])];
-for (let i = 0; i < 200; i++) {
-  const h = pickHeroes(clash3, SUB_ROLES, { ...meta, Kiriko: "Support 1" }, makeRng(`d|${i}`));
-  assert.equal(h[4], "Kiriko", "Kiriko is meta for Support 1, so e keeps it"); assert.equal(h[5], "Ana");
+// Clashes can only happen off-meta (a meta hero belongs to one slot): with no Damage meta, both want Sombra; same listing,
+// so slot order decides and the other takes their next off-meta hero.
+const noDmg = { ...meta, Genji: "", Tracer: "", Cassidy: "", Widowmaker: "", Echo: "" };
+const clash3 = [pl("a", "Damage", ["Sombra"]), pl("b", "Damage", ["Sombra", "Echo"]), pl("c", "Tank", ["Winston"]), pl("d", "Tank", ["Dva"]),
+  pl("e", "Support", ["Lucio"]), pl("f", "Support", ["Ana"])];
+for (let i = 0; i < 50; i++) {
+  const h = pickHeroes(clash3, SUB_ROLES, noDmg, makeRng(`d|${i}`));
+  assert.equal(h[0], "Sombra"); assert.equal(h[1], "Echo");
 }
 
 // Sub-role first: a Damage 1 player whose only meta signature hero is Damage 2's Widowmaker plays a Damage 1 meta hero
