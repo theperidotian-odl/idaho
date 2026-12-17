@@ -126,6 +126,45 @@ export function groupStandings(teams: string[], played: Match[], coin: Rng): Sta
   return out;
 }
 
+/** A group table row as the schedule page shows it: the standings plus the place at the end of the previous match day
+ *  (for the rank-change arrows) and "Q" (semifinal place locked in) or "E" (knocked out) once no remaining result can change it. */
+export interface GroupRow extends StandingRow { prev?: number; clinch?: "Q" | "E" }
+const OUTCOMES: Result[] = [[3, 0], [3, 1], [3, 2], [2, 3], [1, 3], [0, 3]].map(([wins1, wins2]) => ({ wins1: wins1!, wins2: wins2! }));
+
+export function groupTable(teams: string[], games: Match[], coin: () => Rng, advance = 2): GroupRow[] {
+  const done = games.filter((m) => m.result);
+  const rows: GroupRow[] = groupStandings(teams, games, coin());
+  if (!done.length) return rows;
+  // Rank change: against the table at the end of the previous match day (none until a second day has results).
+  const last = done.map((m) => m.date).sort().at(-1)!;
+  const before = done.filter((m) => m.date < last);
+  if (before.length) {
+    const prev = groupStandings(teams, before, coin()).map((r) => r.team);
+    for (const r of rows) r.prev = prev.indexOf(r.team) + 1;
+  }
+  // Locked in or out: try every score (3-0 ... 0-3) for every match still to play.
+  const left = games.filter((m) => !m.result && m.team1 && m.team2);
+  // A place that only a coin flip would settle counts as open, so the marks never give away how the coin falls.
+  const sureIn = new Map(teams.map((t) => [t, 0])), sureOut = new Map(teams.map((t) => [t, 0]));
+  let total = 0;
+  const walk = (i: number, acc: Match[]) => {
+    if (i === left.length) {
+      total++;
+      const st = groupStandings(teams, acc, coin()), a = st[advance - 1], b = st[advance];
+      const open = a && b && a.coinFlip && b.coinFlip && a.wins === b.wins && a.diff === b.diff
+        ? (r: StandingRow) => !!r.coinFlip && r.wins === a.wins && r.diff === a.diff : () => false;
+      st.forEach((r, k) => { if (!open(r)) (k < advance ? sureIn : sureOut).set(r.team, (k < advance ? sureIn : sureOut).get(r.team)! + 1); });
+      return;
+    }
+    for (const result of OUTCOMES) walk(i + 1, [...acc, { ...left[i]!, result }]);
+  };
+  walk(0, done);
+  for (const r of rows) {
+    if (sureIn.get(r.team) === total) r.clinch = "Q"; else if (sureOut.get(r.team) === total) r.clinch = "E";
+  }
+  return rows;
+}
+
 /** Fills in the playoff teams once they are known (group finished, semifinal finished). Returns the updated matches. */
 export function fillPlayoffs(season: Season, coin: (region: string) => Rng): Match[] {
   const ms = season.matches.map((m) => ({ ...m }));
@@ -170,7 +209,7 @@ export function publicContenders(season: Season, coin: (key: string) => Rng) {
       code, name,
       groups: (["A", "B"] as const).map((g) => ({
         name: `Group ${g}`,
-        standings: groupStandings(season.groups[code]![g], matches.filter((m) => m.region === code && m.stage === `Group ${g}`), coin(`${code}|${g}`)),
+        standings: groupTable(season.groups[code]![g], matches.filter((m) => m.region === code && m.stage === `Group ${g}`), () => coin(`${code}|${g}`)),
       })),
     })),
     matches,

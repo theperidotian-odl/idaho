@@ -145,15 +145,28 @@
     }).join("") + "</div>";
   }
 
-  function teamCell(id) {
-    var t = team(id), f = B.isFollowed(id);
-    return '<td class="tn">' + (f ? '<span class="star-follow" aria-label="Your team"></span>' : "") + B.label(t.name) + "</td>";
+  // Liquipedia-style group table: rank badge (✓ in a semifinal place, ✗ out of one), change since the previous match day,
+  // logo + name (code on phones), Match W–L, Maps W–L, map difference. Q / E once a place is locked in or out.
+  function change(r, i) {
+    if (!r.prev || r.prev === i + 1) return '<span class="chg same" aria-label="No change">–</span>';
+    var up = r.prev > i + 1, n = Math.abs(r.prev - (i + 1));
+    return '<span class="chg ' + (up ? "up" : "down") + '" aria-label="' + (up ? "Up " : "Down ") + n + '" title="Since the previous match day">' + (up ? "▲" : "▼") + n + "</span>";
   }
   function groupTable(g, qualify) {
-    var h = '<div class="gtable"><h4>' + esc(g.name) + '</h4><table><thead><tr><th class="pos">#</th><th>Team</th><th title="Matches won–lost">Matches</th><th title="Maps won–lost">Maps</th><th title="Map difference">+/−</th></tr></thead><tbody>';
+    var h = '<div class="gtable"><h4>' + esc(g.name) + '</h4><table><thead><tr><th class="pos" scope="col">#</th><th class="chgc" scope="col"><span class="vh">Change</span></th>' +
+      '<th class="tn" scope="col">Participant</th><th scope="col"><abbr title="Matches won–lost">Match</abbr></th><th scope="col"><abbr title="Maps won–lost">Maps</abbr></th><th scope="col"><abbr title="Map difference">MD</abbr></th></tr></thead><tbody>';
     g.standings.forEach(function (r, i) {
-      h += '<tr class="' + (i < qualify ? "q" : "") + (B.isFollowed(r.team) ? " followed" : "") + '"><td class="pos">' + (i + 1) + (r.coinFlip ? '<span title="Placed by coin flip" aria-label="placed by coin flip">*</span>' : "") + "</td>" + teamCell(r.team) +
-        "<td>" + r.wins + "–" + r.losses + "</td><td>" + r.mapsWon + "–" + r.mapsLost + "</td><td>" + (r.diff > 0 ? "+" : "") + r.diff + "</td></tr>";
+      var t = team(r.team), zone = qualify ? (i < qualify ? "in" : "out") : "", lock = r.clinch === "Q" ? "Locked into the semifinals" : r.clinch === "E" ? "Knocked out" : "";
+      h += '<tr class="' + zone + (B.isFollowed(r.team) ? " followed" : "") + '">' +
+        '<td class="pos"><span class="rank" title="' + (zone === "in" ? "Semifinal place" : zone === "out" ? "Outside the semifinal places" : "") + '">' + (i + 1) +
+        (zone ? '<span class="zmark" aria-hidden="true">' + (zone === "in" ? "✓" : "✗") + "</span>" : "") + "</span>" +
+        (zone ? '<span class="vh">' + (zone === "in" ? ", semifinal place" : ", outside the semifinal places") + "</span>" : "") +
+        (r.coinFlip ? '<span class="coin" title="Placed by coin flip" aria-label="placed by coin flip">*</span>' : "") + "</td>" +
+        '<td class="chgc">' + (qualify ? change(r, i) : '<span class="chg same" aria-label="No change">–</span>') + "</td>" +
+        '<td class="tn"><div class="tcell">' + (B.isFollowed(r.team) ? '<span class="star-follow" aria-label="Your team"></span>' : "") + '<span class="tm">' + B.mark(r.team, "glogo") + "</span>" +
+        '<span class="full">' + esc(t.name) + '</span><span class="code" aria-hidden="true">' + esc(t.code || t.id) + "</span>" +
+        (r.clinch ? ' <span class="lock ' + (r.clinch === "Q" ? "q" : "e") + '" title="' + lock + '" aria-label="' + lock + '">' + r.clinch + "</span>" : "") + "</div></td>" +
+        '<td class="mw">' + r.wins + "–" + r.losses + "</td><td>" + r.mapsWon + "–" + r.mapsLost + "</td><td>" + (r.diff > 0 ? "+" : r.diff < 0 ? "−" : "") + Math.abs(r.diff) + "</td></tr>";
     });
     return h + "</tbody></table></div>";
   }
@@ -209,7 +222,7 @@
         '<h2 id="playoffs">Playoffs</h2>' + c.regions.map(function (r) { return playoffs(c, r); }).join("");
     }
     h += '<p class="note">' + (LOCAL ? "Start times are shown in your time zone (" + esc(LOCAL) + ")." : "Start times are in Eastern time (the league's clock).") +
-      " Team 1 is on the left: the higher seed, or the home team in the groups. The top two in each group (shaded) reach the semifinals. Ties: match wins, then map difference, then head-to-head, then a coin flip (*).</p>";
+      " Team 1 is on the left: the higher seed, or the home team in the groups. The top two in each group (green, ✓) reach the semifinals; the bottom two (red, ✗) go out. Q = semifinal place locked in, E = knocked out. Arrows show the change since the previous match day. Ties: match wins, then map difference, then head-to-head, then a coin flip (*).</p>";
     view.innerHTML = h;
   }
 

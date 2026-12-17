@@ -1,6 +1,6 @@
 // Tests the Contenders format: group draw, round robin, the day/hour layout, standings tiebreaks and the playoffs.
 import assert from "node:assert/strict";
-import { buildSeason, fillPlayoffs, groupStandings, matchDates, publicContenders, REGIONS, type Match } from "./contenders.js";
+import { buildSeason, fillPlayoffs, groupStandings, groupTable, matchDates, publicContenders, REGIONS, type Match } from "./contenders.js";
 import { makeRng } from "./rng.js";
 
 // Dates: Monday to Thursday only, unless approved.
@@ -95,3 +95,19 @@ const fresh = groupStandings(["d", "c", "b", "a"], [], makeRng("coin"));
 assert.deepEqual(fresh.map((r) => r.team), ["d", "c", "b", "a"]);
 assert.ok(fresh.every((r) => !r.coinFlip));
 console.log("unplayed group keeps draw order OK");
+
+// Group table: rank change against the previous match day, and locked-in / knocked-out marks.
+{
+  const D = (m: Match, date: string, r?: boolean): Match => ({ ...m, date, result: r === false ? undefined : m.result });
+  const c = () => makeRng("coin|t");
+  const day1 = [D(M("a", "b", 0, 3), "d1"), D(M("c", "d", 3, 0), "d1")];
+  let t = groupTable(["a", "b", "c", "d"], [...day1, D(M("a", "c", 0, 0), "d2", false), D(M("b", "d", 0, 0), "d2", false), D(M("a", "d", 0, 0), "d3", false), D(M("b", "c", 0, 0), "d3", false)], c);
+  assert.ok(t.every((r) => r.prev === undefined), "no arrows after the first day");
+  assert.ok(t.every((r) => !r.clinch), "nothing locked after one round");
+  const day2 = [D(M("a", "c", 3, 2), "d2"), D(M("b", "d", 3, 0), "d2")];
+  t = groupTable(["a", "b", "c", "d"], [...day1, ...day2, D(M("a", "d", 0, 0), "d3", false), D(M("b", "c", 0, 0), "d3", false)], c);
+  assert.equal(t[0]!.team, "b"); assert.equal(t.find((r) => r.team === "b")!.clinch, "Q", "2-0 with a 3-0 and 3-0 is through");
+  assert.equal(t.find((r) => r.team === "d")!.clinch, "E", "0-2 at -6 is out");
+  assert.ok(t.every((r) => typeof r.prev === "number"), "arrows from the second day");
+  console.log("group table arrows and Q/E OK");
+}
