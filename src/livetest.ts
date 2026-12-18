@@ -96,14 +96,17 @@ async function main(): Promise<void> {
   const now = Date.now(), first = Math.floor(now / HOUR) * HOUR - LIVE_BACK * HOUR;
   const exh = exhibitions(league, secret, now, LIVE_BACK, 24, field);
   // The official Contenders matches (from 2026-12-18), in the same window.
-  const { played } = await officialFromSheet(sheet, league, secret);
+  const { season, played } = await officialFromSheet(sheet, league, secret);
   const off = liveWindow(played, now, first, now + 24 * HOUR);
   const matches = [...exh, ...off].sort((a, b) => a.s - b.s || (a.k < b.k ? -1 : 1));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, scramble({ v: 1, built: now, matches }) + "\n");
   console.log(`Wrote ${exh.length} exhibition and ${off.length} official matches to ${out}`);
   const et = (ms: number) => new Date(ms).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
-  for (const m of off) console.log(`  ${et(m.s)} ET · ${m.label} · ${m.t1.id} vs ${m.t2.id} · ${m.m.length} maps, ${m.m.map((x) => x.l1.length + x.l2.length).join("/")} players · ends ${et(m.e)}`);
+  // THE LOGS ARE PUBLIC: never print anything that hints at a result (number of maps, end time, scores, winners).
+  for (const m of off) console.log(`  ${et(m.s)} ET · ${m.label} · ${m.t1.id} vs ${m.t2.id} · ready`);
+  console.log(`Season check: ${played.length} of ${season.matches.length} Contenders matches can be played.`);
+  if (played.length < season.matches.length) console.log(`::warning::Only ${played.length} of ${season.matches.length} Contenders matches can be played; see the warnings above.`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

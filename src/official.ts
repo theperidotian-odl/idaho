@@ -14,6 +14,9 @@ import { liveMatch, type LiveMatch } from "./live.js";
 import { makeRng } from "./rng.js";
 
 export const OFFICIAL_COMP = "Contenders";
+/** Part of every official match's seed. Changing it rerolls the whole season (commissioner 2026-12-18: rerolled once, "r2",
+ * after a build log gave away the first 8 AM matches' lengths). */
+export const SEED_ROLL = "r2";
 
 /** A slot's start: the match date at its Eastern hour. The event runs 12/18-12/23, all in Eastern Standard Time (UTC-5). */
 export function slotStart(date: string, hour: number): number {
@@ -43,7 +46,7 @@ export function playSeason(season: Season, league: League, secret: string, names
     for (const m of ms) {
       if (m.round !== round || !m.team1 || !m.team2 || m.result) continue;
       const n1 = names.get(m.team1) ?? m.team1, n2 = names.get(m.team2) ?? m.team2, start = slotStart(m.date, m.hour);
-      const seed = `${secret}|contenders|${m.id}|${m.team1}|${m.team2}`;
+      const seed = `${secret}|contenders|${SEED_ROLL}|${m.id}|${m.team1}|${m.team2}`;
       try {
         const r = playMatch(n1, n2, lg, makeRng(seed), "fights", formsForDay(secret, easternDay(start), makeRng), seed);
         m.result = { wins1: r.wins1, wins2: r.wins2 };
