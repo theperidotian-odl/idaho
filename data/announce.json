@@ -8,61 +8,9 @@
   "PAC-A-1-1": "2026-12-18T15:30:33.156Z",
   "PAC-A-1-2": "2026-12-18T15:50:18.039Z",
   "PAC-B-1-2": "2026-12-18T16:30:23.752Z",
-  "PAC-B-1-1": "2026-12-18T16:40:54.713Z"
+  "PAC-B-1-1": "2026-12-18T16:40:54.713Z",
+  "EMEA-A-1-1": "2026-12-18T17:30:53.301Z"
  },
- "pending": [
-  {
-   "id": "EMEA-A-1-1",
-   "endMs": 1797614916000,
-   "competition": "Contenders",
-   "region": "EMEA",
-   "stage": "Group A",
-   "day": 1,
-   "t1": {
-    "id": "MDT",
-    "name": "Mandatory",
-    "emoji": "🔨",
-    "colour": "#E31E37"
-   },
-   "t2": {
-    "id": "GIG",
-    "name": "Team Gigantti",
-    "emoji": "▶️",
-    "colour": "#47C659"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Horizon Lunar Colony",
-     "w": 2,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Neon Junction",
-     "w": 2,
-     "sc": [
-      1,
-      1
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "LhCloudy",
-   "sim": 1498480116000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
