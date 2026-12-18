@@ -19,7 +19,8 @@
     "meta": "tsx src/meta.ts",
     "logos": "tsx src/logos.ts",
     "heroicons": "tsx src/heroicons.ts",
-    "announce": "tsx src/announce.ts"
+    "announce": "tsx src/announce.ts",
+    "job": "tsx src/jobcli.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
