@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { EVENT_DATES, REGIONS, seasonFromGroups, publicContenders } from "./contenders.js";
-import { liveWindow, playSeason, revealedSeason, slotStart } from "./official.js";
+import { finishedMatches, liveWindow, playSeason, revealedSeason, slotStart } from "./official.js";
 import { statsData } from "./stats.js";
 import { makeRng } from "./rng.js";
 
@@ -51,6 +51,10 @@ const shown = revealedSeason(season, played, now).matches.filter((m) => m.result
 const ended = played.filter((p) => p.live.e <= now);
 assert.equal(shown.length, ended.length);
 assert.ok(shown.length >= 0 && shown.length <= 4);
+// Match pages (the schedule's 🎥): exactly the revealed matches, by schedule id, never one still being played.
+const pages = finishedMatches(played, now);
+assert.deepEqual([...pages.keys()].sort(), shown.map((m) => m.id).sort());
+assert.ok([...pages.values()].every((m) => m.e <= now));
 const pub = publicContenders(revealedSeason(season, played, Date.UTC(2026, 11, 24)), (k) => makeRng(`contenders|coin|${k}`));
 assert.ok(pub.matches.every((m) => m.team1 && m.team2 && m.result), "the whole season fills in once it is over");
 // The revealed playoff pairings match the ones the season was played with.

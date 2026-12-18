@@ -5,7 +5,7 @@
 // Run: npm run livetest -- <output path>   (needs GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID)
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom } from "./sheet/api.js";
 import { loadLeague } from "./engine/data.js";
@@ -16,7 +16,7 @@ import { teamsFromSheet, type BrandTeam } from "./teams.js";
 import { liveMatch, scramble, type LiveMatch } from "./live.js";
 import { makeRng } from "./rng.js";
 import { lineupFor } from "./engine/ratings.js";
-import { liveWindow, officialFromSheet } from "./official.js";
+import { liveWindow, officialFromSheet, finishedMatches } from "./official.js";
 
 export const EXHIBITION = { team1: "United States", team2: "Korea", ids: ["USA", "KOR"] as [string, string] };
 const HOUR = 3600_000;
@@ -102,6 +102,11 @@ async function main(): Promise<void> {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, scramble({ v: 1, built: now, matches }) + "\n");
   console.log(`Wrote ${exh.length} exhibition and ${off.length} official matches to ${out}`);
+  // One file per finished official match, for the schedule's 🎥 links (live.html?match=<id>: final result and stats).
+  const rdir = join(dirname(out), "matches"), done = finishedMatches(played, now);
+  mkdirSync(rdir, { recursive: true });
+  for (const [id, m] of done) writeFileSync(join(rdir, `${id}.dat`), scramble({ v: 1, built: now, matches: [m] }) + "\n");
+  console.log(`Wrote ${done.size} match pages`);
   const et = (ms: number) => new Date(ms).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
   // THE LOGS ARE PUBLIC: never print anything that hints at a result (number of maps, end time, scores, winners).
   for (const m of off) console.log(`  ${et(m.s)} ET · ${m.label} · ${m.t1.id} vs ${m.t2.id} · ready`);

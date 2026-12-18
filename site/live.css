@@ -289,3 +289,7 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hpill { background: #33373c; color: #e6e8eb; border-color: #5b6168; } }
 .sbtab tr.dead .hicon, .sbtab tr.dead .hpill { opacity: 0.55; }
 .kfeed .hicon { width: 18px; height: 18px; }
+/* Match pages (live.html?match=<id>, the schedule's 🎥): the meta bar is today's, not the match's, so it's hidden. */
+html.matchpage .metabar { display: none; }
+.mfrom { margin: -4px 0 8px; }
+.results a.rcam { text-decoration: none; margin-left: 6px; }

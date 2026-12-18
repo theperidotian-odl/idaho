@@ -11,7 +11,10 @@
   var data = null, lastHtml = "", loadedAt = 0;
   var NOW = (function () { var m = /[?&]now=(\d+)/.exec(location.search); return m ? +m[1] : 0; })(); // for screenshots: ?now=<ms>
   var started = Date.now();
-  function now() { return NOW ? NOW + (Date.now() - started) : Date.now(); }
+  // Match pages (commissioner 2026-12-18: the schedule's 🎥 "pulls up the final results and stats"): live.html?match=<schedule
+  // id> shows one finished match's card as it stood at the end (final score, every map, the player scoreboard).
+  var MATCH = (function () { var m = /[?&]match=([A-Za-z0-9-]+)/.exec(location.search); return m ? m[1] : ""; })();
+  function now() { return MATCH ? (data && data.matches[0] ? data.matches[0].e : 0) : NOW ? NOW + (Date.now() - started) : Date.now(); }
 
   // Hero icons (commissioner 2026-12-16): heroes.json lists the icons copied from Drive at deploy, by key ("soldier76").
   var heroIcons = {};
@@ -47,7 +50,7 @@
       if (md === x.mode) mode[winA]++;
       if (mp === x.map) map[winA]++;
     }
-    pastMaps.forEach(function (r) { count(r[1], r[2], r[3], r[4], r[5]); });
+    pastMaps.forEach(function (r) { if (r[0] <= t && r[0] < (MATCH ? m.s : Infinity)) count(r[1], r[2], r[3], r[4], r[5]); });
     (data.matches || []).forEach(function (mm) {
       if (mm.s < statsUntil || (wiped && mm.label === "Exhibition")) return;
       mm.m.forEach(function (y) { if (y.e <= t && y !== x) count(mm.t1.id, mm.t2.id, y.mode, y.map, y.w); });
@@ -56,6 +59,9 @@
     return '<p class="h2h"><b>Head to head</b> · ' + esc(x.mode) + ": " + rec(mode) + " · " + esc(x.map) + ": " + rec(map) + "</p>";
   }
   function load() {
+    if (MATCH) return fetch("data/matches/" + MATCH + ".dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
+      .then(function (t) { data = decode(t); loadedAt = Date.now(); lastHtml = ""; })
+      .catch(function () { data = { matches: [] }; loadedAt = Date.now(); });
     return fetch("data/live.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
       .then(function (t) { data = decode(t); loadedAt = Date.now(); lastHtml = ""; }).catch(function () { data = data || { matches: [] }; loadedAt = Date.now(); });
   }
@@ -431,7 +437,7 @@
     if (!nx) {
       // A finished match stays on the page until the next games start: show who won and when the next games begin.
       var w = m.w === 1 ? m.t1 : m.t2, s1 = m.m.filter(function (y) { return y.w === 1; }).length, s2 = m.m.filter(function (y) { return y.w === 2; }).length;
-      var up = (data.matches || []).filter(function (y) { return y.s > t; }).sort(function (a, b) { return a.s - b.s; })[0];
+      var up = MATCH ? null : (data.matches || []).filter(function (y) { return y.s > t; }).sort(function (a, b) { return a.s - b.s; })[0];
       return '<div class="cur brk"><p class="nm">Final: ' + esc(teamOf(w).name) + " win " + Math.max(s1, s2) + "–" + Math.min(s1, s2) + "</p>" +
         (up ? '<p class="muted small">Next games start at ' + esc(clockZ(up.s)) + "</p>" : "") + "</div>";
     }
@@ -451,12 +457,26 @@
   var openRes = {};
   function resultRow(m, t) {
     var st = state(m, t), k = m.s + "-" + m.t1.id + "-" + m.t2.id, last = m.m[m.m.length - 1];
-    return '<li><details data-res="' + esc(k) + '"' + (openRes[k] ? " open" : "") + '><summary><span class="rtime">' + esc(clock(m.s)) + "</span> " + tname(m.t1) + ' <b class="rs">' + st.s1 + "–" + st.s2 + "</b> " + tname(m.t2) + ' <span class="muted small">Scoreboard</span></summary>' +
+    return '<li><details data-res="' + esc(k) + '"' + (openRes[k] ? " open" : "") + '><summary><span class="rtime">' + esc(clock(m.s)) + "</span> " + tname(m.t1) + ' <b class="rs">' + st.s1 + "–" + st.s2 + "</b> " + tname(m.t2) + ' <span class="muted small">Scoreboard</span>' + (/^CON-/.test(m.k) ? ' <a class="rcam" href="live.html?match=' + encodeURIComponent(m.k.slice(4)) + '" title="Final result and stats" aria-label="Final result and stats">🎥</a>' : "") + '</summary>' +
       (openRes[k] ? sbView(m, last, t, k, true) : "") + "</details></li>";
   }
 
+  // The match page: one finished match's card, nothing else (no "Up next", no other results).
+  function drawMatch() {
+    var m = data.matches[0], h;
+    if (!m) h = '<h2>Match result</h2><p class="muted">This match isn\'t available. Only finished matches have a result page. <a href="schedule.html">Back to the schedule</a></p>';
+    else {
+      var k = m.s + "-" + m.t1.id + "-" + m.t2.id;
+      if (focusK !== null && focusK !== k) focusK = null;
+      view.classList.toggle("focusing", focusK !== null);
+      document.documentElement.classList.toggle("focusmode", focusK !== null);
+      h = '<h2>Match result</h2><p class="muted small mfrom"><a href="schedule.html">← Schedule</a></p>' + liveGame(m, now());
+    }
+    if (h !== lastHtml) { var sc = keepScroll(); view.innerHTML = h; lastHtml = h; sc(); }
+  }
   function draw() {
     if (!data) return;
+    if (MATCH) { drawMatch(); return; }
     var t = now(), ms = data.matches || [];
     // Finished matches stay on the page until the next games start (commissioner 2026-12-10): a finished match is kept
     // while no other match has started after it.
@@ -512,7 +532,8 @@
     .then(function (b) { heroIcons = (b && b.icons) || {}; lastHtml = ""; draw(); });
   window.addEventListener("logos", function () { lastHtml = ""; tileCache = {}; draw(); });
   Promise.all([load(), loadPast()]).then(function () { return B.ready; }).then(function () {
+    if (MATCH) document.documentElement.classList.add("matchpage");
     draw();
-    setInterval(function () { if (Date.now() - loadedAt > 10 * 60000) load().then(draw); else draw(); }, 1000);
+    setInterval(function () { if (!MATCH && Date.now() - loadedAt > 10 * 60000) load().then(draw); else draw(); }, 1000);
   });
 })();

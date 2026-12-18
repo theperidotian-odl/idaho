@@ -125,6 +125,8 @@
   function midCell(m, now) {
     var st = instant(m.date, m.hour);
     if (!m.result && now >= st && now < st + 3 * 3600000) return '<a class="cam live" href="live.html" title="Live now: watch on Live Games">Live</a>';
+    // A finished match links to its final result and stats on Live Games (commissioner 2026-12-18). Only matches with a result are revealed.
+    if (m.result) return '<a class="cam" href="live.html?match=' + encodeURIComponent(m.id) + '" title="Final result and stats" aria-label="Final result and stats: ' + esc(team(m.team1).name + " vs " + team(m.team2).name) + '">🎥</a>';
     return '<span class="cam none" aria-hidden="true">·</span>';
   }
   function dayCards(c) {

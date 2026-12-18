@@ -74,6 +74,12 @@ export function liveWindow(played: OfficialMatch[], now: number, from: number, t
     .map((p) => p.live);
 }
 
+/** Match pages (commissioner 2026-12-18: 🎥 on the schedule pulls up a played match's final results and stats): every
+ * official match that has ended by `now`, by schedule id, for data/matches/<id>.dat. Never one that is still on. */
+export function finishedMatches(played: OfficialMatch[], now: number): Map<string, LiveMatch> {
+  return new Map(played.filter((p) => p.live.e <= now).map((p) => [p.match.id, p.live]));
+}
+
 /** The season as the public may see it at `now`: results only for matches that have ended. */
 export function revealedSeason(season: Season, played: OfficialMatch[], now: number): Season {
   const done = new Map(played.filter((p) => p.live.e <= now).map((p) => [p.match.id, p.match.result!]));
