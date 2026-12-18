@@ -10,61 +10,9 @@
   "PAC-B-1-2": "2026-12-18T16:30:23.752Z",
   "PAC-B-1-1": "2026-12-18T16:40:54.713Z",
   "EMEA-A-1-1": "2026-12-18T17:30:53.301Z",
-  "EMEA-A-1-2": "2026-12-18T18:00:58.037Z"
+  "EMEA-A-1-2": "2026-12-18T18:00:58.037Z",
+  "EMEA-B-1-1": "2026-12-18T18:26:01.367Z"
  },
- "pending": [
-  {
-   "id": "EMEA-B-1-1",
-   "endMs": 1797618261000,
-   "competition": "Contenders",
-   "region": "EMEA",
-   "stage": "Group B",
-   "day": 1,
-   "t1": {
-    "id": "BZP",
-    "name": "Bazooka Puppies",
-    "emoji": "🐶",
-    "colour": "#FED54A"
-   },
-   "t2": {
-    "id": "NK",
-    "name": "New Kings",
-    "emoji": "👑",
-    "colour": "#4382DE"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Horizon Lunar Colony",
-     "w": 2,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Hollywood",
-     "w": 2,
-     "sc": [
-      1,
-      1
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "sharyk",
-   "sim": 1498483461000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
