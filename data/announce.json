@@ -4,6 +4,68 @@
   "KR-A-1-2": "2026-12-18T13:34:53.865Z",
   "KR-A-1-1": "2026-12-18T13:59:43.152Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "KR-B-1-2",
+   "endMs": 1797604464000,
+   "competition": "Contenders",
+   "region": "Korea",
+   "stage": "Group B",
+   "day": 1,
+   "t1": {
+    "id": "X6",
+    "name": "X6 Gaming",
+    "emoji": "❌",
+    "colour": "#530741"
+   },
+   "t2": {
+    "id": "MA",
+    "name": "Meta Athena",
+    "emoji": "🏇",
+    "colour": "#D36F49"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Lijiang Tower",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Hanamura",
+     "w": 1,
+     "sc": [
+      2,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Eichenwalde",
+     "w": 2,
+     "sc": [
+      1,
+      1
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Rialto",
+     "w": 2,
+     "sc": [
+      1,
+      1
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "ryujehong",
+   "sim": 1498469664000
+  }
+ ],
  "pendingDays": []
 }
