@@ -13,61 +13,9 @@
   "EMEA-A-1-2": "2026-12-18T18:00:58.037Z",
   "EMEA-B-1-1": "2026-12-18T18:26:01.367Z",
   "EMEA-B-1-2": "2026-12-18T18:41:20.978Z",
-  "AMER-A-1-1": "2026-12-18T19:27:01.858Z"
+  "AMER-A-1-1": "2026-12-18T19:27:01.858Z",
+  "AMER-A-1-2": "2026-12-18T19:42:07.803Z"
  },
- "pending": [
-  {
-   "id": "AMER-A-1-2",
-   "endMs": 1797622633000,
-   "competition": "Contenders",
-   "region": "AMER",
-   "stage": "Group A",
-   "day": 1,
-   "t1": {
-    "id": "AT",
-    "name": "American Tornado",
-    "emoji": "🌪️",
-    "colour": "#CC1F24"
-   },
-   "t2": {
-    "id": "ODY",
-    "name": "Odyssey",
-    "emoji": "🔱",
-    "colour": "#E81828"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "King's Row",
-     "w": 1,
-     "sc": [
-      3,
-      1
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "Landon",
-   "sim": 1498487833000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
