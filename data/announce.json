@@ -11,70 +11,9 @@
   "PAC-B-1-1": "2026-12-18T16:40:54.713Z",
   "EMEA-A-1-1": "2026-12-18T17:30:53.301Z",
   "EMEA-A-1-2": "2026-12-18T18:00:58.037Z",
-  "EMEA-B-1-1": "2026-12-18T18:26:01.367Z"
+  "EMEA-B-1-1": "2026-12-18T18:26:01.367Z",
+  "EMEA-B-1-2": "2026-12-18T18:41:20.978Z"
  },
- "pending": [
-  {
-   "id": "EMEA-B-1-2",
-   "endMs": 1797619020000,
-   "competition": "Contenders",
-   "region": "EMEA",
-   "stage": "Group B",
-   "day": 1,
-   "t1": {
-    "id": "SC",
-    "name": "Sheer Cold",
-    "emoji": "❄️",
-    "colour": "#24BEC1"
-   },
-   "t2": {
-    "id": "VIT",
-    "name": "Team Vitality",
-    "emoji": "🐝",
-    "colour": "#FFC72C"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Volskaya Industries",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Paraíso",
-     "w": 2,
-     "sc": [
-      1,
-      1
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Dorado",
-     "w": 2,
-     "sc": [
-      1,
-      1
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "fragi",
-   "sim": 1498484220000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
