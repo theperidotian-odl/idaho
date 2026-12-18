@@ -17,6 +17,59 @@
   "AMER-A-1-2": "2026-12-18T19:42:07.803Z",
   "AMER-B-1-1": "2026-12-18T20:31:57.300Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "AMER-B-1-2",
+   "endMs": 1797626313000,
+   "competition": "Contenders",
+   "region": "AMER",
+   "stage": "Group B",
+   "day": 1,
+   "t1": {
+    "id": "RVV",
+    "name": "Revival",
+    "emoji": "😇",
+    "colour": "#F8C818"
+   },
+   "t2": {
+    "id": "SWL",
+    "name": "Swole Patrol",
+    "emoji": "💪",
+    "colour": "#8A6552"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Midtown",
+     "w": 1,
+     "sc": [
+      3,
+      2
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "beasthalo",
+   "sim": 1498491513000
+  }
+ ],
  "pendingDays": []
 }
