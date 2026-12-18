@@ -9,79 +9,9 @@
   "PAC-A-1-2": "2026-12-18T15:50:18.039Z",
   "PAC-B-1-2": "2026-12-18T16:30:23.752Z",
   "PAC-B-1-1": "2026-12-18T16:40:54.713Z",
-  "EMEA-A-1-1": "2026-12-18T17:30:53.301Z"
+  "EMEA-A-1-1": "2026-12-18T17:30:53.301Z",
+  "EMEA-A-1-2": "2026-12-18T18:00:58.037Z"
  },
- "pending": [
-  {
-   "id": "EMEA-A-1-2",
-   "endMs": 1797616604000,
-   "competition": "Contenders",
-   "region": "EMEA",
-   "stage": "Group A",
-   "day": 1,
-   "t1": {
-    "id": "BAR",
-    "name": "FC Barça Esports",
-    "emoji": "⚽",
-    "colour": "#C49027"
-   },
-   "t2": {
-    "id": "EXO",
-    "name": "Ex Oblivione",
-    "emoji": "🌌",
-    "colour": "#303169"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 2,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Hollywood",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Circuit Royal",
-     "w": 2,
-     "sc": [
-      0,
-      1
-     ]
-    },
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "BenBest",
-   "sim": 1498481804000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
