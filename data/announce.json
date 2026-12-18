@@ -14,6 +14,59 @@
   "EMEA-B-1-1": "2026-12-18T18:26:01.367Z",
   "EMEA-B-1-2": "2026-12-18T18:41:20.978Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "AMER-A-1-1",
+   "endMs": 1797621896000,
+   "competition": "Contenders",
+   "region": "AMER",
+   "stage": "Group A",
+   "day": 1,
+   "t1": {
+    "id": "LYON",
+    "name": "LYON",
+    "emoji": "🦁",
+    "colour": "#B59A75"
+   },
+   "t2": {
+    "id": "TL",
+    "name": "Team Liquid",
+    "emoji": "🐴",
+    "colour": "#3BB0D4"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Temple of Anubis",
+     "w": 2,
+     "sc": [
+      2,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Numbani",
+     "w": 2,
+     "sc": [
+      1,
+      1
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "Dogman",
+   "sim": 1498487096000
+  }
+ ],
  "pendingDays": []
 }
