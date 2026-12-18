@@ -14,61 +14,9 @@
   "EMEA-B-1-1": "2026-12-18T18:26:01.367Z",
   "EMEA-B-1-2": "2026-12-18T18:41:20.978Z",
   "AMER-A-1-1": "2026-12-18T19:27:01.858Z",
-  "AMER-A-1-2": "2026-12-18T19:42:07.803Z"
+  "AMER-A-1-2": "2026-12-18T19:42:07.803Z",
+  "AMER-B-1-1": "2026-12-18T20:31:57.300Z"
  },
- "pending": [
-  {
-   "id": "AMER-B-1-1",
-   "endMs": 1797625769000,
-   "competition": "Contenders",
-   "region": "AMER",
-   "stage": "Group B",
-   "day": 1,
-   "t1": {
-    "id": "FLY",
-    "name": "FlyQuest",
-    "emoji": "🌿",
-    "colour": "#0A8A4A"
-   },
-   "t2": {
-    "id": "SW",
-    "name": "Second Wind",
-    "emoji": "🍃",
-    "colour": "#D99A45"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "King's Row",
-     "w": 1,
-     "sc": [
-      3,
-      0
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "silkthread",
-   "sim": 1498490969000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
