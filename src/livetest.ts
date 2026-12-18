@@ -102,6 +102,8 @@ async function main(): Promise<void> {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, scramble({ v: 1, built: now, matches }) + "\n");
   console.log(`Wrote ${exh.length} exhibition and ${off.length} official matches to ${out}`);
+  const et = (ms: number) => new Date(ms).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
+  for (const m of off) console.log(`  ${et(m.s)} ET · ${m.label} · ${m.t1.id} vs ${m.t2.id} · ${m.m.length} maps, ${m.m.map((x) => x.l1.length + x.l2.length).join("/")} players · ends ${et(m.e)}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
