@@ -7,61 +7,9 @@
   "KR-B-1-1": "2026-12-18T15:10:42.596Z",
   "PAC-A-1-1": "2026-12-18T15:30:33.156Z",
   "PAC-A-1-2": "2026-12-18T15:50:18.039Z",
-  "PAC-B-1-2": "2026-12-18T16:30:23.752Z"
+  "PAC-B-1-2": "2026-12-18T16:30:23.752Z",
+  "PAC-B-1-1": "2026-12-18T16:40:54.713Z"
  },
- "pending": [
-  {
-   "id": "PAC-B-1-1",
-   "endMs": 1797611721000,
-   "competition": "Contenders",
-   "region": "Asia",
-   "stage": "Group B",
-   "day": 1,
-   "t1": {
-    "id": "LGD",
-    "name": "LGD Gaming",
-    "emoji": "🌶️",
-    "colour": "#E7141A"
-   },
-   "t2": {
-    "id": "TLN",
-    "name": "Talon Esports",
-    "emoji": "🦅",
-    "colour": "#E4002B"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Paraíso",
-     "w": 1,
-     "sc": [
-      3,
-      3
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "JIQIREN",
-   "sim": 1498476921000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
