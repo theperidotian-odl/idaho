@@ -13,6 +13,9 @@ on:
   #   - cron: "7 9-23 * * 1-4"
   #   - cron: "7 0-1 * * 2-5"
   # Approved match days outside Monday-Thursday get their own dated cron lines here (none yet; no games Fri-Sun otherwise).
+  # Contenders 12/18-12/23 (commissioner 2026-12-18): matches 8 AM-about 5 PM Eastern every day.
+  schedule:
+    - cron: "7 12-21 18-23 12 *"
   workflow_dispatch:
 
 concurrency:
@@ -31,7 +34,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           # Game days outside Monday-Thursday, each approved by the commissioner (space separated, YYYY-MM-DD, Eastern)
-          EXTRA_GAME_DATES: ""
+          EXTRA_GAME_DATES: "2026-12-18 2026-12-19 2026-12-20 2026-12-21 2026-12-22 2026-12-23"
         run: |
           started=$(date +%s)
           while [ $(( $(date +%s) - started )) -lt $(( 340 * 60 )) ]; do

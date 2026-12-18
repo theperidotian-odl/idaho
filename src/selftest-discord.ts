@@ -41,7 +41,7 @@ for (let i = 0; i < 60; i++) {
   assert.ok(e.title.endsWith(" Swole Patrol 💪"));
   assert.equal(e.thumbnail?.url, `https://example.org/idaho/logos/${w.id}.png?v=${w.id === "TL" ? "abc" : "def"}`, "the winner's logo");
   assert.equal(e.color, parseInt(w.colour!.slice(1), 16), "edged in the winner's colour");
-  assert.equal(e.url, "https://example.org/idaho/schedule.html");
+  assert.equal(e.url, `https://example.org/idaho/schedule.html#${p.id}`, "each match links to itself (Discord folds embeds sharing a link)");
   assert.equal(e.author?.name, "Contenders · AMER · Group A · Day 1");
   assert.ok(e.description.includes(`⭐ **MVP:** ${w.emoji} ${p.mvp}`));
   assert.ok(!/on time bank|on progress|E,|mitigated|Group A:/.test(e.description), "no player stats, win context or group record");

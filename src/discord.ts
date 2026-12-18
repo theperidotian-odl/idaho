@@ -209,7 +209,7 @@ export function matchEmbed(p: ResultPost, siteUrl = SITE_URL, logos: Map<string,
   const color = hex(w.colour);
   return {
     author: { name: clip(topLine(p), 256) },
-    title: clip(title, LIMITS.title), description: clip(description, LIMITS.description), url: scheduleLink(siteUrl),
+    title: clip(title, LIMITS.title), description: clip(description, LIMITS.description), url: `${scheduleLink(siteUrl)}#${encodeURIComponent(p.id)}`,
     ...(color !== undefined ? { color } : {}),
     ...(logos.has(w.id) ? { thumbnail: { url: `${base(siteUrl)}/logos/${encodeURIComponent(w.id)}.png?v=${logos.get(w.id)}` } } : {}),
     footer: { text: [p.sim !== undefined ? `📅 ${simDateText(p.sim)}` : "", "Full results on the Schedule page"].filter(Boolean).join(" · ") },
@@ -272,7 +272,9 @@ export async function announce(a: AnnounceFile, send: Send, now: number, siteUrl
   let sent = 0, stop = false;
   const refused = (s: number) => s === 401 || s === 403 || s === 404;
   const ready = file.pending.filter((p) => p.endMs <= now && !file.posted[p.id]);
-  for (const group of chunkEmbeds(ready.map((p) => matchEmbed(p, siteUrl, logos)))) {
+  // One message per match (2026-12-18): Discord folds embeds that share a link into one, so two results sent together
+  // showed as one. Each embed also links to its own match on the Schedule page.
+  for (const group of ready.map((p) => [matchEmbed(p, siteUrl, logos)])) {
     const ids = ready.splice(0, group.length).map((p) => p.id);
     const s = await send(group);
     if (s >= 200 && s < 300) {
