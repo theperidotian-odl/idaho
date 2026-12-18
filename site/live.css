@@ -232,10 +232,14 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .fbar.idle > .fbl:first-child, .fbar.idle .fbtrack { opacity: .45; } /* the "Last fight" line under it stays readable */
 @media (prefers-reduced-motion: reduce) { .fbar > .fbl:first-child, .fbar .fbtrack { transition: none; } }
 /* Kill feed: newest elimination first. */
-.kfeed { list-style: none; margin: 0 0 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--hover); font-size: .85rem; min-height: 1.6em; }
-.kfeed li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 1px 0; }
+.kfeed { list-style: none; margin: 0 0 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--hover); font-size: .85rem; }
+/* Locked at 3 rows of fixed height: rows never wrap, long names are cut with "…". */
+.kfeed li { display: flex; flex-wrap: nowrap; align-items: center; gap: 2px 6px; height: 22px; padding: 1px 0; overflow: hidden; white-space: nowrap; }
+.kfeed .kp { min-width: 0; flex: 0 1 auto; }
+.kfeed .kp > *, .kfeed .kas, .kfeed .kx { flex-shrink: 0; }
+.kfeed .kp > .kn { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .kfeed .chip { width: 12px; height: 12px; margin-right: 0; }
-.kfeed .kempty { font-size: .8rem; }
+.kfeed .kempty { font-size: .8rem; margin: 0; }
 .kfeed .kp { display: inline-flex; align-items: center; gap: 5px; }
 .kfeed .kas { font-size: .8rem; font-weight: 700; }
 .kfeed .kx { padding: 0 2px; }
