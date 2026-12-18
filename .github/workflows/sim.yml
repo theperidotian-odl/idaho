@@ -17,9 +17,9 @@ on:
   # The hourly exhibition (USA vs Korea, see LIVE_TEST below): rebuild the live page's data every 6 hours (it covers 24 hours).
   schedule:
     - cron: "41 */6 * * *"
-    # Official Contenders matches, 12/18-12/23 (commissioner 2026-12-18): rebuild every 15 minutes from 7 AM to 7 PM Eastern so
+    # Official Contenders matches, 12/18-12/23 (commissioner 2026-12-18): rebuild every 5 minutes (commissioner 2026-12-18; GitHub's shortest) from 7 AM to 7 PM Eastern so
     # finished matches reach the schedule, standings and Stats page soon after they end.
-    - cron: "7-52/15 12-23 18-23 12 *"
+    - cron: "2-57/5 12-23 18-23 12 *"
   workflow_dispatch:
     inputs:
       announce_baseline:
