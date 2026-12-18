@@ -7,6 +7,68 @@
   "KR-B-1-1": "2026-12-18T15:10:42.596Z",
   "PAC-A-1-1": "2026-12-18T15:30:33.156Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "PAC-A-1-2",
+   "endMs": 1797608796000,
+   "competition": "Contenders",
+   "region": "Asia",
+   "stage": "Group A",
+   "day": 1,
+   "t1": {
+    "id": "CAG",
+    "name": "CYCLOPS",
+    "emoji": "👁️",
+    "colour": "#0099FF"
+   },
+   "t2": {
+    "id": "JDG",
+    "name": "JD Gaming",
+    "emoji": "🛍️",
+    "colour": "#C8102E"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Lijiang Tower",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 2,
+     "sc": [
+      2,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Paraíso",
+     "w": 1,
+     "sc": [
+      3,
+      3
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Circuit Royal",
+     "w": 2,
+     "sc": [
+      1,
+      1
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "Trill",
+   "sim": 1498473996000
+  }
+ ],
  "pendingDays": []
 }
