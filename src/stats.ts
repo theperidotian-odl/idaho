@@ -14,6 +14,7 @@ import type { League } from "./engine/types.js";
 import type { LiveMatch } from "./live.js";
 import { EXH_STATS_END, HOUR, LIVE_BACK, STATS_FROM, contendersField, hourMatches, type FieldTeam } from "./livetest.js";
 import { teamsFromSheet } from "./teams.js";
+import { officialFromSheet } from "./official.js";
 
 const ROLE = ["Damage", "Damage", "Tank", "Tank", "Support", "Support"];
 /** One player's line from one match: [start ms, team, opponent, maps played, minutes, E, A, D, damage, healing, mitigated, won 1/0]. */
@@ -47,10 +48,16 @@ export function recordsOf(m: LiveMatch, byName: Map<string, StatsPlayer>): void 
 }
 
 /** The exhibitions from STATS_FROM up to (not including) the live data's first hour, all finished by then. */
-export function statsData(league: League, secret: string, field: FieldTeam[], now: number): StatsData {
-  const until = Math.min(Math.floor(now / HOUR) * HOUR - LIVE_BACK * HOUR, EXH_STATS_END);
+export function statsData(league: League, secret: string, field: FieldTeam[], now: number, official: LiveMatch[] = []): StatsData {
+  const until = Math.floor(now / HOUR) * HOUR - LIVE_BACK * HOUR, exUntil = Math.min(until, EXH_STATS_END);
   const byName = new Map<string, StatsPlayer>(), maps: MapRec[] = [];
-  if (now < EXH_STATS_END) for (let s = STATS_FROM; s < until; s += HOUR) for (const m of hourMatches(league, secret, s, field)) {
+  if (now < EXH_STATS_END) for (let s = STATS_FROM; s < exUntil; s += HOUR) for (const m of hourMatches(league, secret, s, field)) {
+    recordsOf(m, byName);
+    for (const x of m.m) maps.push([x.e, m.t1.id, m.t2.id, x.mode, x.map, x.w]);
+  }
+  // Official matches (Contenders from 2026-12-18) that started before the live data's first hour (all finished by then).
+  for (const m of official) {
+    if (m.s >= until || m.e > now) continue;
     recordsOf(m, byName);
     for (const x of m.m) maps.push([x.e, m.t1.id, m.t2.id, x.mode, x.map, x.w]);
   }
@@ -66,7 +73,8 @@ async function main(): Promise<void> {
   const league = await loadLeague(sheet);
   const field = contendersField((await teamsFromSheet(sheet)).teams, league);
   const secret = createHash("sha256").update(key.private_key).digest("hex");
-  const data = statsData(league, secret, field, Date.now());
+  const { played } = await officialFromSheet(sheet, league, secret);
+  const data = statsData(league, secret, field, Date.now(), played.map((p) => p.live));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(data) + "\n");
   console.log(`Wrote stats for ${data.players.length} players (${data.players.reduce((s, p) => s + p.r.length, 0)} match lines) to ${out}`);

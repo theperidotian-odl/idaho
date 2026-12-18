@@ -1,6 +1,7 @@
 // Builds the schedule page's data (data/schedule.json) from the Command Center: the Groups tab (drawn once, 2026-12-09)
 // laid out on the event dates. Results are added by the match job as they are revealed; none are written here.
 // Run: npm run schedule -- <output path>   (needs GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID)
+import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -30,8 +31,10 @@ export async function groupsFromSheet(sheet: SheetsApi): Promise<Season["groups"
   return groups;
 }
 
-export async function scheduleData(sheet: SheetsApi) {
-  const season = seasonFromGroups(await groupsFromSheet(sheet), EVENT_DATES);
+export async function scheduleData(sheet: SheetsApi, reveal?: (season: Season) => Season) {
+  const drawn = seasonFromGroups(await groupsFromSheet(sheet), EVENT_DATES);
+  // Results of the official matches that have ended (src/official.ts), when the build can play them.
+  const season = reveal ? reveal(drawn) : drawn;
   // The coin for standings ties is seeded by the region and group, so a tie always breaks the same way.
   const contenders = publicContenders(season, (k) => makeRng(`contenders|coin|${k}`));
   return {
@@ -46,11 +49,17 @@ export async function scheduleData(sheet: SheetsApi) {
 async function main(): Promise<void> {
   const out = process.argv[2];
   if (!out) throw new Error("Give the path to write, e.g. npm run schedule -- _site/data/schedule.json");
-  const sheet = new GoogleSheetsApi(sheetIdFrom(process.env.COMMAND_CENTER_SHEET_ID ?? ""), parseServiceAccountKey(process.env.GOOGLE_SERVICE_ACCOUNT_JSON ?? ""));
-  const data = await scheduleData(sheet);
+  const key = parseServiceAccountKey(process.env.GOOGLE_SERVICE_ACCOUNT_JSON ?? "");
+  const sheet = new GoogleSheetsApi(sheetIdFrom(process.env.COMMAND_CENTER_SHEET_ID ?? ""), key);
+  const { loadLeague } = await import("./engine/data.js");
+  const { officialFromSheet, revealedSeason } = await import("./official.js");
+  const secret = createHash("sha256").update(key.private_key).digest("hex"), now = Date.now();
+  const { played } = await officialFromSheet(sheet, await loadLeague(sheet), secret);
+  const data = await scheduleData(sheet, (season) => revealedSeason(season, played, now));
+  const shown = data.competitions[0]!.matches.filter((m: { result?: unknown }) => m.result).length;
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(data) + "\n");
-  console.log(`Wrote the schedule (${data.competitions[0]!.matches.length} Contenders matches) to ${out}`);
+  console.log(`Wrote the schedule (${data.competitions[0]!.matches.length} Contenders matches, ${shown} results) to ${out}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

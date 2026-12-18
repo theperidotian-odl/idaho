@@ -1,0 +1,90 @@
+// The official Contenders matches (commissioner, 2026-12-18: "collect stats for the contenders matches today").
+// Every scheduled match is played by the engine at its slot (Eastern time), the same way the exhibitions were: its result
+// comes from a seed made from the service account's private key and the match id, so it is the same on every rebuild and
+// cannot be worked out from the repository. Nothing is stored: each build plays the season again and reveals only what has
+// happened by then.
+//  - Live Games (live.dat): matches starting from LIVE_BACK hours ago to 24 hours ahead. A playoff match is only included once
+//    every match that decides its teams has ended, so its pairing never leaks early.
+//  - Stats (stats.json) and the schedule (results, standings, playoff teams): only matches that have ended.
+import type { League } from "./engine/types.js";
+import { playMatch } from "./engine/match.js";
+import { easternDay, formsForDay } from "./engine/tick.js";
+import { fillPlayoffs, REGIONS, type Match, type Season } from "./contenders.js";
+import { liveMatch, type LiveMatch } from "./live.js";
+import { makeRng } from "./rng.js";
+
+export const OFFICIAL_COMP = "Contenders";
+
+/** A slot's start: the match date at its Eastern hour. The event runs 12/18-12/23, all in Eastern Standard Time (UTC-5). */
+export function slotStart(date: string, hour: number): number {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  const utc = Date.UTC(y, m - 1, d, hour + 5);
+  // Daylight saving (UTC-4) if the season is ever moved into summer: check what New York's clock says.
+  const ny = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }).format(new Date(utc)));
+  return ny === hour ? utc : utc - 3600_000;
+}
+
+export interface OfficialMatch { match: Match; live: LiveMatch; start: number }
+
+const coin = (k: string) => makeRng(`contenders|coin|${k}`);
+
+export function regionName(code: string): string { return REGIONS.find((r) => r.code === code)?.name ?? code; }
+export function officialLabel(m: Match): string { return `Contenders · ${regionName(m.region)} · ${m.stage === "Final" ? "Grand Final" : m.stage}`; }
+
+/** Plays the whole season in order (groups, then semifinals, then finals as their teams become known). `names` maps team code
+ * to the name used in the Line-ups tab. A match a team cannot field six for is skipped (with a warning). */
+export function playSeason(season: Season, league: League, secret: string, names: Map<string, string>, warn: (s: string) => void = () => {}): OfficialMatch[] {
+  const out: OfficialMatch[] = [];
+  let ms = season.matches.map((m) => ({ ...m }));
+  const lg = { ...league, competition: OFFICIAL_COMP };
+  for (let round = 1; round <= 5; round++) {
+    // Fill in the playoff teams from the results so far (groups done -> semis, semis done -> final).
+    ms = fillPlayoffs({ ...season, matches: ms }, coin);
+    for (const m of ms) {
+      if (m.round !== round || !m.team1 || !m.team2 || m.result) continue;
+      const n1 = names.get(m.team1) ?? m.team1, n2 = names.get(m.team2) ?? m.team2, start = slotStart(m.date, m.hour);
+      const seed = `${secret}|contenders|${m.id}|${m.team1}|${m.team2}`;
+      try {
+        const r = playMatch(n1, n2, lg, makeRng(seed), "fights", formsForDay(secret, easternDay(start), makeRng), seed);
+        m.result = { wins1: r.wins1, wins2: r.wins2 };
+        out.push({ match: { ...m }, live: liveMatch(`CON-${m.id}`, r, [m.team1, m.team2], league, start, officialLabel(m)), start });
+      } catch (e) {
+        warn(`Could not play ${m.id} (${m.team1} vs ${m.team2}): ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+  }
+  return out;
+}
+
+/** The ids of the matches whose results decide a playoff match's teams. */
+function feeders(m: Match, all: Match[]): Match[] {
+  if (/^Semifinal/.test(m.stage)) return all.filter((x) => x.region === m.region && /^Group /.test(x.stage));
+  if (m.stage === "Final") return all.filter((x) => x.region === m.region && x.stage !== "Final");
+  return [];
+}
+
+/** Matches for the live page: starting between `from` and `to`, and (playoffs) only once their teams are decided by `now`. */
+export function liveWindow(played: OfficialMatch[], now: number, from: number, to: number): LiveMatch[] {
+  const all = played.map((p) => p.match), end = new Map(played.map((p) => [p.match.id, p.live.e]));
+  return played.filter((p) => p.start >= from && p.start <= to)
+    .filter((p) => feeders(p.match, all).every((f) => (end.get(f.id) ?? Infinity) <= now))
+    .map((p) => p.live);
+}
+
+/** The season as the public may see it at `now`: results only for matches that have ended. */
+export function revealedSeason(season: Season, played: OfficialMatch[], now: number): Season {
+  const done = new Map(played.filter((p) => p.live.e <= now).map((p) => [p.match.id, p.match.result!]));
+  // Playoff teams are left for publicContenders to fill from the revealed group results.
+  return { ...season, matches: season.matches.map((m) => (done.has(m.id) ? { ...m, result: done.get(m.id) } : { ...m })) };
+}
+
+/** Everything a build needs to play the season: the private seed, the league, the drawn groups and the team names. */
+export async function officialFromSheet(sheet: import("./sheet/api.js").SheetsApi, league: League, secret: string, warn: (s: string) => void = (s) => console.log(`::warning::${s}`)) {
+  const { groupsFromSheet } = await import("./schedule.js");
+  const { EVENT_DATES, seasonFromGroups } = await import("./contenders.js");
+  const { teamsFromSheet } = await import("./teams.js");
+  const season = seasonFromGroups(await groupsFromSheet(sheet), EVENT_DATES);
+  const teams = (await teamsFromSheet(sheet)).teams;
+  const names = new Map(teams.map((t) => [t.id, t.name]));
+  return { season, teams, played: playSeason(season, league, secret, names, warn) };
+}

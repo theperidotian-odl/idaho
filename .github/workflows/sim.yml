@@ -17,6 +17,9 @@ on:
   # The hourly exhibition (USA vs Korea, see LIVE_TEST below): rebuild the live page's data every 6 hours (it covers 24 hours).
   schedule:
     - cron: "41 */6 * * *"
+    # Official Contenders matches, 12/18-12/23 (commissioner 2026-12-18): rebuild every 15 minutes from 7 AM to 7 PM Eastern so
+    # finished matches reach the schedule, standings and Stats page soon after they end.
+    - cron: "7-52/15 12-23 18-23 12 *"
   workflow_dispatch:
     inputs:
       announce_baseline:
@@ -27,7 +30,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:

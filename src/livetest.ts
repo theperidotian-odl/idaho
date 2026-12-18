@@ -16,6 +16,7 @@ import { teamsFromSheet, type BrandTeam } from "./teams.js";
 import { liveMatch, scramble, type LiveMatch } from "./live.js";
 import { makeRng } from "./rng.js";
 import { lineupFor } from "./engine/ratings.js";
+import { liveWindow, officialFromSheet } from "./official.js";
 
 export const EXHIBITION = { team1: "United States", team2: "Korea", ids: ["USA", "KOR"] as [string, string] };
 const HOUR = 3600_000;
@@ -91,12 +92,16 @@ async function main(): Promise<void> {
   const sheet = new GoogleSheetsApi(sheetIdFrom(process.env.COMMAND_CENTER_SHEET_ID ?? ""), key);
   const league = await loadLeague(sheet);
   const field = contendersField((await teamsFromSheet(sheet)).teams, league);
-  if (field.length < 2) throw new Error("Fewer than two Contenders teams can field a full line-up.");
   const secret = createHash("sha256").update(key.private_key).digest("hex");
-  const matches = exhibitions(league, secret, Date.now(), LIVE_BACK, 24, field);
+  const now = Date.now(), first = Math.floor(now / HOUR) * HOUR - LIVE_BACK * HOUR;
+  const exh = exhibitions(league, secret, now, LIVE_BACK, 24, field);
+  // The official Contenders matches (from 2026-12-18), in the same window.
+  const { played } = await officialFromSheet(sheet, league, secret);
+  const off = liveWindow(played, now, first, now + 24 * HOUR);
+  const matches = [...exh, ...off].sort((a, b) => a.s - b.s || (a.k < b.k ? -1 : 1));
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, scramble({ v: 1, built: Date.now(), matches }) + "\n");
-  console.log(`Wrote ${matches.length} exhibition matches (${field.length} Contenders teams, ${PER_HOUR} an hour) to ${out}`);
+  writeFileSync(out, scramble({ v: 1, built: now, matches }) + "\n");
+  console.log(`Wrote ${exh.length} exhibition and ${off.length} official matches to ${out}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
