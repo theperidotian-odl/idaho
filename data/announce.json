@@ -18,61 +18,9 @@
   "AMER-B-1-1": "2026-12-18T20:31:57.300Z",
   "AMER-B-1-2": "2026-12-18T20:42:03.889Z",
   "day|Contenders|2026-12-18": "2026-12-18T21:22:26.775Z",
-  "KR-A-2-1": "2026-12-19T13:34:25.559Z"
+  "KR-A-2-1": "2026-12-19T13:34:25.559Z",
+  "KR-A-2-2": "2026-12-19T13:39:03.607Z"
  },
- "pending": [
-  {
-   "id": "KR-A-2-2",
-   "endMs": 1797687422000,
-   "competition": "Contenders",
-   "region": "Korea",
-   "stage": "Group A",
-   "day": 2,
-   "t1": {
-    "id": "C9",
-    "name": "Cloud9",
-    "emoji": "☁️",
-    "colour": "#00AEEF"
-   },
-   "t2": {
-    "id": "BFX",
-    "name": "FEARX",
-    "emoji": "🦊",
-    "colour": "#FBE400"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Volskaya Industries",
-     "w": 2,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Midtown",
-     "w": 2,
-     "sc": [
-      3,
-      3
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Bunny",
-   "sim": 1498552622000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
