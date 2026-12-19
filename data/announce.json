@@ -29,61 +29,9 @@
   "EMEA-A-2-1": "2026-12-19T17:30:17.129Z",
   "EMEA-A-2-2": "2026-12-19T17:39:53.799Z",
   "EMEA-B-2-2": "2026-12-19T18:30:21.710Z",
-  "EMEA-B-2-1": "2026-12-19T18:55:37.421Z"
+  "EMEA-B-2-1": "2026-12-19T18:55:37.421Z",
+  "AMER-A-2-1": "2026-12-19T19:35:49.740Z"
  },
- "pending": [
-  {
-   "id": "AMER-A-2-1",
-   "endMs": 1797708839000,
-   "competition": "Contenders",
-   "region": "AMER",
-   "stage": "Group A",
-   "day": 2,
-   "t1": {
-    "id": "ODY",
-    "name": "Odyssey",
-    "emoji": "🔱",
-    "colour": "#E81828"
-   },
-   "t2": {
-    "id": "LYON",
-    "name": "LYON",
-    "emoji": "🦁",
-    "colour": "#B59A75"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Paraíso",
-     "w": 1,
-     "sc": [
-      3,
-      3
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "super",
-   "sim": 1498574039000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
