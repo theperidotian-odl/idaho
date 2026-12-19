@@ -24,6 +24,68 @@
   "KR-B-2-1": "2026-12-19T15:09:47.342Z",
   "PAC-A-2-2": "2026-12-19T15:29:58.979Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "PAC-A-2-1",
+   "endMs": 1797695529000,
+   "competition": "Contenders",
+   "region": "Asia",
+   "stage": "Group A",
+   "day": 2,
+   "t1": {
+    "id": "JDG",
+    "name": "JD Gaming",
+    "emoji": "🛍️",
+    "colour": "#C8102E"
+   },
+   "t2": {
+    "id": "VL",
+    "name": "Varrel",
+    "emoji": "🦉",
+    "colour": "#B8A787"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Hanamura",
+     "w": 1,
+     "sc": [
+      2,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Midtown",
+     "w": 1,
+     "sc": [
+      3,
+      1
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Havana",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "Trill",
+   "sim": 1498560729000
+  }
+ ],
  "pendingDays": []
 }
