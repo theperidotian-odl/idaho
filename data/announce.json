@@ -34,6 +34,59 @@
   "AMER-A-2-2": "2026-12-19T20:00:43.453Z",
   "AMER-B-2-2": "2026-12-19T20:26:09.863Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "AMER-B-2-1",
+   "endMs": 1797712584000,
+   "competition": "Contenders",
+   "region": "AMER",
+   "stage": "Group B",
+   "day": 2,
+   "t1": {
+    "id": "SWL",
+    "name": "Swole Patrol",
+    "emoji": "💪",
+    "colour": "#8A6552"
+   },
+   "t2": {
+    "id": "FLY",
+    "name": "FlyQuest",
+    "emoji": "🌿",
+    "colour": "#0A8A4A"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Lijiang Tower",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Horizon Lunar Colony",
+     "w": 2,
+     "sc": [
+      2,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Eichenwalde",
+     "w": 2,
+     "sc": [
+      3,
+      3
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "silkthread",
+   "sim": 1498577784000
+  }
+ ],
  "pendingDays": []
 }
