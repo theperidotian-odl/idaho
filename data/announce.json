@@ -23,61 +23,9 @@
   "KR-B-2-2": "2026-12-19T14:29:34.102Z",
   "KR-B-2-1": "2026-12-19T15:09:47.342Z",
   "PAC-A-2-2": "2026-12-19T15:29:58.979Z",
-  "PAC-A-2-1": "2026-12-19T15:54:57.683Z"
+  "PAC-A-2-1": "2026-12-19T15:54:57.683Z",
+  "PAC-B-2-1": "2026-12-19T16:29:45.145Z"
  },
- "pending": [
-  {
-   "id": "PAC-B-2-1",
-   "endMs": 1797697443000,
-   "competition": "Contenders",
-   "region": "Asia",
-   "stage": "Group B",
-   "day": 2,
-   "t1": {
-    "id": "WG",
-    "name": "Wings Gaming",
-    "emoji": "🪽",
-    "colour": "#A7A7A7"
-   },
-   "t2": {
-    "id": "LGD",
-    "name": "LGD Gaming",
-    "emoji": "🌶️",
-    "colour": "#E7141A"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 2,
-     "sc": [
-      1,
-      1
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Midtown",
-     "w": 2,
-     "sc": [
-      0,
-      0
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "JIQIREN",
-   "sim": 1498562643000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
