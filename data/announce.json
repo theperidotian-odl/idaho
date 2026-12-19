@@ -24,79 +24,9 @@
   "KR-B-2-1": "2026-12-19T15:09:47.342Z",
   "PAC-A-2-2": "2026-12-19T15:29:58.979Z",
   "PAC-A-2-1": "2026-12-19T15:54:57.683Z",
-  "PAC-B-2-1": "2026-12-19T16:29:45.145Z"
+  "PAC-B-2-1": "2026-12-19T16:29:45.145Z",
+  "PAC-B-2-2": "2026-12-19T17:00:09.688Z"
  },
- "pending": [
-  {
-   "id": "PAC-B-2-2",
-   "endMs": 1797699414000,
-   "competition": "Contenders",
-   "region": "Asia",
-   "stage": "Group B",
-   "day": 2,
-   "t1": {
-    "id": "TLN",
-    "name": "Talon Esports",
-    "emoji": "🦅",
-    "colour": "#E4002B"
-   },
-   "t2": {
-    "id": "GAM",
-    "name": "GAM Esports",
-    "emoji": "🐂",
-    "colour": "#FEBD08"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Ilios",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Volskaya Industries",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Paraíso",
-     "w": 2,
-     "sc": [
-      3,
-      3
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Junkertown",
-     "w": 2,
-     "sc": [
-      1,
-      1
-     ]
-    },
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Mewtwo",
-   "sim": 1498564614000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
