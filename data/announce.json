@@ -30,79 +30,9 @@
   "EMEA-A-2-2": "2026-12-19T17:39:53.799Z",
   "EMEA-B-2-2": "2026-12-19T18:30:21.710Z",
   "EMEA-B-2-1": "2026-12-19T18:55:37.421Z",
-  "AMER-A-2-1": "2026-12-19T19:35:49.740Z"
+  "AMER-A-2-1": "2026-12-19T19:35:49.740Z",
+  "AMER-A-2-2": "2026-12-19T20:00:43.453Z"
  },
- "pending": [
-  {
-   "id": "AMER-A-2-2",
-   "endMs": 1797710093000,
-   "competition": "Contenders",
-   "region": "AMER",
-   "stage": "Group A",
-   "day": 2,
-   "t1": {
-    "id": "TL",
-    "name": "Team Liquid",
-    "emoji": "🐴",
-    "colour": "#3BB0D4"
-   },
-   "t2": {
-    "id": "AT",
-    "name": "American Tornado",
-    "emoji": "🌪️",
-    "colour": "#CC1F24"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Volskaya Industries",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Midtown",
-     "w": 2,
-     "sc": [
-      1,
-      1
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Shambali Monastery",
-     "w": 1,
-     "sc": [
-      3,
-      3
-     ]
-    },
-    {
-     "mode": "Control",
-     "map": "Ilios",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "nero",
-   "sim": 1498575293000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
