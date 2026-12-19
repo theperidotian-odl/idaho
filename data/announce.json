@@ -22,6 +22,77 @@
   "KR-A-2-2": "2026-12-19T13:39:03.607Z",
   "KR-B-2-2": "2026-12-19T14:29:34.102Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "KR-B-2-1",
+   "endMs": 1797692874000,
+   "competition": "Contenders",
+   "region": "Korea",
+   "stage": "Group B",
+   "day": 2,
+   "t1": {
+    "id": "MA",
+    "name": "Meta Athena",
+    "emoji": "🏇",
+    "colour": "#D36F49"
+   },
+   "t2": {
+    "id": "LH",
+    "name": "Lunatic Hai",
+    "emoji": "🤪",
+    "colour": "#3A4C88"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Lijiang Tower",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 2,
+     "sc": [
+      2,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "King's Row",
+     "w": 1,
+     "sc": [
+      3,
+      0
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Watchpoint: Gibraltar",
+     "w": 1,
+     "sc": [
+      3,
+      2
+     ]
+    },
+    {
+     "mode": "Control",
+     "map": "Oasis",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "KuKi",
+   "sim": 1498558074000
+  }
+ ],
  "pendingDays": []
 }
