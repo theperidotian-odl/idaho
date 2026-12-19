@@ -17,61 +17,9 @@
   "AMER-A-1-2": "2026-12-18T19:42:07.803Z",
   "AMER-B-1-1": "2026-12-18T20:31:57.300Z",
   "AMER-B-1-2": "2026-12-18T20:42:03.889Z",
-  "day|Contenders|2026-12-18": "2026-12-18T21:22:26.775Z"
+  "day|Contenders|2026-12-18": "2026-12-18T21:22:26.775Z",
+  "KR-A-2-1": "2026-12-19T13:34:25.559Z"
  },
- "pending": [
-  {
-   "id": "KR-A-2-1",
-   "endMs": 1797687026000,
-   "competition": "Contenders",
-   "region": "Korea",
-   "stage": "Group A",
-   "day": 2,
-   "t1": {
-    "id": "NS",
-    "name": "Nongshim RedForce",
-    "emoji": "🍜",
-    "colour": "#DE2027"
-   },
-   "t2": {
-    "id": "HLE",
-    "name": "HanWha Life",
-    "emoji": "⚕️",
-    "colour": "#F37321"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Ilios",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Horizon Lunar Colony",
-     "w": 2,
-     "sc": [
-      0,
-      0
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Midtown",
-     "w": 2,
-     "sc": [
-      2,
-      2
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "SADO",
-   "sim": 1498552226000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
