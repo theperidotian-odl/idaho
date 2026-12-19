@@ -26,61 +26,9 @@
   "PAC-A-2-1": "2026-12-19T15:54:57.683Z",
   "PAC-B-2-1": "2026-12-19T16:29:45.145Z",
   "PAC-B-2-2": "2026-12-19T17:00:09.688Z",
-  "EMEA-A-2-1": "2026-12-19T17:30:17.129Z"
+  "EMEA-A-2-1": "2026-12-19T17:30:17.129Z",
+  "EMEA-A-2-2": "2026-12-19T17:39:53.799Z"
  },
- "pending": [
-  {
-   "id": "EMEA-A-2-2",
-   "endMs": 1797701818000,
-   "competition": "Contenders",
-   "region": "EMEA",
-   "stage": "Group A",
-   "day": 2,
-   "t1": {
-    "id": "GIG",
-    "name": "Team Gigantti",
-    "emoji": "▶️",
-    "colour": "#47C659"
-   },
-   "t2": {
-    "id": "BAR",
-    "name": "FC Barça Esports",
-    "emoji": "⚽",
-    "colour": "#C49027"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Neon Junction",
-     "w": 1,
-     "sc": [
-      3,
-      2
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "TviQ",
-   "sim": 1498567018000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
