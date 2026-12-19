@@ -31,61 +31,9 @@
   "EMEA-B-2-2": "2026-12-19T18:30:21.710Z",
   "EMEA-B-2-1": "2026-12-19T18:55:37.421Z",
   "AMER-A-2-1": "2026-12-19T19:35:49.740Z",
-  "AMER-A-2-2": "2026-12-19T20:00:43.453Z"
+  "AMER-A-2-2": "2026-12-19T20:00:43.453Z",
+  "AMER-B-2-2": "2026-12-19T20:26:09.863Z"
  },
- "pending": [
-  {
-   "id": "AMER-B-2-2",
-   "endMs": 1797711875000,
-   "competition": "Contenders",
-   "region": "AMER",
-   "stage": "Group B",
-   "day": 2,
-   "t1": {
-    "id": "SW",
-    "name": "Second Wind",
-    "emoji": "🍃",
-    "colour": "#D99A45"
-   },
-   "t2": {
-    "id": "RVV",
-    "name": "Revival",
-    "emoji": "😇",
-    "colour": "#F8C818"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Horizon Lunar Colony",
-     "w": 2,
-     "sc": [
-      0,
-      0
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Neon Junction",
-     "w": 2,
-     "sc": [
-      1,
-      1
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Bischu",
-   "sim": 1498577075000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
