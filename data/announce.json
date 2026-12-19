@@ -23,6 +23,59 @@
   "KR-B-2-2": "2026-12-19T14:29:34.102Z",
   "KR-B-2-1": "2026-12-19T15:09:47.342Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "PAC-A-2-2",
+   "endMs": 1797693950000,
+   "competition": "Contenders",
+   "region": "Asia",
+   "stage": "Group A",
+   "day": 2,
+   "t1": {
+    "id": "RHD",
+    "name": "Rhodes",
+    "emoji": "🛞",
+    "colour": "#5E6265"
+   },
+   "t2": {
+    "id": "CAG",
+    "name": "CYCLOPS",
+    "emoji": "👁️",
+    "colour": "#0099FF"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 2,
+     "sc": [
+      1,
+      1
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Paraíso",
+     "w": 2,
+     "sc": [
+      0,
+      0
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "Gaisen",
+   "sim": 1498559150000
+  }
+ ],
  "pendingDays": []
 }
