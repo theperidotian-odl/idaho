@@ -28,70 +28,9 @@
   "PAC-B-2-2": "2026-12-19T17:00:09.688Z",
   "EMEA-A-2-1": "2026-12-19T17:30:17.129Z",
   "EMEA-A-2-2": "2026-12-19T17:39:53.799Z",
-  "EMEA-B-2-2": "2026-12-19T18:30:21.710Z"
+  "EMEA-B-2-2": "2026-12-19T18:30:21.710Z",
+  "EMEA-B-2-1": "2026-12-19T18:55:37.421Z"
  },
- "pending": [
-  {
-   "id": "EMEA-B-2-1",
-   "endMs": 1797706324000,
-   "competition": "Contenders",
-   "region": "EMEA",
-   "stage": "Group B",
-   "day": 2,
-   "t1": {
-    "id": "VIT",
-    "name": "Team Vitality",
-    "emoji": "🐝",
-    "colour": "#FFC72C"
-   },
-   "t2": {
-    "id": "BZP",
-    "name": "Bazooka Puppies",
-    "emoji": "🐶",
-    "colour": "#FED54A"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Hollywood",
-     "w": 1,
-     "sc": [
-      3,
-      2
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Watchpoint: Gibraltar",
-     "w": 1,
-     "sc": [
-      3,
-      3
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "ShaDowBurn",
-   "sim": 1498571524000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
