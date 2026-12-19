@@ -27,6 +27,59 @@
   "PAC-B-2-1": "2026-12-19T16:29:45.145Z",
   "PAC-B-2-2": "2026-12-19T17:00:09.688Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "EMEA-A-2-1",
+   "endMs": 1797701113000,
+   "competition": "Contenders",
+   "region": "EMEA",
+   "stage": "Group A",
+   "day": 2,
+   "t1": {
+    "id": "EXO",
+    "name": "Ex Oblivione",
+    "emoji": "🌌",
+    "colour": "#303169"
+   },
+   "t2": {
+    "id": "MDT",
+    "name": "Mandatory",
+    "emoji": "🔨",
+    "colour": "#E31E37"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Horizon Lunar Colony",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Hollywood",
+     "w": 1,
+     "sc": [
+      3,
+      0
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "BenBest",
+   "sim": 1498566313000
+  }
+ ],
  "pendingDays": []
 }
