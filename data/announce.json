@@ -27,61 +27,9 @@
   "PAC-B-2-1": "2026-12-19T16:29:45.145Z",
   "PAC-B-2-2": "2026-12-19T17:00:09.688Z",
   "EMEA-A-2-1": "2026-12-19T17:30:17.129Z",
-  "EMEA-A-2-2": "2026-12-19T17:39:53.799Z"
+  "EMEA-A-2-2": "2026-12-19T17:39:53.799Z",
+  "EMEA-B-2-2": "2026-12-19T18:30:21.710Z"
  },
- "pending": [
-  {
-   "id": "EMEA-B-2-2",
-   "endMs": 1797704732000,
-   "competition": "Contenders",
-   "region": "EMEA",
-   "stage": "Group B",
-   "day": 2,
-   "t1": {
-    "id": "NK",
-    "name": "New Kings",
-    "emoji": "👑",
-    "colour": "#4382DE"
-   },
-   "t2": {
-    "id": "SC",
-    "name": "Sheer Cold",
-    "emoji": "❄️",
-    "colour": "#24BEC1"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Midtown",
-     "w": 1,
-     "sc": [
-      3,
-      1
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "sharyk",
-   "sim": 1498569932000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
