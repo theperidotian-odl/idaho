@@ -35,70 +35,9 @@
   "AMER-B-2-2": "2026-12-19T20:26:09.863Z",
   "AMER-B-2-1": "2026-12-19T20:41:14.857Z",
   "day|Contenders|2026-12-19": "2026-12-19T21:26:05.080Z",
-  "KR-A-3-1": "2026-12-20T13:34:04.113Z"
+  "KR-A-3-1": "2026-12-20T13:34:04.113Z",
+  "KR-A-3-2": "2026-12-20T13:48:03.536Z"
  },
- "pending": [
-  {
-   "id": "KR-A-3-2",
-   "endMs": 1797774370000,
-   "competition": "Contenders",
-   "region": "Korea",
-   "stage": "Group A",
-   "day": 3,
-   "t1": {
-    "id": "NS",
-    "name": "Nongshim RedForce",
-    "emoji": "🍜",
-    "colour": "#DE2027"
-   },
-   "t2": {
-    "id": "C9",
-    "name": "Cloud9",
-    "emoji": "☁️",
-    "colour": "#00AEEF"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Volskaya Industries",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Paraíso",
-     "w": 2,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Shambali Monastery",
-     "w": 2,
-     "sc": [
-      1,
-      1
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Mano",
-   "sim": 1498639570000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
