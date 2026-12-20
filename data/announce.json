@@ -39,6 +39,59 @@
   "KR-A-3-2": "2026-12-20T13:48:03.536Z",
   "KR-B-3-1": "2026-12-20T14:33:30.454Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "KR-B-3-2",
+   "endMs": 1797777182000,
+   "competition": "Contenders",
+   "region": "Korea",
+   "stage": "Group B",
+   "day": 3,
+   "t1": {
+    "id": "MA",
+    "name": "Meta Athena",
+    "emoji": "🏇",
+    "colour": "#D36F49"
+   },
+   "t2": {
+    "id": "EM",
+    "name": "Element Mystic",
+    "emoji": "✨",
+    "colour": "#FFC53D"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Lijiang Tower",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Hanamura",
+     "w": 2,
+     "sc": [
+      2,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Hollywood",
+     "w": 2,
+     "sc": [
+      1,
+      1
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "Ria",
+   "sim": 1498642382000
+  }
+ ],
  "pendingDays": []
 }
