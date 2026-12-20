@@ -34,61 +34,9 @@
   "AMER-A-2-2": "2026-12-19T20:00:43.453Z",
   "AMER-B-2-2": "2026-12-19T20:26:09.863Z",
   "AMER-B-2-1": "2026-12-19T20:41:14.857Z",
-  "day|Contenders|2026-12-19": "2026-12-19T21:26:05.080Z"
+  "day|Contenders|2026-12-19": "2026-12-19T21:26:05.080Z",
+  "KR-A-3-1": "2026-12-20T13:34:04.113Z"
  },
- "pending": [
-  {
-   "id": "KR-A-3-1",
-   "endMs": 1797773362000,
-   "competition": "Contenders",
-   "region": "Korea",
-   "stage": "Group A",
-   "day": 3,
-   "t1": {
-    "id": "HLE",
-    "name": "HanWha Life",
-    "emoji": "⚕️",
-    "colour": "#F37321"
-   },
-   "t2": {
-    "id": "BFX",
-    "name": "FEARX",
-    "emoji": "🦊",
-    "colour": "#FBE400"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Numbani",
-     "w": 1,
-     "sc": [
-      3,
-      0
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "KariV",
-   "sim": 1498638562000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
