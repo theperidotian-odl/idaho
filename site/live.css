@@ -146,6 +146,8 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .atk-top .tobeat .tbt { font-weight: 400; color: var(--muted); white-space: nowrap; }
 .atk-top .clock.ot, .cring.ot .rl { color: var(--live); fill: var(--live); }
 .atk-top .clock.paused { border: 2px solid var(--accent); }
+.atk-top .clocks { display: inline-flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: nowrap; }
+@media (max-width: 560px) { .atk-top .clocks .clock { padding: 2px 8px; } }
 .atk-top .clock.ot { font-size: 1.2rem; letter-spacing: .08em; animation: otpulse 1s ease-in-out infinite alternate; }
 @keyframes otpulse { from { opacity: 1; } to { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .atk-top .clock.ot { animation: none; } }
