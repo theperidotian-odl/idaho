@@ -43,79 +43,9 @@
   "PAC-A-3-1": "2026-12-20T15:53:35.279Z",
   "PAC-B-3-2": "2026-12-20T16:29:03.155Z",
   "PAC-B-3-1": "2026-12-20T16:53:58.353Z",
-  "EMEA-A-3-2": "2026-12-20T17:29:08.693Z"
+  "EMEA-A-3-2": "2026-12-20T17:29:08.693Z",
+  "EMEA-A-3-1": "2026-12-20T18:04:23.109Z"
  },
- "pending": [
-  {
-   "id": "EMEA-A-3-1",
-   "endMs": 1797789746000,
-   "competition": "Contenders",
-   "region": "EMEA",
-   "stage": "Group A",
-   "day": 3,
-   "t1": {
-    "id": "MDT",
-    "name": "Mandatory",
-    "emoji": "🔨",
-    "colour": "#E31E37"
-   },
-   "t2": {
-    "id": "BAR",
-    "name": "FC Barça Esports",
-    "emoji": "⚽",
-    "colour": "#C49027"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "King's Row",
-     "w": 2,
-     "sc": [
-      1,
-      1
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Route 66",
-     "w": 1,
-     "sc": [
-      3,
-      3
-     ]
-    },
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Poko",
-   "sim": 1498654946000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
