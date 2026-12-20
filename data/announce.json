@@ -46,6 +46,59 @@
   "EMEA-A-3-2": "2026-12-20T17:29:08.693Z",
   "EMEA-A-3-1": "2026-12-20T18:04:23.109Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "EMEA-B-3-2",
+   "endMs": 1797790964000,
+   "competition": "Contenders",
+   "region": "EMEA",
+   "stage": "Group B",
+   "day": 3,
+   "t1": {
+    "id": "VIT",
+    "name": "Team Vitality",
+    "emoji": "🐝",
+    "colour": "#FFC72C"
+   },
+   "t2": {
+    "id": "NK",
+    "name": "New Kings",
+    "emoji": "👑",
+    "colour": "#4382DE"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 2,
+     "sc": [
+      0,
+      0
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Midtown",
+     "w": 2,
+     "sc": [
+      1,
+      1
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "sharyk",
+   "sim": 1498656164000
+  }
+ ],
  "pendingDays": []
 }
