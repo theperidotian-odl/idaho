@@ -51,6 +51,77 @@
   "AMER-A-3-2": "2026-12-20T20:15:33.096Z",
   "AMER-B-3-2": "2026-12-20T20:35:28.911Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "AMER-B-3-1",
+   "endMs": 1797800281000,
+   "competition": "Contenders",
+   "region": "AMER",
+   "stage": "Group B",
+   "day": 3,
+   "t1": {
+    "id": "FLY",
+    "name": "FlyQuest",
+    "emoji": "🌿",
+    "colour": "#0A8A4A"
+   },
+   "t2": {
+    "id": "RVV",
+    "name": "Revival",
+    "emoji": "😇",
+    "colour": "#F8C818"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Horizon Lunar Colony",
+     "w": 2,
+     "sc": [
+      2,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Numbani",
+     "w": 1,
+     "sc": [
+      3,
+      1
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Junkertown",
+     "w": 1,
+     "sc": [
+      3,
+      0
+     ]
+    },
+    {
+     "mode": "Control",
+     "map": "Oasis",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "Bischu",
+   "sim": 1498665481000
+  }
+ ],
  "pendingDays": []
 }
