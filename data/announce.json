@@ -48,6 +48,59 @@
   "EMEA-B-3-2": "2026-12-20T18:24:21.725Z",
   "EMEA-B-3-1": "2026-12-20T19:05:03.796Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "AMER-A-3-1",
+   "endMs": 1797794670000,
+   "competition": "Contenders",
+   "region": "AMER",
+   "stage": "Group A",
+   "day": 3,
+   "t1": {
+    "id": "LYON",
+    "name": "LYON",
+    "emoji": "🦁",
+    "colour": "#B59A75"
+   },
+   "t2": {
+    "id": "AT",
+    "name": "American Tornado",
+    "emoji": "🌪️",
+    "colour": "#CC1F24"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Oasis",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Horizon Lunar Colony",
+     "w": 2,
+     "sc": [
+      0,
+      0
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Numbani",
+     "w": 2,
+     "sc": [
+      1,
+      1
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "Gator",
+   "sim": 1498659870000
+  }
+ ],
  "pendingDays": []
 }
