@@ -39,70 +39,9 @@
   "KR-A-3-2": "2026-12-20T13:48:03.536Z",
   "KR-B-3-1": "2026-12-20T14:33:30.454Z",
   "KR-B-3-2": "2026-12-20T14:38:15.795Z",
-  "PAC-A-3-2": "2026-12-20T15:38:46.375Z"
+  "PAC-A-3-2": "2026-12-20T15:38:46.375Z",
+  "PAC-A-3-1": "2026-12-20T15:53:35.279Z"
  },
- "pending": [
-  {
-   "id": "PAC-A-3-1",
-   "endMs": 1797781730000,
-   "competition": "Contenders",
-   "region": "Asia",
-   "stage": "Group A",
-   "day": 3,
-   "t1": {
-    "id": "VL",
-    "name": "Varrel",
-    "emoji": "🦉",
-    "colour": "#B8A787"
-   },
-   "t2": {
-    "id": "CAG",
-    "name": "CYCLOPS",
-    "emoji": "👁️",
-    "colour": "#0099FF"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 1,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Eichenwalde",
-     "w": 2,
-     "sc": [
-      3,
-      3
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Junkertown",
-     "w": 1,
-     "sc": [
-      3,
-      0
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "Mmonk",
-   "sim": 1498646930000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
