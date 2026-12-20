@@ -41,70 +41,9 @@
   "KR-B-3-2": "2026-12-20T14:38:15.795Z",
   "PAC-A-3-2": "2026-12-20T15:38:46.375Z",
   "PAC-A-3-1": "2026-12-20T15:53:35.279Z",
-  "PAC-B-3-2": "2026-12-20T16:29:03.155Z"
+  "PAC-B-3-2": "2026-12-20T16:29:03.155Z",
+  "PAC-B-3-1": "2026-12-20T16:53:58.353Z"
  },
- "pending": [
-  {
-   "id": "PAC-B-3-1",
-   "endMs": 1797785286000,
-   "competition": "Contenders",
-   "region": "Asia",
-   "stage": "Group B",
-   "day": 3,
-   "t1": {
-    "id": "LGD",
-    "name": "LGD Gaming",
-    "emoji": "🌶️",
-    "colour": "#E7141A"
-   },
-   "t2": {
-    "id": "GAM",
-    "name": "GAM Esports",
-    "emoji": "🐂",
-    "colour": "#FEBD08"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Ilios",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 2,
-     "sc": [
-      2,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Paraíso",
-     "w": 1,
-     "sc": [
-      3,
-      3
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Dorado",
-     "w": 1,
-     "sc": [
-      3,
-      0
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "JIQIREN",
-   "sim": 1498650486000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
