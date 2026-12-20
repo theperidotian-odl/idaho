@@ -455,7 +455,34 @@
       '<div class="board wide">' + scoreboard(m, st) + mapStrip(m, st, t) + '</div><div class="board">' +
       (st.cur ? progress(m, st.cur, t) + h2h(m, st.cur, t) : breakBox(m, t)) +
       // The match feed is gone (commissioner 2026-12-10: the card shows enough); the player scoreboard takes its column.
-      '</div>' + (x ? '<div class="plays">' + sbView(m, x, t, k, m.e <= t) + "</div>" : "") + "</section>";
+      // Player stats moved behind a Box score button (commissioner 2026-12-20, like the Blaseball site): it opens a pop-out.
+      '</div>' + (x ? '<div class="boxrow"><button type="button" class="boxbtn" data-box="' + esc(k) + '" aria-haspopup="dialog">📊 Box score</button></div>' : "") + "</section>";
+  }
+  // The box score pop-out: the player scoreboard (This map / Map N / Match) for one match, over the page. ✕, Esc or a click
+  // outside closes it. Drawn with the page, so its numbers keep ticking while it is open.
+  var boxK = null;
+  function boxScore(ms, t) {
+    if (boxK === null) return "";
+    var m = ms.filter(function (y) { return y.s + "-" + y.t1.id + "-" + y.t2.id === boxK; })[0];
+    if (!m) { boxK = null; document.documentElement.classList.remove("boxopen"); return ""; }
+    var st = state(m, t), x = st.cur || st.maps[st.maps.length - 1];
+    if (!x) return "";
+    return '<div class="boxov" data-boxclose="1"></div><div class="boxdlg" role="dialog" aria-modal="true" aria-label="Box score, ' + esc(teamOf(m.t1).name + " vs " + teamOf(m.t2).name) + '">' +
+      '<div class="boxhd"><h3>📊 Box score</h3><span class="boxsc">' + tname(m.t1) + ' <b>' + st.s1 + "–" + st.s2 + "</b> " + tname(m.t2) + (st.done ? ' <span class="final">Final</span>' : ' <span class="tag-live">Live</span>') + "</span>" +
+      '<button type="button" class="boxx" data-boxclose="1" aria-label="Close box score">✕</button></div>' + sbView(m, x, t, boxK, m.e <= t) + "</div>";
+  }
+  function setBox(k) {
+    var opener = boxK;
+    boxK = k; document.documentElement.classList.toggle("boxopen", k !== null); lastHtml = ""; draw();
+    if (k !== null) { var c = view.querySelector(".boxx"); if (c) c.focus(); }
+    else if (opener !== null) { var b = view.querySelector('.boxbtn[data-box="' + opener + '"]'); if (b) b.focus(); }
+  }
+  // A redraw replaces the pop-out too: put keyboard focus back where it was inside it.
+  function keepBoxFocus() {
+    var a = document.activeElement;
+    if (!a || !a.closest || !a.closest(".boxdlg")) return function () {};
+    var sel = a.getAttribute("data-sb") ? 'button[data-sb="' + a.getAttribute("data-sb") + '"][data-mode="' + a.getAttribute("data-mode") + '"]' : ".boxx";
+    return function () { var n = view.querySelector(".boxdlg " + sel); if (n) n.focus(); };
   }
   var openRes = {};
   function resultRow(m, t) {
@@ -473,9 +500,9 @@
       if (focusK !== null && focusK !== k) focusK = null;
       view.classList.toggle("focusing", focusK !== null);
       document.documentElement.classList.toggle("focusmode", focusK !== null);
-      h = '<h2>Match result</h2><p class="muted small mfrom"><a href="schedule.html">← Schedule</a></p>' + liveGame(m, now());
+      h = '<h2>Match result</h2><p class="muted small mfrom"><a href="schedule.html">← Schedule</a></p>' + liveGame(m, now()) + boxScore([m], now());
     }
-    if (h !== lastHtml) { var sc = keepScroll(); view.innerHTML = h; lastHtml = h; sc(); }
+    if (h !== lastHtml) { var sc = keepScroll(), bf = keepBoxFocus(); view.innerHTML = h; lastHtml = h; sc(); bf(); }
   }
   function draw() {
     if (!data) return;
@@ -498,7 +525,8 @@
       .map(function (m) { return '<p class="next">' + tname(m.t1) + " vs " + tname(m.t2) + " · " + esc(clockZ(m.s)) + "</p>"; }).join("");
     if (done.length) h += '<h2>Recent results</h2><ul class="results">' + done.map(function (m) { return resultRow(m, t); }).join("") + "</ul>";
     h += '<p class="note">Times are in your time zone. Map progress is how much of the map a team got through on attack. A match can run past the hour, so two may be live at once.</p>';
-    if (h !== lastHtml) { var sc = keepScroll(); view.innerHTML = h; lastHtml = h; sc(); }
+    h += boxScore(live, t);
+    if (h !== lastHtml) { var sc = keepScroll(), bf = keepBoxFocus(); view.innerHTML = h; lastHtml = h; sc(); bf(); }
   }
   // Redrawing replaces the cards, which would throw any scrolled box (the focus view, the event feed, a wide scoreboard)
   // back to the top or left on every tick. Remember each scrolled box by its class and position among boxes of that
@@ -522,13 +550,27 @@
   var focusK = null;
   function setFocus(k) { focusK = k; lastHtml = ""; draw(); window.scrollTo(0, 0); var b = view.querySelector(".focusbtn"); if (b) b.focus(); }
   view.addEventListener("click", function (e) {
+    var bx = e.target.closest && e.target.closest("[data-boxclose]");
+    if (bx) { setBox(null); return; }
+    var bo = e.target.closest && e.target.closest(".boxbtn");
+    if (bo) { setBox(bo.getAttribute("data-box")); return; }
     if (focusK !== null && e.target === view) { setFocus(null); return; }
     var sb = e.target.closest && e.target.closest("button[data-sb]");
     if (sb) { sbMode[sb.getAttribute("data-sb")] = sb.getAttribute("data-mode"); lastHtml = ""; draw(); var nb = view.querySelector('button[data-sb="' + sb.getAttribute("data-sb") + '"][data-mode="' + sb.getAttribute("data-mode") + '"]'); if (nb) nb.focus(); return; }
     var b = e.target.closest && e.target.closest(".focusbtn");
     if (b) setFocus(focusK === b.getAttribute("data-focus") ? null : b.getAttribute("data-focus"));
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && focusK !== null) setFocus(null); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && boxK !== null) { setBox(null); return; }
+    if (e.key === "Escape" && focusK !== null) setFocus(null);
+    // Keep Tab inside the open pop-out.
+    if (e.key === "Tab" && boxK !== null) {
+      var f = view.querySelectorAll(".boxdlg button"); if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
   view.addEventListener("toggle", function (e) { var d = e.target; if (d.dataset && d.dataset.res) { var was = !!openRes[d.dataset.res]; openRes[d.dataset.res] = d.open; if (was !== d.open) { lastHtml = ""; draw(); } } }, true);
   window.addEventListener("prefs", function () { lastHtml = ""; tileCache = {}; draw(); });
   fetch("heroes.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })

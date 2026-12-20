@@ -290,7 +290,7 @@ export interface AttackPlay { attack: Attack; frames: Keyframe[]; end: number; f
  * beat (team 2 only): the attack ends the moment it is passed, as in Overwatch.
  */
 export function playAttack(mode: string, info: MapInfo | undefined, side: Side, names: [string, string], att: FightTeam, def: FightTeam,
-  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0): AttackPlay {
+  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0, lastPace = 1): AttackPlay {
   const phases = phasesOf(mode, info), bonus = BONUS[mode] ?? [];
   const team = names[side - 1]!, foe = names[2 - side]!;
   const frames: Keyframe[] = [];
@@ -306,6 +306,10 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
   let hold = 0, doorDone = false; // seconds the payload must still wait (after the point, at a checkpoint, at a door)
   const done: number[] = [];
   const total = phases.length;
+  // On the last point or leg the teams re-engage sooner (commissioner 2026-12-20): every gap between fights shrinks (on a
+  // last point the defenders' spawn is close, so they are back and fighting sooner).
+  // With lastPace = 1 every random draw and gap is exactly as before, so older matches replay unchanged.
+  const pace = (secs: number) => (cur === total - 1 && lastPace !== 1 ? Math.round(secs * lastPace) : secs);
   const low = (n: string) => n.replace(/^The /, "the ").replace(/^Leg /, "leg ");
   const frac = () => Math.min(1, (cur + (phases[cur] ? x / phases[cur]!.full : 0)) / total);
   // Defenders hold until the first fight, and again while the attackers move up to the next point (commissioner 2026-12-12).
@@ -343,7 +347,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     if (b) { clock = Math.max(clock, 0) + b; ot = false; }
     const next = phases[cur]!;
     hold = next.kind === "leg" ? Math.round(next.pause ?? 0) : 0;
-    if (ph.kind === "point" && next.kind === "point") { regime = "approach"; left = Math.round(between(rng, APPROACH[0], APPROACH[1])); status = `Moving to ${low(next.name)}`; aw = "P"; dw = "H"; }
+    if (ph.kind === "point" && next.kind === "point") { regime = "approach"; left = pace(Math.round(between(rng, APPROACH[0], APPROACH[1]))); status = `Moving to ${low(next.name)}`; aw = "P"; dw = "H"; }
     else if (ph.kind === "point") status = "Payload unlocked";
     else status = `Checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)} reached`;
     snap(ph.kind === "point" ? `${team} capture ${low(ph.name)}.` : `${team} reach checkpoint ${cur - (mode === "Hybrid" ? 1 : 0)}.`);
@@ -414,11 +418,11 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
         heldLast = true;
         // Fight research (2026-12-10): defenders down only 1-2 hold and keep contesting. The next fight comes quickly,
         // before their dead are back, and they fight it short-handed.
-        contested = true; left = Math.round(between(rng, 3, 6));
+        contested = true; left = pace(Math.round(between(rng, 3, 6)));
         status = "Defenders holding"; aw = ph.kind === "point" ? "K" : "P"; dw = "C";
       } else {
         // 3+ down: the defenders regroup and concede a push until their last player is back.
-        contested = false; heldLast = false; left = Math.max(8, backIn(defSide) + Math.round(between(rng, GATHER[0], GATHER[1])));
+        contested = false; heldLast = false; left = pace(Math.max(8, backIn(defSide) + Math.round(between(rng, GATHER[0], GATHER[1]))));
         status = ph.kind === "point" ? `Capturing ${low(ph.name)}` : "Pushing the payload"; aw = ph.kind === "point" ? "K" : "P"; dw = "R";
       }
       snap(line);
@@ -426,7 +430,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
       if (ot) { endedAt = t; aw = dw = ""; snap(line); break; }
       heldLast = false;
       // Attackers back off even after losing 1-2, until their last dead player is back (fight research, 2026-12-10).
-      regime = "dead"; left = Math.max(6, backIn(side) + Math.round(between(rng, GATHER[0], GATHER[1]))); sinceFight = 0;
+      regime = "dead"; left = pace(Math.max(6, backIn(side) + Math.round(between(rng, GATHER[0], GATHER[1])))); sinceFight = 0;
       status = "Attackers regrouping"; aw = "R"; dw = "C"; snap(line);
     }
   }
