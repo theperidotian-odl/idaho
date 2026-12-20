@@ -167,11 +167,11 @@ function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: P
     out = { winner: won[0] > won[1] ? 1 : 2, rounds };
   } else {
     const cmp = (a: Attack, b: Attack) => compareAttacks(mode, a, b);
-    const one = playAttack(mode, info, 1, names, t1, t2, league.weights, 0, rng, [0, 0], null, cmp);
+    const one = playAttack(mode, info, 1, names, t1, t2, league.weights, 0, rng, [0, 0], null, cmp, league.lastPointPace);
     frames.push(...one.frames);
     t = one.end + SWAP;
     frames.push({ t: one.end + 1, x: "", st: { ...one.frames[one.frames.length - 1]!.st, c: "Teams swap sides" } });
-    const two = playAttack(mode, info, 2, names, t2, t1, league.weights, t, rng, [one.frac, 0], one.attack, cmp);
+    const two = playAttack(mode, info, 2, names, t2, t1, league.weights, t, rng, [one.frac, 0], one.attack, cmp, league.lastPointPace);
     frames.push(...two.frames);
     t = two.end;
     out = { winner: compareAttacks(mode, one.attack, two.attack), attack1: one.attack, attack2: two.attack };

@@ -40,4 +40,7 @@ export interface League {
   lineups: LineupRow[];
   /** The competition being played: picks that competition's rows of the Line-ups tab. */
   competition?: string;
+  /** Gaps between fights on an attack's LAST point or leg (Assault point B, the last leg of Escort and Hybrid), as a share of
+   * the usual gaps: below 1 = fights come sooner (commissioner 2026-12-20). Missing = 1 (matches played before the change). */
+  lastPointPace?: number;
 }

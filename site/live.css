@@ -4,7 +4,7 @@ html.cb .livepage { --live: #d55e00; }
 main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 0 18px; padding: 12px; border-radius: 16px; background: var(--stripe); border: 1px solid var(--line); }
 .game.followed-card { outline: 3px solid var(--accent); outline-offset: 1px; }
-@media (min-width: 860px) { .game { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
+/* One column: the player stats moved to the Box score pop-out (2026-12-20). */
 .board { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
 .board.wide { grid-column: 1 / -1; }
 .board.wide .maps { margin-bottom: 0; }
@@ -103,7 +103,7 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 #view.focusing .focusbtn { position: fixed; top: calc(2vh + 10px); right: calc(2vw + 10px); width: 2.4rem; height: 2.4rem; font-size: 1.2rem; z-index: 51; }
 #view.focusing .sbt { font-size: 1.8rem; }
 #view.focusing .sbs { font-size: 3rem; }
-@media (min-width: 860px) { #view.focusing .game { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } #view.focusing .feed { max-height: calc(96vh - 9rem); } }
+@media (min-width: 860px) { #view.focusing .feed { max-height: calc(96vh - 9rem); } }
 @media (max-width: 859px) { #view.focusing .game { inset: 0; border-radius: 0; } #view.focusing .focusbtn { top: 10px; right: 10px; } }
 
 /* The in-map tracker (Overwatch-style objective HUD, own shapes) */
@@ -295,3 +295,19 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 html.matchpage .metabar { display: none; }
 .mfrom { margin: -4px 0 8px; }
 .results a.rcam { text-decoration: none; margin-left: 6px; }
+
+/* Box score button and pop-out (commissioner 2026-12-20: like the Blaseball site's box score). */
+.boxrow { display: flex; justify-content: center; }
+.boxbtn { font: inherit; font-weight: 800; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; min-height: 44px; }
+.game.tinted .boxbtn { background: var(--tpanel); }
+.boxbtn:hover { background: var(--hover); }
+.boxbtn:focus-visible, .boxx:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+html.boxopen { overflow: hidden; }
+.boxov { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .6); }
+.boxdlg { position: fixed; z-index: 61; top: 4vh; left: 50%; transform: translateX(-50%); width: min(960px, 94vw); max-height: 92vh; overflow: auto;
+  background: var(--panel); color: var(--ink); border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px 18px; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+.boxhd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; padding-right: 3rem; }
+.boxhd h3 { margin: 0; font-size: 1.15rem; }
+.boxsc { font-weight: 700; }
+.boxx { position: absolute; top: 10px; right: 10px; width: 2.4rem; height: 2.4rem; border-radius: 999px; border: 1px solid var(--line); background: var(--hover); color: var(--ink); font-size: 1.1rem; cursor: pointer; }
+@media (max-width: 640px) { .boxdlg { top: 0; left: 0; transform: none; width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; border: 0; } }
