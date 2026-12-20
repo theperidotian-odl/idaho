@@ -53,5 +53,310 @@
   "AMER-B-3-1": "2026-12-20T21:00:19.591Z"
  },
  "pending": [],
- "pendingDays": []
+ "pendingDays": [
+  {
+   "id": "day|Contenders|2026-12-20",
+   "dueMs": 1797801600000,
+   "competition": "Contenders",
+   "day": 3,
+   "groups": [
+    {
+     "title": "Korea Group A",
+     "rows": [
+      {
+       "id": "HLE",
+       "name": "HanWha Life",
+       "emoji": "⚕️",
+       "w": 3,
+       "l": 0,
+       "diff": 9
+      },
+      {
+       "id": "BFX",
+       "name": "FEARX",
+       "emoji": "🦊",
+       "w": 2,
+       "l": 1,
+       "diff": 3
+      },
+      {
+       "id": "C9",
+       "name": "Cloud9",
+       "emoji": "☁️",
+       "w": 1,
+       "l": 2,
+       "diff": -4
+      },
+      {
+       "id": "NS",
+       "name": "Nongshim RedForce",
+       "emoji": "🍜",
+       "w": 0,
+       "l": 3,
+       "diff": -8
+      }
+     ]
+    },
+    {
+     "title": "Korea Group B",
+     "rows": [
+      {
+       "id": "EM",
+       "name": "Element Mystic",
+       "emoji": "✨",
+       "w": 3,
+       "l": 0,
+       "diff": 7
+      },
+      {
+       "id": "LH",
+       "name": "Lunatic Hai",
+       "emoji": "🤪",
+       "w": 2,
+       "l": 1,
+       "diff": 3
+      },
+      {
+       "id": "MA",
+       "name": "Meta Athena",
+       "emoji": "🏇",
+       "w": 1,
+       "l": 2,
+       "diff": -2
+      },
+      {
+       "id": "X6",
+       "name": "X6 Gaming",
+       "emoji": "❌",
+       "w": 0,
+       "l": 3,
+       "diff": -8
+      }
+     ]
+    },
+    {
+     "title": "Asia Group A",
+     "rows": [
+      {
+       "id": "JDG",
+       "name": "JD Gaming",
+       "emoji": "🛍️",
+       "w": 3,
+       "l": 0,
+       "diff": 7
+      },
+      {
+       "id": "VL",
+       "name": "Varrel",
+       "emoji": "🦉",
+       "w": 2,
+       "l": 1,
+       "diff": 3
+      },
+      {
+       "id": "CAG",
+       "name": "CYCLOPS",
+       "emoji": "👁️",
+       "w": 1,
+       "l": 2,
+       "diff": -1
+      },
+      {
+       "id": "RHD",
+       "name": "Rhodes",
+       "emoji": "🛞",
+       "w": 0,
+       "l": 3,
+       "diff": -9
+      }
+     ]
+    },
+    {
+     "title": "Asia Group B",
+     "rows": [
+      {
+       "id": "LGD",
+       "name": "LGD Gaming",
+       "emoji": "🌶️",
+       "w": 3,
+       "l": 0,
+       "diff": 8
+      },
+      {
+       "id": "GAM",
+       "name": "GAM Esports",
+       "emoji": "🐂",
+       "w": 2,
+       "l": 1,
+       "diff": 2
+      },
+      {
+       "id": "TLN",
+       "name": "Talon Esports",
+       "emoji": "🦅",
+       "w": 1,
+       "l": 2,
+       "diff": -1
+      },
+      {
+       "id": "WG",
+       "name": "Wings Gaming",
+       "emoji": "🪽",
+       "w": 0,
+       "l": 3,
+       "diff": -9
+      }
+     ]
+    },
+    {
+     "title": "EMEA Group A",
+     "rows": [
+      {
+       "id": "EXO",
+       "name": "Ex Oblivione",
+       "emoji": "🌌",
+       "w": 3,
+       "l": 0,
+       "diff": 7
+      },
+      {
+       "id": "GIG",
+       "name": "Team Gigantti",
+       "emoji": "▶️",
+       "w": 2,
+       "l": 1,
+       "diff": 3
+      },
+      {
+       "id": "BAR",
+       "name": "FC Barça Esports",
+       "emoji": "⚽",
+       "w": 1,
+       "l": 2,
+       "diff": -3
+      },
+      {
+       "id": "MDT",
+       "name": "Mandatory",
+       "emoji": "🔨",
+       "w": 0,
+       "l": 3,
+       "diff": -7
+      }
+     ]
+    },
+    {
+     "title": "EMEA Group B",
+     "rows": [
+      {
+       "id": "NK",
+       "name": "New Kings",
+       "emoji": "👑",
+       "w": 3,
+       "l": 0,
+       "diff": 9
+      },
+      {
+       "id": "VIT",
+       "name": "Team Vitality",
+       "emoji": "🐝",
+       "w": 2,
+       "l": 1,
+       "diff": 1
+      },
+      {
+       "id": "BZP",
+       "name": "Bazooka Puppies",
+       "emoji": "🐶",
+       "w": 1,
+       "l": 2,
+       "diff": -3
+      },
+      {
+       "id": "SC",
+       "name": "Sheer Cold",
+       "emoji": "❄️",
+       "w": 0,
+       "l": 3,
+       "diff": -7
+      }
+     ]
+    },
+    {
+     "title": "AMER Group A",
+     "rows": [
+      {
+       "id": "AT",
+       "name": "American Tornado",
+       "emoji": "🌪️",
+       "w": 3,
+       "l": 0,
+       "diff": 7
+      },
+      {
+       "id": "ODY",
+       "name": "Odyssey",
+       "emoji": "🔱",
+       "w": 2,
+       "l": 1,
+       "diff": 1
+      },
+      {
+       "id": "TL",
+       "name": "Team Liquid",
+       "emoji": "🐴",
+       "w": 1,
+       "l": 2,
+       "diff": 1
+      },
+      {
+       "id": "LYON",
+       "name": "LYON",
+       "emoji": "🦁",
+       "w": 0,
+       "l": 3,
+       "diff": -9
+      }
+     ]
+    },
+    {
+     "title": "AMER Group B",
+     "rows": [
+      {
+       "id": "RVV",
+       "name": "Revival",
+       "emoji": "😇",
+       "w": 3,
+       "l": 0,
+       "diff": 7
+      },
+      {
+       "id": "FLY",
+       "name": "FlyQuest",
+       "emoji": "🌿",
+       "w": 2,
+       "l": 1,
+       "diff": 5
+      },
+      {
+       "id": "SWL",
+       "name": "Swole Patrol",
+       "emoji": "💪",
+       "w": 1,
+       "l": 2,
+       "diff": -3
+      },
+      {
+       "id": "SW",
+       "name": "Second Wind",
+       "emoji": "🍃",
+       "w": 0,
+       "l": 3,
+       "diff": -9
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }
