@@ -42,6 +42,59 @@
   "PAC-A-3-2": "2026-12-20T15:38:46.375Z",
   "PAC-A-3-1": "2026-12-20T15:53:35.279Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "PAC-B-3-2",
+   "endMs": 1797784059000,
+   "competition": "Contenders",
+   "region": "Asia",
+   "stage": "Group B",
+   "day": 3,
+   "t1": {
+    "id": "WG",
+    "name": "Wings Gaming",
+    "emoji": "🪽",
+    "colour": "#A7A7A7"
+   },
+   "t2": {
+    "id": "TLN",
+    "name": "Talon Esports",
+    "emoji": "🦅",
+    "colour": "#E4002B"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Lijiang Tower",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Horizon Lunar Colony",
+     "w": 2,
+     "sc": [
+      2,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Blizzard World",
+     "w": 2,
+     "sc": [
+      1,
+      1
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "YangXiaoLong",
+   "sim": 1498649259000
+  }
+ ],
  "pendingDays": []
 }
