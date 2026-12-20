@@ -38,6 +38,59 @@
   "KR-A-3-1": "2026-12-20T13:34:04.113Z",
   "KR-A-3-2": "2026-12-20T13:48:03.536Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "KR-B-3-1",
+   "endMs": 1797776839000,
+   "competition": "Contenders",
+   "region": "Korea",
+   "stage": "Group B",
+   "day": 3,
+   "t1": {
+    "id": "LH",
+    "name": "Lunatic Hai",
+    "emoji": "🤪",
+    "colour": "#3A4C88"
+   },
+   "t2": {
+    "id": "X6",
+    "name": "X6 Gaming",
+    "emoji": "❌",
+    "colour": "#530741"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Hanamura",
+     "w": 1,
+     "sc": [
+      2,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Hollywood",
+     "w": 1,
+     "sc": [
+      3,
+      0
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "Rapel",
+   "sim": 1498642039000
+  }
+ ],
  "pendingDays": []
 }
