@@ -117,7 +117,9 @@
     var st = prev ? JSON.parse(JSON.stringify(prev.st)) : {};
     if (!prev || !next) return st;
     var f = Math.max(0, Math.min(1, (t - prev.t) / (next.t - prev.t))), a = prev.st, b = next.st;
-    if (b.cp && a.cp) st.cp = [lerp(a.cp[0], b.cp[0], f), lerp(a.cp[1], b.cp[1], f)];
+    // Control: a new round starts both teams at 0% (commissioner 2026-12-19), so the numbers never slide back down: they stay
+    // at the round's final numbers until the next round begins.
+    if (b.cp && a.cp && b.cp[0] >= a.cp[0] && b.cp[1] >= a.cp[1]) st.cp = [lerp(a.cp[0], b.cp[0], f), lerp(a.cp[1], b.cp[1], f)];
     if (a.q && b.q && a.q[0] === b.q[0]) st.q = [a.q[0], lerp(a.q[1], b.q[1], f)];
     else if (a.q && b.o === a.q[0]) st.q = [a.q[0], lerp(a.q[1], 100, f)];
     if (b.p && a.p && a.a === b.a) st.p = [lerp(a.p[0], b.p[0], f), lerp(a.p[1], b.p[1], f)];
@@ -277,7 +279,8 @@
       var ck = st.ck, left = ck ? (ck.e !== undefined ? (ck.e - t) / 1000 : ck.l) : null;
       var mine = st.g ? { ph: phaseOfName(x.mode, st.g.n), f: st.g.full ? st.g.got / st.g.full : st.g.got / 100 } : reach(x, att, t) || { ph: 0, f: 0 }, other = att === 2 ? reach(x, 1, x.e) : null;
       h += '<div class="atk-top"><span class="who"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span>' + esc(side.id) + ' <span class="atk">attacking</span></span>' +
-        (st.hu && st.hu > t ? '<span class="clock paused" role="timer" aria-label="Payload paused, moves in ' + mmss((st.hu - t) / 1000) + '">⏸️ ' + mmss((st.hu - t) / 1000) + "</span>" : st.ot ? '<span class="clock ot">OVERTIME</span>' : left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : '<span class="clock muted">–:––</span>') +
+        (st.hu && st.hu > t ? '<span class="clocks">' + (st.ot ? '<span class="clock ot">OVERTIME</span>' : left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : "") +
+          '<span class="clock paused" role="timer" aria-label="Payload paused, moves in ' + mmss((st.hu - t) / 1000) + '">⏸️ ' + mmss((st.hu - t) / 1000) + "</span></span>" : st.ot ? '<span class="clock ot">OVERTIME</span>' : left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : '<span class="clock muted">–:––</span>') +
         (other ? '<span class="tobeat"><span class="flag" style="background:' + c1.fill + ";border-color:" + c1.edge + '"></span>' + esc(m.t1.id) + " to beat" + (x.cl && x.cl[0] !== null && x.cl[0] !== undefined ? ' <span class="tbt">(cleared, ' + mmss(x.cl[0]) + " left)</span>" : "") + "</span>" : "<span></span>") + "</div>";
       if (x.mode === "Assault") {
         h += '<div class="pts">' + [0, 1].map(function (k) {

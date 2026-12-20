@@ -158,7 +158,7 @@
   function mark(t, cls) {
     if (!t) return "";
     var u = logoUrl(t.id);
-    if (u) return '<img class="tlogo' + (cls ? " " + cls : "") + '" src="' + esc(u) + '" alt="" aria-hidden="true" loading="lazy" decoding="async">';
+    if (u) return '<img class="tlogo' + (cls ? " " + cls : "") + '" src="' + esc(u) + '" alt="" aria-hidden="true">';
     return t.emoji ? '<span class="temoji' + (cls ? " " + cls : "") + '" aria-hidden="true">' + esc(t.emoji) + "</span>" : "";
   }
   function fetchTeams() {
