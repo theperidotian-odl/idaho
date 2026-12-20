@@ -49,6 +49,77 @@
   "EMEA-B-3-1": "2026-12-20T19:05:03.796Z",
   "AMER-A-3-1": "2026-12-20T19:29:54.623Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "AMER-A-3-2",
+   "endMs": 1797797443000,
+   "competition": "Contenders",
+   "region": "AMER",
+   "stage": "Group A",
+   "day": 3,
+   "t1": {
+    "id": "ODY",
+    "name": "Odyssey",
+    "emoji": "🔱",
+    "colour": "#E81828"
+   },
+   "t2": {
+    "id": "TL",
+    "name": "Team Liquid",
+    "emoji": "🐴",
+    "colour": "#3BB0D4"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Temple of Anubis",
+     "w": 1,
+     "sc": [
+      2,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Eichenwalde",
+     "w": 2,
+     "sc": [
+      1,
+      1
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Rialto",
+     "w": 1,
+     "sc": [
+      3,
+      2
+     ]
+    },
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "Seagull",
+   "sim": 1498662643000
+  }
+ ],
  "pendingDays": []
 }
