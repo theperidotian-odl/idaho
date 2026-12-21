@@ -6,7 +6,8 @@
 // in one real day). Before the first row there is no sim date.
 // Match rows (commissioner, 2026-12-10: the OWL 2018-19 matches live in this tab too): a row with Team 1 filled is a match
 // (F Week, G Match type, H Team 1, I Team 2; its sim time in Sim start, its Real start blank until known). Match rows never
-// move the sim clock and are never warned about.
+// move the sim clock and are never warned about. Neither are planned rows (Sim start filled, Real start still blank): they
+// start moving the clock once a real start is filled in.
 // Run: npm run calendar -- <output path>   (needs GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -54,6 +55,7 @@ export function parseCalendar(rows: string[][]): { rows: CalRow[]; warnings: str
     const rs = (r[c.real] ?? "").trim(), ss = (r[c.sim] ?? "").trim();
     if (!rs && !ss) return;
     if (c.team1 >= 0 && (r[c.team1] ?? "").trim()) return; // a match row, not a clock anchor
+    if (!rs) return; // a planned row (sim date only, real start not set yet): not a clock anchor until it has one
     const a = parseWhen(rs), b = parseWhen(ss);
     if (!a || !b) { warnings.push(`Calendar tab row ${i + 2}: can't read "${rs}" / "${ss}" as dates (use 2026-12-18 8:00).`); return; }
     out.push({ real: easternToMs(...a), sim: Date.UTC(b[0], b[1] - 1, b[2], b[3], b[4]), competition: (r[c.comp] ?? "").trim(), stage: (r[c.stage] ?? "").trim() });

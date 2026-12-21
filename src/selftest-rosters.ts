@@ -38,5 +38,7 @@ console.log("rosters from sheet OK");
     ["2026-12-10 0:00", "2017-06-18 0:00", "Olympics", "Exhibitions"], ["", "2018-01-10 19:00", "OWL", "Stage 1", "", "1", "Regular", "Los Angeles Valiant", "San Francisco Shock"],
     ["2026-12-20 8:00", "2018-01-11 19:00", "OWL", "Stage 1", "", "1", "Regular", "Shanghai Dragons", "Los Angeles Gladiators"]]);
   assert.equal(withMatches.rows.length, 1, "match rows never move the sim clock"); assert.equal(withMatches.warnings.length, 0, "and are never warned about");
+  const planned = parseCalendar([["Real start (ET)", "Sim start", "Competition", "Stage"], ["2026-12-10 0:00", "2017-06-18 0:00", "Olympics", "Exhibitions"], ["", "2017-11-03", "Olympics", "Group Stage"]]);
+  assert.equal(planned.rows.length, 1, "a planned row (no real start yet) never moves the sim clock"); assert.equal(planned.warnings.length, 0, "and is not warned about");
   console.log("sim calendar OK");
 }
