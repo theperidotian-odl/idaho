@@ -14,6 +14,8 @@ import { liveMatch, type LiveMatch } from "./live.js";
 import { makeRng } from "./rng.js";
 
 export const OFFICIAL_COMP = "Contenders";
+/** The name people see (site + Discord; commissioner 2026-12-21). OFFICIAL_COMP stays as is: the engine keys line-ups on it. */
+export const OFFICIAL_NAME = "Contenders Season 0";
 /** Part of every official match's seed. Changing it rerolls the whole season (commissioner 2026-12-18: rerolled once, "r2",
  * after a build log gave away the first 8 AM matches' lengths). */
 export const SEED_ROLL = "r2";
@@ -38,7 +40,7 @@ export interface OfficialMatch { match: Match; live: LiveMatch; start: number }
 const coin = (k: string) => makeRng(`contenders|coin|${k}`);
 
 export function regionName(code: string): string { return REGIONS.find((r) => r.code === code)?.name ?? code; }
-export function officialLabel(m: Match): string { return `Contenders Season 0 · ${regionName(m.region)} · ${m.stage === "Final" ? "Grand Final" : m.stage}`; }
+export function officialLabel(m: Match): string { return `${OFFICIAL_NAME} · ${regionName(m.region)} · ${m.stage === "Final" ? "Grand Final" : m.stage}`; }
 
 /** Plays the whole season in order (groups, then semifinals, then finals as their teams become known). `names` maps team code
  * to the name used in the Line-ups tab. A match a team cannot field six for is skipped (with a warning). */

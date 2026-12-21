@@ -21,7 +21,7 @@ async function siteLogos(siteUrl: string): Promise<Map<string, string>> {
 
 /** A made-up result for the test post (commissioner's request, 2026-12-14). */
 const SAMPLE: ResultPost = {
-  id: "test", endMs: 0, competition: "Contenders", region: "AMER", stage: "Group A", day: 1, w: 1, mvp: "Ludwig", sim: Date.UTC(2017, 5, 26, 15),
+  id: "test", endMs: 0, competition: "Contenders Season 0", region: "AMER", stage: "Group A", day: 1, w: 1, mvp: "Ludwig", sim: Date.UTC(2017, 5, 26, 15),
   t1: postTeam({ id: "TL", name: "Team Liquid", emoji: "🐴" }, "🟦"), t2: postTeam({ id: "SWL", name: "Swole Patrol", emoji: "💪" }, "🟥"),
   maps: [{ mode: "Control", map: "Ilios", w: 1, sc: [2, 1] }, { mode: "Assault", map: "Hanamura", w: 2, sc: [1, 2] },
     { mode: "Hybrid", map: "King's Row", w: 1, sc: [3, 2] }, { mode: "Escort", map: "Dorado", w: 1, sc: [3, 2] }],
