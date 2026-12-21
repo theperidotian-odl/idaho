@@ -319,7 +319,7 @@ html.boxopen { overflow: hidden; }
 
 /* Match header as an OWL-broadcast scoreboard (commissioner 2026-12-21): stage strip with a column per map (mode icon + map
    emoji), a row per team (logo on its colour, NAME (W-L), map scores, series total). Rows follow light/dark mode. */
-.owsb { --owcol: 3.1em; --owtot: 3.3em; display: grid; gap: 0; border-radius: 10px; overflow: hidden; font-variant-numeric: tabular-nums;
+.owsb { --owcol: 3.1em; --owtot: max(3.3em, 76px); /* wide enough that the 📊 and ⛶ pins sit over the total, not a map icon */ display: grid; gap: 0; border-radius: 10px; overflow: hidden; font-variant-numeric: tabular-nums;
   box-shadow: 0 0 0 2px var(--ink); background: var(--panel); }
 .owr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--n, 5), var(--owcol)) var(--owtot); align-items: stretch; }
 .owh { background: #17191d; color: #fff; min-height: 2.2em; }
