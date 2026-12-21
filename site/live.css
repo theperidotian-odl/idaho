@@ -339,7 +339,9 @@ html.boxopen { overflow: hidden; }
 .owt:nth-of-type(3) { background: color-mix(in srgb, var(--ink) 7%, var(--panel)); }
 .owname { display: flex; align-items: stretch; min-width: 0; }
 .owlogo { flex: none; width: 3.6em; display: flex; align-items: center; justify-content: center; }
-.owlogo .tlogo { width: 2.6em; height: 2.6em; object-fit: contain; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .6)); }
+.owlogo .tlogo { width: 2.6em; height: 2.6em; object-fit: contain;
+  /* Thin white outline so a logo in its own team colour still shows on that colour (commissioner 2026-12-21, e.g. FlyQuest). */
+  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); }
 .owlogo .temoji { font-size: 1.8em; }
 .ownm { display: flex; align-items: baseline; gap: 6px; padding: 0 12px; align-self: center; min-width: 0; font-size: 1.35rem; text-transform: uppercase; letter-spacing: .01em; line-height: 1.1; }
 .ownm .full { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
