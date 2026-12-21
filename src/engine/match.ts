@@ -154,13 +154,18 @@ const EXTRA_BONUS: Record<string, number[]> = { Assault: [30] };
 const MIN_BANK = 60;
 
 /**
- * Overwatch 1 competitive time bank rounds (commissioner 2026-12-21), played when both teams cleared the map:
- *  - The team with less time left attacks first; both attack with what they have left, and checkpoints add no time
- *    (Assault point A adds 0:30).
- *  - Under 1:00 (0:00 included, commissioner 2026-12-21): that team is raised to 1:00 and the other team gets the same
- *    time added. On Assault, if both had under 1:00, this is the last round: if both clear again it is a draw.
- *  - Within a round the second attacker wins the moment it passes the first; same progress without clearing is a draw;
- *    if both clear again, another round with the time they have left.
+ * Time bank rounds (commissioner 2026-12-21, from the Overwatch wiki's competitive rules), played when both teams cleared
+ * the map, before each extra round:
+ *  - The team with less time left attacks first; checkpoints add no time (Assault point A adds 0:30).
+ *  - Both teams 2:00 or more: both lose the same time until the lower one is at 2:00.
+ *  - Lower team 1:00-1:59: no change.
+ *  - Lower team under 1:00 (0:00 included): it is raised to 1:00 and the other team gets the same time added; so both at
+ *    0:00 get 1:00 each, and a 0:00 team against one under 1:00 gets 1:00 and the other +1:00.
+ *  - One team at 0:00 and the other 1:00 or more, Hybrid and Assault: only the team with time attacks; one tick (33.3%)
+ *    on the first point wins the map, else a draw. On Escort both always attack (the rule above).
+ *  - Within a round the second attacker wins the moment it passes the first; winning on partial progress needs more
+ *    progress than the other team and at least one tick (33.3%), so the same progress is a draw; if both clear again,
+ *    another round with the time they have left.
  */
 function timeBankRounds(mode: Mode, info: MapInfo, names: [string, string], teams: [ReturnType<typeof newTeam>, ReturnType<typeof newTeam>],
   league: League, rng: Rng, t0: number, bank0: [number, number]): { winner: Side | 0; extra: { a1: Attack | null; a2: Attack | null }[]; frames: Keyframe[]; end: number } {
@@ -171,19 +176,32 @@ function timeBankRounds(mode: Mode, info: MapInfo, names: [string, string], team
   const last = (): Keyframe => frames[frames.length - 1]!;
   for (let xr = 1; xr <= 12; xr++) {
     const lo = Math.min(...bank), hi = Math.max(...bank);
-    let finalRound = false;
-    if (lo < MIN_BANK) {
-      const add = MIN_BANK - lo;
-      if (mode === "Assault" && hi < MIN_BANK) finalRound = true;
-      bank = [bank[0] + add, bank[1] + add];
+    // One team finished on overtime (0:00) and the other has 1:00 or more: on Hybrid and Assault only the team with time
+    // attacks, and one tick (33.3%) on the first point wins the map; otherwise a draw. On Escort both always attack.
+    const solo = lo <= 0 && hi >= MIN_BANK && mode !== "Escort";
+    if (!solo) {
+      if (lo >= 2 * MIN_BANK) bank = [bank[0] - (lo - 2 * MIN_BANK), bank[1] - (lo - 2 * MIN_BANK)]; // both 2:00+: lower down to 2:00
+      else if (lo < MIN_BANK) bank = [bank[0] + (MIN_BANK - lo), bank[1] + (MIN_BANK - lo)]; // lower up to 1:00 (0:00 too), the other gets the same
     }
     // Who attacks first: less time left (a tie: team 1, the higher seed, as in round 1).
     const first: Side = bank[1] < bank[0] ? 2 : 1, second: Side = (3 - first) as Side;
     t += SWAP;
-    const opener = `Time bank round ${xr}${finalRound ? " (last round)" : ""}: ${names[first - 1]} ${mmss(bank[first - 1]!)}, ${names[second - 1]} ${mmss(bank[second - 1]!)}.`;
+    const soloSide: Side = bank[0] > bank[1] ? 1 : 2;
+    const opener = solo ? `Time bank round ${xr}: only ${names[soloSide - 1]} have time left (${mmss(hi)}); one tick on the first point wins the map.`
+      : `Time bank round ${xr}: ${names[first - 1]} ${mmss(bank[first - 1]!)}, ${names[second - 1]} ${mmss(bank[second - 1]!)}.`;
     const play = (side: Side, at: number, other: [number, number], beat: Attack | null): AttackPlay =>
       playAttack(mode, info, side, names, teams[side - 1]!, teams[2 - side]!, league.weights, at, rng, other, beat, cmp, league.lastPointPace,
-        { clock: bank[side - 1]!, bonus, xr, xf: first });
+        { clock: bank[side - 1]!, bonus, xr, xf: solo ? soloSide : first });
+    if (solo) {
+      const none: Attack = { progress: [0], time: 0 };
+      const a = play(soloSide, t, [0, 0], none);
+      a.frames[0] = { ...a.frames[0]!, x: `${opener} ${a.frames[0]!.x}` };
+      frames.push(...a.frames); t = a.end;
+      extra.push(soloSide === 1 ? { a1: a.attack, a2: null } : { a1: null, a2: a.attack });
+      const won = cmp(a.attack, none) === 1;
+      if (!won) frames.push({ t: t + 1, x: "No tick on the first point: the map is drawn.", st: { ...last().st, c: "Map drawn" } });
+      return { winner: won ? soloSide : 0, extra, frames, end: t + (won ? 0 : 1) };
+    }
     const a = play(first, t, [0, 0], null);
     a.frames[0] = { ...a.frames[0]!, x: `${opener} ${a.frames[0]!.x}` };
     frames.push(...a.frames); t = a.end + SWAP;
@@ -198,7 +216,6 @@ function timeBankRounds(mode: Mode, info: MapInfo, names: [string, string], team
       if (!winner) frames.push({ t: t + 1, x: "Same progress: the map is drawn.", st: { ...last().st, c: "Map drawn" } });
       return { winner, extra, frames, end: t + (winner ? 0 : 1) };
     }
-    if (finalRound) { frames.push({ t: t + 1, x: "Both teams clear the last round: the map is drawn.", st: { ...last().st, c: "Map drawn" } }); return { winner: 0, extra, frames, end: t + 1 }; }
     bank = first === 1 ? [a.attack.time, b.attack.time] : [b.attack.time, a.attack.time];
   }
   frames.push({ t: t + 1, x: "The map is drawn.", st: { ...last().st, c: "Map drawn" } });
