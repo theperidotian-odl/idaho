@@ -363,8 +363,8 @@ html.boxopen { overflow: hidden; }
   .owsb { --owcol: 2.2em; --owtot: 2.6em; }
   .ownm { font-size: 1.15rem; padding: 0 6px; gap: 0; flex-direction: column; align-items: flex-start; }
   .owrec { font-size: .7rem; }
-  .owh { grid-template-columns: repeat(var(--n, 5), var(--owcol)) var(--owtot); justify-content: end; }
-  .owh .owst { grid-column: 1 / -1; padding: 5px 8px; }
+  .owh .owst { grid-column: 1 / -1; padding: 5px 84px 5px 8px; justify-content: flex-start; }
+  .owh .owc:nth-child(2) { grid-column-start: 2; }
   .ownm .full { display: none; }
   .ownm .code { display: inline; }
   .owlogo { width: 2.6em; }
