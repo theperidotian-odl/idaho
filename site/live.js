@@ -140,14 +140,13 @@
     }
     var lead = st.done ? m.w : st.s1 > st.s2 ? 1 : st.s2 > st.s1 ? 2 : 0;
     function tip(c) { return "Map " + c.n + (c.tb ? " (tiebreak)" : "") + " · " + c.mode + (c.map ? " · " + c.map : " · not played yet"); }
-    var h = '<div class="owsb" style="--n:' + cols.length + '" role="table" aria-label="' + esc(teamOf(m.t1).name + " " + st.s1 + ", " + teamOf(m.t2).name + " " + st.s2) + '">' +
+    var h = '<div class="owwrap">' +
+      '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '" aria-label="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button>" + '<div class="owsb" style="--n:' + cols.length + '" role="table" aria-label="' + esc(teamOf(m.t1).name + " " + st.s1 + ", " + teamOf(m.t2).name + " " + st.s2) + '">' +
       '<div class="owr owh" role="row"><div class="owst" role="columnheader">' + esc(m.label || "Match") + "</div>" +
       cols.map(function (c, j) {
         return '<div class="owc" role="columnheader"><button type="button" class="owmap' + (c.now ? " now" : "") + (c.map ? "" : " next") + '" data-maptip="' + esc(k) + '" data-i="' + j + '" title="' + esc(tip(c)) + '" aria-label="' + esc(tip(c)) + '" aria-pressed="' + String(mapTip[k] === j) + '">' +
           modeIcon(c.mode) + '<span class="memo" aria-hidden="true">' + (c.map ? MAP_EMOJI[c.map] || "🗺️" : "") + "</span></button></div>";
-      }).join("") + '<div class="owc owtot" role="columnheader"><span class="vh">Maps won</span>' +
-      // The ⛶ / ✕ button sits in the scoreboard's top-right corner (commissioner 2026-12-21: saves room).
-      '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '" aria-label="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button></div></div>";
+      }).join("") + '<div class="owc owtot" role="columnheader"><span class="vh">Maps won</span></div></div>';
     [1, 2].forEach(function (side) {
       var tm = side === 1 ? m.t1 : m.t2, team = teamOf(tm), col = B.byId(tm.id), pr = col && hx(col.primary) && col.primary.toUpperCase() !== "#5F6368" ? col.primary : "";
       var rec = record(m, tm.id, st.done), tot = side === 1 ? st.s1 : st.s2;
@@ -159,7 +158,7 @@
           return '<div class="owc' + (c.now ? " now" : "") + (c.w === side ? " mwin" : c.w ? " mlose" : "") + '" role="cell">' + v + "</div>";
         }).join("") + '<div class="owc owtot" role="cell">' + tot + "</div></div>";
     });
-    h += "</div>";
+    h += "</div></div>";
     var pick = mapTip[k] !== undefined && cols[mapTip[k]] ? cols[mapTip[k]] : null;
     h += '<p class="owtip" aria-live="polite">' + (pick ? modeIcon(pick.mode) + " " + esc(tip(pick)) : "") + "</p>";
     return h + '<p class="sbmeta">' + (live ? '<span class="tag-live">Live</span> · ' : '<span class="final">Final</span> · ') + "First to 3 maps · started " + esc(clock(m.s)) + simDay(m.s) + "</p>";
