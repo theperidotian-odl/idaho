@@ -363,7 +363,10 @@ html.boxopen { overflow: hidden; }
   .owsb { --owcol: 2.2em; --owtot: 2.6em; }
   .ownm { font-size: 1.15rem; padding: 0 6px; gap: 0; flex-direction: column; align-items: flex-start; }
   .owrec { font-size: .7rem; }
-  .owh .owst { grid-column: 1 / -1; padding: 5px 84px 5px 8px; justify-content: flex-start; }
+  /* Clear of the 📊 and ⛶/✕ pins (margin, not padding: overflow clips at the padding edge); wraps rather than run under them. */
+  .owh .owst { grid-column: 1 / -1; padding: 5px 0 5px 8px; margin-right: 72px; justify-content: flex-start; flex-direction: column; align-items: flex-start; line-height: 1.3; }
+  .owh .owst .sep { display: none; }
+  .owh .owst .stc, .owh .owst .sts { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .owh .owc:nth-child(2) { grid-column-start: 2; }
   .ownm .full { display: none; }
   .ownm .code { display: inline; }

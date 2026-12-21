@@ -133,6 +133,11 @@
     });
     return w + "-" + l;
   }
+  // The strip's label, split after the competition so phones can put the stage on a second line.
+  function stageHtml(label) {
+    var i = label.indexOf(" · ");
+    return i < 0 ? esc(label) : '<span class="stc">' + esc(label.slice(0, i)) + '</span><span class="sts"><span class="sep"> · </span>' + esc(label.slice(i + 3)) + "</span>";
+  }
   var mapTip = {}; // match key -> the map column tapped (its name shows under the scoreboard)
   function scoreboard(m, st, t, k) {
     var live = !st.done, MODES = ["Control", "Assault", "Hybrid", "Escort", "Control"];
@@ -150,7 +155,7 @@
     // 📊 Box score sits beside ⛶ / ✕ as a second pin (commissioner 2026-12-21), once a map has started.
     var h = '<div class="owwrap">' + (st.maps.length ? '<button type="button" class="boxbtn pin" data-box="' + esc(k) + '" aria-haspopup="dialog" title="Box score" aria-label="Box score">📊</button>' : "") +
       '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '" aria-label="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button>" + '<div class="owsb" style="--n:' + cols.length + '" role="table" aria-label="' + esc(teamOf(m.t1).name + " " + st.s1 + ", " + teamOf(m.t2).name + " " + st.s2) + '">' +
-      '<div class="owr owh" role="row"><div class="owst" role="columnheader">' + esc(m.label || "Match") + "</div>" +
+      '<div class="owr owh" role="row"><div class="owst" role="columnheader">' + stageHtml(m.label || "Match") + "</div>" +
       cols.map(function (c, j) {
         return '<div class="owc" role="columnheader"><button type="button" class="owmap' + (c.now ? " now" : "") + (c.map ? "" : " next") + '" data-maptip="' + esc(k) + '" data-i="' + j + '" title="' + esc(tip(c)) + '" aria-label="' + esc(tip(c)) + '" aria-pressed="' + String(mapTip[k] === j) + '">' +
           modeIcon(c.mode) + '<span class="memo" aria-hidden="true">' + (c.map ? MAP_EMOJI[c.map] || "🗺️" : "") + "</span></button></div>";
