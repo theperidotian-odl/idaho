@@ -311,3 +311,8 @@ html.boxopen { overflow: hidden; }
 .boxsc { font-weight: 700; }
 .boxx { position: absolute; top: 10px; right: 10px; width: 2.4rem; height: 2.4rem; border-radius: 999px; border: 1px solid var(--line); background: var(--hover); color: var(--ink); font-size: 1.1rem; cursor: pointer; }
 @media (max-width: 640px) { .boxdlg { top: 0; left: 0; transform: none; width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; border: 0; } }
+/* Time bank rounds (both teams cleared the map): a pill after "attacking". */
+.xrp { display: inline-block; white-space: nowrap; margin-left: 6px; padding: 1px 9px; vertical-align: middle; border-radius: 999px; font-size: .8rem; font-weight: 700; border: 2px solid currentColor; }
+.xrn { display: none; margin: 6px 0 0; }
+.xrn .xrp { margin-left: 0; }
+@media (max-width: 560px) { .xrw { display: none; } .xrn { display: block; } }

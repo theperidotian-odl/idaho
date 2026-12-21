@@ -43,4 +43,7 @@ export interface League {
   /** Gaps between fights on an attack's LAST point or leg (Assault point B, the last leg of Escort and Hybrid), as a share of
    * the usual gaps: below 1 = fights come sooner (commissioner 2026-12-20). Missing = 1 (matches played before the change). */
   lastPointPace?: number;
+  /** Overwatch 1 competitive time bank rounds when both teams clear an attack map (commissioner 2026-12-21, from the
+   * Contenders semifinals on). Missing = the older rule (more time banked wins on the spot). */
+  timeBank?: boolean;
 }

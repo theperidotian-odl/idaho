@@ -84,9 +84,11 @@ export function liveMatch(key: string, m: MatchResult, ids: [string, string], le
     }
     t = mapStart + (r.dur ?? 0);
     const sc: [number, number] = r.mode === "Control" ? [(r.rounds ?? []).filter((x) => x === 1).length, (r.rounds ?? []).filter((x) => x === 2).length] : [mapPoints(r.mode, info, r.attack1!), mapPoints(r.mode, info, r.attack2!)];
+    // Time bank rounds add their points to the map score (as Overwatch's scoreboard does).
+    for (const xr of r.extra ?? []) { if (xr.a1) sc[0] += mapPoints(r.mode, info, xr.a1); if (xr.a2) sc[1] += mapPoints(r.mode, info, xr.a2); }
     if (r.winner === 1) s1++; else if (r.winner === 2) s2++;
     // Level score on an attack map: the same progress means it went to time banked (commissioner 2026-12-10), not "progress".
-    const by = r.winner && r.mode !== "Control" && sc[0] === sc[1] ? (compareAttacks(r.mode, { ...r.attack1!, time: 0 }, { ...r.attack2!, time: 0 }) === 0 ? "t" : "p") : undefined;
+    const by = r.winner && r.mode !== "Control" && sc[0] === sc[1] ? (r.extra?.length ? "p" : compareAttacks(r.mode, { ...r.attack1!, time: 0 }, { ...r.attack2!, time: 0 }) === 0 ? "t" : "p") : undefined;
     const how = by === "t" ? " on time bank" : " on progress";
     ev.push({ t: ms(t), x: r.winner ? `${name(r.winner)} take ${r.map} ${Math.max(...sc)}–${Math.min(...sc)}${sc[0] === sc[1] ? how : ""}. ${m.team1} ${s1}–${s2} ${m.team2}.` : `${r.map} is drawn ${sc[0]}–${sc[1]}. ${m.team1} ${s1}–${s2} ${m.team2}.`, st: ev[ev.length - 1]!.st });
     const phases = r.mode === "Assault" ? 2 : 3, cleared = (a?: Attack) => (a && mapPoints(r.mode, info, a) >= phases ? a.time : null);

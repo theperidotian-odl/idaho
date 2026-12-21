@@ -159,9 +159,10 @@
     var k = +(/(\d+)/.exec(n) || [0, 1])[1];
     return mode === "Hybrid" ? k : k - 1;
   }
-  function reach(x, side, t) {
+  // How far `side` got by `t`: in the first two attacks (xr 0) or in time bank round xr.
+  function reach(x, side, t, xr) {
     var best = null;
-    x.ev.forEach(function (e) { if (e.t <= t && e.st.a === side && e.st.g) best = e.st; });
+    x.ev.forEach(function (e) { if (e.t <= t && e.st.a === side && e.st.g && (e.st.xr || 0) === (xr || 0)) best = e.st; });
     if (!best) return null;
     var g = best.g, ph = phaseOfName(x.mode, g.n);
     return { ph: ph, f: g.full ? g.got / g.full : g.got / 100 };
@@ -277,25 +278,27 @@
     } else {
       var att = st.a || 1, col = att === 1 ? c1 : c2, side = att === 1 ? m.t1 : m.t2;
       var ck = st.ck, left = ck ? (ck.e !== undefined ? (ck.e - t) / 1000 : ck.l) : null;
-      var mine = st.g ? { ph: phaseOfName(x.mode, st.g.n), f: st.g.full ? st.g.got / st.g.full : st.g.got / 100 } : reach(x, att, t) || { ph: 0, f: 0 }, other = att === 2 ? reach(x, 1, x.e) : null;
-      h += '<div class="atk-top"><span class="who"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span>' + esc(side.id) + ' <span class="atk">attacking</span></span>' +
+      var mine = st.g ? { ph: phaseOfName(x.mode, st.g.n), f: st.g.full ? st.g.got / st.g.full : st.g.got / 100 } : reach(x, att, t, st.xr) || { ph: 0, f: 0 }, xr = st.xr || 0, bs = xr ? st.xf || 1 : 1, other = att !== bs ? reach(x, bs, x.e, xr) : null;
+      var bc = bs === 1 ? c1 : c2, bid = (bs === 1 ? m.t1 : m.t2).id;
+      h += '<div class="atk-top"><span class="who"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span>' + esc(side.id) + ' <span class="atk">attacking</span>' + (xr ? ' <span class="xrp xrw">Time bank round ' + xr + "</span>" : "") + "</span>" +
         (st.hu && st.hu > t ? '<span class="clocks">' + (st.ot ? '<span class="clock ot">OVERTIME</span>' : left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : "") +
           '<span class="clock paused" role="timer" aria-label="Payload paused, moves in ' + mmss((st.hu - t) / 1000) + '">⏸️ ' + mmss((st.hu - t) / 1000) + "</span></span>" : st.ot ? '<span class="clock ot">OVERTIME</span>' : left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : '<span class="clock muted">–:––</span>') +
-        (other ? '<span class="tobeat"><span class="flag" style="background:' + c1.fill + ";border-color:" + c1.edge + '"></span>' + esc(m.t1.id) + " to beat" + (x.cl && x.cl[0] !== null && x.cl[0] !== undefined ? ' <span class="tbt">(cleared, ' + mmss(x.cl[0]) + " left)</span>" : "") + "</span>" : "<span></span>") + "</div>";
+        (other ? '<span class="tobeat"><span class="flag" style="background:' + bc.fill + ";border-color:" + bc.edge + '"></span>' + esc(bid) + " to beat" + (!xr && x.cl && x.cl[0] !== null && x.cl[0] !== undefined ? ' <span class="tbt">(cleared, ' + mmss(x.cl[0]) + " left)</span>" : "") + "</span>" : "<span></span>") + "</div>";
+      if (xr) h += '<p class="xrn"><span class="xrp">Time bank round ' + xr + "</span></p>";
       if (x.mode === "Assault") {
         h += '<div class="pts">' + [0, 1].map(function (k) {
           var pct = mine.ph > k ? 100 : mine.ph === k ? mine.f * 100 : 0;
           var bt = other ? (other.ph > k ? 100 : other.ph === k ? other.f * 100 : 0) : undefined;
-          return '<div class="pt">' + '<span class="rw">' + ring(pct, col, k ? "B" : "A", 84, { thirds: true, beat: bt, beatCol: c1 }) + (mine.ph === k ? bubbles(x, st, t, c1, c2) : "") + "</span>" + '<span class="ptl">' + Math.floor(pct) + "%" + (bt !== undefined ? ' <span class="muted">(' + esc(m.t1.id) + " " + Math.floor(bt) + "%)</span>" : "") + "</span></div>";
+          return '<div class="pt">' + '<span class="rw">' + ring(pct, col, k ? "B" : "A", 84, { thirds: true, beat: bt, beatCol: bc }) + (mine.ph === k ? bubbles(x, st, t, c1, c2) : "") + "</span>" + '<span class="ptl">' + Math.floor(pct) + "%" + (bt !== undefined ? ' <span class="muted">(' + esc(bid) + " " + Math.floor(bt) + "%)</span>" : "") + "</span></div>";
         }).join('<span class="link"></span>') + "</div>";
       } else {
         var lead0 = "";
         if (x.mode === "Hybrid") {
           var pp = mine.ph > 0 ? 100 : mine.f * 100, bp = other ? (other.ph > 0 ? 100 : other.f * 100) : undefined;
-          lead0 = '<div class="pt">' + '<span class="rw">' + ring(pp, col, "A", 72, { thirds: true, beat: bp, beatCol: c1 }) + (mine.ph === 0 ? bubbles(x, st, t, c1, c2) : "") + "</span>" + "</div>";
+          lead0 = '<div class="pt">' + '<span class="rw">' + ring(pp, col, "A", 72, { thirds: true, beat: bp, beatCol: bc }) + (mine.ph === 0 ? bubbles(x, st, t, c1, c2) : "") + "</span>" + "</div>";
         }
         var pos = x.mode === "Hybrid" && mine.ph === 0 ? 0 : routePos(x, mine), bpos = other ? routePos(x, other) : null;
-        h += '<div class="route">' + lead0 + '<div class="trkwrap">' + track(x, pos, col, bpos, c1, x.mode === "Hybrid" && mine.ph === 0 ? "" : bubbles(x, st, t, c1, c2)) + "</div></div>";
+        h += '<div class="route">' + lead0 + '<div class="trkwrap">' + track(x, pos, col, bpos, bc, x.mode === "Hybrid" && mine.ph === 0 ? "" : bubbles(x, st, t, c1, c2)) + "</div></div>";
       }
       if (st.g) {
         var g = st.g, txt = g.full ? g.n + ": " + g.got.toFixed(1) + " m of " + g.full.toFixed(1) + " m" : g.n + ": " + Math.floor(g.got) + "% captured";

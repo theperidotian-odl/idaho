@@ -28,6 +28,8 @@ export interface MapState {
   a?: 1 | 2; p?: [number, number]; c?: string; g?: { n: string; full: number; got: number };
   /** The attack clock: `e` = the moment (seconds from the map start; the live data turns it into ms) it reaches 0:00, or `l` = seconds left when stopped. */
   ck?: { e?: number; l?: number }; ot?: boolean;
+  /** Time bank rounds (both teams cleared the map): the extra round's number and the team that attacks first in it. */
+  xr?: number; xf?: Side;
   /** While the payload waits (after a capture, at a checkpoint, at a door): when it can move again (seconds from the map
    * start; the live data turns it into ms). */
   hu?: number;
@@ -283,15 +285,18 @@ function asAttack(phases: Phase[], done: number[], cur: number, x: number, time:
   return { progress: prog, time };
 }
 
-export interface AttackPlay { attack: Attack; frames: Keyframe[]; end: number; frac: number }
+export interface AttackPlay { attack: Attack; frames: Keyframe[]; end: number; frac: number; completed: boolean }
+/** A time bank round: the attack starts with `clock` (the team's bank) and gets `bonus` for its phases instead of the usual
+ * bonus times; `xr`/`xf` mark the frames (extra round number, team attacking first). */
+export interface ExtraRound { clock: number; bonus: number[]; xr: number; xf: Side }
 
 /**
  * One team's attack, from `t0` (seconds from the map start). `att`/`def` are the fighting teams; `beat` is the attack to
  * beat (team 2 only): the attack ends the moment it is passed, as in Overwatch.
  */
 export function playAttack(mode: string, info: MapInfo | undefined, side: Side, names: [string, string], att: FightTeam, def: FightTeam,
-  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0, lastPace = 1): AttackPlay {
-  const phases = phasesOf(mode, info), bonus = BONUS[mode] ?? [];
+  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0, lastPace = 1, extra?: ExtraRound): AttackPlay {
+  const phases = phasesOf(mode, info), bonus = extra ? extra.bonus : BONUS[mode] ?? [];
   const team = names[side - 1]!, foe = names[2 - side]!;
   const frames: Keyframe[] = [];
   let pend: { s: [Line[], Line[]]; f0: number; k: Death[] } | null = null, fStart = t0;
@@ -302,7 +307,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
   // When each player is next on the objective (Team 1, Team 2): after a death, their respawn plus the walk back.
   const onAt: number[][] = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]];
   const onObj = (s: Side) => onAt[s - 1]!.filter((v) => v <= t).length;
-  let t = t0, clock = CLOCK0, ot = false, cur = 0, x = 0, endedAt: number | null = null, completed = false;
+  let t = t0, clock = extra ? extra.clock : CLOCK0, ot = false, cur = 0, x = 0, endedAt: number | null = null, completed = false;
   let hold = 0, doorDone = false; // seconds the payload must still wait (after the point, at a checkpoint, at a door)
   const done: number[] = [];
   const total = phases.length;
@@ -322,13 +327,14 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     const st: MapState = { a: side, p, c: status, g: { n: ph.name, full: ph.kind === "leg" ? Math.round(ph.full * 100) / 100 : 0, got: Math.round(got * 100) / 100 },
       ck: endedAt !== null || completed ? { l: Math.max(0, Math.round(clock)) } : ot ? { l: 0 } : { e: Math.round(t + clock) } };
     if (ot) st.ot = true;
+    if (extra) { st.xr = extra.xr; st.xf = extra.xf; }
     st.w = side === 1 ? [aw, dw] : [dw, aw];
     if (hold > 0 && !completed && endedAt === null) st.hu = Math.round(t + hold);
     const last = frames[frames.length - 1];
     if (last && last.t === Math.round(t) && !text && !last.x && !last.s) frames.pop(); // same second: keep the newest state
     frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: pend.k } : {}) }); pend = null;
   };
-  snap(`${team} attack.`);
+  snap(extra ? `${team} attack with ${mmss(clock)} banked.` : `${team} attack.`);
 
   type Regime = "approach" | "window" | "fight" | "dead";
   // The first approach: walking to the point, or pushing the payload out before the defenders meet it.
@@ -443,7 +449,7 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     status = ph.kind === "point" ? `Held at ${low(ph.name)}` : `Stopped in ${low(ph.name)}`;
     snap(ph.kind === "point" ? `${team} are held at ${low(ph.name)} (${Math.round((Math.floor(x + 1e-9) / 3) * 100)}% captured).` : `${team} are stopped ${x.toFixed(1)} m into ${low(ph.name)}.`);
   } else if (completed) { status = `Cleared with ${mmss(attack.time)} left`; snap(`${team} clear the map with ${mmss(attack.time)} left.`); } // overtime clears show 0:00 (commissioner 2026-12-13)
-  return { attack, frames, end: t, frac: frac() };
+  return { attack, frames, end: t, frac: frac(), completed };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

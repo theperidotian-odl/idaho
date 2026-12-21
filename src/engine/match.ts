@@ -11,7 +11,7 @@ import { makeRng, randBetween, type Rng } from "../rng.js";
 import { pickHeroes } from "./heroes.js";
 import { lineupFor, realScore, sheetRound } from "./ratings.js";
 import { SUB_ROLES, type League, type MapInfo, type Mode, type Player } from "./types.js";
-import { newTeam, playAttack, playRound, type Form, type Keyframe, type Line } from "./tick.js";
+import { mmss, newTeam, playAttack, playRound, type AttackPlay, type Form, type Keyframe, type Line } from "./tick.js";
 
 export type Side = 1 | 2;
 export interface Attack { progress: number[]; time: number } // progress per phase (points or distance); time banked in seconds
@@ -25,6 +25,9 @@ export interface MapResult {
   winner: Side | 0; // 0 = draw
   rounds?: Side[]; // Control: who won each round
   attack1?: Attack; attack2?: Attack; // Assault, Hybrid, Escort
+  /** Time bank rounds, when both teams cleared the map (league.timeBank): each round's attacks, team 1's then team 2's
+   * (null = that team had no time and did not attack). */
+  extra?: { a1: Attack | null; a2: Attack | null }[];
   /** Fight-by-fight engine only: the map as it happened (seconds from the map's start) and how long it took. */
   frames?: Keyframe[]; dur?: number;
   /** Fight-by-fight engine only, PRIVATE (never published): each player's sim stats for this map, team 1 then team 2. */
@@ -146,12 +149,84 @@ export function compareAttacks(mode: Mode, a1: Attack, a2: Attack): Side | 0 {
 
 const ROUND_GAP = 45, SWAP = 60;
 
+/** Assault: time added for taking point A in a time bank round (Overwatch 1 competitive); other bonuses are not given. */
+const EXTRA_BONUS: Record<string, number[]> = { Assault: [30] };
+const MIN_BANK = 60;
+
+/**
+ * Overwatch 1 competitive time bank rounds (commissioner 2026-12-21), played when both teams cleared the map:
+ *  - The team with less time left attacks first; both attack with what they have left, and checkpoints add no time
+ *    (Assault point A adds 0:30).
+ *  - Under 1:00 (but above 0): that team is raised to 1:00 and the other team gets the same time added.
+ *    On Assault, if both had under 1:00, this is the last round: if both clear again it is a draw.
+ *  - One team at 0:00 and the other with time: only the team with time attacks; any progress wins it, else a draw.
+ *  - Both at 0:00: a draw.
+ *  - Within a round the second attacker wins the moment it passes the first; same progress without clearing is a draw;
+ *    if both clear again, another round with the time they have left.
+ */
+function timeBankRounds(mode: Mode, info: MapInfo, names: [string, string], teams: [ReturnType<typeof newTeam>, ReturnType<typeof newTeam>],
+  league: League, rng: Rng, t0: number, bank0: [number, number]): { winner: Side | 0; extra: { a1: Attack | null; a2: Attack | null }[]; frames: Keyframe[]; end: number } {
+  const frames: Keyframe[] = [], extra: { a1: Attack | null; a2: Attack | null }[] = [];
+  const cmp = (a: Attack, b: Attack) => compareAttacks(mode, { ...a, time: 0 }, { ...b, time: 0 });
+  const bonus = EXTRA_BONUS[mode] ?? [];
+  let bank: [number, number] = [Math.round(bank0[0]), Math.round(bank0[1])], t = t0;
+  const last = (): Keyframe => frames[frames.length - 1]!;
+  for (let xr = 1; xr <= 12; xr++) {
+    const lo = Math.min(...bank), hi = Math.max(...bank);
+    const prev = (): Keyframe["st"] => (frames.length ? last().st : {});
+    if (hi <= 0) { frames.push({ t: t + 1, x: "Neither team has time left: the map is drawn.", st: { ...prev(), c: "Map drawn" } }); return { winner: 0, extra, frames, end: t + 1 }; }
+    let finalRound = false;
+    if (lo > 0 && lo < MIN_BANK) {
+      const add = MIN_BANK - lo;
+      if (mode === "Assault" && hi < MIN_BANK) finalRound = true;
+      bank = [bank[0] + add, bank[1] + add];
+    }
+    // Who attacks first: less time left (a tie: team 1, the higher seed, as in round 1).
+    const first: Side = bank[1] < bank[0] ? 2 : 1, second: Side = (3 - first) as Side;
+    const solo = lo <= 0; // only the team with time attacks
+    t += SWAP;
+    const opener = solo ? `Time bank round ${xr}: only ${names[(bank[0] > 0 ? 1 : 2) - 1]} have time left; any progress wins the map.`
+      : `Time bank round ${xr}${finalRound ? " (last round)" : ""}: ${names[first - 1]} ${mmss(bank[first - 1]!)}, ${names[second - 1]} ${mmss(bank[second - 1]!)}.`;
+    const play = (side: Side, at: number, other: [number, number], beat: Attack | null): AttackPlay =>
+      playAttack(mode, info, side, names, teams[side - 1]!, teams[2 - side]!, league.weights, at, rng, other, beat, cmp, league.lastPointPace,
+        { clock: bank[side - 1]!, bonus, xr, xf: solo ? (bank[0] > 0 ? 1 : 2) : first });
+    if (solo) {
+      const side: Side = bank[0] > 0 ? 1 : 2;
+      const a = play(side, t, [0, 0], { progress: [0], time: 0 });
+      a.frames[0] = { ...a.frames[0]!, x: `${opener} ${a.frames[0]!.x}` };
+      frames.push(...a.frames); t = a.end;
+      extra.push(side === 1 ? { a1: a.attack, a2: null } : { a1: null, a2: a.attack });
+      const won = cmp(a.attack, { progress: [0], time: 0 }) === 1;
+      if (!won) frames.push({ t: t + 1, x: "No progress: the map is drawn.", st: { ...last().st, c: "Map drawn" } });
+      return { winner: won ? side : 0, extra, frames, end: t + 1 };
+    }
+    const a = play(first, t, [0, 0], null);
+    a.frames[0] = { ...a.frames[0]!, x: `${opener} ${a.frames[0]!.x}` };
+    frames.push(...a.frames); t = a.end + SWAP;
+    frames.push({ t: a.end + 1, x: "", st: { ...last().st, c: "Teams swap sides" } });
+    const fr: [number, number] = first === 1 ? [a.frac, 0] : [0, a.frac];
+    const b = play(second, t, fr, a.attack);
+    frames.push(...b.frames); t = b.end;
+    extra.push(first === 1 ? { a1: a.attack, a2: b.attack } : { a1: b.attack, a2: a.attack });
+    if (!(a.completed && b.completed)) {
+      const r = cmp(a.attack, b.attack);
+      const winner: Side | 0 = r === 1 ? first : r === 2 ? second : 0;
+      if (!winner) frames.push({ t: t + 1, x: "Same progress: the map is drawn.", st: { ...last().st, c: "Map drawn" } });
+      return { winner, extra, frames, end: t + (winner ? 0 : 1) };
+    }
+    if (finalRound) { frames.push({ t: t + 1, x: "Both teams clear the last round: the map is drawn.", st: { ...last().st, c: "Map drawn" } }); return { winner: 0, extra, frames, end: t + 1 }; }
+    bank = first === 1 ? [a.attack.time, b.attack.time] : [b.attack.time, a.attack.time];
+  }
+  frames.push({ t: t + 1, x: "The map is drawn.", st: { ...last().st, c: "Map drawn" } });
+  return { winner: 0, extra, frames, end: t + 1 };
+}
+
 /** One map, fight by fight (the engine the commissioner chose on 2026-12-10). */
 function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: Player[], l2: Player[], league: League, rng: Rng, form?: (p: Player) => Form):
-  Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2" | "frames" | "dur" | "simStats"> {
+  Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2" | "extra" | "frames" | "dur" | "simStats"> {
   const t1 = newTeam(l1, form, league.heroMeta), t2 = newTeam(l2, form, league.heroMeta), names: [string, string] = [team1, team2];
   const frames: Keyframe[] = [];
-  let out: Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2">;
+  let out: Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2" | "extra">;
   let t = 0;
   if (mode === "Control") {
     const won: [number, number] = [0, 0], rounds: Side[] = [];
@@ -175,6 +250,11 @@ function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: P
     frames.push(...two.frames);
     t = two.end;
     out = { winner: compareAttacks(mode, one.attack, two.attack), attack1: one.attack, attack2: two.attack };
+    if (league.timeBank && one.completed && two.completed) {
+      const tb = timeBankRounds(mode, info, names, [t1, t2], league, rng, t, [one.attack.time, two.attack.time]);
+      frames.push(...tb.frames); t = tb.end;
+      out = { ...out, winner: tb.winner, extra: tb.extra };
+    }
   }
   const stats = (team: typeof t1) => team.players.map((p, i) => ({ name: p.name, line: team.totals[i]! }));
   return { ...out, frames, dur: t, simStats: [stats(t1), stats(t2)] };

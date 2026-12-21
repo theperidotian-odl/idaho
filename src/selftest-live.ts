@@ -123,3 +123,23 @@ assert.notDeepEqual(ex[1]!.m.map((x) => x.map + x.w), ex[2]!.m.map((x) => x.map 
 }
 assert.deepEqual(unscramble(scramble({ a: "Korea ✓" })), { a: "Korea ✓" });
 console.log("exhibition + scrambling OK");
+
+// Time bank rounds (commissioner 2026-12-21): only with league.timeBank; both teams cleared round 1; time never runs back.
+{
+  const tb = { ...league, timeBank: true, lastPointPace: 0.6 };
+  let extra = 0, drawn = 0;
+  for (let i = 0; i < 80; i++) {
+    const old = playMatch("United States", "Korea", league, makeRng(`tb|${i}`));
+    assert.ok(old.maps.every((r) => !r.extra), "no time bank rounds without league.timeBank");
+    const m = playMatch("United States", "Korea", tb, makeRng(`tb|${i}`));
+    liveMatch(`tb${i}`, m, ["USA", "KOR"], tb, start);
+    for (const r of m.maps) {
+      if (!r.extra) continue;
+      extra++; if (!r.winner) drawn++;
+      assert.ok(r.attack1!.progress.length >= 2 && r.attack2!.progress.length >= 2, "time bank rounds only after both clear");
+      let last = -1; for (const f of r.frames!) { assert.ok(f.t >= last, "frames in time order"); last = f.t; }
+    }
+  }
+  assert.ok(extra > 0, "some maps go to time bank rounds");
+  console.log(`time bank rounds OK (${extra} maps, ${drawn} drawn)`);
+}
