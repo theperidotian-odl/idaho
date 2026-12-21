@@ -40,7 +40,7 @@ assert.deepEqual(again.map((p) => p.match.result), played.map((p) => p.match.res
 // Day 1, 10 AM Eastern: Korea's two group hours are under way or done; nothing from the semifinals is on the live page.
 const now = Date.UTC(2026, 11, 18, 15);
 const win = liveWindow(played, now, now - 3 * 3600_000, now + 24 * 3600_000);
-assert.ok(win.some((m) => m.label === "Contenders · Korea · Group A"));
+assert.ok(win.some((m) => m.label === "Contenders Season 0 · Korea · Group A"));
 assert.ok(win.every((m) => !/Semifinal|Final/.test(m.label)));
 // Day 3 evening (all groups done): the semifinals on day 4 appear.
 const late = Date.UTC(2026, 11, 21, 2);

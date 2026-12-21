@@ -38,7 +38,7 @@ export interface OfficialMatch { match: Match; live: LiveMatch; start: number }
 const coin = (k: string) => makeRng(`contenders|coin|${k}`);
 
 export function regionName(code: string): string { return REGIONS.find((r) => r.code === code)?.name ?? code; }
-export function officialLabel(m: Match): string { return `Contenders · ${regionName(m.region)} · ${m.stage === "Final" ? "Grand Final" : m.stage}`; }
+export function officialLabel(m: Match): string { return `Contenders Season 0 · ${regionName(m.region)} · ${m.stage === "Final" ? "Grand Final" : m.stage}`; }
 
 /** Plays the whole season in order (groups, then semifinals, then finals as their teams become known). `names` maps team code
  * to the name used in the Line-ups tab. A match a team cannot field six for is skipped (with a warning). */

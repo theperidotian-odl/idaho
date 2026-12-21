@@ -204,7 +204,7 @@ export function fillPlayoffs(season: Season, coin: (region: string) => Rng): Mat
 export function publicContenders(season: Season, coin: (key: string) => Rng) {
   const matches = fillPlayoffs(season, coin);
   return {
-    id: "Contenders", name: "Contenders", dates: season.dates,
+    id: "Contenders", name: "Contenders Season 0", // shown name (commissioner 2026-12-21) dates: season.dates,
     regions: REGIONS.map(({ code, name }) => ({
       code, name,
       groups: (["A", "B"] as const).map((g) => ({
