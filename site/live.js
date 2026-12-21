@@ -73,6 +73,13 @@
     var sim = window.SimClock ? window.SimClock.at(ms) : null;
     return sim === null ? "" : ' · <span class="simday">📅 ' + esc(window.SimClock.fmt(sim, false)) + "</span>";
   }
+  // Team names in engine text -> tricodes (commissioner 2026-12-21: the last-fight line uses tricodes only).
+  function codesOnly(m, txt) {
+    [m.t1, m.t2].forEach(function (sd) {
+      [teamOf(sd).name, sd.n].forEach(function (nm) { if (nm && nm !== sd.id) txt = txt.split(nm).join(sd.id); });
+    });
+    return txt;
+  }
   function tname(side) { return B.label(teamOf(side).name); }
 
   // What is known at time `t`: maps started, the events so far, the map score.
@@ -286,7 +293,7 @@
     var tot = alive[0] + alive[1], w1 = tot ? (alive[0] / tot) * 100 : 50;
     var label = cur ? "💥 Fight · " + alive[0] + " v " + alive[1] : "No fight · " + alive[0] + " v " + alive[1];
     var foot = cur ? '<span>' + kills[0] + " kill" + (kills[0] === 1 ? "" : "s") + "</span><span>" + kills[1] + " kill" + (kills[1] === 1 ? "" : "s") + "</span>"
-      : "<span>" + (last ? "Last fight: " + esc(last.x.replace(/\.$/, "")) : "No fights yet") + "</span>";
+      : "<span>" + (last ? "Last fight: " + esc(codesOnly(m, last.x.replace(/\.$/, ""))) : "No fights yet") + "</span>";
     return '<div class="fbar' + (cur ? " on" : " idle") + '" role="img" aria-label="' + esc(label) + '">' +
       '<div class="fbl"><b>' + esc(m.t1.id) + " " + alive[0] + '</b><span class="fbt">' + label + '</span><b>' + alive[1] + " " + esc(m.t2.id) + "</b></div>" +
       '<div class="fbtrack"><span style="width:' + w1.toFixed(1) + "%;background:" + c1.fill + ";border-color:" + c1.edge + '"></span><span style="width:' + (100 - w1).toFixed(1) + "%;background:" + c2.fill + ";border-color:" + c2.edge + '"></span></div>' +
