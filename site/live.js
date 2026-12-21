@@ -147,7 +147,8 @@
     }
     var lead = st.done ? m.w : st.s1 > st.s2 ? 1 : st.s2 > st.s1 ? 2 : 0;
     function tip(c) { return "Map " + c.n + (c.tb ? " (tiebreak)" : "") + " · " + c.mode + (c.map ? " · " + c.map : " · not played yet"); }
-    var h = '<div class="owwrap">' +
+    // 📊 Box score sits beside ⛶ / ✕ as a second pin (commissioner 2026-12-21), once a map has started.
+    var h = '<div class="owwrap">' + (st.maps.length ? '<button type="button" class="boxbtn pin" data-box="' + esc(k) + '" aria-haspopup="dialog" title="Box score" aria-label="Box score">📊</button>' : "") +
       '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '" aria-label="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button>" + '<div class="owsb" style="--n:' + cols.length + '" role="table" aria-label="' + esc(teamOf(m.t1).name + " " + st.s1 + ", " + teamOf(m.t2).name + " " + st.s2) + '">' +
       '<div class="owr owh" role="row"><div class="owst" role="columnheader">' + esc(m.label || "Match") + "</div>" +
       cols.map(function (c, j) {
@@ -517,10 +518,10 @@
       // Score and map results span the card (commissioner 2026-12-10); the action and the player stats sit side by side below.
       // One pane for the scoreboard and the map's progress (commissioner 2026-12-21).
       '<div class="board">' + scoreboard(m, st, t, k) +
-      (st.cur ? progress(m, st.cur, t) + h2h(m, st.cur, t) : breakBox(m, t)) +
+      (st.cur ? progress(m, st.cur, t) : breakBox(m, t)) +
       // The match feed is gone (commissioner 2026-12-10: the card shows enough); the player scoreboard takes its column.
       // Player stats moved behind a Box score button (commissioner 2026-12-20, like the Blaseball site): it opens a pop-out.
-      '</div>' + (x ? '<div class="boxrow"><button type="button" class="boxbtn" data-box="' + esc(k) + '" aria-haspopup="dialog">📊 Box score</button></div>' : "") + "</section>";
+      '</div>' + "</section>";
   }
   // The box score pop-out: the player scoreboard (This map / Map N / Match) for one match, over the page. ✕, Esc or a click
   // outside closes it. Drawn with the page, so its numbers keep ticking while it is open.
@@ -533,7 +534,9 @@
     if (!x) return "";
     return '<div class="boxov" data-boxclose="1"></div><div class="boxdlg" role="dialog" aria-modal="true" aria-label="Box score, ' + esc(teamOf(m.t1).name + " vs " + teamOf(m.t2).name) + '">' +
       '<div class="boxhd"><h3>📊 Box score</h3><span class="boxsc">' + tname(m.t1) + ' <b>' + st.s1 + "–" + st.s2 + "</b> " + tname(m.t2) + (st.done ? ' <span class="final">Final</span>' : ' <span class="tag-live">Live</span>') + "</span>" +
-      '<button type="button" class="boxx" data-boxclose="1" aria-label="Close box score">✕</button></div>' + sbView(m, x, t, boxK, m.e <= t) + "</div>";
+      '<button type="button" class="boxx" data-boxclose="1" aria-label="Close box score">✕</button></div>' + sbView(m, x, t, boxK, m.e <= t) +
+      // Head to head lives in the box score (commissioner 2026-12-21), for the map being played (or the last one).
+      h2h(m, x, t) + "</div>";
   }
   function setBox(k) {
     var opener = boxK;
