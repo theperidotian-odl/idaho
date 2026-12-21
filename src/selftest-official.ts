@@ -57,6 +57,7 @@ assert.deepEqual([...pages.keys()].sort(), shown.map((m) => m.id).sort());
 assert.ok([...pages.values()].every((m) => m.e <= now));
 const pub = publicContenders(revealedSeason(season, played, Date.UTC(2026, 11, 24)), (k) => makeRng(`contenders|coin|${k}`));
 assert.ok(pub.matches.every((m) => m.team1 && m.team2 && m.result), "the whole season fills in once it is over");
+assert.equal(pub.name, "Contenders Season 0"); assert.equal(pub.dates.length, EVENT_DATES.length, "the schedule page needs the match dates");
 // The revealed playoff pairings match the ones the season was played with.
 for (const p of played) { const m = pub.matches.find((x) => x.id === p.match.id)!; assert.equal(m.team1, p.match.team1); assert.equal(m.team2, p.match.team2); }
 

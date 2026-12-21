@@ -97,7 +97,7 @@
       }).join("") + "</div>" +
       '<label>Team <select id="fteam"><option value="">All teams</option>' + Object.keys(teams).sort().map(function (id) { return '<option value="' + esc(id) + '"' + (fTeam === id ? " selected" : "") + ">" + esc(team(id).name) + "</option>"; }).join("") + "</select></label>" +
       '<label>Role <select id="frole"><option value="">All roles</option>' + ["Tank", "Damage", "Support"].map(function (r) { return '<option' + (fRole === r ? " selected" : "") + ">" + r + "</option>"; }).join("") + "</select></label></div>";
-    if (!players.length) { view.innerHTML = h + '<p class="muted">No official matches yet. Stats start with Contenders on Friday, December 18.</p>'; return; }
+    if (!players.length) { view.innerHTML = h + '<p class="muted">No official matches yet. Stats start with Contenders Season 0 on Friday, December 18.</p>'; return; }
     h += '<div class="tw" tabindex="0" role="region" aria-label="Player stats, scrolls sideways"><table class="st"><thead><tr>' + heads.map(function (c) {
       var on = sortK === c[1], dir = on ? (sortDir < 0 ? "descending" : "ascending") : "none";
       return '<th scope="col" aria-sort="' + dir + '"' + (c[1] === 0 ? ' class="pl"' : "") + '><button type="button" data-sort="' + c[1] + '"' + (c[2] ? ' title="' + c[2] + '"' : "") + ">" + esc(c[0]) + "</button></th>";
