@@ -164,7 +164,8 @@
       var tm = side === 1 ? m.t1 : m.t2, team = teamOf(tm), col = B.byId(tm.id), pr = col && hx(col.primary) && col.primary.toUpperCase() !== "#5F6368" ? col.primary : "";
       var rec = record(m, tm.id, st.done), tot = side === 1 ? st.s1 : st.s2;
       h += '<div class="owr owt' + (lead === side ? " lead" : "") + (st.done && m.w === side ? " won" : "") + '" role="row">' +
-        '<div class="owname" role="rowheader"><span class="owlogo" style="background:' + (pr || "var(--muted)") + '">' + (B.mark(tm.id) || "") + "</span>" +
+        // Logo square: solid black for the home team, solid white for the away team (commissioner 2026-12-21).
+        '<div class="owname" role="rowheader"><span class="owlogo" style="background:' + (side === 1 ? "#000" : "#fff") + '">' + (B.mark(tm.id) || "") + "</span>" +
         '<span class="ownm"><span class="full">' + esc(team.name) + '</span><span class="code">' + esc(tm.id) + "</span>" + (rec ? ' <span class="owrec">(' + rec + ")</span>" : "") + "</span></div>" +
         cols.map(function (c) {
           var v = c.s ? c.s[side - 1] : c.now ? "•" : "–";
