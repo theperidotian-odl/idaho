@@ -161,7 +161,7 @@
     h += "</div></div>";
     var pick = mapTip[k] !== undefined && cols[mapTip[k]] ? cols[mapTip[k]] : null;
     h += '<p class="owtip" aria-live="polite">' + (pick ? modeIcon(pick.mode) + " " + esc(tip(pick)) : "") + "</p>";
-    return h + '<p class="sbmeta">' + (live ? '<span class="tag-live">Live</span> · ' : '<span class="final">Final</span> · ') + "First to 3 maps · started " + esc(clock(m.s)) + simDay(m.s) + "</p>";
+    return h; // no "Live · First to 3 maps · started" line under it (commissioner 2026-12-21)
   }
   // The map's state at time t: the last event's state, moved smoothly toward the next event's state (so bars fill as it happens).
   function lerp(a, b, f) { return a + (b - a) * f; }
