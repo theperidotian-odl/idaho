@@ -136,7 +136,7 @@
   // The strip's label, split after the competition so phones can put the stage on a second line.
   function stageHtml(label) {
     var i = label.indexOf(" · ");
-    return i < 0 ? esc(label) : '<span class="stc">' + esc(label.slice(0, i)) + '</span><span class="sts"><span class="sep">&nbsp;· </span>' + esc(label.slice(i + 3)) + "</span>";
+    return i < 0 ? esc(label) : '<span class="stc">' + esc(label.slice(0, i)) + '</span><span class="sts"><span class="sep">&nbsp;· </span>' + label.slice(i + 3).split(" · ").map(function (x, j) { return j ? '<span class="mid">' + esc(x) + "</span>" : esc(x); }).join("") + "</span>";
   }
   var mapTip = {}; // match key -> the map column tapped (its name shows under the scoreboard)
   function scoreboard(m, st, t, k) {
