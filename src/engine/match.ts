@@ -157,10 +157,8 @@ const MIN_BANK = 60;
  * Overwatch 1 competitive time bank rounds (commissioner 2026-12-21), played when both teams cleared the map:
  *  - The team with less time left attacks first; both attack with what they have left, and checkpoints add no time
  *    (Assault point A adds 0:30).
- *  - Under 1:00 (but above 0): that team is raised to 1:00 and the other team gets the same time added.
- *    On Assault, if both had under 1:00, this is the last round: if both clear again it is a draw.
- *  - One team at 0:00 and the other with time: only the team with time attacks; any progress wins it, else a draw.
- *  - Both at 0:00: a draw.
+ *  - Under 1:00 (0:00 included, commissioner 2026-12-21): that team is raised to 1:00 and the other team gets the same
+ *    time added. On Assault, if both had under 1:00, this is the last round: if both clear again it is a draw.
  *  - Within a round the second attacker wins the moment it passes the first; same progress without clearing is a draw;
  *    if both clear again, another round with the time they have left.
  */
@@ -173,33 +171,19 @@ function timeBankRounds(mode: Mode, info: MapInfo, names: [string, string], team
   const last = (): Keyframe => frames[frames.length - 1]!;
   for (let xr = 1; xr <= 12; xr++) {
     const lo = Math.min(...bank), hi = Math.max(...bank);
-    const prev = (): Keyframe["st"] => (frames.length ? last().st : {});
-    if (hi <= 0) { frames.push({ t: t + 1, x: "Neither team has time left: the map is drawn.", st: { ...prev(), c: "Map drawn" } }); return { winner: 0, extra, frames, end: t + 1 }; }
     let finalRound = false;
-    if (lo > 0 && lo < MIN_BANK) {
+    if (lo < MIN_BANK) {
       const add = MIN_BANK - lo;
       if (mode === "Assault" && hi < MIN_BANK) finalRound = true;
       bank = [bank[0] + add, bank[1] + add];
     }
     // Who attacks first: less time left (a tie: team 1, the higher seed, as in round 1).
     const first: Side = bank[1] < bank[0] ? 2 : 1, second: Side = (3 - first) as Side;
-    const solo = lo <= 0; // only the team with time attacks
     t += SWAP;
-    const opener = solo ? `Time bank round ${xr}: only ${names[(bank[0] > 0 ? 1 : 2) - 1]} have time left; any progress wins the map.`
-      : `Time bank round ${xr}${finalRound ? " (last round)" : ""}: ${names[first - 1]} ${mmss(bank[first - 1]!)}, ${names[second - 1]} ${mmss(bank[second - 1]!)}.`;
+    const opener = `Time bank round ${xr}${finalRound ? " (last round)" : ""}: ${names[first - 1]} ${mmss(bank[first - 1]!)}, ${names[second - 1]} ${mmss(bank[second - 1]!)}.`;
     const play = (side: Side, at: number, other: [number, number], beat: Attack | null): AttackPlay =>
       playAttack(mode, info, side, names, teams[side - 1]!, teams[2 - side]!, league.weights, at, rng, other, beat, cmp, league.lastPointPace,
-        { clock: bank[side - 1]!, bonus, xr, xf: solo ? (bank[0] > 0 ? 1 : 2) : first });
-    if (solo) {
-      const side: Side = bank[0] > 0 ? 1 : 2;
-      const a = play(side, t, [0, 0], { progress: [0], time: 0 });
-      a.frames[0] = { ...a.frames[0]!, x: `${opener} ${a.frames[0]!.x}` };
-      frames.push(...a.frames); t = a.end;
-      extra.push(side === 1 ? { a1: a.attack, a2: null } : { a1: null, a2: a.attack });
-      const won = cmp(a.attack, { progress: [0], time: 0 }) === 1;
-      if (!won) frames.push({ t: t + 1, x: "No progress: the map is drawn.", st: { ...last().st, c: "Map drawn" } });
-      return { winner: won ? side : 0, extra, frames, end: t + 1 };
-    }
+        { clock: bank[side - 1]!, bonus, xr, xf: first });
     const a = play(first, t, [0, 0], null);
     a.frames[0] = { ...a.frames[0]!, x: `${opener} ${a.frames[0]!.x}` };
     frames.push(...a.frames); t = a.end + SWAP;
