@@ -373,3 +373,23 @@ html.boxopen { overflow: hidden; }
   .owst { font-size: .7rem; padding: 0 8px; }
   .owmap { flex-direction: column; gap: 0; }
 }
+
+/* The ⛶ / ✕ button in the scoreboard's top-right cell, one pane per card, team acts on one row (commissioner 2026-12-21). */
+.owh .owtot { position: relative; }
+.owsb .focusbtn, #view.focusing .owsb .focusbtn { position: static; width: 1.9em; height: 1.9em; font-size: .95rem; box-shadow: none; border-color: transparent; background: #3a3e45; color: #fff; }
+.owsb .focusbtn:hover { background: #50555e; }
+.owsb .focusbtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+#view.focusing .game { padding-top: 1.2rem; }
+.board > .sbmeta { margin-bottom: 12px; }
+.acts { flex-wrap: nowrap; }
+.acts .act { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; }
+.acts .act b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (max-width: 560px) {
+  .acts { gap: 6px; }
+  .act { font-size: .8rem; gap: 4px; padding: 4px 8px; }
+  .act.cont { padding: 2px 6px; }
+  .act .chip { display: none; }
+  .act > span[aria-hidden="true"] { display: none; }
+  .game { padding: 8px; }
+  .game .board { padding: 8px; }
+}

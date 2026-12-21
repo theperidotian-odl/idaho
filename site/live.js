@@ -145,7 +145,9 @@
       cols.map(function (c, j) {
         return '<div class="owc" role="columnheader"><button type="button" class="owmap' + (c.now ? " now" : "") + (c.map ? "" : " next") + '" data-maptip="' + esc(k) + '" data-i="' + j + '" title="' + esc(tip(c)) + '" aria-label="' + esc(tip(c)) + '" aria-pressed="' + String(mapTip[k] === j) + '">' +
           modeIcon(c.mode) + '<span class="memo" aria-hidden="true">' + (c.map ? MAP_EMOJI[c.map] || "🗺️" : "") + "</span></button></div>";
-      }).join("") + '<div class="owc owtot" role="columnheader"><span class="vh">Maps won</span></div></div>';
+      }).join("") + '<div class="owc owtot" role="columnheader"><span class="vh">Maps won</span>' +
+      // The ⛶ / ✕ button sits in the scoreboard's top-right corner (commissioner 2026-12-21: saves room).
+      '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '" aria-label="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button></div></div>";
     [1, 2].forEach(function (side) {
       var tm = side === 1 ? m.t1 : m.t2, team = teamOf(tm), col = B.byId(tm.id), pr = col && hx(col.primary) && col.primary.toUpperCase() !== "#5F6368" ? col.primary : "";
       var rec = record(m, tm.id, st.done), tot = side === 1 ? st.s1 : st.s2;
@@ -506,9 +508,9 @@
     var st = state(m, t), x = st.cur || st.maps[st.maps.length - 1];
     var mine = B.isFollowed(m.t1.id) || B.isFollowed(m.t2.id), tint = tintStyle(m), k = m.s + "-" + m.t1.id + "-" + m.t2.id;
     return '<section class="game' + (mine ? " followed-card" : "") + (tint ? " tinted" : "") + '"' + (tint ? ' style="' + tint + '"' : "") + ' aria-label="' + esc(teamOf(m.t1).name + " vs " + teamOf(m.t2).name) + '">' +
-      '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button>" +
       // Score and map results span the card (commissioner 2026-12-10); the action and the player stats sit side by side below.
-      '<div class="board wide">' + scoreboard(m, st, t, k) + '</div><div class="board">' +
+      // One pane for the scoreboard and the map's progress (commissioner 2026-12-21).
+      '<div class="board">' + scoreboard(m, st, t, k) +
       (st.cur ? progress(m, st.cur, t) + h2h(m, st.cur, t) : breakBox(m, t)) +
       // The match feed is gone (commissioner 2026-12-10: the card shows enough); the player scoreboard takes its column.
       // Player stats moved behind a Box score button (commissioner 2026-12-20, like the Blaseball site): it opens a pop-out.
