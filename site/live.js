@@ -17,7 +17,7 @@
   function now() { return MATCH ? (data && data.matches[0] ? data.matches[0].e : 0) : NOW ? NOW + (Date.now() - started) : Date.now(); }
 
   // Hero icons (commissioner 2026-12-16): heroes.json lists the icons copied from Drive at deploy, by key ("soldier76").
-  var heroIcons = {};
+  var heroIcons = {}, heroPortraits = {};
   function heroKey(h) { return String(h || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
   function hero(h) {
     if (!h) return "";
@@ -517,13 +517,29 @@
     }
     return '<div class="cur brk"><p class="nm">Next: Map ' + nx.n + (nx.tb ? " (tiebreak)" : "") + " · " + esc(nx.mode) + " · " + esc(nx.map) + '</p><p class="cd" aria-label="Starts in ' + mmss((nx.s - t) / 1000) + '">' + mmss((nx.s - t) / 1000) + '</p><p class="muted small">Break between maps</p></div>';
   }
+  // The player strip (commissioner 2026-12-21, after the OWL broadcast): each player's hero portrait with their name under it,
+  // Team 1's six on the left and Team 2's on the right. A dead player's portrait is grey and dimmed with a see-through 💀 until
+  // they respawn; no countdown. On the live cards only: not in the focus view, and gone once the match is over.
+  function playerStrip(m, x, t) {
+    var one = function (s) {
+      var col = sideCol(m, s), side = s === 1 ? m.t1 : m.t2, hs = x["h" + s] || [], dead = {};
+      if (x.e > t) (x.k || []).forEach(function (d) { if (d[0] === s && t >= x.s + d[2] * 1000 && t < x.s + d[3] * 1000) dead[d[1]] = 1; });
+      return '<ul class="ps s' + s + '" style="--pf:' + col.fill + ";--pe:" + col.edge + '" aria-label="' + esc(teamOf(side).name) + ' players">' + (x["l" + s] || []).map(function (n, i) {
+        var h = hs[i] || "", k = heroKey(h), has = Object.prototype.hasOwnProperty.call(heroPortraits, k);
+        return '<li class="' + (dead[i] ? "dead" : "") + '" title="' + esc(n + (h ? " · " + h : "") + (dead[i] ? " · dead" : "")) + '"><span class="pp">' +
+          (has ? '<img src="portraits/' + k + ".png?v=" + encodeURIComponent(heroPortraits[k]) + '" alt="' + esc(h) + '" width="256" height="256">' : hero(h)) +
+          (dead[i] ? '<span class="psk" role="img" aria-label="dead">💀</span>' : "") + '</span><span class="pn">' + esc(n) + "</span></li>";
+      }).join("") + "</ul>";
+    };
+    return '<div class="pstrip">' + one(1) + one(2) + "</div>";
+  }
   function liveGame(m, t) {
     var st = state(m, t), x = st.cur || st.maps[st.maps.length - 1];
     var mine = B.isFollowed(m.t1.id) || B.isFollowed(m.t2.id), tint = tintStyle(m), k = m.s + "-" + m.t1.id + "-" + m.t2.id;
     return '<section class="game' + (mine ? " followed-card" : "") + (tint ? " tinted" : "") + '"' + (tint ? ' style="' + tint + '"' : "") + ' aria-label="' + esc(teamOf(m.t1).name + " vs " + teamOf(m.t2).name) + '">' +
       // Score and map results span the card (commissioner 2026-12-10); the action and the player stats sit side by side below.
       // One pane for the scoreboard and the map's progress (commissioner 2026-12-21).
-      '<div class="board">' + scoreboard(m, st, t, k) +
+      '<div class="board">' + scoreboard(m, st, t, k) + (x && !st.done && focusK !== k ? playerStrip(m, x, t) : "") +
       (st.cur ? progress(m, st.cur, t) : breakBox(m, t)) +
       // The match feed is gone (commissioner 2026-12-10: the card shows enough); the player scoreboard takes its column.
       // Player stats moved behind a Box score button (commissioner 2026-12-20, like the Blaseball site): it opens a pop-out.
@@ -653,7 +669,7 @@
   view.addEventListener("toggle", function (e) { var d = e.target; if (d.dataset && d.dataset.res) { var was = !!openRes[d.dataset.res]; openRes[d.dataset.res] = d.open; if (was !== d.open) { lastHtml = ""; draw(); } } }, true);
   window.addEventListener("prefs", function () { lastHtml = ""; tileCache = {}; draw(); });
   fetch("heroes.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
-    .then(function (b) { heroIcons = (b && b.icons) || {}; lastHtml = ""; draw(); });
+    .then(function (b) { heroIcons = (b && b.icons) || {}; heroPortraits = (b && b.portraits) || {}; lastHtml = ""; draw(); });
   window.addEventListener("logos", function () { lastHtml = ""; tileCache = {}; draw(); });
   Promise.all([load(), loadPast(), loadSched()]).then(function () { return B.ready; }).then(function () {
     if (MATCH) document.documentElement.classList.add("matchpage");

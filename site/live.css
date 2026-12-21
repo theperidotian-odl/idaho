@@ -404,3 +404,25 @@ html.boxopen { overflow: hidden; }
 #view.focusing .game { align-content: start; }
 .owwrap > .boxbtn.pin { position: absolute; top: -12px; right: 30px; z-index: 3; width: 34px; height: 34px; min-height: 0; padding: 0; border-width: 1px;
   display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; box-shadow: 0 2px 0 var(--line), 0 3px 8px rgba(0, 0, 0, .18); }
+
+/* Player strip (commissioner 2026-12-21): hero portraits under the scoreboard on the live cards, slanted like the OWL
+   broadcast. Dead = grey, dimmed, see-through skull and struck-through name, so it never depends on colour. */
+.pstrip { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 0 0 12px; padding: 0 6px; }
+.ps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.ps li { min-width: 0; text-align: center; }
+.ps .pp { position: relative; display: flex; align-items: center; justify-content: center; height: 60px; overflow: hidden; transform: skewX(-8deg); border-radius: 5px;
+  background: linear-gradient(#59616c, #30353c); border: 2px solid var(--pe); border-bottom-width: 5px; box-sizing: border-box; }
+.ps .pp > * { transform: skewX(8deg); }
+.ps .pp img:not(.hicon) { width: 112%; height: 100%; max-width: none; flex: none; object-fit: cover; object-position: 50% 42%; }
+.ps .pn { display: block; margin-top: 3px; font-size: .78rem; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps .dead .pp { background: #6b7077; border-color: #8a8f98; }
+.ps .dead .pp img, .ps .dead .pp .hpill { filter: grayscale(1); opacity: .6; }
+.ps .psk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 34px; line-height: 1; opacity: .5; }
+.ps .dead .pn { color: var(--muted); text-decoration: line-through; }
+@media (max-width: 700px) {
+  .pstrip { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 4px; }
+  .ps { gap: 4px; }
+  .ps .pp { height: 44px; }
+  .ps .psk { font-size: 24px; }
+  .ps .pn { font-size: .66rem; }
+}
