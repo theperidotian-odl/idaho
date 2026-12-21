@@ -316,3 +316,60 @@ html.boxopen { overflow: hidden; }
 .xrn { display: none; margin: 6px 0 0; }
 .xrn .xrp { margin-left: 0; }
 @media (max-width: 560px) { .xrw { display: none; } .xrn { display: block; } }
+
+/* Match header as an OWL-broadcast scoreboard (commissioner 2026-12-21): stage strip with a column per map (mode icon + map
+   emoji), a row per team (logo on its colour, NAME (W-L), map scores, series total). Rows follow light/dark mode. */
+.owsb { --owcol: 3.1em; --owtot: 3.3em; display: grid; gap: 0; border-radius: 10px; overflow: hidden; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--ink); background: var(--panel); }
+.owr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--n, 5), var(--owcol)) var(--owtot); align-items: stretch; }
+.owh { background: #17191d; color: #fff; min-height: 2.2em; }
+.owst { display: flex; align-items: center; padding: 0 12px; font-weight: 800; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.owc { display: flex; align-items: center; justify-content: center; }
+.owmap { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; min-height: 2.2em; color: inherit; border-bottom: 3px solid transparent; }
+.owmap .mico { width: 1.05em; height: 1.05em; flex: none; }
+.owmap .memo { font-size: .95em; line-height: 1; }
+.owmap.next { opacity: .55; }
+.owmap.now { border-bottom-color: var(--live); }
+.owmap[aria-pressed="true"] { background: rgba(255, 255, 255, .22); }
+.owmap:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.owt { min-height: 3.6em; font-weight: 800; }
+.owt + .owt { border-top: 1px solid var(--line); }
+.owt:nth-of-type(2) { background: var(--panel); }
+.owt:nth-of-type(3) { background: color-mix(in srgb, var(--ink) 7%, var(--panel)); }
+.owname { display: flex; align-items: stretch; min-width: 0; }
+.owlogo { flex: none; width: 3.6em; display: flex; align-items: center; justify-content: center; }
+.owlogo .tlogo { width: 2.6em; height: 2.6em; object-fit: contain; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .6)); }
+.owlogo .temoji { font-size: 1.8em; }
+.ownm { display: flex; align-items: baseline; gap: 6px; padding: 0 12px; align-self: center; min-width: 0; font-size: 1.35rem; text-transform: uppercase; letter-spacing: .01em; line-height: 1.1; }
+.ownm .full { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ownm .code { display: none; }
+.owrec { font-size: .62em; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.owt .owc { font-size: 1.45rem; }
+.owt .owc.mlose { color: var(--muted); font-weight: 600; }
+.owt .owc.now { color: var(--live); box-shadow: inset 0 0 0 0 transparent; background: color-mix(in srgb, var(--live) 8%, transparent); }
+.owt .owtot { font-size: 1.7rem; font-weight: 900; background: color-mix(in srgb, var(--ink) 16%, var(--panel)); }
+.owh .owtot { background: #2c2f35; }
+.owt.lead .owtot { background: var(--accent); color: var(--accent-ink); }
+.owt.won .ownm .full::after, .owt.won .ownm .code::after { content: "W"; font-size: .55em; padding: 1px 6px; margin-left: 8px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); vertical-align: middle; }
+.owtip:empty { display: none; }
+.owtip { margin: 6px 0 0; text-align: center; font-size: .85rem; font-weight: 600; }
+.owtip .mico { width: 1em; height: 1em; vertical-align: -2px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.game.tinted .owsb { background: var(--tpanel); }
+:root[data-theme="dark"] .owsb { box-shadow: 0 0 0 2px #c4c9cf; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .owsb { box-shadow: 0 0 0 2px #c4c9cf; } }
+#view.focusing .owsb { font-size: 1.25rem; }
+@media (max-width: 560px) {
+  .owsb { --owcol: 2.2em; --owtot: 2.6em; }
+  .ownm { font-size: 1.15rem; padding: 0 6px; gap: 0; flex-direction: column; align-items: flex-start; }
+  .owrec { font-size: .7rem; }
+  .owh { grid-template-columns: repeat(var(--n, 5), var(--owcol)) var(--owtot); justify-content: end; }
+  .owh .owst { grid-column: 1 / -1; padding: 5px 8px; }
+  .ownm .full { display: none; }
+  .ownm .code { display: inline; }
+  .owlogo { width: 2.6em; }
+  .owlogo .tlogo { width: 2em; height: 2em; }
+  .owt .owc { font-size: 1.2rem; }
+  .owst { font-size: .7rem; padding: 0 8px; }
+  .owmap { flex-direction: column; gap: 0; }
+}

@@ -83,31 +83,84 @@
     return { maps: maps, cur: cur, s1: s1, s2: s2, done: m.e <= t };
   }
 
-  function scoreboard(m, st) {
-    var a = teamOf(m.t1), b = teamOf(m.t2), live = !st.done;
-    var w1 = st.done && m.w === 1, w2 = st.done && m.w === 2;
-    // Team 1's logo sits on the score side of its name, mirroring Team 2 (commissioner 2026-12-13): "Name 🔵 1 – 1 🔴 Name".
-    var mk1 = B.mark(m.t1.id), n1 = B.colorblind() ? '<span class="abbr">' + esc(m.t1.id) + "</span> " : "";
-    return '<div class="sb"><div class="sbt' + (w1 ? " won" : "") + '"><span class="tn">' + n1 + esc(a.name) + (mk1 ? " " + mk1 : "") + "</span></div>" +
-      '<div class="sbs" aria-label="Maps ' + st.s1 + " to " + st.s2 + '"><span>' + st.s1 + '</span><span class="dash">–</span><span>' + st.s2 + "</span></div>" +
-      '<div class="sbt r' + (w2 ? " won" : "") + '"><span class="tn">' + tname(m.t2) + "</span></div></div>" +
-      '<p class="sbmeta">' + (live ? '<span class="tag-live">Live</span> · ' : '<span class="final">Final</span> · ') + esc(m.label ? m.label + " · " : "") + "First to 3 maps · started " + esc(clock(m.s)) + simDay(m.s) + "</p>";
+  // The match header, laid out like the OWL broadcast scoreboard (commissioner 2026-12-21): a top strip with the stage and a
+  // column per map (mode icon + the map's emoji; hover or tap for the map's name), then one row per team: logo on its colour,
+  // name in caps (tricode on phones), its record in this competition, each map's score (Control rounds / points taken) and
+  // the series total. The map tiles under it are gone.
+  var MODE_SVG = {
+    Control: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>',
+    Escort: '<rect x="4" y="7" width="16" height="9" rx="2" fill="currentColor"/><circle cx="8" cy="18.5" r="2.2" fill="currentColor"/><circle cx="16" cy="18.5" r="2.2" fill="currentColor"/>',
+    Hybrid: '<circle cx="7" cy="8" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="10" y="11" width="11" height="6.5" rx="1.5" fill="currentColor"/><circle cx="12.5" cy="19.5" r="1.8" fill="currentColor"/><circle cx="18.5" cy="19.5" r="1.8" fill="currentColor"/>',
+    Assault: '<path d="M6 21V3.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M7 4h12l-3.5 4.5L19 13H7z" fill="currentColor"/>',
+    Push: '<path d="M3 6l6 6-6 6M11 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="19" y="5" width="2.6" height="14" rx="1.2" fill="currentColor"/>',
+    Flashpoint: '<path d="M13.5 2L5 13.5h6L9.5 22 19 10h-6.2z" fill="currentColor"/>'
+  };
+  function modeIcon(mode) { return MODE_SVG[mode] ? '<svg class="mico" viewBox="0 0 24 24" aria-hidden="true">' + MODE_SVG[mode] + "</svg>" : ""; }
+  // Each map's emoji (Claude's picks 2026-12-21; the commissioner can change them).
+  var MAP_EMOJI = {
+    "Colosseo": "🏛️", "Esperanca": "⛲", "New Queen Street": "🍁", "Runasapi": "🦙", "Eichenwalde": "🏰", "King's Row": "💂",
+    "Midtown": "🚕", "Neon Junction": "🌃", "Circuit Royal": "🏎️", "Dorado": "🎆", "Rialto": "🛶", "Watchpoint: Gibraltar": "🚀",
+    "Ilios": "🏺", "Nepal": "🏔️", "Oasis": "🌴", "Lijiang Tower": "🏮", "New Junk City": "♻️", "Suravasa": "🪷", "Aatlis": "🐚",
+    "Hanamura": "🌸", "Horizon Lunar Colony": "🌙", "Temple of Anubis": "⚱️", "Volskaya Industries": "🏭", "Blizzard World": "🎢",
+    "Hollywood": "🎬", "Numbani": "🤖", "Paraíso": "🎶", "Havana": "🍹", "Junkertown": "🏜️", "Route 66": "🛣️", "Shambali Monastery": "🧘"
+  };
+  // Records in the competition (Contenders groups + playoffs together), from the schedule's revealed results. A live match
+  // shows the record going into it; once it is over, the result counts too.
+  var sched = null;
+  function loadSched() {
+    return fetch("data/schedule.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) { if (s) { sched = s; lastHtml = ""; } }).catch(function () { /* no records */ });
   }
-  function mapStrip(m, st, t) {
-    var MODES = ["Control", "Assault", "Hybrid", "Escort", "Control"];
-    var shown = st.maps.length, n = Math.max(shown, st.done ? shown : 5);
-    var h = '<ol class="maps">';
+  function record(m, id, done) {
+    if (!sched || !/^CON-/.test(m.k || "")) return "";
+    var mid = m.k.slice(4), comp = null, me = null;
+    (sched.competitions || []).forEach(function (c) { (c.matches || []).forEach(function (y) { if (y.id === mid) { comp = c; me = y; } }); });
+    if (!me) return "";
+    var at = me.day * 100 + me.hour, w = 0, l = 0;
+    comp.matches.forEach(function (y) {
+      if (!y.result || (y.team1 !== id && y.team2 !== id)) return;
+      var when = y.day * 100 + y.hour;
+      if (when > at || (y.id === mid && !done) || (when === at && y.id !== mid)) return;
+      var won = y.team1 === id ? y.result.wins1 > y.result.wins2 : y.result.wins2 > y.result.wins1;
+      if (won) w++; else l++;
+    });
+    return w + "-" + l;
+  }
+  var mapTip = {}; // match key -> the map column tapped (its name shows under the scoreboard)
+  function scoreboard(m, st, t, k) {
+    var live = !st.done, MODES = ["Control", "Assault", "Hybrid", "Escort", "Control"];
+    var n = st.done ? st.maps.length : Math.max(st.maps.length, 5), cols = [];
     for (var i = 0; i < n; i++) {
       var x = m.m[i] && m.m[i].s <= t ? m.m[i] : null;
-      if (!x) { h += '<li class="mp next"><span class="mn">Map ' + (i + 1) + '</span><span class="mm">' + esc(MODES[i] || "Control") + "</span></li>"; continue; }
-      var sc = "";
-      if (x.sc) { var hi = x.w === 2 ? 1 : 0; sc = '<span class="msc"><span class="' + (x.w ? "b" : "") + '">' + x.sc[hi] + "</span>–<span>" + x.sc[1 - hi] + "</span></span>"; }
-      var res = x.e > t ? '<span class="mw live">Now</span>' : '<span class="mw">' + (x.w ? esc((x.w === 1 ? m.t1 : m.t2).id) + " wins " : "Draw ") + sc + (x.w && x.sc && x.sc[0] === x.sc[1] ? ' <span class="onp">' + (x.by === "t" ? "on time bank" : "on progress") + "</span>" : "") + "</span>";
-      // Who cleared the map and with how much time left (commissioner 2026-12-13; an overtime clear shows 0:00).
-      var clr = x.e > t || !x.cl ? "" : [1, 2].filter(function (s) { return x.cl[s - 1] !== null && x.cl[s - 1] !== undefined; }).map(function (s) { return esc((s === 1 ? m.t1 : m.t2).id) + " cleared, " + mmss(x.cl[s - 1]) + " left"; }).join(" · ");
-      h += '<li class="mp' + (x.e > t ? " now" : "") + '"><span class="mn">Map ' + x.n + (x.tb ? " · Tiebreak" : "") + '</span><span class="mm">' + esc(x.mode) + " · " + esc(x.map) + "</span>" + res + (clr ? '<span class="mcl">' + clr + "</span>" : "") + "</li>";
+      if (!x) { cols.push({ n: i + 1, mode: MODES[i] || "Control", map: "", s: null, w: 0, now: false }); continue; }
+      var now = x.e > t, s = null;
+      if (!now) s = x.sc || [0, 0];
+      else if (x.mode === "Control") { var es = stateAt(x, t); s = es.r || [0, 0]; }
+      cols.push({ n: x.n, mode: x.mode, map: x.map, tb: x.tb, s: s, w: now ? 0 : x.w, now: now });
     }
-    return h + "</ol>";
+    var lead = st.done ? m.w : st.s1 > st.s2 ? 1 : st.s2 > st.s1 ? 2 : 0;
+    function tip(c) { return "Map " + c.n + (c.tb ? " (tiebreak)" : "") + " · " + c.mode + (c.map ? " · " + c.map : " · not played yet"); }
+    var h = '<div class="owsb" style="--n:' + cols.length + '" role="table" aria-label="' + esc(teamOf(m.t1).name + " " + st.s1 + ", " + teamOf(m.t2).name + " " + st.s2) + '">' +
+      '<div class="owr owh" role="row"><div class="owst" role="columnheader">' + esc(m.label || "Match") + "</div>" +
+      cols.map(function (c, j) {
+        return '<div class="owc" role="columnheader"><button type="button" class="owmap' + (c.now ? " now" : "") + (c.map ? "" : " next") + '" data-maptip="' + esc(k) + '" data-i="' + j + '" title="' + esc(tip(c)) + '" aria-label="' + esc(tip(c)) + '" aria-pressed="' + String(mapTip[k] === j) + '">' +
+          modeIcon(c.mode) + '<span class="memo" aria-hidden="true">' + (c.map ? MAP_EMOJI[c.map] || "🗺️" : "") + "</span></button></div>";
+      }).join("") + '<div class="owc owtot" role="columnheader"><span class="vh">Maps won</span></div></div>';
+    [1, 2].forEach(function (side) {
+      var tm = side === 1 ? m.t1 : m.t2, team = teamOf(tm), col = B.byId(tm.id), pr = col && hx(col.primary) && col.primary.toUpperCase() !== "#5F6368" ? col.primary : "";
+      var rec = record(m, tm.id, st.done), tot = side === 1 ? st.s1 : st.s2;
+      h += '<div class="owr owt' + (lead === side ? " lead" : "") + (st.done && m.w === side ? " won" : "") + '" role="row">' +
+        '<div class="owname" role="rowheader"><span class="owlogo" style="background:' + (pr || "var(--muted)") + '">' + (B.mark(tm.id) || "") + "</span>" +
+        '<span class="ownm"><span class="full">' + esc(team.name) + '</span><span class="code">' + esc(tm.id) + "</span>" + (rec ? ' <span class="owrec">(' + rec + ")</span>" : "") + "</span></div>" +
+        cols.map(function (c) {
+          var v = c.s ? c.s[side - 1] : c.now ? "•" : "–";
+          return '<div class="owc' + (c.now ? " now" : "") + (c.w === side ? " mwin" : c.w ? " mlose" : "") + '" role="cell">' + v + "</div>";
+        }).join("") + '<div class="owc owtot" role="cell">' + tot + "</div></div>";
+    });
+    h += "</div>";
+    var pick = mapTip[k] !== undefined && cols[mapTip[k]] ? cols[mapTip[k]] : null;
+    h += '<p class="owtip" aria-live="polite">' + (pick ? modeIcon(pick.mode) + " " + esc(tip(pick)) : "") + "</p>";
+    return h + '<p class="sbmeta">' + (live ? '<span class="tag-live">Live</span> · ' : '<span class="final">Final</span> · ') + "First to 3 maps · started " + esc(clock(m.s)) + simDay(m.s) + "</p>";
   }
   // The map's state at time t: the last event's state, moved smoothly toward the next event's state (so bars fill as it happens).
   function lerp(a, b, f) { return a + (b - a) * f; }
@@ -455,7 +508,7 @@
     return '<section class="game' + (mine ? " followed-card" : "") + (tint ? " tinted" : "") + '"' + (tint ? ' style="' + tint + '"' : "") + ' aria-label="' + esc(teamOf(m.t1).name + " vs " + teamOf(m.t2).name) + '">' +
       '<button type="button" class="focusbtn" data-focus="' + esc(k) + '" aria-pressed="' + String(focusK === k) + '" title="' + (focusK === k ? "Show all matches" : "Show only this match") + '">' + (focusK === k ? "✕" : "⛶") + "</button>" +
       // Score and map results span the card (commissioner 2026-12-10); the action and the player stats sit side by side below.
-      '<div class="board wide">' + scoreboard(m, st) + mapStrip(m, st, t) + '</div><div class="board">' +
+      '<div class="board wide">' + scoreboard(m, st, t, k) + '</div><div class="board">' +
       (st.cur ? progress(m, st.cur, t) + h2h(m, st.cur, t) : breakBox(m, t)) +
       // The match feed is gone (commissioner 2026-12-10: the card shows enough); the player scoreboard takes its column.
       // Player stats moved behind a Box score button (commissioner 2026-12-20, like the Blaseball site): it opens a pop-out.
@@ -560,6 +613,12 @@
     if (focusK !== null && e.target === view) { setFocus(null); return; }
     var sb = e.target.closest && e.target.closest("button[data-sb]");
     if (sb) { sbMode[sb.getAttribute("data-sb")] = sb.getAttribute("data-mode"); lastHtml = ""; draw(); var nb = view.querySelector('button[data-sb="' + sb.getAttribute("data-sb") + '"][data-mode="' + sb.getAttribute("data-mode") + '"]'); if (nb) nb.focus(); return; }
+    var mt = e.target.closest && e.target.closest("button[data-maptip]");
+    if (mt) {
+      var mk = mt.getAttribute("data-maptip"), mi = +mt.getAttribute("data-i");
+      if (mapTip[mk] === mi) delete mapTip[mk]; else mapTip[mk] = mi;
+      lastHtml = ""; draw(); var nm = view.querySelector('button[data-maptip="' + mk + '"][data-i="' + mi + '"]'); if (nm) nm.focus(); return;
+    }
     var b = e.target.closest && e.target.closest(".focusbtn");
     if (b) setFocus(focusK === b.getAttribute("data-focus") ? null : b.getAttribute("data-focus"));
   });
@@ -579,9 +638,9 @@
   fetch("heroes.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     .then(function (b) { heroIcons = (b && b.icons) || {}; lastHtml = ""; draw(); });
   window.addEventListener("logos", function () { lastHtml = ""; tileCache = {}; draw(); });
-  Promise.all([load(), loadPast()]).then(function () { return B.ready; }).then(function () {
+  Promise.all([load(), loadPast(), loadSched()]).then(function () { return B.ready; }).then(function () {
     if (MATCH) document.documentElement.classList.add("matchpage");
     draw();
-    setInterval(function () { if (!MATCH && Date.now() - loadedAt > 10 * 60000) load().then(draw); else draw(); }, 1000);
+    setInterval(function () { if (!MATCH && Date.now() - loadedAt > 10 * 60000) { loadSched(); load().then(draw); } else draw(); }, 1000);
   });
 })();
