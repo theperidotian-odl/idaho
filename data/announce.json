@@ -55,6 +55,59 @@
   "EMEA-SF1": "2026-12-21T13:57:45.181Z",
   "EMEA-SF2": "2026-12-21T14:32:12.140Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "AMER-SF1",
+   "endMs": 1797867806000,
+   "competition": "Contenders Season 0",
+   "region": "AMER",
+   "stage": "Semifinal 1",
+   "day": 4,
+   "t1": {
+    "id": "AT",
+    "name": "American Tornado",
+    "emoji": "🌪️",
+    "colour": "#CC1F24"
+   },
+   "t2": {
+    "id": "FLY",
+    "name": "FlyQuest",
+    "emoji": "🌿",
+    "colour": "#0A8A4A"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Lijiang Tower",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Temple of Anubis",
+     "w": 1,
+     "sc": [
+      4,
+      4
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Blizzard World",
+     "w": 1,
+     "sc": [
+      3,
+      3
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "Agilities",
+   "sim": 1498733006000
+  }
+ ],
  "pendingDays": []
 }
