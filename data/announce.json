@@ -56,6 +56,68 @@
   "EMEA-SF2": "2026-12-21T14:32:12.140Z",
   "AMER-SF1": "2026-12-21T15:47:16.160Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "AMER-SF2",
+   "endMs": 1797871435000,
+   "competition": "Contenders Season 0",
+   "region": "AMER",
+   "stage": "Semifinal 2",
+   "day": 4,
+   "t1": {
+    "id": "RVV",
+    "name": "Revival",
+    "emoji": "😇",
+    "colour": "#F8C818"
+   },
+   "t2": {
+    "id": "ODY",
+    "name": "Odyssey",
+    "emoji": "🔱",
+    "colour": "#E81828"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Temple of Anubis",
+     "w": 1,
+     "sc": [
+      4,
+      4
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Eichenwalde",
+     "w": 2,
+     "sc": [
+      1,
+      1
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Circuit Royal",
+     "w": 2,
+     "sc": [
+      0,
+      0
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "Roolf",
+   "sim": 1498736635000
+  }
+ ],
  "pendingDays": []
 }
