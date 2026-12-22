@@ -520,15 +520,25 @@
   // The player strip (commissioner 2026-12-21, after the OWL broadcast): each player's hero portrait with their name under it,
   // Team 1's six on the left and Team 2's on the right. A dead player's portrait is grey and dimmed with a see-through 💀 until
   // they respawn; no countdown. On the live cards only: not in the focus view, and gone once the match is over.
+  // The moment a player dies their portrait flashes white and fades to the dead look (commissioner 2026-12-22). The page redraws
+  // about once a second, so each death flashes once, from the first draw that shows it (never for deaths over 3 s old, e.g.
+  // on opening the page); a redraw during the flash carries on where it was.
+  var FLASH = 700, flashAt = {};
+  function flash(m, x, d, t) {
+    var key = m.k + "|" + x.n + "|" + d[0] + "|" + d[1] + "|" + d[2], real = Date.now();
+    if (flashAt[key] === undefined) flashAt[key] = t - (x.s + d[2] * 1000) < 3000 ? real : 0;
+    var age = real - flashAt[key];
+    return age < FLASH ? '<span class="pfl" aria-hidden="true" style="animation-delay:-' + age + 'ms"></span>' : "";
+  }
   function playerStrip(m, x, t) {
     var one = function (s) {
-      var col = sideCol(m, s), side = s === 1 ? m.t1 : m.t2, hs = x["h" + s] || [], dead = {};
-      if (x.e > t) (x.k || []).forEach(function (d) { if (d[0] === s && t >= x.s + d[2] * 1000 && t < x.s + d[3] * 1000) dead[d[1]] = 1; });
+      var col = sideCol(m, s), side = s === 1 ? m.t1 : m.t2, hs = x["h" + s] || [], dead = {}, fl = {};
+      if (x.e > t) (x.k || []).forEach(function (d) { if (d[0] === s && t >= x.s + d[2] * 1000 && t < x.s + d[3] * 1000) { dead[d[1]] = 1; fl[d[1]] = flash(m, x, d, t); } });
       return '<ul class="ps s' + s + '" style="--pf:' + col.fill + ";--pe:" + col.edge + '" aria-label="' + esc(teamOf(side).name) + ' players">' + (x["l" + s] || []).map(function (n, i) {
         var h = hs[i] || "", k = heroKey(h), has = Object.prototype.hasOwnProperty.call(heroPortraits, k);
         return '<li class="' + (dead[i] ? "dead" : "") + '" title="' + esc(n + (h ? " · " + h : "") + (dead[i] ? " · dead" : "")) + '"><span class="pp">' +
           (has ? '<img src="portraits/' + k + ".png?v=" + encodeURIComponent(heroPortraits[k]) + '" alt="' + esc(h) + '" width="256" height="256">' : hero(h)) +
-          (dead[i] ? '<span class="psk" role="img" aria-label="dead">💀</span>' : "") + '</span><span class="pn">' + esc(n) + "</span></li>";
+          (dead[i] ? '<span class="psk" role="img" aria-label="dead">💀</span>' : "") + (fl[i] || "") + '</span><span class="pn">' + esc(n) + "</span></li>";
       }).join("") + "</ul>";
     };
     return '<div class="pstrip">' + one(1) + one(2) + "</div>";

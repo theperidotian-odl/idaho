@@ -418,6 +418,10 @@ html.boxopen { overflow: hidden; }
 .ps .dead .pp { background: #6b7077; border-color: #8a8f98; }
 .ps .dead .pp img, .ps .dead .pp .hpill { filter: grayscale(1); opacity: .6; }
 .ps .psk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 34px; line-height: 1; opacity: .5; }
+/* A death: one white flash over the portrait, fading to the dead look. None with "reduce motion" on. */
+.ps .pp > .pfl { position: absolute; inset: -6px; transform: none; background: #fff; opacity: 0; pointer-events: none; animation: pflash .7s ease-out; }
+@keyframes pflash { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ps .pp > .pfl { display: none; } }
 .ps .dead .pn { color: var(--muted); text-decoration: line-through; }
 @media (max-width: 700px) {
   .pstrip { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 4px; }
