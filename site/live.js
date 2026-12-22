@@ -92,7 +92,7 @@
 
   // The match header, laid out like the OWL broadcast scoreboard (commissioner 2026-12-21): a top strip with the stage and a
   // column per map (mode icon + the map's emoji; hover or tap for the map's name), then one row per team: logo on its colour,
-  // name in caps (tricode on phones), its record in this competition, each map's score (Control rounds / points taken) and
+  // name in caps (tricode on phones), its record in this competition, each map's score (Control rounds / points taken, live while it is played) and
   // the series total. The map tiles under it are gone.
   var MODE_SVG = {
     Control: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>',
@@ -138,6 +138,20 @@
     var i = label.indexOf(" · ");
     return i < 0 ? esc(label) : '<span class="stc">' + esc(label.slice(0, i)) + '</span><span class="sts"><span class="sep">&nbsp;· </span>' + label.slice(i + 3).split(" · ").map(function (x, j) { return j ? '<span class="mid">' + esc(x) + "</span>" : esc(x); }).join("") + "</span>";
   }
+  // The points won so far on the map being played (commissioner 2026-12-22): Control rounds, or the points and checkpoints each
+  // team has taken by time `t`, time bank rounds included. The same count as the map's final score (mapPoints in src/live.ts),
+  // which then adds the winner's point if the two are level.
+  function pointsNow(x, t) {
+    if (x.mode === "Control") return stateAt(x, t).r || [0, 0];
+    var runs = {}, all = x.mode === "Assault" ? 2 : 3;
+    x.ev.forEach(function (e) {
+      var st = e.st;
+      if (e.t > t || !st.a || !st.g) return;
+      var key = st.a + "|" + (st.xr || 0), n = /^(Both points taken|Payload delivered|Cleared with)/.test(st.c || "") ? all : phaseOfName(x.mode, st.g.n);
+      runs[key] = Math.max(runs[key] || 0, n);
+    });
+    return [1, 2].map(function (s) { return Object.keys(runs).reduce(function (a, k) { return a + (k.charAt(0) === String(s) ? runs[k] : 0); }, 0); });
+  }
   var mapTip = {}; // match key -> the map column tapped (its name shows under the scoreboard)
   function scoreboard(m, st, t, k) {
     var live = !st.done, MODES = ["Control", "Assault", "Hybrid", "Escort", "Control"];
@@ -147,7 +161,7 @@
       if (!x) { cols.push({ n: i + 1, mode: MODES[i] || "Control", map: "", s: null, w: 0, now: false }); continue; }
       var now = x.e > t, s = null;
       if (!now) s = x.sc || [0, 0];
-      else if (x.mode === "Control") { var es = stateAt(x, t); s = es.r || [0, 0]; }
+      else s = pointsNow(x, t);
       cols.push({ n: x.n, mode: x.mode, map: x.map, tb: x.tb, s: s, w: now ? 0 : x.w, now: now });
     }
     var lead = st.done ? m.w : st.s1 > st.s2 ? 1 : st.s2 > st.s1 ? 2 : 0;
