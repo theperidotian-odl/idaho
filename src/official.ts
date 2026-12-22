@@ -26,6 +26,10 @@ export const SEED_ROLL = "r2";
  * attack map goes to Overwatch 1 time bank rounds (League.timeBank) instead of more time banked winning on the spot. */
 export const RULES_FROM = Date.UTC(2026, 11, 21, 5);
 export const LAST_POINT_PACE = 0.6;
+/** The wait between two attacks (sides swap, time bank rounds): 45 s, today's Overwatch setup time, instead of 60 (commissioner
+ * 2026-12-22), for matches starting from Wednesday 12/23 midnight Eastern (the finals). Earlier matches keep their times. */
+export const SWAP_FROM = Date.UTC(2026, 11, 23, 5);
+export const SWAP_GAP = 45;
 
 /** A slot's start: the match date at its Eastern hour. The event runs 12/18-12/23, all in Eastern Standard Time (UTC-5). */
 export function slotStart(date: string, hour: number): number {
@@ -69,7 +73,7 @@ export function playSeason(season: Season, league: League, secret: string, names
       }
       if (!m.team1 || !m.team2) continue;
       const n1 = names.get(m.team1) ?? m.team1, n2 = names.get(m.team2) ?? m.team2, start = slotStart(m.date, m.hour);
-      const rules = start >= RULES_FROM ? { ...lg, lastPointPace: LAST_POINT_PACE, timeBank: true } : lg;
+      const rules = { ...lg, ...(start >= RULES_FROM ? { lastPointPace: LAST_POINT_PACE, timeBank: true } : {}), ...(start >= SWAP_FROM ? { swapGap: SWAP_GAP } : {}) };
       const seed = `${secret}|contenders|${SEED_ROLL}|${m.id}|${m.team1}|${m.team2}`;
       try {
         const r = playMatch(n1, n2, rules, makeRng(seed), "fights", formsForDay(secret, easternDay(start), makeRng), seed);

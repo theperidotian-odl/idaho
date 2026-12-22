@@ -330,8 +330,21 @@
   }
   // The teams whose logos sit faintly behind the player-count bubbles (commissioner 2026-12-13), set for each progress panel.
   var bubIds = ["", ""];
+  // Between two attacks on a map (sides swap, or a time bank round is about to start) nothing is played for a while. Returns the
+  // attack that comes next and the finished attack's last state, or null while an attack is on (commissioner 2026-12-22).
+  function nextAttack(x, t) {
+    var prev = null;
+    for (var i = 0; i < x.ev.length; i++) {
+      var e = x.ev[i];
+      if (e.t <= t) { prev = e; continue; }
+      if (e.st.c === "Teams swap sides") continue; // the swap's own line, a second after the attack ends
+      return prev && prev.st.g && e.st.c === "Attackers move out" ? { at: e.t, st: e.st, last: prev.st } : null;
+    }
+    return null;
+  }
   function progress(m, x, t) {
-    var st = stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
+    // While the teams set up, the finished attack stays on the tracker as it ended.
+    var nx = nextAttack(x, t), st = nx ? nx.last : stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
     bubIds = [m.t1.id, m.t2.id];
     var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>" + 
       // Desktop and tablet: the fight bar sits between the two team pills; phones keep it under them (commissioner 2026-12-22).
@@ -350,11 +363,16 @@
       var ck = st.ck, left = ck ? (ck.e !== undefined ? (ck.e - t) / 1000 : ck.l) : null;
       var mine = st.g ? { ph: phaseOfName(x.mode, st.g.n), f: st.g.full ? st.g.got / st.g.full : st.g.got / 100 } : reach(x, att, t, st.xr) || { ph: 0, f: 0 }, xr = st.xr || 0, bs = xr ? st.xf || 1 : 1, other = att !== bs ? reach(x, bs, x.e, xr) : null;
       var bc = bs === 1 ? c1 : c2, bid = (bs === 1 ? m.t1 : m.t2).id;
-      h += '<div class="atk-top"><span class="who"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span>' + esc(side.id) + ' <span class="atk">attacking</span>' + (xr ? ' <span class="xrp xrw">Time bank round ' + xr + "</span>" : "") + "</span>" +
+      if (nx) {
+        // A countdown to the next attack takes the attack clock's place, with who attacks next beside it.
+        var ns = nx.st.a, nc = ns === 1 ? c1 : c2, nid = esc((ns === 1 ? m.t1 : m.t2).id), nr = nx.st.xr || 0, wait = mmss((nx.at - t) / 1000);
+        h += '<div class="atk-top"><span class="who"><span class="chip" style="background:' + nc.fill + ";border-color:" + nc.edge + '"></span>' + nid + ' <span class="atk">attack next</span>' + (nr ? ' <span class="xrp xrw">Time bank round ' + nr + "</span>" : "") + "</span>" +
+          '<span class="clock paused" role="timer" aria-label="Next attack starts in ' + wait + '">⏳ ' + wait + "</span><span></span></div>" + (nr ? '<p class="xrn"><span class="xrp">Time bank round ' + nr + "</span></p>" : "");
+      } else h += '<div class="atk-top"><span class="who"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span>' + esc(side.id) + ' <span class="atk">attacking</span>' + (xr ? ' <span class="xrp xrw">Time bank round ' + xr + "</span>" : "") + "</span>" +
         (st.hu && st.hu > t ? '<span class="clocks">' + (st.ot ? '<span class="clock ot">OVERTIME</span>' : left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : "") +
           '<span class="clock paused" role="timer" aria-label="Payload paused, moves in ' + mmss((st.hu - t) / 1000) + '">⏸️ ' + mmss((st.hu - t) / 1000) + "</span></span>" : st.ot ? '<span class="clock ot">OVERTIME</span>' : left !== null && left !== undefined ? '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>" : '<span class="clock muted">–:––</span>') +
         (other ? '<span class="tobeat"><span class="flag" style="background:' + bc.fill + ";border-color:" + bc.edge + '"></span>' + esc(bid) + " finish" + (!xr && x.cl && x.cl[0] !== null && x.cl[0] !== undefined ? ' <span class="tbt">(cleared, ' + mmss(x.cl[0]) + " left)</span>" : "") + "</span>" : "<span></span>") + "</div>";
-      if (xr) h += '<p class="xrn"><span class="xrp">Time bank round ' + xr + "</span></p>";
+      if (xr && !nx) h += '<p class="xrn"><span class="xrp">Time bank round ' + xr + "</span></p>";
       if (x.mode === "Assault") {
         h += '<div class="pts">' + [0, 1].map(function (k) {
           var pct = mine.ph > k ? 100 : mine.ph === k ? mine.f * 100 : 0;
@@ -370,7 +388,10 @@
         var pos = x.mode === "Hybrid" && mine.ph === 0 ? 0 : routePos(x, mine), bpos = other ? routePos(x, other) : null;
         h += '<div class="route">' + lead0 + '<div class="trkwrap">' + track(x, pos, col, bpos, bc, x.mode === "Hybrid" && mine.ph === 0 ? "" : bubbles(x, st, t, c1, c2)) + "</div></div>";
       }
-      if (st.g) {
+      if (nx) {
+        var swap = nx.st.a !== st.a, bank = nx.st.ck && nx.st.ck.e !== undefined ? mmss((nx.st.ck.e - nx.at) / 1000) : "";
+        h += '<p class="seg"><b>' + (swap ? "Teams swap sides" : "Teams reset") + "</b> · " + nid + " attack" + (bank ? " with " + bank + " on the clock" : "") + "</p>";
+      } else if (st.g) {
         var g = st.g, txt = g.full ? g.n + ": " + g.got.toFixed(1) + " m of " + g.full.toFixed(1) + " m" : g.n + ": " + Math.floor(g.got) + "% captured";
         h += '<p class="seg"><b>' + esc(txt) + "</b>" + (st.c ? " · " + esc(st.c) : "") + "</p>";
       } else if (st.c) h += '<p class="muted small">' + esc(st.c) + "</p>";

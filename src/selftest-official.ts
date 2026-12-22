@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { EVENT_DATES, REGIONS, seasonFromGroups, publicContenders } from "./contenders.js";
-import { finishedMatches, liveWindow, playSeason, revealedSeason, slotStart } from "./official.js";
+import { finishedMatches, liveWindow, playSeason, revealedSeason, slotStart, SWAP_GAP } from "./official.js";
 import { statsData } from "./stats.js";
 import { makeRng } from "./rng.js";
 
@@ -60,6 +60,24 @@ assert.ok(pub.matches.every((m) => m.team1 && m.team2 && m.result), "the whole s
 assert.equal(pub.name, "Contenders Season 0"); assert.equal(pub.dates.length, EVENT_DATES.length, "the schedule page needs the match dates");
 // The revealed playoff pairings match the ones the season was played with.
 for (const p of played) { const m = pub.matches.find((x) => x.id === p.match.id)!; assert.equal(m.team1, p.match.team1); assert.equal(m.team2, p.match.team2); }
+
+// The shorter wait between attacks (from SWAP_FROM) only moves the clock: played with the old wait, every result, map score and
+// fight is the same. (The silent frames that fill a capture ring come on even seconds, so those may shift by one.)
+{
+  const { playMatch } = await import("./engine/match.js");
+  const lg = { ...league, competition: "Contenders", lastPointPace: 0.6, timeBank: true };
+  let shorter = 0;
+  for (let i = 0; i < 40; i++) {
+    const a = playMatch("Team KR0", "Team KR1", lg, makeRng(`swap${i}`)), b = playMatch("Team KR0", "Team KR1", { ...lg, swapGap: SWAP_GAP }, makeRng(`swap${i}`));
+    const bare = (r: typeof a) => r.maps.map((m) => ({ ...m, dur: 0, frames: m.frames!.filter((f) => f.x || f.s).map((f) => [f.x, f.st.p, f.st.r, f.s]) }));
+    assert.deepEqual(bare(b), bare(a), "same play-by-play");
+    a.maps.forEach((m, k) => {
+      const gaps = m.frames!.filter((f) => f.st.c === "Attackers move out").length - 1;
+      assert.equal(m.dur! - b.maps[k]!.dur!, m.mode === "Control" ? 0 : gaps * (60 - SWAP_GAP)); if (gaps > 1) shorter++;
+    });
+  }
+  assert.ok(shorter > 0, "time bank rounds were covered too");
+}
 
 // Stats: official matches that started before the live window, finished.
 const st = statsData(league, "secret", [], Date.UTC(2026, 11, 18, 20), played.map((p) => p.live));

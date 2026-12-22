@@ -147,7 +147,9 @@ export function compareAttacks(mode: Mode, a1: Attack, a2: Attack): Side | 0 {
   return 0;
 }
 
-const ROUND_GAP = 45, SWAP = 60;
+const ROUND_GAP = 45;
+/** Seconds between two attacks (sides swap, or a time bank round is set up) when the league doesn't say (League.swapGap). */
+const SWAP = 60;
 
 /** Assault: time added for taking point A in a time bank round (Overwatch 1 competitive); other bonuses are not given. */
 const EXTRA_BONUS: Record<string, number[]> = { Assault: [30] };
@@ -171,7 +173,7 @@ function timeBankRounds(mode: Mode, info: MapInfo, names: [string, string], team
   league: League, rng: Rng, t0: number, bank0: [number, number]): { winner: Side | 0; extra: { a1: Attack | null; a2: Attack | null }[]; frames: Keyframe[]; end: number } {
   const frames: Keyframe[] = [], extra: { a1: Attack | null; a2: Attack | null }[] = [];
   const cmp = (a: Attack, b: Attack) => compareAttacks(mode, { ...a, time: 0 }, { ...b, time: 0 });
-  const bonus = EXTRA_BONUS[mode] ?? [];
+  const bonus = EXTRA_BONUS[mode] ?? [], swap = league.swapGap ?? SWAP;
   let bank: [number, number] = [Math.round(bank0[0]), Math.round(bank0[1])], t = t0;
   const last = (): Keyframe => frames[frames.length - 1]!;
   for (let xr = 1; xr <= 12; xr++) {
@@ -185,7 +187,7 @@ function timeBankRounds(mode: Mode, info: MapInfo, names: [string, string], team
     }
     // Who attacks first: less time left (a tie: team 1, the higher seed, as in round 1).
     const first: Side = bank[1] < bank[0] ? 2 : 1, second: Side = (3 - first) as Side;
-    t += SWAP;
+    t += swap;
     const soloSide: Side = bank[0] > bank[1] ? 1 : 2;
     const opener = solo ? `Time bank round ${xr}: only ${names[soloSide - 1]} have time left (${mmss(hi)}); one tick on the first point wins the map.`
       : `Time bank round ${xr}: ${names[first - 1]} ${mmss(bank[first - 1]!)}, ${names[second - 1]} ${mmss(bank[second - 1]!)}.`;
@@ -204,7 +206,7 @@ function timeBankRounds(mode: Mode, info: MapInfo, names: [string, string], team
     }
     const a = play(first, t, [0, 0], null);
     a.frames[0] = { ...a.frames[0]!, x: `${opener} ${a.frames[0]!.x}` };
-    frames.push(...a.frames); t = a.end + SWAP;
+    frames.push(...a.frames); t = a.end + swap;
     frames.push({ t: a.end + 1, x: "", st: { ...last().st, c: "Teams swap sides" } });
     const fr: [number, number] = first === 1 ? [a.frac, 0] : [0, a.frac];
     const b = play(second, t, fr, a.attack);
@@ -245,7 +247,7 @@ function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: P
     const cmp = (a: Attack, b: Attack) => compareAttacks(mode, a, b);
     const one = playAttack(mode, info, 1, names, t1, t2, league.weights, 0, rng, [0, 0], null, cmp, league.lastPointPace);
     frames.push(...one.frames);
-    t = one.end + SWAP;
+    t = one.end + (league.swapGap ?? SWAP);
     frames.push({ t: one.end + 1, x: "", st: { ...one.frames[one.frames.length - 1]!.st, c: "Teams swap sides" } });
     const two = playAttack(mode, info, 2, names, t2, t1, league.weights, t, rng, [one.frac, 0], one.attack, cmp, league.lastPointPace);
     frames.push(...two.frames);
