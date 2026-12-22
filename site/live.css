@@ -347,7 +347,7 @@ html.boxopen { overflow: hidden; }
 .owrec { font-size: .62em; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .owt .owc { font-size: 1.45rem; }
 .owt .owc.mlose { color: var(--muted); font-weight: 600; }
-.owt .owc.now { color: var(--live); box-shadow: inset 0 0 0 0 transparent; background: color-mix(in srgb, var(--live) 8%, transparent); }
+.owt .owc.now { color: var(--ink); box-shadow: inset 0 0 0 0 transparent; background: color-mix(in srgb, var(--live) 8%, transparent); }
 .owt .owtot { font-size: 1.7rem; font-weight: 900; background: color-mix(in srgb, var(--ink) 16%, var(--panel)); }
 .owh .owtot { background: #2c2f35; }
 .owt.lead .owtot { background: var(--accent); color: var(--accent-ink); }
