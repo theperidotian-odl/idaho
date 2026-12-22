@@ -30,7 +30,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/jobcli.ts", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
@@ -65,6 +65,8 @@ jobs:
       live: ${{ steps.job.outputs.live }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}   # the newest commit: a run that waited in line must see what the one before it locked
       - uses: actions/setup-node@v5
         with:
           node-version: 22

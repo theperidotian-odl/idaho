@@ -1,8 +1,8 @@
 // The official Contenders matches (commissioner, 2026-12-18: "collect stats for the contenders matches today").
 // Every scheduled match is played by the engine at its slot (Eastern time), the same way the exhibitions were: its result
 // comes from a seed made from the service account's private key and the match id, so it is the same on every rebuild and
-// cannot be worked out from the repository. Nothing is stored: each build plays the season again and reveals only what has
-// happened by then.
+// cannot be worked out from the repository. Matches that are about to start, on, or over are locked (src/locks.ts): builds use
+// the saved copy and never play them again. Only matches still to come are played from the current sheet on each build.
 //  - Live Games (live.dat): matches starting from LIVE_BACK hours ago to 24 hours ahead. A playoff match is only included once
 //    every match that decides its teams has ended, so its pairing never leaks early.
 //  - Stats (stats.json) and the schedule (results, standings, playoff teams): only matches that have ended.
@@ -12,6 +12,7 @@ import { easternDay, formsForDay } from "./engine/tick.js";
 import { fillPlayoffs, REGIONS, type Match, type Season } from "./contenders.js";
 import { liveMatch, type LiveMatch } from "./live.js";
 import { makeRng } from "./rng.js";
+import { loadLocks } from "./locks.js";
 
 export const OFFICIAL_COMP = "Contenders";
 /** The name people see (site + Discord; commissioner 2026-12-21). OFFICIAL_COMP stays as is: the engine keys line-ups on it. */
@@ -43,16 +44,30 @@ export function regionName(code: string): string { return REGIONS.find((r) => r.
 export function officialLabel(m: Match): string { return `${OFFICIAL_NAME} · ${regionName(m.region)} · ${m.stage === "Final" ? "Grand Final" : /^Semifinal/.test(m.stage) ? "Semifinal" : m.stage}`; }
 
 /** Plays the whole season in order (groups, then semifinals, then finals as their teams become known). `names` maps team code
- * to the name used in the Line-ups tab. A match a team cannot field six for is skipped (with a warning). */
-export function playSeason(season: Season, league: League, secret: string, names: Map<string, string>, warn: (s: string) => void = () => {}): OfficialMatch[] {
+ * to the name used in the Line-ups tab. A match a team cannot field six for is skipped (with a warning).
+ * `locks`: matches already locked, by id. They are taken as saved, whatever the sheet says now. */
+export function playSeason(season: Season, league: League, secret: string, names: Map<string, string>, warn: (s: string) => void = () => {}, locks: Map<string, LiveMatch> = new Map()): OfficialMatch[] {
   const out: OfficialMatch[] = [];
   let ms = season.matches.map((m) => ({ ...m }));
   const lg = { ...league, competition: OFFICIAL_COMP };
+  // A locked match keeps its teams by name; a team whose code changed since is shown under its new one (logos, standings).
+  const codeOf = new Map([...names].map(([id, n]) => [n, id]));
+  const team = (t: LiveMatch["t1"]) => ({ id: codeOf.get(t.n) ?? t.id, n: t.n });
   for (let round = 1; round <= 5; round++) {
     // Fill in the playoff teams from the results so far (groups done -> semis, semis done -> final).
     ms = fillPlayoffs({ ...season, matches: ms }, coin);
     for (const m of ms) {
-      if (m.round !== round || !m.team1 || !m.team2 || m.result) continue;
+      if (m.round !== round || m.result) continue;
+      const saved = locks.get(m.id);
+      if (saved) {
+        const t1 = team(saved.t1), t2 = team(saved.t2);
+        if ((m.team1 && m.team1 !== t1.id) || (m.team2 && m.team2 !== t2.id)) warn(`${m.id} is locked as ${t1.id} vs ${t2.id}, but the Groups tab or the standings now say otherwise. The locked match stands.`);
+        m.team1 = t1.id; m.team2 = t2.id;
+        m.result = { wins1: saved.m.filter((x) => x.w === 1).length, wins2: saved.m.filter((x) => x.w === 2).length };
+        out.push({ match: { ...m }, live: { ...saved, t1, t2, label: officialLabel(m) }, start: saved.s });
+        continue;
+      }
+      if (!m.team1 || !m.team2) continue;
       const n1 = names.get(m.team1) ?? m.team1, n2 = names.get(m.team2) ?? m.team2, start = slotStart(m.date, m.hour);
       const rules = start >= RULES_FROM ? { ...lg, lastPointPace: LAST_POINT_PACE, timeBank: true } : lg;
       const seed = `${secret}|contenders|${SEED_ROLL}|${m.id}|${m.team1}|${m.team2}`;
@@ -91,18 +106,22 @@ export function finishedMatches(played: OfficialMatch[], now: number): Map<strin
 
 /** The season as the public may see it at `now`: results only for matches that have ended. */
 export function revealedSeason(season: Season, played: OfficialMatch[], now: number): Season {
-  const done = new Map(played.filter((p) => p.live.e <= now).map((p) => [p.match.id, p.match.result!]));
-  // Playoff teams are left for publicContenders to fill from the revealed group results.
-  return { ...season, matches: season.matches.map((m) => (done.has(m.id) ? { ...m, result: done.get(m.id) } : { ...m })) };
+  const done = new Map(played.filter((p) => p.live.e <= now).map((p) => [p.match.id, p.match]));
+  // The teams of playoff matches still to come are left for publicContenders to fill from the revealed results.
+  return { ...season, matches: season.matches.map((m) => { const d = done.get(m.id); return d ? { ...m, team1: d.team1, team2: d.team2, result: d.result } : { ...m }; }) };
 }
 
-/** Everything a build needs to play the season: the private seed, the league, the drawn groups and the team names. */
-export async function officialFromSheet(sheet: import("./sheet/api.js").SheetsApi, league: League, secret: string, warn: (s: string) => void = (s) => console.log(`::warning::${s}`)) {
+/** Everything a build needs to play the season: the private seed, the league, the drawn groups and the team names. Locked
+ * matches come from data/results; `extra` adds ones to lock that have no file yet (the match job). */
+export async function officialFromSheet(sheet: import("./sheet/api.js").SheetsApi, league: League, secret: string, warn: (s: string) => void = (s) => console.log(`::warning::${s}`),
+  extra?: (season: Season, locks: Map<string, LiveMatch>) => Promise<Map<string, LiveMatch>>) {
   const { groupsFromSheet } = await import("./schedule.js");
   const { EVENT_DATES, seasonFromGroups } = await import("./contenders.js");
   const { teamsFromSheet } = await import("./teams.js");
   const season = seasonFromGroups(await groupsFromSheet(sheet), EVENT_DATES);
   const teams = (await teamsFromSheet(sheet)).teams;
   const names = new Map(teams.map((t) => [t.id, t.name]));
-  return { season, teams, played: playSeason(season, league, secret, names, warn) };
+  let locks = loadLocks(secret, undefined, warn);
+  if (extra) locks = new Map([...await extra(season, locks), ...locks]);
+  return { season, teams, played: playSeason(season, league, secret, names, warn, locks) };
 }

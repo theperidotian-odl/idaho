@@ -33,6 +33,12 @@ After a publish, viewers may see the old page for up to 10 minutes; a hard refre
 If the repository has no activity for 60 days, GitHub switches off scheduled workflows. To switch them back on: open the
 repository on GitHub, go to **Actions**, pick the workflow, and press **Enable workflow**.
 
+## Locked results
+
+Ten minutes before an official match starts, the match job saves it in `data/results` and no later build plays it again
+(`src/locks.ts`). Editing the Command Center only changes matches that are not locked yet. Until a match ends its file is
+encrypted (`.lock`); then it becomes `.json.gz`, the same data its match page shows. Don't edit or delete these files.
+
 ## Discord posts
 
 Each finished **official** match (never an exhibition) is posted to Discord once, and on Contenders group days the group
