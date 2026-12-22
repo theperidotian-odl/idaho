@@ -58,70 +58,9 @@
   "AMER-SF2": "2026-12-21T16:47:41.899Z",
   "KR-SF1": "2026-12-22T13:53:04.008Z",
   "KR-SF2": "2026-12-22T14:38:18.352Z",
-  "PAC-SF1": "2026-12-22T15:31:29.468Z"
+  "PAC-SF1": "2026-12-22T15:31:29.468Z",
+  "PAC-SF2": "2026-12-22T17:03:56.507Z"
  },
- "pending": [
-  {
-   "id": "PAC-SF2",
-   "endMs": 1797958765000,
-   "competition": "Contenders Season 0",
-   "region": "Asia",
-   "stage": "Semifinal 2",
-   "day": 5,
-   "t1": {
-    "id": "LGD",
-    "name": "LGD Gaming",
-    "emoji": "🌶️",
-    "colour": "#E7141A"
-   },
-   "t2": {
-    "id": "VL",
-    "name": "Varrel",
-    "emoji": "🦉",
-    "colour": "#B8A787"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 1,
-     "sc": [
-      4,
-      3
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Midtown",
-     "w": 1,
-     "sc": [
-      5,
-      4
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Junkertown",
-     "w": 1,
-     "sc": [
-      3,
-      0
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "JIQIREN",
-   "sim": 1498823965000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
