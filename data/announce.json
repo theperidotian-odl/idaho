@@ -59,6 +59,59 @@
   "KR-SF1": "2026-12-22T13:53:04.008Z",
   "KR-SF2": "2026-12-22T14:38:18.352Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "PAC-SF1",
+   "endMs": 1797953357000,
+   "competition": "Contenders Season 0",
+   "region": "Asia",
+   "stage": "Semifinal 1",
+   "day": 5,
+   "t1": {
+    "id": "JDG",
+    "name": "JD Gaming",
+    "emoji": "🛍️",
+    "colour": "#C8102E"
+   },
+   "t2": {
+    "id": "GAM",
+    "name": "GAM Esports",
+    "emoji": "🐂",
+    "colour": "#FEBD08"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Temple of Anubis",
+     "w": 1,
+     "sc": [
+      4,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Hollywood",
+     "w": 1,
+     "sc": [
+      3,
+      0
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "Trill",
+   "sim": 1498818557000
+  }
+ ],
  "pendingDays": []
 }
