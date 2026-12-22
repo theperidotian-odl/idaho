@@ -19,8 +19,8 @@ import type { LiveMatch } from "./live.js";
 export const RESULTS_DIR = "data/results";
 /** A match is locked this long before it starts: with a build every 5 minutes, the live page has the locked copy by the start. */
 export const LOCK_LEAD = 10 * 60_000;
-/** Encrypted files are padded to a multiple of this (a match packs to about 6-20 KB, so every file is one block). */
-export const PAD = 64 * 1024;
+/** Encrypted files are padded to a multiple of this (a match packs to well under 50 KB, so every file is one block). */
+export const PAD = 128 * 1024;
 
 const keyOf = (secret: string) => createHmac("sha256", secret).update("idaho|locked-results|v1").digest();
 
