@@ -299,12 +299,12 @@
     if (!cur) x.ev.forEach(function (e) { if (e.t <= t && / win the fight \(/.test(e.x || "")) last = e; });
     var tot = alive[0] + alive[1], w1 = tot ? (alive[0] / tot) * 100 : 50;
     var label = cur ? "💥 Fight · " + alive[0] + " v " + alive[1] : "No fight · " + alive[0] + " v " + alive[1];
-    var foot = cur ? '<span>' + kills[0] + " kill" + (kills[0] === 1 ? "" : "s") + "</span><span>" + kills[1] + " kill" + (kills[1] === 1 ? "" : "s") + "</span>"
-      : "<span>" + (last ? "Last fight: " + esc(codesOnly(m, last.x.replace(/\.$/, ""))) : "No fights yet") + "</span>";
+    var foot = cur ? '<span><span class="fkt">' + esc(m.t1.id) + " </span>" + kills[0] + " kill" + (kills[0] === 1 ? "" : "s") + '</span><span><span class="fkt">' + esc(m.t2.id) + " </span>" + kills[1] + " kill" + (kills[1] === 1 ? "" : "s") + "</span>"
+      : "<span>" + (last ? "Last fight: " + esc(codesOnly(m, last.x.replace(/\.$/, ""))).replace(" win the fight (", ' win <span class="ftf">the fight </span>(') : "No fights yet") + "</span>";
     return '<div class="fbar' + (cur ? " on" : " idle") + '" role="img" aria-label="' + esc(label) + '">' +
       '<div class="fbl"><b>' + esc(m.t1.id) + " " + alive[0] + '</b><span class="fbt">' + label + '</span><b>' + alive[1] + " " + esc(m.t2.id) + "</b></div>" +
       '<div class="fbtrack"><span style="width:' + w1.toFixed(1) + "%;background:" + c1.fill + ";border-color:" + c1.edge + '"></span><span style="width:' + (100 - w1).toFixed(1) + "%;background:" + c2.fill + ";border-color:" + c2.edge + '"></span></div>' +
-      '<div class="fbl small">' + foot + "</div></div>" + killFeed(m, x, t, c1, c2);
+      '<div class="fbl small">' + foot + "</div></div>";
   }
   // Kill feed: the last few eliminations on this map (newest first, from the deaths in the live data), each with the
   // player's team and their respawn countdown, so nobody has to scroll the scoreboard to see who is down.
@@ -333,7 +333,9 @@
   function progress(m, x, t) {
     var st = stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
     bubIds = [m.t1.id, m.t2.id];
-    var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>" + actsRow(m, st, c1, c2) + fightBar(m, x, t, c1, c2);
+    var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>" + 
+      // Desktop and tablet: the fight bar sits between the two team pills; phones keep it under them (commissioner 2026-12-22).
+      '<div class="frow">' + actsRow(m, st, c1, c2) + fightBar(m, x, t, c1, c2) + "</div>" + killFeed(m, x, t, c1, c2);
     if (x.mode === "Control") {
       var r = st.r || [0, 0], cp = st.cp || [0, 0], own = st.o || 0, busy = /Contested|Overtime|capturing/.test(st.c || "");
       var pips = function (s) { return '<span class="pips" aria-label="' + r[s - 1] + ' rounds won">' + [0, 1].map(function (k) { return '<span class="pip' + (k < r[s - 1] ? " on" : "") + '" style="' + (k < r[s - 1] ? "background:" + (s === 1 ? c1 : c2).fill + ";border-color:" + (s === 1 ? c1 : c2).edge : "") + '"></span>'; }).join("") + "</span>"; };
@@ -519,7 +521,8 @@
   }
   // The player strip (commissioner 2026-12-21, after the OWL broadcast): each player's hero portrait with their name under it,
   // Team 1's six on the left and Team 2's on the right. A dead player's portrait is grey and dimmed with a see-through 💀 until
-  // they respawn; no countdown. On the live cards only: not in the focus view, and gone once the match is over.
+  // they respawn; no countdown. On the live cards, and in the focus view on desktop and tablet (WIDE; commissioner 2026-12-22); gone once the match is over.
+  var WIDE = "(min-width: 701px) and (min-height: 481px)"; // desktop and tablet, not a phone either way up; same as live.css
   // The moment a player dies their portrait flashes white and fades to the dead look (commissioner 2026-12-22). The page redraws
   // about once a second, so each death flashes once, from the first draw that shows it (never for deaths over 3 s old, e.g.
   // on opening the page); a redraw during the flash carries on where it was.
@@ -549,7 +552,7 @@
     return '<section class="game' + (mine ? " followed-card" : "") + (tint ? " tinted" : "") + '"' + (tint ? ' style="' + tint + '"' : "") + ' aria-label="' + esc(teamOf(m.t1).name + " vs " + teamOf(m.t2).name) + '">' +
       // Score and map results span the card (commissioner 2026-12-10); the action and the player stats sit side by side below.
       // One pane for the scoreboard and the map's progress (commissioner 2026-12-21).
-      '<div class="board">' + scoreboard(m, st, t, k) + (x && !st.done && focusK !== k ? playerStrip(m, x, t) : "") +
+      '<div class="board">' + scoreboard(m, st, t, k) + (x && !st.done && (focusK !== k || window.matchMedia(WIDE).matches) ? playerStrip(m, x, t) : "") +
       (st.cur ? progress(m, st.cur, t) : breakBox(m, t)) +
       // The match feed is gone (commissioner 2026-12-10: the card shows enough); the player scoreboard takes its column.
       // Player stats moved behind a Box score button (commissioner 2026-12-20, like the Blaseball site): it opens a pop-out.

@@ -430,3 +430,56 @@ html.boxopen { overflow: hidden; }
   .ps .psk { font-size: 24px; }
   .ps .pn { font-size: .66rem; }
 }
+
+/* Desktop and tablet (commissioner 2026-12-22; WIDE in live.js): the fight bar sits between the two team pills instead of under
+   them. The pill columns have a fixed width, so the bar never moves when a state changes. The counts at the bar's ends go
+   (the pills name the teams beside it), and the line under it is centred. Phones are unchanged. */
+.fkt { display: none; }
+@media (min-width: 701px) and (min-height: 481px) {
+  .frow { display: grid; grid-template-columns: 15.4em minmax(0, 1fr) 15.4em; gap: 0 14px; align-items: center; min-height: 4.6em; margin-bottom: 10px; }
+  .frow .acts { display: contents; }
+  .frow .act { grid-row: 1; }
+  .frow .act.s1 { grid-column: 1; justify-self: start; }
+  .frow .act.s2 { grid-column: 3; justify-self: end; }
+  .frow .fbar { grid-column: 2; grid-row: 1; margin: 0; min-width: 0; }
+  .frow .fbl { justify-content: center; white-space: nowrap; }
+  .frow .fbl > b { display: none; }
+  .frow .fbl.small { margin: 0; }
+  .frow .fbl.small > span { overflow: hidden; text-overflow: ellipsis; }
+  .frow .fbl.small > span + span::before { content: "· "; }
+  .fkt { display: inline; }
+
+  /* The portraits in the focus view: under the scoreboard, growing with the screen. */
+  #view.focusing .ps .pp { height: clamp(56px, 3.9rem, 100px); }
+  #view.focusing .ps .psk { font-size: clamp(32px, 2.3rem, 58px); }
+}
+@media (min-width: 701px) and (max-width: 900px) and (min-height: 481px) {
+  .frow { font-size: .88rem; }
+  .frow .ftf { display: none; } /* "Last fight: VIT win (2 elims to 1)": short enough for a tablet */
+  .frow .act { font-size: .84rem; padding: 4px 9px; gap: 4px; }
+  .frow .fbl.small { font-size: .75rem; margin: 0 -10px; }
+}
+/* Laptops: a tighter focus view, so the portraits fit without scrolling; tighter still in a short browser window. */
+@media (min-width: 701px) and (min-height: 481px) and (max-height: 860px) {
+  #view.focusing .game { padding: 14px 18px 6px; inset: 1vh 1.5vw; }
+  #view.focusing .board { padding: 10px 12px; }
+  #view.focusing .owsb { font-size: 1.1rem; }
+  #view.focusing .owwrap, #view.focusing .pstrip { margin-bottom: 9px; }
+  #view.focusing .cur { padding: 6px 12px; }
+  #view.focusing .cur h3 { margin-bottom: 4px; }
+  #view.focusing .frow { margin-bottom: 7px; }
+  #view.focusing .kfeed { margin-bottom: 7px; padding: 4px 10px; }
+}
+@media (min-width: 701px) and (min-height: 481px) and (max-height: 720px) {
+  #view.focusing .game { padding: 13px 16px 6px; }
+  #view.focusing .board { padding: 8px 10px; }
+  #view.focusing .owsb { font-size: 1.02rem; }
+  #view.focusing .owwrap, #view.focusing .pstrip { margin-bottom: 7px; }
+  #view.focusing .ps .pp { height: 48px; }
+  #view.focusing .ps .psk { font-size: 28px; }
+  #view.focusing .frow { min-height: 4.2em; margin-bottom: 4px; }
+  #view.focusing .kfeed { margin-bottom: 4px; padding: 3px 10px; }
+  #view.focusing .atk-top { margin: 0 0 2px; }
+  #view.focusing .trk { height: 82px; margin-top: -4px; }
+  #view.focusing .seg { margin-top: 0; }
+}
