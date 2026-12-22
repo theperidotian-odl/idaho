@@ -356,6 +356,17 @@
     }
     return null;
   }
+  // Control's waits: between two rounds, and from a round's start until its point unlocks. Returns the ms left and the line to
+  // show, or null while the round is being played (commissioner 2026-12-22: a countdown between Control rounds too).
+  function controlWait(x, t) {
+    var prev = null, next = null;
+    for (var i = 0; i < x.ev.length; i++) { if (x.ev[i].t <= t) prev = x.ev[i]; else { next = x.ev[i]; break; } }
+    if (!prev || !next) return null;
+    var n = (prev.st.r || [0, 0])[0] + (prev.st.r || [0, 0])[1] + 1, left = next.t - t;
+    if (prev.st.c === "Round over") return { left: left, h: "<b>Round " + (n - 1) + " over</b> · Round " + n + " starts in " + mmss(left / 1000) };
+    if (/^Point unlocks/.test(prev.st.c || "")) return { left: left, h: "<b>Round " + n + "</b> · Point unlocks in " + mmss(left / 1000) };
+    return null;
+  }
   function progress(m, x, t) {
     // While the teams set up, the finished attack stays on the tracker as it ended.
     var nx = nextAttack(x, t), st = nx ? nx.last : stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
@@ -368,10 +379,10 @@
       var pips = function (s) { return '<span class="pips" aria-label="' + r[s - 1] + ' rounds won">' + [0, 1].map(function (k) { return '<span class="pip' + (k < r[s - 1] ? " on" : "") + '" style="' + (k < r[s - 1] ? "background:" + (s === 1 ? c1 : c2).fill + ";border-color:" + (s === 1 ? c1 : c2).edge : "") + '"></span>'; }).join("") + "</span>"; };
       var sideBox = function (s) { var col = s === 1 ? c1 : c2, side = s === 1 ? m.t1 : m.t2, pct = Math.floor(cp[s - 1]); return '<div class="cside s' + s + '"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><span class="cid">' + esc(side.id) + "</span>" + pips(s) + '<span class="big">' + pct + "%</span></div>"; };
       // The point: in the holder's colour (empty while nobody holds it); crossed swords while it is fought over.
-      var lc = own === 2 ? c2 : c1, mark = st.ot ? "OT" : busy ? "⚔" : "◆";
+      var lc = own === 2 ? c2 : c1, cw = controlWait(x, t), mark = cw ? mmss(cw.left / 1000) : st.ot ? "OT" : busy ? "⚔" : "◆";
       h += '<div class="ctl-hud" role="img" aria-label="' + esc(m.t1.id) + " " + Math.floor(cp[0]) + "%, " + esc(m.t2.id) + " " + Math.floor(cp[1]) + '%">' + sideBox(1) +
-        '<div class="cring' + (st.ot ? " ot" : "") + '">' + (st.q ? ring(Math.min(99, st.q[1]), st.q[0] === 2 ? c2 : c1, Math.floor(Math.min(99, st.q[1])) + "%", 92) : ring(own ? 100 : 0, lc, mark, 92)) + bubbles(x, st, t, c1, c2) + "</div>" + sideBox(2) + "</div>" +
-        (st.c ? '<p class="seg"><b>' + esc(st.c) + "</b></p>" : "");
+        '<div class="cring' + (st.ot && !cw ? " ot" : "") + '">' + (st.q ? ring(Math.min(99, st.q[1]), st.q[0] === 2 ? c2 : c1, Math.floor(Math.min(99, st.q[1])) + "%", 92) : ring(own ? 100 : 0, lc, mark, 92)) + bubbles(x, st, t, c1, c2) + "</div>" + sideBox(2) + "</div>" +
+        (cw ? '<p class="seg">' + cw.h + "</p>" : st.c ? '<p class="seg"><b>' + esc(st.c) + "</b></p>" : "");
     } else {
       var att = st.a || 1, col = att === 1 ? c1 : c2, side = att === 1 ? m.t1 : m.t2;
       var ck = st.ck, left = ck ? (ck.e !== undefined ? (ck.e - t) / 1000 : ck.l) : null;
