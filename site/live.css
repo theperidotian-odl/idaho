@@ -421,7 +421,14 @@ html.boxopen { overflow: hidden; }
 /* A death: one white flash over the portrait, fading to the dead look. None with "reduce motion" on. */
 .ps .pp > .pfl { position: absolute; inset: -6px; transform: none; background: #fff; opacity: 0; pointer-events: none; animation: pflash .7s ease-out; }
 @keyframes pflash { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ps .pp > .pfl { display: none; } }
+/* A respawn: the portrait fades from the dead look to full colour in half a second, and the skull fades away. */
+.ps .back .pp { animation: pback .5s linear var(--fd, 0ms); }
+.ps .back .pp img, .ps .back .pp .hpill { animation: pcolor .5s linear var(--fd, 0ms); }
+.ps .back .psk { opacity: 0; animation: pskull .5s linear var(--fd, 0ms); }
+@keyframes pback { from { border-color: #8a8f98; } }
+@keyframes pcolor { from { filter: grayscale(1); opacity: .6; } to { filter: grayscale(0); opacity: 1; } }
+@keyframes pskull { from { opacity: .5; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ps .pp > .pfl { display: none; } .ps .back .pp, .ps .back .pp * { animation: none; } }
 .ps .dead .pn { color: var(--muted); text-decoration: line-through; }
 @media (max-width: 700px) {
   .pstrip { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 4px; }

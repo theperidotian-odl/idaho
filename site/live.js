@@ -526,22 +526,32 @@
   // The moment a player dies their portrait flashes white and fades to the dead look (commissioner 2026-12-22). The page redraws
   // about once a second, so each death flashes once, from the first draw that shows it (never for deaths over 3 s old, e.g.
   // on opening the page); a redraw during the flash carries on where it was.
-  var FLASH = 700, flashAt = {};
-  function flash(m, x, d, t) {
-    var key = m.k + "|" + x.n + "|" + d[0] + "|" + d[1] + "|" + d[2], real = Date.now();
-    if (flashAt[key] === undefined) flashAt[key] = t - (x.s + d[2] * 1000) < 3000 ? real : 0;
-    var age = real - flashAt[key];
-    return age < FLASH ? '<span class="pfl" aria-hidden="true" style="animation-delay:-' + age + 'ms"></span>' : "";
+  // On respawn the portrait fades from the dead look back to colour (0.5 s, commissioner 2026-12-22), by the same rule.
+  var FLASH = 700, FADE = 500, seenAt = {};
+  // How far into its one showing an effect is, in ms, or -1 when it is over (or was missed). `since` = match time since it began.
+  function effectAge(key, since, len) {
+    var real = Date.now();
+    if (seenAt[key] === undefined) seenAt[key] = since < 3000 ? real : 0;
+    var age = real - seenAt[key];
+    return age < len ? age : -1;
   }
   function playerStrip(m, x, t) {
     var one = function (s) {
-      var col = sideCol(m, s), side = s === 1 ? m.t1 : m.t2, hs = x["h" + s] || [], dead = {}, fl = {};
-      if (x.e > t) (x.k || []).forEach(function (d) { if (d[0] === s && t >= x.s + d[2] * 1000 && t < x.s + d[3] * 1000) { dead[d[1]] = 1; fl[d[1]] = flash(m, x, d, t); } });
+      var col = sideCol(m, s), side = s === 1 ? m.t1 : m.t2, hs = x["h" + s] || [], dead = {}, fl = {}, up = {};
+      if (x.e > t) (x.k || []).forEach(function (d) {
+        var died = x.s + d[2] * 1000, back = x.s + d[3] * 1000, key = m.k + "|" + x.n + "|" + d[0] + "|" + d[1] + "|" + d[2], age;
+        if (d[0] !== s || t < died) return;
+        if (t < back) {
+          dead[d[1]] = 1; age = effectAge(key, t - died, FLASH);
+          fl[d[1]] = age < 0 ? "" : '<span class="pfl" aria-hidden="true" style="animation-delay:-' + age + 'ms"></span>';
+        } else { age = effectAge(key + "|back", t - back, FADE); if (age >= 0) up[d[1]] = age; }
+      });
       return '<ul class="ps s' + s + '" style="--pf:' + col.fill + ";--pe:" + col.edge + '" aria-label="' + esc(teamOf(side).name) + ' players">' + (x["l" + s] || []).map(function (n, i) {
         var h = hs[i] || "", k = heroKey(h), has = Object.prototype.hasOwnProperty.call(heroPortraits, k);
-        return '<li class="' + (dead[i] ? "dead" : "") + '" title="' + esc(n + (h ? " · " + h : "") + (dead[i] ? " · dead" : "")) + '"><span class="pp">' +
+        var rise = !dead[i] && up[i] !== undefined;
+        return '<li class="' + (dead[i] ? "dead" : rise ? "back" : "") + '"' + (rise ? ' style="--fd:-' + up[i] + 'ms"' : "") + ' title="' + esc(n + (h ? " · " + h : "") + (dead[i] ? " · dead" : "")) + '"><span class="pp">' +
           (has ? '<img src="portraits/' + k + ".png?v=" + encodeURIComponent(heroPortraits[k]) + '" alt="' + esc(h) + '" width="256" height="256">' : hero(h)) +
-          (dead[i] ? '<span class="psk" role="img" aria-label="dead">💀</span>' : "") + (fl[i] || "") + '</span><span class="pn">' + esc(n) + "</span></li>";
+          (dead[i] ? '<span class="psk" role="img" aria-label="dead">💀</span>' : "") + (fl[i] || "") + (rise ? '<span class="psk" aria-hidden="true">💀</span>' : "") + '</span><span class="pn">' + esc(n) + "</span></li>";
       }).join("") + "</ul>";
     };
     return '<div class="pstrip">' + one(1) + one(2) + "</div>";
