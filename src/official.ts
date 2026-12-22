@@ -10,7 +10,7 @@ import type { League } from "./engine/types.js";
 import { playMatch } from "./engine/match.js";
 import { easternDay, formsForDay } from "./engine/tick.js";
 import { fillPlayoffs, REGIONS, type Match, type Season } from "./contenders.js";
-import { liveMatch, type LiveMatch } from "./live.js";
+import { liveMatch, withWinnersPoints, type LiveMatch } from "./live.js";
 import { makeRng } from "./rng.js";
 import { loadLocks } from "./locks.js";
 
@@ -64,7 +64,7 @@ export function playSeason(season: Season, league: League, secret: string, names
         if ((m.team1 && m.team1 !== t1.id) || (m.team2 && m.team2 !== t2.id)) warn(`${m.id} is locked as ${t1.id} vs ${t2.id}, but the Groups tab or the standings now say otherwise. The locked match stands.`);
         m.team1 = t1.id; m.team2 = t2.id;
         m.result = { wins1: saved.m.filter((x) => x.w === 1).length, wins2: saved.m.filter((x) => x.w === 2).length };
-        out.push({ match: { ...m }, live: { ...saved, t1, t2, label: officialLabel(m) }, start: saved.s });
+        out.push({ match: { ...m }, live: { ...withWinnersPoints(saved), t1, t2, label: officialLabel(m) }, start: saved.s });
         continue;
       }
       if (!m.team1 || !m.team2) continue;

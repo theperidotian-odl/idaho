@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { playMatch } from "./engine/match.js";
-import { liveMatch, scramble, unscramble } from "./live.js";
+import { liveMatch, scramble, unscramble, winnersPoint, withWinnersPoints } from "./live.js";
 import { exhibitions, olympicsField, contendersField, STATS_FROM, EXHIBITIONS_END, EXH_STATS_END } from "./livetest.js";
 import { statsData } from "./stats.js";
 import { makeRng } from "./rng.js";
@@ -30,7 +30,8 @@ for (let i = 0; i < 300; i++) {
   assert.equal(lm.m.length, m.maps.length);
   assert.deepEqual(lm.m.map((x) => x.w), m.maps.map((x) => x.winner));
   for (const x of lm.m) {
-    if (x.w) assert.ok(x.sc[x.w - 1]! >= x.sc[2 - x.w]!, `the winner of ${x.mode} has at least the loser's score`);
+    if (x.w) assert.ok(x.sc[x.w - 1]! > x.sc[2 - x.w]!, `the winner of ${x.mode} finishes ahead`);
+    else assert.equal(x.sc[0], x.sc[1], "a drawn map is level");
     if (x.mode === "Control") assert.equal(Math.max(...x.sc), 2);
   }
   let last = start;
@@ -121,6 +122,15 @@ assert.notDeepEqual(ex[1]!.m.map((x) => x.map + x.w), ex[2]!.m.map((x) => x.map 
   assert.equal(statsData(league, "secret", field, EXH_STATS_END + 60000).players.length, 0, "exhibition stats wiped from 12/12");
   console.log(`stats OK (${sd.players.length} players, ${lines.length} match lines, ${sd.maps.length} maps)`);
 }
+// The winner's point (commissioner 2026-12-22): level maps only, and matches saved before the rule get it once.
+{
+  assert.deepEqual([winnersPoint([2, 2], 1), winnersPoint([1, 1], 2), winnersPoint([2, 1], 1), winnersPoint([1, 1], 0)], [[3, 2], [1, 2], [2, 1], [1, 1]]);
+  const old = liveMatch("old", playMatch("United States", "Korea", league, makeRng("old")), ["USA", "KOR"], league, start), x = old.m[1]!;
+  const was = { ...old, m: [{ ...x, w: 2 as const, sc: [1, 1] as [number, number], ev: [{ ...x.ev[0]!, x: "Korea take Hanamura 1–1 on progress. United States 1–1 Korea." }] }] };
+  const now = withWinnersPoints(was);
+  assert.deepEqual(now.m[0]!.sc, [1, 2]); assert.equal(now.m[0]!.ev[0]!.x, "Korea take Hanamura 2–1. United States 1–1 Korea.");
+  assert.deepEqual(withWinnersPoints(now), now, "never added twice"); assert.deepEqual(was.m[0]!.sc, [1, 1], "the saved copy is untouched");
+}
 assert.deepEqual(unscramble(scramble({ a: "Korea ✓" })), { a: "Korea ✓" });
 console.log("exhibition + scrambling OK");
 
@@ -132,7 +142,8 @@ console.log("exhibition + scrambling OK");
     const old = playMatch("United States", "Korea", league, makeRng(`tb|${i}`));
     assert.ok(old.maps.every((r) => !r.extra), "no time bank rounds without league.timeBank");
     const m = playMatch("United States", "Korea", tb, makeRng(`tb|${i}`));
-    liveMatch(`tb${i}`, m, ["USA", "KOR"], tb, start);
+    const lm = liveMatch(`tb${i}`, m, ["USA", "KOR"], tb, start);
+    for (const x of lm.m) assert.ok(x.w ? x.sc[x.w - 1]! > x.sc[2 - x.w]! : x.sc[0] === x.sc[1], "the winner finishes ahead after time bank rounds too");
     for (const r of m.maps) {
       if (!r.extra) continue;
       extra++; if (!r.winner) drawn++;

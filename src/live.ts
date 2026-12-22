@@ -30,9 +30,10 @@ export interface LiveMap {
   /** The hero each player of l1 / l2 plays on this map (public: signature heroes and the meta are public). */
   h1?: string[]; h2?: string[];
   s: number; e: number; w: 0 | 1 | 2; ev: LiveEvent[];
-  /** The map's score: Control rounds won; on attack maps, points and checkpoints taken (as Overwatch counts them). */
+  /** The map's score: Control rounds won; on attack maps, points and checkpoints taken (as Overwatch counts them), plus one
+   * for the winner when those are level (winnersPoint). Only a drawn map has a level score. */
   sc: [number, number];
-  /** How a level-score attack map was won: "t" = more time banked (same progress), "p" = more progress. */
+  /** How an attack map with level points and checkpoints was won: "t" = more time banked (same progress), "p" = more progress. */
   by?: "t" | "p";
   /** Attack maps: the time each team had left when they cleared the map, in seconds (0 = cleared in overtime), or null if
    * they didn't clear it (commissioner 2026-12-13). Left out when neither team cleared. */
@@ -62,6 +63,23 @@ export function mapPoints(mode: string, info: MapInfo | undefined, a: Attack): n
   return n;
 }
 
+/** The winner of a map always finishes ahead (commissioner 2026-12-22): when both teams took the same points and checkpoints
+ * and the map was won on progress or time bank, the winner's score goes up by one, as in Overwatch (2–2 becomes 3–2). */
+export function winnersPoint(sc: [number, number], w: 0 | 1 | 2): [number, number] {
+  return w && sc[0] === sc[1] ? (w === 1 ? [sc[0] + 1, sc[1]] : [sc[0], sc[1] + 1]) : sc;
+}
+
+/** Applies winnersPoint to a match saved before that rule (src/locks.ts): only the score shown changes, never who won. */
+export function withWinnersPoints(m: LiveMatch): LiveMatch {
+  return { ...m, m: m.m.map((x) => {
+    const sc = winnersPoint(x.sc, x.w);
+    if (sc === x.sc) return x;
+    // The map's closing line carries the score too: "... take Hollywood 1–1 on progress."
+    const ev = x.ev.map((e) => ({ ...e, x: e.x.replace(/ (\d+)–\1 on (?:time bank|progress)\./, ` ${Math.max(...sc)}–${Math.min(...sc)}.`) }));
+    return { ...x, sc, ev };
+  }) };
+}
+
 /** Lays one played match out on the clock, from `start` (ms since 1970). The maps are played fight by fight by the engine
  * (MapResult.frames); this only places them one after another with a 1-minute break between maps. Nothing private (ratings,
  * sim stats) is copied. */
@@ -83,14 +101,14 @@ export function liveMatch(key: string, m: MatchResult, ids: [string, string], le
       if (f.s) fights.push([f.f0 ?? f.t, f.t, ...f.s[0].concat(f.s[1]).flatMap((x) => [x.elims, Math.round(x.assists * 100) / 100, x.deaths, Math.round(x.damage), Math.round(x.healing), Math.round(x.mitigated)])]);
     }
     t = mapStart + (r.dur ?? 0);
-    const sc: [number, number] = r.mode === "Control" ? [(r.rounds ?? []).filter((x) => x === 1).length, (r.rounds ?? []).filter((x) => x === 2).length] : [mapPoints(r.mode, info, r.attack1!), mapPoints(r.mode, info, r.attack2!)];
+    let sc: [number, number] = r.mode === "Control" ? [(r.rounds ?? []).filter((x) => x === 1).length, (r.rounds ?? []).filter((x) => x === 2).length] : [mapPoints(r.mode, info, r.attack1!), mapPoints(r.mode, info, r.attack2!)];
     // Time bank rounds add their points to the map score (as Overwatch's scoreboard does).
     for (const xr of r.extra ?? []) { if (xr.a1) sc[0] += mapPoints(r.mode, info, xr.a1); if (xr.a2) sc[1] += mapPoints(r.mode, info, xr.a2); }
     if (r.winner === 1) s1++; else if (r.winner === 2) s2++;
-    // Level score on an attack map: the same progress means it went to time banked (commissioner 2026-12-10), not "progress".
+    // Level points on an attack map: the same progress means it went to time banked (commissioner 2026-12-10), not "progress".
     const by = r.winner && r.mode !== "Control" && sc[0] === sc[1] ? (r.extra?.length ? "p" : compareAttacks(r.mode, { ...r.attack1!, time: 0 }, { ...r.attack2!, time: 0 }) === 0 ? "t" : "p") : undefined;
-    const how = by === "t" ? " on time bank" : " on progress";
-    ev.push({ t: ms(t), x: r.winner ? `${name(r.winner)} take ${r.map} ${Math.max(...sc)}–${Math.min(...sc)}${sc[0] === sc[1] ? how : ""}. ${m.team1} ${s1}–${s2} ${m.team2}.` : `${r.map} is drawn ${sc[0]}–${sc[1]}. ${m.team1} ${s1}–${s2} ${m.team2}.`, st: ev[ev.length - 1]!.st });
+    sc = winnersPoint(sc, r.winner);
+    ev.push({ t: ms(t), x: r.winner ? `${name(r.winner)} take ${r.map} ${Math.max(...sc)}–${Math.min(...sc)}. ${m.team1} ${s1}–${s2} ${m.team2}.` : `${r.map} is drawn ${sc[0]}–${sc[1]}. ${m.team1} ${s1}–${s2} ${m.team2}.`, st: ev[ev.length - 1]!.st });
     const phases = r.mode === "Assault" ? 2 : 3, cleared = (a?: Attack) => (a && mapPoints(r.mode, info, a) >= phases ? a.time : null);
     const cl: [number | null, number | null] = r.mode === "Control" ? [null, null] : [cleared(r.attack1), cleared(r.attack2)];
     maps.push({ n: r.n, mode: r.mode, map: r.map, tb: r.tiebreak, l1: r.lineup1, l2: r.lineup2, ...(r.heroes1 ? { h1: r.heroes1, h2: r.heroes2 ?? [] } : {}), s: ms(mapStart), e: ms(t), w: r.winner, sc, ...(by ? { by } : {}),
