@@ -30,7 +30,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
@@ -102,6 +102,8 @@ jobs:
           npm run -s teams -- _site/branding.json || echo "::warning::Could not read the Teams tab; the site keeps its previous team list"
           # Team rosters (name, role, nation, club and Olympics team only) from the Players tab.
           npm run -s rosters -- _site/rosters.json || echo "::warning::Could not read the Players tab; the rosters page shows no players"
+          # The player directory (every player: name, role, nation, region, birthday, club, signature heroes, first season they can play).
+          npm run -s players -- _site/players.json || echo "::warning::Could not read the Players tab; the Players page shows no players"
           # The Meta Heroes bar on the Live Games page (Hero meta tab: heroes per slot, no numbers).
           npm run -s meta -- _site/meta.json || echo "::warning::Could not read the Hero meta tab; the Live Games page shows no meta bar"
           # The simulation calendar (Calendar tab): the sim date in the header, on live cards, and for player ages.
