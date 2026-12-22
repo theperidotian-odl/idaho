@@ -58,6 +58,59 @@
   "AMER-SF2": "2026-12-21T16:47:41.899Z",
   "KR-SF1": "2026-12-22T13:53:04.008Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "KR-SF2",
+   "endMs": 1797950135000,
+   "competition": "Contenders Season 0",
+   "region": "Korea",
+   "stage": "Semifinal 2",
+   "day": 5,
+   "t1": {
+    "id": "EM",
+    "name": "Element Mystic",
+    "emoji": "✨",
+    "colour": "#FFC53D"
+   },
+   "t2": {
+    "id": "BFX",
+    "name": "FEARX",
+    "emoji": "🦊",
+    "colour": "#FBE400"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Oasis",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 1,
+     "sc": [
+      4,
+      3
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Neon Junction",
+     "w": 1,
+     "sc": [
+      3,
+      1
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "rOar",
+   "sim": 1498815335000
+  }
+ ],
  "pendingDays": []
 }
