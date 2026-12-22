@@ -26,10 +26,10 @@ export const SEED_ROLL = "r2";
  * attack map goes to Overwatch 1 time bank rounds (League.timeBank) instead of more time banked winning on the spot. */
 export const RULES_FROM = Date.UTC(2026, 11, 21, 5);
 export const LAST_POINT_PACE = 0.6;
-/** The wait between two attacks (sides swap, time bank rounds): 45 s, today's Overwatch setup time, instead of 60 (commissioner
+/** The wait between two attacks (sides swap, time bank rounds): 30 s instead of 60 (commissioner
  * 2026-12-22), for matches starting from Wednesday 12/23 midnight Eastern (the finals). Earlier matches keep their times. */
 export const SWAP_FROM = Date.UTC(2026, 11, 23, 5);
-export const SWAP_GAP = 45;
+export const SWAP_GAP = 30;
 
 /** A slot's start: the match date at its Eastern hour. The event runs 12/18-12/23, all in Eastern Standard Time (UTC-5). */
 export function slotStart(date: string, hour: number): number {
