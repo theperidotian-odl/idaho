@@ -129,7 +129,6 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .atk-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 4px 0 8px; }
 .atk-top .who { font-weight: 800; }
 .atk-top .clock { white-space: nowrap; font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; padding: 2px 14px; border-radius: 10px; background: var(--hover); border: 1px solid var(--line); }
-.atk-top .tobeat { justify-self: end; font-size: .85rem; font-weight: 700; }
 .pts { display: flex; align-items: center; justify-content: center; gap: 0; }
 .pt { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .pt .ptl { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; font-size: .9rem; }
@@ -148,13 +147,12 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 @media (max-width: 560px) { .cside .big { font-size: 1.5rem; } .atk-top .clock { font-size: 1.25rem; } }
 .mp .onp { font-weight: 400; color: var(--muted); font-size: .76rem; }
 .mp .mcl { display: block; font-size: .76rem; color: var(--muted); }
-.atk-top .tobeat .tbt { font-weight: 400; color: var(--muted); white-space: nowrap; }
 .atk-top .clock.ot, .cring.ot .rl { color: var(--live-text); fill: var(--live-text); }
 .ring .rl.word { font-size: .68rem; letter-spacing: .01em; }
 .cring.ot .rl.word[style] { fill: inherit; }
 .atk-top .clock.paused { border: 2px solid var(--accent); }
 .atk-top .clocks { display: inline-flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: nowrap; }
-@media (max-width: 560px) { .atk-top { gap: 8px; } .atk-top .clocks .clock { padding: 2px 8px; } .atk-top .tobeat .tbt { font-size: .74rem; } }
+@media (max-width: 560px) { .atk-top { gap: 8px; } .atk-top .clocks .clock { padding: 2px 8px; } }
 .atk-top .clock.ot { font-size: 1.2rem; letter-spacing: .08em; animation: otpulse 1s ease-in-out infinite alternate; }
 @keyframes otpulse { from { opacity: 1; } to { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .atk-top .clock.ot { animation: none; } }
@@ -322,9 +320,31 @@ html.boxopen { overflow: hidden; }
 @media (max-width: 640px) { .boxdlg { top: 0; left: 0; transform: none; width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; border: 0; } }
 /* Time bank rounds (both teams cleared the map): a pill after "attacking". */
 .xrp { display: inline-block; white-space: nowrap; margin-left: 6px; padding: 1px 9px; vertical-align: middle; border-radius: 999px; font-size: .8rem; font-weight: 700; border: 2px solid currentColor; }
-.xrn { display: none; margin: 6px 0 0; }
-.xrn .xrp { margin-left: 0; }
-@media (max-width: 560px) { .xrw { display: none; } .xrn { display: block; } }
+/* Attack maps: a clock for each team (commissioner 2026-12-23), Team 1 on the left and Team 2 on the right, both next to the
+   middle so they compare at a glance. The middle keeps its width when it is empty. The attackers' running clock is filled. */
+.tclks { margin-bottom: 14px; }
+.tclk { display: flex; align-items: center; gap: 10px; white-space: nowrap; min-width: 0; }
+.tclk.p1 { justify-self: end; }
+.tclk.p2 { flex-direction: row-reverse; justify-self: start; }
+.tclk .tcw { font-size: .85rem; font-weight: 700; }
+.tclk .clock { min-width: 5.1em; text-align: center; box-sizing: border-box; border: 2px solid var(--muted); background: none; }
+.tclk.run .clock { border-color: var(--ink); background: var(--panel); box-shadow: 0 0 0 1px var(--ink); }
+.atk-top .tclk .clock.ot { min-width: 0; }
+.tmid { min-width: 7.4em; text-align: center; }
+.trk .bfid { position: absolute; left: 0; top: -17px; transform: translateX(-50%); font-size: .72rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+/* Phones: each team's words above its clock, so they can run over the middle. */
+@media (max-width: 700px) {
+  .tclks { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+  .tclk.p1, .tclk.p2 { flex-direction: column; align-items: flex-start; gap: 3px; justify-self: stretch; }
+  .tclk.p2 { align-items: flex-end; }
+  .tclk .who { font-size: .88rem; }
+  .tclk .tcw { font-size: .78rem; }
+  .tclk .who .chip { width: 11px; height: 11px; margin-right: 4px; }
+  .tclk .clock { min-width: 0; width: 100%; padding: 2px 4px; }
+  .atk-top .tclk .clock.ot { font-size: .82rem; letter-spacing: 0; line-height: 1.9rem; }
+  .tmid { min-width: 4.9em; align-self: end; }
+  .tmid .clock.paused { display: block; font-size: 1rem; line-height: 1.75rem; padding: 2px 6px; }
+}
 
 /* Match header as an OWL-broadcast scoreboard (commissioner 2026-12-21): stage strip with a column per map (mode icon + map
    emoji), a row per team (logo on its colour, NAME (W-L), map scores, series total). Rows follow light/dark mode. */
@@ -554,7 +574,6 @@ html.boxopen { overflow: hidden; }
   .act { font-size: .66rem; padding: 3px 4px; gap: 1px; letter-spacing: -.02em; }
   .atk-top { gap: 6px; }
   .atk-top .clock { font-size: 1.1rem; padding: 2px 8px; }
-  .atk-top .tobeat .tbt { white-space: normal; }
 }
 /* Kill feed on phones: smaller and tighter, so both names fit on the row. */
 @media (max-width: 560px) {
