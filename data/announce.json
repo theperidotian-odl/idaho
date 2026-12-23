@@ -63,6 +63,77 @@
   "KR-F": "2026-12-23T14:10:45.856Z",
   "PAC-F": "2026-12-23T14:45:42.011Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "EMEA-F",
+   "endMs": 1798042191000,
+   "competition": "Contenders Season 0",
+   "region": "EMEA",
+   "stage": "Final",
+   "day": 6,
+   "t1": {
+    "id": "NK",
+    "name": "New Kings",
+    "emoji": "👑",
+    "colour": "#4382DE"
+   },
+   "t2": {
+    "id": "EXO",
+    "name": "Ex Oblivione",
+    "emoji": "🌌",
+    "colour": "#303169"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Lijiang Tower",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 2,
+     "sc": [
+      4,
+      5
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Blizzard World",
+     "w": 1,
+     "sc": [
+      5,
+      4
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Dorado",
+     "w": 1,
+     "sc": [
+      3,
+      2
+     ]
+    },
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "sharyk",
+   "sim": 1498907391000
+  }
+ ],
  "pendingDays": []
 }
