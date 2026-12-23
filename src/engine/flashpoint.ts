@@ -12,19 +12,28 @@
 //  - Overtime does not lengthen respawns here.
 // Fights and respawns are the same as on the other maps (tick.ts).
 import type { Rng } from "../rng.js";
-import type { Role, RoleWeights } from "./types.js";
-import { between, deathTimes, fight, GATHER, WALK, type Act, type Death, type FightTeam, type Keyframe, type Line, type MapState, type Side } from "./tick.js";
+import type { MapInfo, Role, RoleWeights } from "./types.js";
+import { between, deathTimes, fight, GATHER, type Act, type Death, type FightTeam, type Keyframe, type Line, type MapState, type Side } from "./tick.js";
 
 const FIRST_UNLOCK = 30, NEXT_UNLOCK = 40, TO_WIN = 3;
 const FILL = 100 / 70; // % a second
 const TAKE = [8, 16 / 3, 4]; // seconds to take control with 1, 2 and 3+ players
-/** How much sooner the team that is behind reaches the next point, in seconds. */
+/** Seconds from a team's spawn to the point being played (the commissioner asked for real data, 2026-12-23). It is the same for
+ * both teams and every point: Blizzard's level designers made the run-backs equal (esports.gg interview, August 2023).
+ *  - Aatlis: 10-11 s on slow heroes (coach Spilo, overwatchcentral.gg, August 2025).
+ *  - New Junk City: ESTIMATE. Players read 124-125 m on screen (Blizzard forums topics 909722 and 971789): 22.7 s at 5.5 m/s,
+ *    about 2.6 s less with the spawn door's speed boost, and "slightly" less again since the July 2025 rework.
+ *  - Suravasa: ESTIMATE, no figure found; the same as New Junk City, the other large map. */
+const WALKS: Record<string, number> = { Aatlis: 11, "New Junk City": 19, Suravasa: 19 };
+/** How much sooner the team that is behind reaches the next point, in seconds. ESTIMATE: Blizzard says the point is closer to
+ * their spawn but gives no figure. */
 const HEAD_START: [number, number] = [3, 6];
 
 export interface FlashpointPlay { winner: Side; points: Side[]; frames: Keyframe[]; end: number }
 
-export function playFlashpoint(names: [string, string], t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng): FlashpointPlay {
+export function playFlashpoint(info: MapInfo, names: [string, string], t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng): FlashpointPlay {
   const frames: Keyframe[] = [], points: Side[] = [], won: [number, number] = [0, 0];
+  const walk = WALKS[info.name] ?? 15;
   const onAt: number[][] = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]];
   let t = 0, cp: [number, number] = [0, 0], owner: Side | 0 = 0, q: [Side, number] | null = null, ot = false;
   let status = "", acts: [Act, Act] = ["", ""], pend: { s: [Line[], Line[]]; f0: number; k: Death[] } | null = null;
@@ -74,7 +83,7 @@ export function playFlashpoint(names: [string, string], t1: FightTeam, t2: Fight
       const gone = (s: Side) => onAt[s - 1]!.map((v) => v > f0);
       const f = fight(t1, t2, weights, rng, [gone(1), gone(2)]), w = f.winner, l = (3 - w) as Side;
       const k = deathTimes(f.lines, f0, t, false, rng, f.kills);
-      k.forEach((d) => { onAt[d[0] - 1]![d[1]] = Math.max(onAt[d[0] - 1]![d[1]]!, d[3] + WALK); });
+      k.forEach((d) => { if (d.length === 6) (d as number[]).push(walk); onAt[d[0] - 1]![d[1]] = Math.max(onAt[d[0] - 1]![d[1]]!, d[3] + walk); });
       pend = { s: f.lines, f0, k };
       const kw = f.elims[w - 1]!, line = `${names[w - 1]} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${f.elims[l - 1]!}).`;
       if ((owner as Side | 0) === w) {

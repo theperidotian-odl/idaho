@@ -252,7 +252,7 @@ export function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string
     frames.push(...p.frames); t = p.end;
     out = { winner: p.winner, push: p.dist };
   } else if (mode === "Flashpoint") {
-    const p = playFlashpoint(names, t1, t2, league.weights, rng);
+    const p = playFlashpoint(info, names, t1, t2, league.weights, rng);
     frames.push(...p.frames); t = p.end;
     out = { winner: p.winner, rounds: p.points };
   } else {

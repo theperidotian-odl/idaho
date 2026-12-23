@@ -59,7 +59,7 @@ const N = 1000;
     const ot = r.frames!.some((f) => f.st.ot);
     if (Math.max(a, b) >= total - 0.01) full++; else assert.ok(r.dur! >= 630, "without a full push the whole clock is played");
     if (!ot) assert.ok(r.dur! <= 630); else if (/overtime\.$/.test(r.frames![r.frames!.length - 1]!.x)) comebacks++;
-    for (const f of r.frames!) for (const d of f.k ?? []) if (d.length === 7) assert.ok(d[6]! >= 4 && d[6]! <= 25, `walk back ${d[6]} s`);
+    for (const f of r.frames!) for (const d of f.k ?? []) if (d.length === 7) assert.ok(d[6]! >= 4 && d[6]! <= (name === "Colosseo" ? 36 : 24), `walk back ${d[6]} s`);
     if (r.winner === 1) wins++; longest = Math.max(longest, r.dur!);
     const lm = live(r);
     assert.ok(lm.sc[r.winner - 1]! > lm.sc[2 - r.winner]!); assert.equal(lm.d!.length, 2); assert.equal(lm.cl, undefined);
@@ -84,6 +84,7 @@ const N = 1000;
       if (st.pn !== pn && st.c !== "Point captured") { pn = st.pn!; prev = [0, 0]; opened = f.t + (pn === 1 ? 30 : 40); }
       for (const s of [0, 1] as const) { if (st.cp![s] < prev[s]) assert.equal(st.cp![s], 0); else assert.ok(st.cp![s] - prev[s] <= (100 / 70) * (f.t - pt) + 0.2, "never faster than 100% in 70 s"); }
       if (st.o) assert.ok(f.t >= opened + 4, "nobody holds a point within 4 s of it opening");
+      for (const d of f.k ?? []) if (d.length === 7) assert.equal(d[6], 11, "Aatlis walk back");
       prev = st.cp!; pt = f.t;
     }
     // The team behind gets to the next point first.

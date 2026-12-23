@@ -45,7 +45,7 @@ export interface LiveMap {
   /** The match stats, fight by fight (rolled numbers only, never the sheet's lines): [start s, end s (seconds from the map's start), then for each player of
    * l1 and then l2: elims, assists, deaths, damage, healing, mitigated]. The page adds them up as the fights happen. */
   f?: number[][];
-  /** Deaths: [team, player 0-5, died s, back s, killer, assists, walk back s (Push only)] (seconds from the map's start); the page strikes the name through with a skull until they are back. */
+  /** Deaths: [team, player 0-5, died s, back s, killer, assists, walk back s (Push and Flashpoint only)] (seconds from the map's start); the page strikes the name through with a skull until they are back. */
   k?: number[][];
 }
 export interface LiveMatch { k: string; t1: { id: string; n: string }; t2: { id: string; n: string }; s: number; e: number; m: LiveMap[]; w: 1 | 2; label: string }

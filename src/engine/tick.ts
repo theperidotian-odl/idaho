@@ -48,8 +48,8 @@ export type Act = "P" | "K" | "H" | "F" | "C" | "R" | "";
  * began; the live page builds the match stats from them. */
 export interface Keyframe { t: number; x: string; st: MapState; s?: [Line[], Line[]]; f0?: number; k?: Death[] }
 /** One death in a fight: team, player (0-5 in line-up order), when they died and when they are back (seconds from the map start),
- * then (when known) the killer (0-5 in the other team's line-up) and how many of the other team assisted. Push adds the walk
- * back to the robot in seconds, which depends on where the robot is (everywhere else it is WALK). */
+ * then (when known) the killer (0-5 in the other team's line-up) and how many of the other team assisted. Push and Flashpoint add
+ * the walk back in seconds, which depends on the map and the objective (everywhere else it is WALK). */
 export type Death = [Side, number, number, number] | [Side, number, number, number, number, number] | [Side, number, number, number, number, number, number];
 /** Who killed whom in one fight: the victim's side and index, the killer's index (other side) and the assist count. */
 export type Kill = [Side, number, number, number];

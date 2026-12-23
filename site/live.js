@@ -281,7 +281,7 @@
     return '<div class="acts">' + one(1) + one(2) + "</div>";
   }
   // How many of each team's players are on the objective: from the deaths in the live data, a player is off it from the
-  // moment they die until they respawn and walk back (WALK, as in the engine; Push sends each death's own walk), and a regrouping team has nobody on it. Shown
+  // moment they die until they respawn and walk back (WALK, as in the engine; Push and Flashpoint send each death's own walk), and a regrouping team has nobody on it. Shown
   // as two bubbles, Team 1 top left and Team 2 top right of the point or the payload; hidden until both teams are in play.
   var WALK = 8;
   function bubbles(x, st, t, c1, c2) {

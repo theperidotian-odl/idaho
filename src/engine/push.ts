@@ -6,33 +6,49 @@
 //  - Pushing a barricade: 1.125 m/s with one player near the robot, 1.2375 with two, 1.35 with three or more (Blizzard patch
 //    notes, 2026-12-08). Between barricades it runs about 5 m/s, however many are near it. It stops while both teams are on it.
 //  - A team's first time at their checkpoint stops the robot for 8 s (New Queen Street 12). Every time the robot passes it, the
-//    defenders' dead respawn at once and the pushing team's forward spawn opens (+2 s to respawn, a shorter walk) until the
+//    defenders' dead respawn 3 s later and the pushing team's forward spawn opens (+2 s to respawn, a shorter walk) until the
 //    robot is back at the middle.
 //  - Overtime at 0:00 if the team that is behind controls or contests the robot: it ends when they lose it, and they win the
 //    moment they pass the other team's distance. Pushing a barricade all the way wins at once.
 // Fights, respawns and regrouping are the same as on the attack maps (tick.ts).
 import type { Rng } from "../rng.js";
 import type { MapInfo, Role, RoleWeights } from "./types.js";
-import { between, deathTimes, fight, GATHER, WALK, type Act, type Death, type FightTeam, type Keyframe, type Line, type MapState, type Side } from "./tick.js";
+import { between, deathTimes, fight, GATHER, type Act, type Death, type FightTeam, type Keyframe, type Line, type MapState, type Side } from "./tick.js";
 
 export const PUSH_CLOCK = 600;
 const UNLOCK = 30, SPEEDS: [number, number] = [1.125, 1.35], ROBOT_RUN = 5, FORWARD_WAIT = 2;
-/** How fast players walk (m/s): the further the robot is from a team's spawn, the longer their walk back to it. */
-const HERO_SPEED = 5.5, SHORTEST_WALK = 4;
-/** Metres from the middle to a team's checkpoint, and how long the robot stops there (Overwatch wiki map pages). The Maps tab
- * holds only the whole distance; its Pause 1 column wins over the stop here. */
-const CHECKPOINTS: Record<string, [number, number]> = { Colosseo: [66.43, 8], Esperanca: [53.55, 8], "New Queen Street": [57.18, 12], Runasapi: [55.53, 8] };
+/** Seconds until the defenders' dead are back up once the robot passes a checkpoint. */
+const CHECKPOINT_RESPAWN = 3;
+/** Per map (the commissioner asked for real data, 2026-12-23):
+ *  - checkpoint: metres from the middle to a team's checkpoint, and stop: seconds the robot waits there. Overwatch wiki map
+ *    pages. The Maps tab holds only the whole distance; its Pause 1 column wins over the stop here.
+ *  - walk: seconds from a team's spawn to the middle. Timed by a player with Soldier: 76 (Blizzard forums topic 757632,
+ *    December 2022) for all but Runasapi, which is newer: ESTIMATE, the average of the other three.
+ *  - forward: seconds from the forward spawn to the robot. New Queen Street is timed (7-8 s, note.com/yamashita_eee, May 2023);
+ *    the others are ESTIMATES, the same share of their walk. */
+interface Route { checkpoint: number; stop: number; walk: number; forward: number }
+const ROUTES: Record<string, Route> = {
+  Colosseo: { checkpoint: 66.43, stop: 8, walk: 18, forward: 11 },
+  Esperanca: { checkpoint: 53.55, stop: 8, walk: 12, forward: 7.5 },
+  "New Queen Street": { checkpoint: 57.18, stop: 12, walk: 12, forward: 7.5 },
+  Runasapi: { checkpoint: 55.53, stop: 8, walk: 14, forward: 9 },
+};
+const SHORTEST_WALK = 4;
+/** A Push map that isn't listed gets typical values. */
+function routeOf(info: MapInfo | undefined): Route {
+  return ROUTES[(info?.name ?? "").replace("ç", "c")] ?? { checkpoint: (info?.distances[0] ?? 140) * 0.42, stop: 8, walk: 14, forward: 9 };
+}
 
 /** The two stretches of a team's route: middle to checkpoint, checkpoint to the end. */
 export function pushLegs(info: MapInfo | undefined): [number, number] {
-  const total = info?.distances[0] ?? 140, cp = CHECKPOINTS[(info?.name ?? "").replace("ç", "c")]?.[0] ?? total * 0.42;
+  const total = info?.distances[0] ?? 140, cp = routeOf(info).checkpoint;
   return [cp, Math.round((total - cp) * 100) / 100];
 }
 
 export interface PushPlay { winner: Side | 0; dist: [number, number]; frames: Keyframe[]; end: number }
 
 export function playPush(info: MapInfo, names: [string, string], t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng): PushPlay {
-  const [cp, rest] = pushLegs(info), total = cp + rest, stop = info.pauses?.[0] || CHECKPOINTS[info.name.replace("ç", "c")]?.[1] || 8;
+  const [cp, rest] = pushLegs(info), total = cp + rest, route = routeOf(info), stop = info.pauses?.[0] || route.stop;
   const [slow, fast] = info.speeds ?? SPEEDS;
   const speed = (n: number) => (n >= 3 ? fast : n === 2 ? (slow + fast) / 2 : n === 1 ? slow : 0);
   const frames: Keyframe[] = [];
@@ -47,8 +63,10 @@ export function playPush(info: MapInfo, names: [string, string], t1: FightTeam, 
   const onRobot = (s: Side) => onAt[s - 1]!.filter((v) => v <= t).length;
   /** The leader so far, 0 when level. */
   const leader = (): Side | 0 => (best[0] > best[1] ? 1 : best[1] > best[0] ? 2 : 0);
-  /** Seconds from respawning to being back on the robot, from the forward spawn when it is open. */
-  const walk = (s: Side) => Math.round(Math.max(SHORTEST_WALK, WALK + (forward[s - 1] ? Math.max(0, depth(s) - cp) : depth(s)) / HERO_SPEED));
+  /** Seconds from respawning to being back on the robot. The two spawns are at the two ends of the route, so with the robot in
+   * the middle it is the map's walk, at the enemy's end twice that, and next to nothing at a team's own end. An open forward
+   * spawn sits near the fighting, so it is about the same walk wherever the robot is. */
+  const walk = (s: Side) => { const w = route.walk * (1 + depth(s) / total); return Math.round(Math.max(SHORTEST_WALK, forward[s - 1] ? Math.min(w, route.forward) : w)); };
   const r2 = (v: number) => Math.round(v * 100) / 100;
   const set = (s: Side, own: Act, foe: Act) => { acts = s === 1 ? [own, foe] : [foe, own]; };
   const snap = (text = "") => {
@@ -84,7 +102,7 @@ export function playPush(info: MapInfo, names: [string, string], t1: FightTeam, 
     if (depth(foe) <= 0) forward[foe - 1] = false;
     if (passes) {
       reached[s - 1] = forward[s - 1] = true;
-      for (const d of lastDeaths) if (d[0] === foe && d[3] > t + 1) { d[3] = t + 1; onAt[foe - 1]![d[1]] = t + 1 + walk(foe); if (d.length === 7) d[6] = walk(foe); }
+      for (const d of lastDeaths) if (d[0] === foe && d[3] > t + 1 + CHECKPOINT_RESPAWN) { d[3] = t + 1 + CHECKPOINT_RESPAWN; onAt[foe - 1]![d[1]] = d[3] + walk(foe); if (d.length === 7) d[6] = walk(foe); }
     }
     if (first) hold = stop;
     if (first || (walking && now >= mine - 1e-9)) { t++; clock--; moving(); snap(first ? `${names[s - 1]} reach their checkpoint.` : ""); t--; clock++; }
