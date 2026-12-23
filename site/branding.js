@@ -285,4 +285,17 @@
       return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">' + t.emoji + "</text></svg>");
     },
   };
+
+  // The My Team button (manager sign-in) shows only once the Settings tab has a "Manager app URL" (commissioner, 2026-12-24:
+  // the code is ready, switched on later). site.json is written at deploy from that row.
+  fetch("site.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (s) {
+    function add() {
+      var ul = document.querySelector(".pagebar ul");
+      if (!s.managerUrl || !ul || ul.querySelector('a[href="myteam.html"]')) return;
+      var li = document.createElement("li");
+      li.innerHTML = '<a href="myteam.html">My Team</a>';
+      ul.appendChild(li);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+  });
 })();
