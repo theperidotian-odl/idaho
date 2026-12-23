@@ -17,6 +17,7 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .ptable .heroes { white-space: normal; min-width: 12em; }
 .ptable .from { display: block; font-size: .8rem; color: var(--muted); }
 .ptable .none { color: var(--muted); }
+.ptable .evname { display: none; }
 
 @media (max-width: 700px) {
   .pfilters { display: grid; grid-template-columns: 1fr 1fr; }
@@ -40,14 +41,23 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
   .ptable .heroes { grid-area: 5 / 1 / auto / -1; min-width: 0; }
   .ptable .heroes:has(.none) { display: none; }
   .ptable .age::before { content: "Age "; }
+  .ptable .ev { grid-area: 6 / 1; }
+  .ptable .ev.olympics { grid-area: 6 / 2; text-align: right; }
+  .ptable .evname { display: inline; }
+  .ptable .evname::before { content: " · "; }
 }
 
-/* Upright tablets: tighter cells and wrapped text, so all eight columns fit without scrolling sideways. */
-@media (min-width: 701px) and (max-width: 1000px) {
-  .ptable { width: 100%; min-width: 0; font-size: .84rem; }
-  .ptable tbody th, .ptable tbody td { padding: 6px; white-space: normal; }
-  .ptable thead th { white-space: normal; vertical-align: bottom; }
-  .ptable thead th button { padding: 8px 6px; }
-  .ptable .role { white-space: nowrap; }
+/* Wider than a phone: names and headings wrap, so all ten columns fit without scrolling sideways. */
+@media (min-width: 701px) {
+  .ptable { width: 100%; min-width: 0; }
+  .ptable tbody th, .ptable tbody td, .ptable thead th { white-space: normal; }
+  .ptable thead th { vertical-align: bottom; }
+  .ptable .role, .ptable .ev, .ptable .from { white-space: nowrap; }
   .ptable .heroes { min-width: 0; }
+}
+/* Upright tablets: smaller type and tighter cells too. */
+@media (min-width: 701px) and (max-width: 1000px) {
+  .ptable { font-size: .8rem; }
+  .ptable tbody th, .ptable tbody td { padding: 6px 5px; }
+  .ptable thead th button { padding: 8px 5px; }
 }

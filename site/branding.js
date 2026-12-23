@@ -140,35 +140,40 @@
     return n > 0 && (sum / n + 0.05) / (0.012 + 0.05) < 3;
   }
   // As style rules rather than a class, so logos already on the page get the outline without a redraw.
-  function outlineDarkLogos() {
-    if (!darkLogos.length) return;
-    var is = ":is(" + darkLogos.map(function (id) { return '[src^="logos/' + encodeURIComponent(id) + '.png"]'; }).join(",") + ")", st = document.createElement("style");
+  function outlineDarkLogos(srcs) {
+    if (!srcs.length) return;
+    var is = ":is(" + srcs.map(function (u) { return '[src^="' + u + '"]'; }).join(",") + ")", st = document.createElement("style");
     st.textContent = ':root[data-scheme="dark"] img.tlogo' + is + ", .owlogo.home img.tlogo" + is +
       " { filter: drop-shadow(.7px 0 0 #fff) drop-shadow(-.7px 0 0 #fff) drop-shadow(0 .7px 0 #fff) drop-shadow(0 -.7px 0 #fff); }";
     document.head.appendChild(st);
+  }
+  /** Reads a logo: its small copy, the background it reads best on and whether it is dark. Null if it can't be read. */
+  function readLogo(src) {
+    return new Promise(function (done) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var c = document.createElement("canvas"); c.width = c.height = 64;
+          var k = Math.min(64 / img.naturalWidth, 64 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+          var ctx = c.getContext("2d");
+          ctx.drawImage(img, (64 - w) / 2, (64 - h) / 2, w, h);
+          done({ data: c.toDataURL("image/png"), bg: pickBg(ctx), dark: isDark(ctx) });
+        } catch (e) { done(null); /* the emoji stays */ }
+      };
+      img.onerror = function () { done(null); };
+      img.src = src;
+    });
   }
   function makeLogoData() {
     var ids = Object.keys(logos);
     if (!ids.length) return;
     Promise.all(ids.map(function (id) {
-      return new Promise(function (done) {
-        var img = new Image();
-        img.onload = function () {
-          try {
-            var c = document.createElement("canvas"); c.width = c.height = 64;
-            var k = Math.min(64 / img.naturalWidth, 64 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
-            var ctx = c.getContext("2d");
-            ctx.drawImage(img, (64 - w) / 2, (64 - h) / 2, w, h);
-            logoData[id] = c.toDataURL("image/png");
-            logoBg[id] = pickBg(ctx);
-            if (isDark(ctx)) darkLogos.push(id);
-          } catch (e) { /* the emoji stays */ }
-          done();
-        };
-        img.onerror = function () { done(); };
-        img.src = logoUrl(id);
+      return readLogo(logoUrl(id)).then(function (r) {
+        if (!r) return;
+        logoData[id] = r.data; logoBg[id] = r.bg;
+        if (r.dark) darkLogos.push("logos/" + encodeURIComponent(id) + ".png");
       });
-    })).then(function () { outlineDarkLogos(); window.dispatchEvent(new Event("logos")); });
+    })).then(function () { outlineDarkLogos(darkLogos); window.dispatchEvent(new Event("logos")); });
   }
   function logoUrl(id) { return Object.prototype.hasOwnProperty.call(logos, id) ? "logos/" + encodeURIComponent(id) + ".png?v=" + encodeURIComponent(logos[id]) : ""; }
   /** The team's logo (or its emoji when it has none) as decorative HTML; the name or code next to it says who the team is. */
@@ -177,6 +182,36 @@
     var u = logoUrl(t.id);
     if (u) return '<img class="tlogo' + (cls ? " " + cls : "") + '" src="' + esc(u) + '" alt="" aria-hidden="true">';
     return t.emoji ? '<span class="temoji' + (cls ? " " + cls : "") + '" aria-hidden="true">' + esc(t.emoji) + "</span>" : "";
+  }
+  function cardStyle(t) {
+    if (!t || !t.primary) return "";
+    if (cb()) return "background:var(--panel);color:var(--ink);box-shadow:inset 6px 0 0 " + t.primary + ",inset 12px 0 0 " + (t.secondary || t.primary) + ";padding-left:20px;--on2:var(--ink);";
+    var sec = t.secondary || t.primary;
+    return "background:linear-gradient(90deg," + t.primary + " 0," + t.primary + " 88%," + sec + " 88%," + sec + " 100%);color:" + textOn(t.primary) + ";--on2:" + textOn(sec) + ";";
+  }
+  var frozen = {};
+  function freeze(archive, list) {
+    var ids = {}, names = {}, data = {}, bg = {}, F = Object.create(window.Brand);
+    list.forEach(function (t) { ids[t.id] = names[t.name] = { id: t.id, code: t.id, name: t.name, emoji: t.emoji || "", primary: t.primary, secondary: t.secondary, competition: t.competition, region: t.region }; });
+    function url(id) { return ids[id] ? "archive/" + archive + "/logos/" + encodeURIComponent(id) + ".png" : ""; }
+    F.byId = function (id) { return ids[id]; };
+    F.byName = function (n) { return names[n]; };
+    F.mark = function (id, cls) { return ids[id] ? '<img class="tlogo' + (cls ? " " + cls : "") + '" src="' + esc(url(id)) + '" alt="" aria-hidden="true">' : ""; };
+    F.label = function (n) { var t = names[n]; return t ? F.mark(t.id) + " " + (cb() ? '<span class="abbr">' + esc(t.code) + "</span> " : "") + esc(n) : esc(n); };
+    F.logoUrl = url;
+    F.hasLogo = function (id) { return !!ids[id]; };
+    F.logoData = function (id) { return data[id] || ""; };
+    F.logoBg = function (id) { return bg[id] || ""; };
+    F.cardStyle = function (id) { return cardStyle(ids[id]); };
+    // The followed team is the viewer's pick from today's teams: the same code or the same name counts.
+    F.isFollowed = function () {
+      var f = window.Prefs ? window.Prefs.followed() : "", t = byId[f];
+      return !!f && Array.prototype.some.call(arguments, function (x) { var y = ids[x] || names[x]; return !!y && (y.id === f || (!!t && y.name === t.name)); });
+    };
+    Promise.all(list.map(function (t) {
+      return readLogo(url(t.id)).then(function (r) { if (r) { data[t.id] = r.data; bg[t.id] = r.bg; } return r && r.dark ? url(t.id) : ""; });
+    })).then(function (dark) { outlineDarkLogos(dark.filter(Boolean)); window.dispatchEvent(new Event("logos")); });
+    return F;
   }
   function fetchTeams() {
     return fetch("branding.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { teams: [] }; }).catch(function () { return { teams: [] }; }).then(function (b) {
@@ -223,13 +258,7 @@
     hasLogo: function (id) { return !!logoUrl(id); },
     /** Inline style that fills a card with the team's colours (primary, with a secondary stripe) and a readable text colour.
      *  In colorblind mode the card stays on the page colours and the team's colours become a stripe at its left edge. */
-    cardStyle: function (id) {
-      var t = byId[id];
-      if (!t || !t.primary) return "";
-      if (cb()) return "background:var(--panel);color:var(--ink);box-shadow:inset 6px 0 0 " + t.primary + ",inset 12px 0 0 " + (t.secondary || t.primary) + ";padding-left:20px;--on2:var(--ink);";
-      var sec = t.secondary || t.primary;
-      return "background:linear-gradient(90deg," + t.primary + " 0," + t.primary + " 88%," + sec + " 88%," + sec + " 100%);color:" + textOn(t.primary) + ";--on2:" + textOn(sec) + ";";
-    },
+    cardStyle: function (id) { return cardStyle(byId[id]); },
     textOn: textOn,
     /** The team the viewer follows on this device ("" for none). */
     followed: function () { return window.Prefs ? window.Prefs.followed() : ""; },
@@ -242,6 +271,9 @@
       return false;
     },
     colorblind: cb,
+    /** A finished competition's teams as they were (the Archive): the same functions as Brand, but names, codes, colours and
+     *  logos come from the archived list, so a team renamed, recoloured or removed since changes nothing. */
+    frozen: function (archive, list) { return frozen[archive] || (frozen[archive] = freeze(archive, list)); },
     /** The Contenders regions in the order they are listed (commissioner 2026-12-23), and their names (the data uses the codes KR and PAC). */
     REGIONS: ["AMER", "EMEA", "KR", "PAC"],
     region: function (code) { return { KR: "Korea", PAC: "Pacific" }[code] || code; },

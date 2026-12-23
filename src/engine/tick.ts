@@ -48,8 +48,8 @@ export type Act = "P" | "K" | "H" | "F" | "C" | "R" | "";
  * began; the live page builds the match stats from them. */
 export interface Keyframe { t: number; x: string; st: MapState; s?: [Line[], Line[]]; f0?: number; k?: Death[] }
 /** One death in a fight: team, player (0-5 in line-up order), when they died and when they are back (seconds from the map start),
- * then (when known) the killer (0-5 in the other team's line-up) and how many of the other team assisted. Push and Flashpoint add
- * the walk back in seconds, which depends on the map and the objective (everywhere else it is WALK). */
+ * then (when known) the killer (0-5 in the other team's line-up) and how many of the other team assisted. Push, Flashpoint and Assault
+ * point B (League.partialCaps) add the walk back in seconds, which depends on the map and the objective (everywhere else it is WALK). */
 export type Death = [Side, number, number, number] | [Side, number, number, number, number, number] | [Side, number, number, number, number, number, number];
 /** Who killed whom in one fight: the victim's side and index, the killer's index (other side) and the assist count. */
 export type Kill = [Side, number, number, number];
@@ -258,6 +258,19 @@ const byCount = (base: number): [number, number, number] => [3 / base, 3 / (base
 const POINT_RATE = { A: byCount(30), B: byCount(20) };
 /** Seconds from respawning to being back on the objective (the walk from spawn). */
 export const WALK = 8;
+/** The same walk on Assault point B with League.partialCaps: the defenders spawn right behind it, the attackers farther away. */
+export const WALK_B = { attackers: 14, defenders: 3 };
+/** League.partialCaps (commissioner 2026-12-23: as authentic to the real league as possible). Tuned on made-up teams against
+ * the Overwatch League 2018-2021 (Blizzard's Stats Lab): attackers took Assault point A 88% of the time, both points 63%,
+ * Hybrid's first point 90% and the whole Hybrid map 46%.
+ * TOUCH: how often the defenders who lost a fight run back one by one and touch the point as soon as the first of them can
+ * (Assault A, Assault B, Hybrid's point), stopping the capture partway, instead of waiting for everyone.
+ * TOUCH_LAG: seconds from that player's return to the next fight. */
+const TOUCH = { A: 0.75, B: 0.9, Hybrid: 0.75 }, TOUCH_LAG: [number, number] = [0, 3], TOUCH_MIN = 3;
+/** Attackers thrown back from a first point wait this share of the usual time to gather. */
+const FIRST_GATHER = 0.3;
+/** Control: how often the losers touch the point before the winners have captured it. */
+const TOUCH_CONTROL = 0.3;
 /** Hybrid first point, full capture with one attacker (wiki); three or more capture twice as fast. */
 const HYBRID_POINT: Record<string, number> = { "Blizzard World": 25, Eichenwalde: 20, Hollywood: 30, "King's Row": 32, Midtown: 30, "Neon Junction": 32, Numbani: 25, "Paraíso": 30 };
 /** Where along the last leg a door stops the payload (Eichenwalde's castle gate): a share of the leg. */
@@ -304,7 +317,7 @@ export interface ExtraRound { clock: number; bonus: number[]; xr: number; xf: Si
  * beat (team 2 only): the attack ends the moment it is passed, as in Overwatch.
  */
 export function playAttack(mode: string, info: MapInfo | undefined, side: Side, names: [string, string], att: FightTeam, def: FightTeam,
-  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0, lastPace = 1, extra?: ExtraRound): AttackPlay {
+  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0, lastPace = 1, extra?: ExtraRound, partial = false): AttackPlay {
   const phases = phasesOf(mode, info), bonus = extra ? extra.bonus : BONUS[mode] ?? [];
   const team = names[side - 1]!, foe = names[2 - side]!;
   const frames: Keyframe[] = [];
@@ -418,7 +431,12 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     const gone = (s: Side) => onAt[s - 1]!.map((v) => v > fStart);
     const f = fight(side === 1 ? att : def, side === 1 ? def : att, weights, rng, [gone(1), gone(2)]);
     const k = deathTimes(f.lines, fStart, Math.round(t), ot, rng, f.kills);
-    k.forEach((d) => { onAt[d[0] - 1]![d[1]] = Math.max(onAt[d[0] - 1]![d[1]]!, d[3] + WALK); });
+    const nearSpawn = partial && mode === "Assault" && cur === total - 1;
+    k.forEach((d) => {
+      const walk = !nearSpawn ? WALK : d[0] === side ? WALK_B.attackers : WALK_B.defenders;
+      if (nearSpawn && d.length === 6) (d as number[]).push(walk); // the live page's on-objective counts need it
+      onAt[d[0] - 1]![d[1]] = Math.max(onAt[d[0] - 1]![d[1]]!, d[3] + walk);
+    });
     pend = { s: f.lines, f0: fStart, k };
     const won = f.winner === side, kw = f.elims[f.winner - 1]!, kl = f.elims[2 - f.winner]!;
     const line = `${won ? team : foe} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
@@ -436,16 +454,21 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
         contested = true; left = pace(Math.round(between(rng, 3, 6)));
         status = "Defenders holding"; aw = ph.kind === "point" ? "K" : "P"; dw = "C";
       } else {
-        // 3+ down: the defenders regroup and concede a push until their last player is back.
+        // 3+ down: the defenders regroup and concede a push until their last player is back. With League.partialCaps they often don't wait (below).
         contested = false; heldLast = false; left = pace(Math.max(8, backIn(defSide) + Math.round(between(rng, GATHER[0], GATHER[1]))));
         status = ph.kind === "point" ? `Capturing ${low(ph.name)}` : "Pushing the payload"; aw = ph.kind === "point" ? "K" : "P"; dw = "R";
+      }
+      if (partial && !contested && ph.kind === "point") {
+        const touch = mode === "Hybrid" ? TOUCH.Hybrid : cur === 0 ? TOUCH.A : TOUCH.B;
+        const first = Math.max(0, Math.min(...onAt[defSide - 1]!.filter((v) => v > t)) - t);
+        if (rng() < touch) left = Math.max(TOUCH_MIN, Math.round(first + between(rng, TOUCH_LAG[0], TOUCH_LAG[1])));
       }
       snap(line);
     } else {
       if (ot) { endedAt = t; aw = dw = ""; snap(line); break; }
       heldLast = false;
       // Attackers back off even after losing 1-2, until their last dead player is back (fight research, 2026-12-10).
-      regime = "dead"; left = pace(Math.max(6, backIn(side) + Math.round(between(rng, GATHER[0], GATHER[1])))); sinceFight = 0;
+      regime = "dead"; left = pace(Math.max(6, backIn(side) + Math.round(between(rng, GATHER[0], GATHER[1]) * (partial && cur === 0 && ph.kind === "point" ? FIRST_GATHER : 1)))); sinceFight = 0;
       status = "Attackers regrouping"; aw = "R"; dw = "C"; snap(line);
     }
   }
@@ -468,20 +491,23 @@ export interface RoundPlay { winner: Side; frames: Keyframe[]; end: number; cp: 
 
 /** One Control round from `t0`: the point unlocks after 30 s; whoever wins a fight takes the point, and the team holding it
  * gains 1% every 1.2 s while nobody contests it. First to 100% wins; at 99% the round goes to overtime while it is contested. */
-export function playRound(n: number, names: [string, string], t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, won: [number, number], t0: number, rng: Rng): RoundPlay {
+export function playRound(n: number, names: [string, string], t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, won: [number, number], t0: number, rng: Rng, partial = false): RoundPlay {
   const frames: Keyframe[] = [];
   let t = t0, owner: 0 | 1 | 2 = 0, status = "Point unlocks in 30 s", ww: [Act, Act] = ["", ""], q: [Side, number] | null = null;
   // The holders' 1% every 1.2 s, for one second; it stops at 99% (overtime).
   const holderGains = () => { if (owner !== 0) cp[owner - 1] = Math.min(99, cp[owner - 1]! + 1 / 1.2); };
   const acts = (side: Side, a: Act) => { ww = side === 1 ? [a, "R"] : ["R", a]; };
   const cp: [number, number] = [0, 0];
+  // League.partialCaps: how far (0-1) a broken capture got; it stays with that team until the other side wins a fight.
+  let kept: { side: Side; part: number } | null = null;
   const snap = (text = "", ot = false) => {
     const st: MapState = { r: [won[0], won[1]], cp: [Math.round(cp[0] * 10) / 10, Math.round(cp[1] * 10) / 10], o: owner, c: status, w: [ww[0], ww[1]] };
     if (q) st.q = [q[0], Math.round(q[1] * 10) / 10];
     if (ot) st.ot = true;
     frames.push({ t: Math.round(t), x: text, st, ...(pend ? { s: pend.s, f0: pend.f0, k: pend.k } : {}) }); pend = null;
   };
-  let pend: { s: [Line[], Line[]]; f0: number; k: Death[] } | null = null;
+  let pend: { s: [Line[], Line[]]; f0: number; k: Death[] } | null = null, absent: [boolean[], boolean[]] | undefined;
+  const onAt: number[][] = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]];
   snap(n > 1 ? `Round ${n} begins.` : "");
   t += 30; status = "Point unlocked"; snap();
   t += Math.round(between(rng, 4, 10));
@@ -495,15 +521,29 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
       t += 1; holderGains();
       if (!ot && owner !== 0 && cp[owner - 1]! >= 99) { ot = true; status = "Overtime"; snap("Overtime.", true); }
     }
-    const f = fight(t1, t2, weights, rng), w = f.winner, kw = f.elims[w - 1]!, kl = f.elims[2 - w]!;
+    const f = fight(t1, t2, weights, rng, absent), w = f.winner, kw = f.elims[w - 1]!, kl = f.elims[2 - w]!;
     const line = `${names[w - 1]} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
     pend = { s: f.lines, f0, k: deathTimes(f.lines, f0, Math.round(t), ot, rng, f.kills) };
+    if (partial) for (const d of pend.k) onAt[d[0] - 1]![d[1]] = d[3] + WALK;
+    absent = undefined;
+    if (kept && kept.side !== w) kept = q = null;
     if (owner !== w) {
       // The winners take the point: a few seconds to capture it, then it is theirs.
       // The ring fills in the capturers' colour, a frame a second.
       const capT = Math.round(between(rng, 5, 9));
-      status = `${names[w - 1]} capturing`; acts(w, "K"); q = [w, 0]; snap(line, ot);
-      for (let i = 1; i < capT; i++) { t += 1; holderGains(); q = [w, (i / capT) * 100]; snap("", ot); }
+      status = `${names[w - 1]} capturing`; acts(w, "K"); q = [w, kept ? kept.part * 100 : 0]; snap(line, ot);
+      const from: number = kept ? Math.round(kept.part * capT) : 0;
+      // The losers' first player back touches the point before it is taken: the capture stops partway and they fight on,
+      // short-handed (commissioner 2026-12-23: partial captures, as in the real league).
+      const broken: number = partial && capT - from > 2 && rng() < TOUCH_CONTROL ? from + 1 + Math.floor(rng() * (capT - from - 1)) : 0;
+      for (let i = from + 1; i < (broken ? broken + 1 : capT); i++) { t += 1; holderGains(); q = [w, (i / capT) * 100]; snap("", ot); }
+      if (broken) {
+        kept = { side: w, part: broken / capT };
+        const s = Math.round(t); absent = [onAt[0]!.map((v) => v > s), onAt[1]!.map((v) => v > s)];
+        if (absent[2 - w]!.every(Boolean)) absent[2 - w]![onAt[2 - w]!.indexOf(Math.min(...onAt[2 - w]!))] = false;
+        continue;
+      }
+      kept = null;
       t += 1; holderGains(); q = null;
       owner = w; status = `${names[w - 1]} hold the point`; acts(w, "H"); snap(`${names[w - 1]} take the point.`);
     } else {

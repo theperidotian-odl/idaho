@@ -46,6 +46,10 @@ export interface League {
   /** Overwatch 1 competitive time bank rounds when both teams clear an attack map (commissioner 2026-12-21, from the
    * Contenders semifinals on). Missing = the older rule (more time banked wins on the spot). */
   timeBank?: boolean;
+  /** Captures can stop partway, tuned to the real league (commissioner 2026-12-23): beaten defenders often run back and touch
+   * the point before it is taken (Assault, Hybrid's first point, Control), and on Assault point B the defenders' spawn is
+   * close. Missing = the older rules, where a won fight nearly always meant a full capture. */
+  partialCaps?: boolean;
   /** Seconds between two attacks on an attack map (sides swap, or a time bank round is set up). Missing = 60, as before
    * 2026-12-23. It only moves the clock: no dice are involved, so it can't change a result. */
   swapGap?: number;

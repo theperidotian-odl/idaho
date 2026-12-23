@@ -1,0 +1,19 @@
+/* The Archive page. The tables, cards and brackets are styled by schedule.css, rosters.css and stats.css. */
+.aname { font-size: 1.3rem; margin: 10px 0 2px; }
+.champs { list-style: none; padding: 0; margin: 14px 0 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.champs .creg { padding: 7px 14px; font-weight: 700; font-size: .85rem; background: var(--stripe); border-bottom: 1px solid var(--line); }
+.champs .cfin { margin: 0; padding: 8px 14px 10px; font-size: .85rem; }
+.champs .rhead { flex-wrap: nowrap; }
+.champs .tname { overflow-wrap: anywhere; font-weight: 700; }
+@media (max-width: 1000px) { .champs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .champs { grid-template-columns: 1fr; } }
+.areg h3 { font-size: 1.15rem; margin: 18px 0 0; }
+.areg .sec { font-size: 1rem; margin: 20px 0 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.areg h3 + .sec { margin-top: 8px; }
+.areg .bcol h5, .areg .gtable h4 { font-size: .92rem; margin: 0 0 6px; }
+.areg .bcols { margin-top: 4px; }
+.areg .small { font-size: .85rem; }
+.areg .rhead { font-size: 1rem; }
+.bwhen a.cam { text-decoration: none; float: right; padding: 0 4px; }
+.bwhen a.cam:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.astats h2 { font-size: 1.15rem; margin-top: 12px; }

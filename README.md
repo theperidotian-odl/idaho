@@ -44,7 +44,15 @@ encrypted (`.lock`); then it becomes `.json.gz`, the same data its match page sh
 `data/history.json` (`src/history.ts`) is the permanent list of who played for whom: every finished official match, with both
 teams' players on each map and the result. The match job adds matches as they end and never changes one that is there. A player's
 teams and the record of every pair of teammates are worked out from it (`npm run history -- <folder>` writes both as CSV).
-Exhibitions are never in it. Don't delete it: it is what player chemistry will be built on.
+Season 0 is already in it, with Players tab IDs, so later renames and moves don't matter. Exhibitions are never in it, and a new competition's
+job must add its matches too (`addToHistory`). Don't delete it: it is what player chemistry will be built on.
+
+## The Archive
+
+A finished competition is frozen in `data/archive/<id>/` (`src/archive.ts`): teams, draw, results, standings, rosters, stats and
+logos, plus a fingerprint of each match file in `data/results`. The Archive page, and the Schedule, Stats and match pages for as
+long as they show that competition, use this copy, so nothing changed later in the Command Center alters it. The build never
+writes to it; don't edit it. The next competition must save its matches under new ids (Season 0 owns `AMER-A-1-1` and so on).
 
 ## Discord posts
 

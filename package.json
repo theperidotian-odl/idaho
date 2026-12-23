@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts && tsx src/selftest-rosters.ts && tsx src/selftest-players.ts && tsx src/selftest-engine.ts && tsx src/selftest-contenders.ts && tsx src/selftest-live.ts && tsx src/selftest-meta.ts && tsx src/selftest-discord.ts && tsx src/selftest-heroes.ts && tsx src/selftest-official.ts && tsx src/selftest-locks.ts && tsx src/selftest-modes.ts && tsx src/selftest-history.ts",
+    "test": "tsx src/selftest.ts && tsx src/selftest-teams.ts && tsx src/selftest-rosters.ts && tsx src/selftest-players.ts && tsx src/selftest-engine.ts && tsx src/selftest-contenders.ts && tsx src/selftest-live.ts && tsx src/selftest-meta.ts && tsx src/selftest-discord.ts && tsx src/selftest-heroes.ts && tsx src/selftest-official.ts && tsx src/selftest-locks.ts && tsx src/selftest-modes.ts && tsx src/selftest-partials.ts && tsx src/selftest-archive.ts && tsx src/selftest-history.ts",
     "typecheck": "tsc --noEmit",
     "contrast": "node tools/contrast.mjs",
     "sheetcheck": "tsx src/sheetcheck.ts",
@@ -22,6 +22,7 @@
     "heroicons": "tsx src/heroicons.ts",
     "announce": "tsx src/announce.ts",
     "job": "tsx src/jobcli.ts",
+    "archive": "tsx src/archive.ts",
     "history": "tsx src/history.ts"
   },
   "devDependencies": {

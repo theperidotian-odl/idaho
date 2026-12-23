@@ -32,8 +32,9 @@ export async function groupsFromSheet(sheet: SheetsApi): Promise<Season["groups"
   return groups;
 }
 
-export async function scheduleData(sheet: SheetsApi, reveal?: (season: Season) => Season) {
-  const drawn = seasonFromGroups(await groupsFromSheet(sheet), EVENT_DATES);
+/** `groups`: the archived draw, when the season is in the Archive; otherwise the Groups tab is read. */
+export async function scheduleData(sheet: SheetsApi, reveal?: (season: Season) => Season, groups?: Season["groups"] | null) {
+  const drawn = seasonFromGroups(groups ?? await groupsFromSheet(sheet), EVENT_DATES);
   // Results of the official matches that have ended (src/official.ts), when the build can play them.
   const season = reveal ? reveal(drawn) : drawn;
   // The coin for standings ties is seeded by the region and group, so a tie always breaks the same way.
@@ -56,7 +57,8 @@ async function main(): Promise<void> {
   const { officialFromSheet, revealedSeason } = await import("./official.js");
   const secret = createHash("sha256").update(key.private_key).digest("hex"), now = Date.now();
   const { played } = await officialFromSheet(sheet, await loadLeague(sheet), secret);
-  const data = await scheduleData(sheet, (season) => revealedSeason(season, played, now));
+  const { archivedGroups } = await import("./archive.js");
+  const data = await scheduleData(sheet, (season) => revealedSeason(season, played, now), await archivedGroups(sheet));
   const shown = data.competitions[0]!.matches.filter((m: { result?: unknown }) => m.result).length;
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(data) + "\n");
