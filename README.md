@@ -45,7 +45,8 @@ encrypted (`.lock`); then it becomes `.json.gz`, the same data its match page sh
 teams' players on each map and the result. The match job adds matches as they end and never changes one that is there. A player's
 teams and the record of every pair of teammates are worked out from it (`npm run history -- <folder>` writes both as CSV).
 Season 0 is already in it, with Players tab IDs, so later renames and moves don't matter. Exhibitions are never in it, and a new competition's
-job must add its matches too (`addToHistory`). Don't delete it: it is what player chemistry will be built on.
+job must add its matches too (`addToHistory`). Don't delete it: player chemistry
+(`src/chemistry.ts`) is worked out from it. Add a line to `SEASONS` there when a new season starts, so older results fade.
 
 ## The Archive
 
