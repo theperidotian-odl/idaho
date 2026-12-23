@@ -1,0 +1,3201 @@
+{
+ "v": 1,
+ "id": "contenders-s0",
+ "name": "Contenders Season 0",
+ "frozen": "2026-12-23",
+ "dates": [
+  "2026-12-18",
+  "2026-12-19",
+  "2026-12-20",
+  "2026-12-21",
+  "2026-12-22",
+  "2026-12-23"
+ ],
+ "sim": [
+  "2017-06-26",
+  "2017-07-01"
+ ],
+ "about": "Each region's 8 teams play in two groups of four. The top two from each group reach the semifinals (A1 vs B2, B1 vs A2), then the regional Grand Final. All matches are first to 3 maps.",
+ "teams": [
+  {
+   "id": "LYON",
+   "name": "LYON",
+   "emoji": "🦁",
+   "primary": "#B59A75",
+   "secondary": "#1B1E25",
+   "competition": "Contenders",
+   "region": "AMER"
+  },
+  {
+   "id": "TL",
+   "name": "Team Liquid",
+   "emoji": "🐴",
+   "primary": "#3BB0D4",
+   "secondary": "#001538",
+   "competition": "Contenders",
+   "region": "AMER"
+  },
+  {
+   "id": "SWL",
+   "name": "Swole Patrol",
+   "emoji": "💪",
+   "primary": "#8A6552",
+   "secondary": "#B89878",
+   "competition": "Contenders",
+   "region": "AMER"
+  },
+  {
+   "id": "FLY",
+   "name": "FlyQuest",
+   "emoji": "🌿",
+   "primary": "#0A8A4A",
+   "secondary": "#D19F2A",
+   "competition": "Contenders",
+   "region": "AMER"
+  },
+  {
+   "id": "ODY",
+   "name": "Odyssey",
+   "emoji": "🔱",
+   "primary": "#E81828",
+   "secondary": "#1A1A1A",
+   "competition": "Contenders",
+   "region": "AMER"
+  },
+  {
+   "id": "SW",
+   "name": "Second Wind",
+   "emoji": "🍃",
+   "primary": "#D99A45",
+   "secondary": "#1A1A1A",
+   "competition": "Contenders",
+   "region": "AMER"
+  },
+  {
+   "id": "RVV",
+   "name": "Revival",
+   "emoji": "😇",
+   "primary": "#F8C818",
+   "secondary": "#1A1A1A",
+   "competition": "Contenders",
+   "region": "AMER"
+  },
+  {
+   "id": "AT",
+   "name": "American Tornado",
+   "emoji": "🌪️",
+   "primary": "#CC1F24",
+   "secondary": "#0A1838",
+   "competition": "Contenders",
+   "region": "AMER"
+  },
+  {
+   "id": "VIT",
+   "name": "Team Vitality",
+   "emoji": "🐝",
+   "primary": "#FFC72C",
+   "secondary": "#221C35",
+   "competition": "Contenders",
+   "region": "EMEA"
+  },
+  {
+   "id": "MDT",
+   "name": "Mandatory",
+   "emoji": "🔨",
+   "primary": "#E31E37",
+   "secondary": "#FFFFFF",
+   "competition": "Contenders",
+   "region": "EMEA"
+  },
+  {
+   "id": "EXO",
+   "name": "Ex Oblivione",
+   "emoji": "🌌",
+   "primary": "#303169",
+   "secondary": "#DAB85E",
+   "competition": "Contenders",
+   "region": "EMEA"
+  },
+  {
+   "id": "BAR",
+   "name": "FC Barça Esports",
+   "emoji": "⚽",
+   "primary": "#C49027",
+   "secondary": "#A71E4A",
+   "competition": "Contenders",
+   "region": "EMEA"
+  },
+  {
+   "id": "BZP",
+   "name": "Bazooka Puppies",
+   "emoji": "🐶",
+   "primary": "#FED54A",
+   "secondary": "#9A8C8C",
+   "competition": "Contenders",
+   "region": "EMEA"
+  },
+  {
+   "id": "SC",
+   "name": "Sheer Cold",
+   "emoji": "❄️",
+   "primary": "#24BEC1",
+   "secondary": "#B4E4EA",
+   "competition": "Contenders",
+   "region": "EMEA"
+  },
+  {
+   "id": "NK",
+   "name": "New Kings",
+   "emoji": "👑",
+   "primary": "#4382DE",
+   "secondary": "#394784",
+   "competition": "Contenders",
+   "region": "EMEA"
+  },
+  {
+   "id": "GIG",
+   "name": "Team Gigantti",
+   "emoji": "▶️",
+   "primary": "#47C659",
+   "secondary": "#393739",
+   "competition": "Contenders",
+   "region": "EMEA"
+  },
+  {
+   "id": "LGD",
+   "name": "LGD Gaming",
+   "emoji": "🌶️",
+   "primary": "#E7141A",
+   "secondary": "#083680",
+   "competition": "Contenders",
+   "region": "PAC"
+  },
+  {
+   "id": "GAM",
+   "name": "GAM Esports",
+   "emoji": "🐂",
+   "primary": "#FEBD08",
+   "secondary": "#1A1A1A",
+   "competition": "Contenders",
+   "region": "PAC"
+  },
+  {
+   "id": "JDG",
+   "name": "JD Gaming",
+   "emoji": "🛍️",
+   "primary": "#C8102E",
+   "secondary": "#FFFFFF",
+   "competition": "Contenders",
+   "region": "PAC"
+  },
+  {
+   "id": "WG",
+   "name": "Wings Gaming",
+   "emoji": "🪽",
+   "primary": "#A7A7A7",
+   "secondary": "#FFFFFF",
+   "competition": "Contenders",
+   "region": "PAC"
+  },
+  {
+   "id": "RHD",
+   "name": "Rhodes",
+   "emoji": "🛞",
+   "primary": "#5E6265",
+   "secondary": "#FFFFFF",
+   "competition": "Contenders",
+   "region": "PAC"
+  },
+  {
+   "id": "VL",
+   "name": "Varrel",
+   "emoji": "🦉",
+   "primary": "#B8A787",
+   "secondary": "#A8005D",
+   "competition": "Contenders",
+   "region": "PAC"
+  },
+  {
+   "id": "CAG",
+   "name": "CYCLOPS",
+   "emoji": "👁️",
+   "primary": "#0099FF",
+   "secondary": "#FF3300",
+   "competition": "Contenders",
+   "region": "PAC"
+  },
+  {
+   "id": "TLN",
+   "name": "Talon Esports",
+   "emoji": "🦅",
+   "primary": "#E4002B",
+   "secondary": "#1A1A1A",
+   "competition": "Contenders",
+   "region": "PAC"
+  },
+  {
+   "id": "NS",
+   "name": "Nongshim RedForce",
+   "emoji": "🍜",
+   "primary": "#DE2027",
+   "secondary": "#1A1A1A",
+   "competition": "Contenders",
+   "region": "KR"
+  },
+  {
+   "id": "C9",
+   "name": "Cloud9",
+   "emoji": "☁️",
+   "primary": "#00AEEF",
+   "secondary": "#FFFFFF",
+   "competition": "Contenders",
+   "region": "KR"
+  },
+  {
+   "id": "HLE",
+   "name": "HanWha Life",
+   "emoji": "⚕️",
+   "primary": "#F37321",
+   "secondary": "#8C8C8C",
+   "competition": "Contenders",
+   "region": "KR"
+  },
+  {
+   "id": "BFX",
+   "name": "FEARX",
+   "emoji": "🦊",
+   "primary": "#FBE400",
+   "secondary": "#1A1A1A",
+   "competition": "Contenders",
+   "region": "KR"
+  },
+  {
+   "id": "EM",
+   "name": "Element Mystic",
+   "emoji": "✨",
+   "primary": "#FFC53D",
+   "secondary": "#281B2D",
+   "competition": "Contenders",
+   "region": "KR"
+  },
+  {
+   "id": "X6",
+   "name": "X6 Gaming",
+   "emoji": "❌",
+   "primary": "#530741",
+   "secondary": "#01020B",
+   "competition": "Contenders",
+   "region": "KR"
+  },
+  {
+   "id": "LH",
+   "name": "Lunatic Hai",
+   "emoji": "🤪",
+   "primary": "#3A4C88",
+   "secondary": "#FFFFFF",
+   "competition": "Contenders",
+   "region": "KR"
+  },
+  {
+   "id": "MA",
+   "name": "Meta Athena",
+   "emoji": "🏇",
+   "primary": "#D36F49",
+   "secondary": "#530741",
+   "competition": "Contenders",
+   "region": "KR"
+  }
+ ],
+ "groups": {
+  "KR": {
+   "A": [
+    "HLE",
+    "BFX",
+    "NS",
+    "C9"
+   ],
+   "B": [
+    "LH",
+    "X6",
+    "MA",
+    "EM"
+   ]
+  },
+  "PAC": {
+   "A": [
+    "VL",
+    "CAG",
+    "JDG",
+    "RHD"
+   ],
+   "B": [
+    "LGD",
+    "GAM",
+    "WG",
+    "TLN"
+   ]
+  },
+  "EMEA": {
+   "A": [
+    "MDT",
+    "BAR",
+    "EXO",
+    "GIG"
+   ],
+   "B": [
+    "BZP",
+    "SC",
+    "VIT",
+    "NK"
+   ]
+  },
+  "AMER": {
+   "A": [
+    "LYON",
+    "AT",
+    "ODY",
+    "TL"
+   ],
+   "B": [
+    "FLY",
+    "RVV",
+    "SWL",
+    "SW"
+   ]
+  }
+ },
+ "champions": {
+  "KR": "EM",
+  "PAC": "JDG",
+  "EMEA": "NK",
+  "AMER": "AT"
+ },
+ "competition": {
+  "id": "Contenders",
+  "name": "Contenders Season 0",
+  "dates": [
+   "2026-12-18",
+   "2026-12-19",
+   "2026-12-20",
+   "2026-12-21",
+   "2026-12-22",
+   "2026-12-23"
+  ],
+  "regions": [
+   {
+    "code": "AMER",
+    "name": "AMER",
+    "groups": [
+     {
+      "name": "Group A",
+      "standings": [
+       {
+        "team": "AT",
+        "played": 3,
+        "wins": 3,
+        "losses": 0,
+        "mapsWon": 9,
+        "mapsLost": 2,
+        "diff": 7,
+        "prev": 1,
+        "clinch": "Q"
+       },
+       {
+        "team": "ODY",
+        "played": 3,
+        "wins": 2,
+        "losses": 1,
+        "mapsWon": 6,
+        "mapsLost": 5,
+        "diff": 1,
+        "prev": 3,
+        "clinch": "Q"
+       },
+       {
+        "team": "TL",
+        "played": 3,
+        "wins": 1,
+        "losses": 2,
+        "mapsWon": 7,
+        "mapsLost": 6,
+        "diff": 1,
+        "prev": 2,
+        "clinch": "E"
+       },
+       {
+        "team": "LYON",
+        "played": 3,
+        "wins": 0,
+        "losses": 3,
+        "mapsWon": 0,
+        "mapsLost": 9,
+        "diff": -9,
+        "prev": 4,
+        "clinch": "E"
+       }
+      ]
+     },
+     {
+      "name": "Group B",
+      "standings": [
+       {
+        "team": "RVV",
+        "played": 3,
+        "wins": 3,
+        "losses": 0,
+        "mapsWon": 9,
+        "mapsLost": 2,
+        "diff": 7,
+        "prev": 1,
+        "clinch": "Q"
+       },
+       {
+        "team": "FLY",
+        "played": 3,
+        "wins": 2,
+        "losses": 1,
+        "mapsWon": 8,
+        "mapsLost": 3,
+        "diff": 5,
+        "prev": 2,
+        "clinch": "Q"
+       },
+       {
+        "team": "SWL",
+        "played": 3,
+        "wins": 1,
+        "losses": 2,
+        "mapsWon": 3,
+        "mapsLost": 6,
+        "diff": -3,
+        "prev": 3,
+        "clinch": "E"
+       },
+       {
+        "team": "SW",
+        "played": 3,
+        "wins": 0,
+        "losses": 3,
+        "mapsWon": 0,
+        "mapsLost": 9,
+        "diff": -9,
+        "prev": 4,
+        "clinch": "E"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "code": "EMEA",
+    "name": "EMEA",
+    "groups": [
+     {
+      "name": "Group A",
+      "standings": [
+       {
+        "team": "EXO",
+        "played": 3,
+        "wins": 3,
+        "losses": 0,
+        "mapsWon": 9,
+        "mapsLost": 2,
+        "diff": 7,
+        "prev": 2,
+        "clinch": "Q"
+       },
+       {
+        "team": "GIG",
+        "played": 3,
+        "wins": 2,
+        "losses": 1,
+        "mapsWon": 6,
+        "mapsLost": 3,
+        "diff": 3,
+        "prev": 1,
+        "clinch": "Q"
+       },
+       {
+        "team": "BAR",
+        "played": 3,
+        "wins": 1,
+        "losses": 2,
+        "mapsWon": 5,
+        "mapsLost": 8,
+        "diff": -3,
+        "prev": 3,
+        "clinch": "E"
+       },
+       {
+        "team": "MDT",
+        "played": 3,
+        "wins": 0,
+        "losses": 3,
+        "mapsWon": 2,
+        "mapsLost": 9,
+        "diff": -7,
+        "prev": 4,
+        "clinch": "E"
+       }
+      ]
+     },
+     {
+      "name": "Group B",
+      "standings": [
+       {
+        "team": "NK",
+        "played": 3,
+        "wins": 3,
+        "losses": 0,
+        "mapsWon": 9,
+        "mapsLost": 0,
+        "diff": 9,
+        "prev": 1,
+        "clinch": "Q"
+       },
+       {
+        "team": "VIT",
+        "played": 3,
+        "wins": 2,
+        "losses": 1,
+        "mapsWon": 6,
+        "mapsLost": 5,
+        "diff": 1,
+        "prev": 2,
+        "clinch": "Q"
+       },
+       {
+        "team": "BZP",
+        "played": 3,
+        "wins": 1,
+        "losses": 2,
+        "mapsWon": 4,
+        "mapsLost": 7,
+        "diff": -3,
+        "prev": 3,
+        "clinch": "E"
+       },
+       {
+        "team": "SC",
+        "played": 3,
+        "wins": 0,
+        "losses": 3,
+        "mapsWon": 2,
+        "mapsLost": 9,
+        "diff": -7,
+        "prev": 4,
+        "clinch": "E"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "code": "KR",
+    "name": "Korea",
+    "groups": [
+     {
+      "name": "Group A",
+      "standings": [
+       {
+        "team": "HLE",
+        "played": 3,
+        "wins": 3,
+        "losses": 0,
+        "mapsWon": 9,
+        "mapsLost": 0,
+        "diff": 9,
+        "prev": 1,
+        "clinch": "Q"
+       },
+       {
+        "team": "BFX",
+        "played": 3,
+        "wins": 2,
+        "losses": 1,
+        "mapsWon": 6,
+        "mapsLost": 3,
+        "diff": 3,
+        "prev": 2,
+        "clinch": "Q"
+       },
+       {
+        "team": "C9",
+        "played": 3,
+        "wins": 1,
+        "losses": 2,
+        "mapsWon": 3,
+        "mapsLost": 7,
+        "diff": -4,
+        "prev": 4,
+        "clinch": "E"
+       },
+       {
+        "team": "NS",
+        "played": 3,
+        "wins": 0,
+        "losses": 3,
+        "mapsWon": 1,
+        "mapsLost": 9,
+        "diff": -8,
+        "prev": 3,
+        "clinch": "E"
+       }
+      ]
+     },
+     {
+      "name": "Group B",
+      "standings": [
+       {
+        "team": "EM",
+        "played": 3,
+        "wins": 3,
+        "losses": 0,
+        "mapsWon": 9,
+        "mapsLost": 2,
+        "diff": 7,
+        "prev": 1,
+        "clinch": "Q"
+       },
+       {
+        "team": "LH",
+        "played": 3,
+        "wins": 2,
+        "losses": 1,
+        "mapsWon": 8,
+        "mapsLost": 5,
+        "diff": 3,
+        "prev": 3,
+        "clinch": "Q"
+       },
+       {
+        "team": "MA",
+        "played": 3,
+        "wins": 1,
+        "losses": 2,
+        "mapsWon": 5,
+        "mapsLost": 7,
+        "diff": -2,
+        "prev": 2,
+        "clinch": "E"
+       },
+       {
+        "team": "X6",
+        "played": 3,
+        "wins": 0,
+        "losses": 3,
+        "mapsWon": 1,
+        "mapsLost": 9,
+        "diff": -8,
+        "prev": 4,
+        "clinch": "E"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "code": "PAC",
+    "name": "Pacific",
+    "groups": [
+     {
+      "name": "Group A",
+      "standings": [
+       {
+        "team": "JDG",
+        "played": 3,
+        "wins": 3,
+        "losses": 0,
+        "mapsWon": 9,
+        "mapsLost": 2,
+        "diff": 7,
+        "prev": 1,
+        "clinch": "Q"
+       },
+       {
+        "team": "VL",
+        "played": 3,
+        "wins": 2,
+        "losses": 1,
+        "mapsWon": 7,
+        "mapsLost": 4,
+        "diff": 3,
+        "prev": 2,
+        "clinch": "Q"
+       },
+       {
+        "team": "CAG",
+        "played": 3,
+        "wins": 1,
+        "losses": 2,
+        "mapsWon": 5,
+        "mapsLost": 6,
+        "diff": -1,
+        "prev": 3,
+        "clinch": "E"
+       },
+       {
+        "team": "RHD",
+        "played": 3,
+        "wins": 0,
+        "losses": 3,
+        "mapsWon": 0,
+        "mapsLost": 9,
+        "diff": -9,
+        "prev": 4,
+        "clinch": "E"
+       }
+      ]
+     },
+     {
+      "name": "Group B",
+      "standings": [
+       {
+        "team": "LGD",
+        "played": 3,
+        "wins": 3,
+        "losses": 0,
+        "mapsWon": 9,
+        "mapsLost": 1,
+        "diff": 8,
+        "prev": 1,
+        "clinch": "Q"
+       },
+       {
+        "team": "GAM",
+        "played": 3,
+        "wins": 2,
+        "losses": 1,
+        "mapsWon": 7,
+        "mapsLost": 5,
+        "diff": 2,
+        "prev": 2,
+        "clinch": "Q"
+       },
+       {
+        "team": "TLN",
+        "played": 3,
+        "wins": 1,
+        "losses": 2,
+        "mapsWon": 5,
+        "mapsLost": 6,
+        "diff": -1,
+        "prev": 3,
+        "clinch": "E"
+       },
+       {
+        "team": "WG",
+        "played": 3,
+        "wins": 0,
+        "losses": 3,
+        "mapsWon": 0,
+        "mapsLost": 9,
+        "diff": -9,
+        "prev": 4,
+        "clinch": "E"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "matches": [
+   {
+    "id": "KR-A-1-1",
+    "region": "KR",
+    "stage": "Group A",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 8,
+    "team1": "HLE",
+    "team2": "C9",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "KR-A-1-2",
+    "region": "KR",
+    "stage": "Group A",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 8,
+    "team1": "BFX",
+    "team2": "NS",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "KR-B-1-1",
+    "region": "KR",
+    "stage": "Group B",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 9,
+    "team1": "LH",
+    "team2": "EM",
+    "result": {
+     "wins1": 2,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "KR-B-1-2",
+    "region": "KR",
+    "stage": "Group B",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 9,
+    "team1": "X6",
+    "team2": "MA",
+    "result": {
+     "wins1": 1,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "KR-A-2-1",
+    "region": "KR",
+    "stage": "Group A",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 8,
+    "team1": "NS",
+    "team2": "HLE",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "KR-A-2-2",
+    "region": "KR",
+    "stage": "Group A",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 8,
+    "team1": "C9",
+    "team2": "BFX",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "KR-B-2-1",
+    "region": "KR",
+    "stage": "Group B",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 9,
+    "team1": "MA",
+    "team2": "LH",
+    "result": {
+     "wins1": 2,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "KR-B-2-2",
+    "region": "KR",
+    "stage": "Group B",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 9,
+    "team1": "EM",
+    "team2": "X6",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "KR-A-3-1",
+    "region": "KR",
+    "stage": "Group A",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 8,
+    "team1": "HLE",
+    "team2": "BFX",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "KR-A-3-2",
+    "region": "KR",
+    "stage": "Group A",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 8,
+    "team1": "NS",
+    "team2": "C9",
+    "result": {
+     "wins1": 1,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "KR-B-3-1",
+    "region": "KR",
+    "stage": "Group B",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 9,
+    "team1": "LH",
+    "team2": "X6",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "KR-B-3-2",
+    "region": "KR",
+    "stage": "Group B",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 9,
+    "team1": "MA",
+    "team2": "EM",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "KR-SF1",
+    "region": "KR",
+    "stage": "Semifinal 1",
+    "round": 4,
+    "day": 4,
+    "date": "2026-12-22",
+    "hour": 8,
+    "team1": "HLE",
+    "team2": "LH",
+    "from1": "A1",
+    "from2": "B2",
+    "result": {
+     "wins1": 3,
+     "wins2": 1
+    }
+   },
+   {
+    "id": "KR-SF2",
+    "region": "KR",
+    "stage": "Semifinal 2",
+    "round": 4,
+    "day": 4,
+    "date": "2026-12-22",
+    "hour": 9,
+    "team1": "EM",
+    "team2": "BFX",
+    "from1": "B1",
+    "from2": "A2",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "KR-F",
+    "region": "KR",
+    "stage": "Final",
+    "round": 5,
+    "day": 5,
+    "date": "2026-12-23",
+    "hour": 8,
+    "team1": "HLE",
+    "team2": "EM",
+    "from1": "Winner of Semifinal 1",
+    "from2": "Winner of Semifinal 2",
+    "result": {
+     "wins1": 2,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "PAC-A-1-1",
+    "region": "PAC",
+    "stage": "Group A",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 10,
+    "team1": "VL",
+    "team2": "RHD",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "PAC-A-1-2",
+    "region": "PAC",
+    "stage": "Group A",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 10,
+    "team1": "CAG",
+    "team2": "JDG",
+    "result": {
+     "wins1": 1,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "PAC-B-1-1",
+    "region": "PAC",
+    "stage": "Group B",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 11,
+    "team1": "LGD",
+    "team2": "TLN",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "PAC-B-1-2",
+    "region": "PAC",
+    "stage": "Group B",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 11,
+    "team1": "GAM",
+    "team2": "WG",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "PAC-A-2-1",
+    "region": "PAC",
+    "stage": "Group A",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 10,
+    "team1": "JDG",
+    "team2": "VL",
+    "result": {
+     "wins1": 3,
+     "wins2": 1
+    }
+   },
+   {
+    "id": "PAC-A-2-2",
+    "region": "PAC",
+    "stage": "Group A",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 10,
+    "team1": "RHD",
+    "team2": "CAG",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "PAC-B-2-1",
+    "region": "PAC",
+    "stage": "Group B",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 11,
+    "team1": "WG",
+    "team2": "LGD",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "PAC-B-2-2",
+    "region": "PAC",
+    "stage": "Group B",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 11,
+    "team1": "TLN",
+    "team2": "GAM",
+    "result": {
+     "wins1": 2,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "PAC-A-3-1",
+    "region": "PAC",
+    "stage": "Group A",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 10,
+    "team1": "VL",
+    "team2": "CAG",
+    "result": {
+     "wins1": 3,
+     "wins2": 1
+    }
+   },
+   {
+    "id": "PAC-A-3-2",
+    "region": "PAC",
+    "stage": "Group A",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 10,
+    "team1": "JDG",
+    "team2": "RHD",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "PAC-B-3-1",
+    "region": "PAC",
+    "stage": "Group B",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 11,
+    "team1": "LGD",
+    "team2": "GAM",
+    "result": {
+     "wins1": 3,
+     "wins2": 1
+    }
+   },
+   {
+    "id": "PAC-B-3-2",
+    "region": "PAC",
+    "stage": "Group B",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 11,
+    "team1": "WG",
+    "team2": "TLN",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "PAC-SF1",
+    "region": "PAC",
+    "stage": "Semifinal 1",
+    "round": 4,
+    "day": 4,
+    "date": "2026-12-22",
+    "hour": 10,
+    "team1": "JDG",
+    "team2": "GAM",
+    "from1": "A1",
+    "from2": "B2",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "PAC-SF2",
+    "region": "PAC",
+    "stage": "Semifinal 2",
+    "round": 4,
+    "day": 4,
+    "date": "2026-12-22",
+    "hour": 11,
+    "team1": "LGD",
+    "team2": "VL",
+    "from1": "B1",
+    "from2": "A2",
+    "result": {
+     "wins1": 3,
+     "wins2": 1
+    }
+   },
+   {
+    "id": "PAC-F",
+    "region": "PAC",
+    "stage": "Final",
+    "round": 5,
+    "day": 5,
+    "date": "2026-12-23",
+    "hour": 9,
+    "team1": "LGD",
+    "team2": "JDG",
+    "from1": "Winner of Semifinal 1",
+    "from2": "Winner of Semifinal 2",
+    "result": {
+     "wins1": 1,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "EMEA-A-1-1",
+    "region": "EMEA",
+    "stage": "Group A",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 12,
+    "team1": "MDT",
+    "team2": "GIG",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "EMEA-A-1-2",
+    "region": "EMEA",
+    "stage": "Group A",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 12,
+    "team1": "BAR",
+    "team2": "EXO",
+    "result": {
+     "wins1": 2,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "EMEA-B-1-1",
+    "region": "EMEA",
+    "stage": "Group B",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 13,
+    "team1": "BZP",
+    "team2": "NK",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "EMEA-B-1-2",
+    "region": "EMEA",
+    "stage": "Group B",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 13,
+    "team1": "SC",
+    "team2": "VIT",
+    "result": {
+     "wins1": 1,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "EMEA-A-2-1",
+    "region": "EMEA",
+    "stage": "Group A",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 12,
+    "team1": "EXO",
+    "team2": "MDT",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "EMEA-A-2-2",
+    "region": "EMEA",
+    "stage": "Group A",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 12,
+    "team1": "GIG",
+    "team2": "BAR",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "EMEA-B-2-1",
+    "region": "EMEA",
+    "stage": "Group B",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 13,
+    "team1": "VIT",
+    "team2": "BZP",
+    "result": {
+     "wins1": 3,
+     "wins2": 1
+    }
+   },
+   {
+    "id": "EMEA-B-2-2",
+    "region": "EMEA",
+    "stage": "Group B",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 13,
+    "team1": "NK",
+    "team2": "SC",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "EMEA-A-3-1",
+    "region": "EMEA",
+    "stage": "Group A",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 12,
+    "team1": "MDT",
+    "team2": "BAR",
+    "result": {
+     "wins1": 2,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "EMEA-A-3-2",
+    "region": "EMEA",
+    "stage": "Group A",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 12,
+    "team1": "EXO",
+    "team2": "GIG",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "EMEA-B-3-1",
+    "region": "EMEA",
+    "stage": "Group B",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 13,
+    "team1": "BZP",
+    "team2": "SC",
+    "result": {
+     "wins1": 3,
+     "wins2": 1
+    }
+   },
+   {
+    "id": "EMEA-B-3-2",
+    "region": "EMEA",
+    "stage": "Group B",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 13,
+    "team1": "VIT",
+    "team2": "NK",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "EMEA-SF1",
+    "region": "EMEA",
+    "stage": "Semifinal 1",
+    "round": 4,
+    "day": 3,
+    "date": "2026-12-21",
+    "hour": 8,
+    "team1": "EXO",
+    "team2": "VIT",
+    "from1": "A1",
+    "from2": "B2",
+    "result": {
+     "wins1": 3,
+     "wins2": 1
+    }
+   },
+   {
+    "id": "EMEA-SF2",
+    "region": "EMEA",
+    "stage": "Semifinal 2",
+    "round": 4,
+    "day": 3,
+    "date": "2026-12-21",
+    "hour": 9,
+    "team1": "NK",
+    "team2": "GIG",
+    "from1": "B1",
+    "from2": "A2",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "EMEA-F",
+    "region": "EMEA",
+    "stage": "Final",
+    "round": 5,
+    "day": 5,
+    "date": "2026-12-23",
+    "hour": 10,
+    "team1": "NK",
+    "team2": "EXO",
+    "from1": "Winner of Semifinal 1",
+    "from2": "Winner of Semifinal 2",
+    "result": {
+     "wins1": 3,
+     "wins2": 2
+    }
+   },
+   {
+    "id": "AMER-A-1-1",
+    "region": "AMER",
+    "stage": "Group A",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 14,
+    "team1": "LYON",
+    "team2": "TL",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "AMER-A-1-2",
+    "region": "AMER",
+    "stage": "Group A",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 14,
+    "team1": "AT",
+    "team2": "ODY",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "AMER-B-1-1",
+    "region": "AMER",
+    "stage": "Group B",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 15,
+    "team1": "FLY",
+    "team2": "SW",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "AMER-B-1-2",
+    "region": "AMER",
+    "stage": "Group B",
+    "round": 1,
+    "day": 0,
+    "date": "2026-12-18",
+    "hour": 15,
+    "team1": "RVV",
+    "team2": "SWL",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "AMER-A-2-1",
+    "region": "AMER",
+    "stage": "Group A",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 14,
+    "team1": "ODY",
+    "team2": "LYON",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "AMER-A-2-2",
+    "region": "AMER",
+    "stage": "Group A",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 14,
+    "team1": "TL",
+    "team2": "AT",
+    "result": {
+     "wins1": 2,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "AMER-B-2-1",
+    "region": "AMER",
+    "stage": "Group B",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 15,
+    "team1": "SWL",
+    "team2": "FLY",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "AMER-B-2-2",
+    "region": "AMER",
+    "stage": "Group B",
+    "round": 2,
+    "day": 1,
+    "date": "2026-12-19",
+    "hour": 15,
+    "team1": "SW",
+    "team2": "RVV",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "AMER-A-3-1",
+    "region": "AMER",
+    "stage": "Group A",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 14,
+    "team1": "LYON",
+    "team2": "AT",
+    "result": {
+     "wins1": 0,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "AMER-A-3-2",
+    "region": "AMER",
+    "stage": "Group A",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 14,
+    "team1": "ODY",
+    "team2": "TL",
+    "result": {
+     "wins1": 3,
+     "wins2": 2
+    }
+   },
+   {
+    "id": "AMER-B-3-1",
+    "region": "AMER",
+    "stage": "Group B",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 15,
+    "team1": "FLY",
+    "team2": "RVV",
+    "result": {
+     "wins1": 2,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "AMER-B-3-2",
+    "region": "AMER",
+    "stage": "Group B",
+    "round": 3,
+    "day": 2,
+    "date": "2026-12-20",
+    "hour": 15,
+    "team1": "SWL",
+    "team2": "SW",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "AMER-SF1",
+    "region": "AMER",
+    "stage": "Semifinal 1",
+    "round": 4,
+    "day": 3,
+    "date": "2026-12-21",
+    "hour": 10,
+    "team1": "AT",
+    "team2": "FLY",
+    "from1": "A1",
+    "from2": "B2",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   },
+   {
+    "id": "AMER-SF2",
+    "region": "AMER",
+    "stage": "Semifinal 2",
+    "round": 4,
+    "day": 3,
+    "date": "2026-12-21",
+    "hour": 11,
+    "team1": "RVV",
+    "team2": "ODY",
+    "from1": "B1",
+    "from2": "A2",
+    "result": {
+     "wins1": 1,
+     "wins2": 3
+    }
+   },
+   {
+    "id": "AMER-F",
+    "region": "AMER",
+    "stage": "Final",
+    "round": 5,
+    "day": 5,
+    "date": "2026-12-23",
+    "hour": 11,
+    "team1": "AT",
+    "team2": "ODY",
+    "from1": "Winner of Semifinal 1",
+    "from2": "Winner of Semifinal 2",
+    "result": {
+     "wins1": 3,
+     "wins2": 0
+    }
+   }
+  ]
+ },
+ "rosters": {
+  "LYON": [
+   {
+    "name": "eqo",
+    "role": "Damage",
+    "nation": "Colombia",
+    "flag": "🇨🇴",
+    "age": 18
+   },
+   {
+    "name": "Talisman",
+    "role": "Damage",
+    "nation": "Puerto Rico",
+    "flag": "🇵🇷",
+    "age": 15
+   },
+   {
+    "name": "iRemiix",
+    "role": "Tank",
+    "nation": "Puerto Rico",
+    "flag": "🇵🇷",
+    "age": 17
+   },
+   {
+    "name": "Nomy",
+    "role": "Tank",
+    "nation": "Mexico",
+    "flag": "🇲🇽",
+    "age": 17
+   },
+   {
+    "name": "moth",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 20
+   },
+   {
+    "name": "Rawkus",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 23
+   }
+  ],
+  "TL": [
+   {
+    "name": "Ludwig",
+    "role": "Damage",
+    "nation": "Brazil",
+    "flag": "🇧🇷",
+    "age": 17
+   },
+   {
+    "name": "babybay",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 22
+   },
+   {
+    "name": "FCTFCTN",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 23
+   },
+   {
+    "name": "Dalca",
+    "role": "Tank",
+    "nation": "Brazil",
+    "flag": "🇧🇷",
+    "age": 16
+   },
+   {
+    "name": "alemao",
+    "role": "Support",
+    "nation": "Brazil",
+    "flag": "🇧🇷",
+    "age": 21
+   },
+   {
+    "name": "Dogman",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 18
+   }
+  ],
+  "SWL": [
+   {
+    "name": "Danteh",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 18
+   },
+   {
+    "name": "Jake",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 20
+   },
+   {
+    "name": "Muma",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 18
+   },
+   {
+    "name": "Mcgravy",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 20
+   },
+   {
+    "name": "Elk",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 17
+   },
+   {
+    "name": "Boink",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 17
+   }
+  ],
+  "FLY": [
+   {
+    "name": "silkthread",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 18
+   },
+   {
+    "name": "Stratus",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 16
+   },
+   {
+    "name": "GiG",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 19
+   },
+   {
+    "name": "SPACE",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 17
+   },
+   {
+    "name": "Fire",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 20
+   },
+   {
+    "name": "sleepy",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 18
+   }
+  ],
+  "ODY": [
+   {
+    "name": "Seagull",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 24
+   },
+   {
+    "name": "KSF",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 17
+   },
+   {
+    "name": "super",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 17
+   },
+   {
+    "name": "coolmatt",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 27
+   },
+   {
+    "name": "Paintbrush",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 21
+   },
+   {
+    "name": "Roolf",
+    "role": "Support",
+    "nation": "Canada",
+    "flag": "🇨🇦",
+    "age": 22
+   }
+  ],
+  "SW": [
+   {
+    "name": "Dalton",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 15
+   },
+   {
+    "name": "ZachaREEE",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 16
+   },
+   {
+    "name": "ShRedLock",
+    "role": "Tank",
+    "nation": "Canada",
+    "flag": "🇨🇦",
+    "age": 15
+   },
+   {
+    "name": "Gods",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 16
+   },
+   {
+    "name": "Neptune",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 16
+   },
+   {
+    "name": "Fahzix",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 16
+   }
+  ],
+  "RVV": [
+   {
+    "name": "Mangachu",
+    "role": "Damage",
+    "nation": "Canada",
+    "flag": "🇨🇦",
+    "age": 21
+   },
+   {
+    "name": "Corey",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 18
+   },
+   {
+    "name": "beasthalo",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 17
+   },
+   {
+    "name": "Bischu",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 22
+   },
+   {
+    "name": "Halo",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 16
+   },
+   {
+    "name": "Crimzo",
+    "role": "Support",
+    "nation": "Canada",
+    "flag": "🇨🇦",
+    "age": 17
+   }
+  ],
+  "AT": [
+   {
+    "name": "Agilities",
+    "role": "Damage",
+    "nation": "Canada",
+    "flag": "🇨🇦",
+    "age": 17
+   },
+   {
+    "name": "nero",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 16
+   },
+   {
+    "name": "Gator",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 16
+   },
+   {
+    "name": "Hawk",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 15
+   },
+   {
+    "name": "Carcar",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 15
+   },
+   {
+    "name": "Landon",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "age": 15
+   }
+  ],
+  "VIT": [
+   {
+    "name": "ShaDowBurn",
+    "role": "Damage",
+    "nation": "Russia",
+    "flag": "🇷🇺",
+    "age": 20
+   },
+   {
+    "name": "Onigod",
+    "role": "Damage",
+    "nation": "Norway",
+    "flag": "🇳🇴",
+    "age": 19
+   },
+   {
+    "name": "fragi",
+    "role": "Tank",
+    "nation": "Finland",
+    "flag": "🇫🇮",
+    "age": 26
+   },
+   {
+    "name": "Finnsi",
+    "role": "Tank",
+    "nation": "Iceland",
+    "flag": "🇮🇸",
+    "age": 19
+   },
+   {
+    "name": "BigG00se",
+    "role": "Support",
+    "nation": "Finland",
+    "flag": "🇫🇮",
+    "age": 20
+   },
+   {
+    "name": "Shaz",
+    "role": "Support",
+    "nation": "Finland",
+    "flag": "🇫🇮",
+    "age": 19
+   }
+  ],
+  "MDT": [
+   {
+    "name": "Tsuna",
+    "role": "Damage",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "age": 15
+   },
+   {
+    "name": "NiCOgdh",
+    "role": "Damage",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "age": 22
+   },
+   {
+    "name": "KroxZ",
+    "role": "Tank",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "age": 16
+   },
+   {
+    "name": "PureIrish",
+    "role": "Tank",
+    "nation": "Ireland",
+    "flag": "🇮🇪",
+    "age": 17
+   },
+   {
+    "name": "HyP",
+    "role": "Support",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "age": 21
+   },
+   {
+    "name": "uNKOE",
+    "role": "Support",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "age": 21
+   }
+  ],
+  "EXO": [
+   {
+    "name": "Naga",
+    "role": "Damage",
+    "nation": "Denmark",
+    "flag": "🇩🇰",
+    "age": 16
+   },
+   {
+    "name": "Logix",
+    "role": "Damage",
+    "nation": "Belgium",
+    "flag": "🇧🇪",
+    "age": 20
+   },
+   {
+    "name": "BenBest",
+    "role": "Tank",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "age": 21
+   },
+   {
+    "name": "ELLIVOTE",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "age": 18
+   },
+   {
+    "name": "FunnyAstro",
+    "role": "Support",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "age": 17
+   },
+   {
+    "name": "Boombox",
+    "role": "Support",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "age": 20
+   }
+  ],
+  "BAR": [
+   {
+    "name": "Bones",
+    "role": "Damage",
+    "nation": "Spain",
+    "flag": "🇪🇸",
+    "age": 16
+   },
+   {
+    "name": "SoOn",
+    "role": "Damage",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "age": 23
+   },
+   {
+    "name": "cocco",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "age": 27
+   },
+   {
+    "name": "Poko",
+    "role": "Tank",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "age": 20
+   },
+   {
+    "name": "dhaK",
+    "role": "Support",
+    "nation": "Spain",
+    "flag": "🇪🇸",
+    "age": 28
+   },
+   {
+    "name": "neptuNo",
+    "role": "Support",
+    "nation": "Spain",
+    "flag": "🇪🇸",
+    "age": 25
+   }
+  ],
+  "BZP": [
+   {
+    "name": "Mistakes",
+    "role": "Damage",
+    "nation": "Russia",
+    "flag": "🇷🇺",
+    "age": 20
+   },
+   {
+    "name": "sHockWave",
+    "role": "Damage",
+    "nation": "Denmark",
+    "flag": "🇩🇰",
+    "age": 16
+   },
+   {
+    "name": "Daan",
+    "role": "Tank",
+    "nation": "Netherlands",
+    "flag": "🇳🇱",
+    "age": 16
+   },
+   {
+    "name": "Nevix",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "age": 21
+   },
+   {
+    "name": "kellex",
+    "role": "Support",
+    "nation": "Denmark",
+    "flag": "🇩🇰",
+    "age": 18
+   },
+   {
+    "name": "Kaan",
+    "role": "Support",
+    "nation": "Germany",
+    "flag": "🇩🇪",
+    "age": 16
+   }
+  ],
+  "SC": [
+   {
+    "name": "aKm",
+    "role": "Damage",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "age": 21
+   },
+   {
+    "name": "zYKK",
+    "role": "Damage",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "age": 16
+   },
+   {
+    "name": "Numlocked",
+    "role": "Tank",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "age": 24
+   },
+   {
+    "name": "Spree",
+    "role": "Tank",
+    "nation": "Belgium",
+    "flag": "🇧🇪",
+    "age": 22
+   },
+   {
+    "name": "Kruise",
+    "role": "Support",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "age": 20
+   },
+   {
+    "name": "Greyy",
+    "role": "Support",
+    "nation": "Portugal",
+    "flag": "🇵🇹",
+    "age": 23
+   }
+  ],
+  "NK": [
+   {
+    "name": "Shax",
+    "role": "Damage",
+    "nation": "Denmark",
+    "flag": "🇩🇰",
+    "age": 18
+   },
+   {
+    "name": "NLaaeR",
+    "role": "Damage",
+    "nation": "Russia",
+    "flag": "🇷🇺",
+    "age": 18
+   },
+   {
+    "name": "sharyk",
+    "role": "Tank",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "age": 20
+   },
+   {
+    "name": "Manneten",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "age": 20
+   },
+   {
+    "name": "FDGod",
+    "role": "Support",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "age": 15
+   },
+   {
+    "name": "Abbs",
+    "role": "Support",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "age": 18
+   }
+  ],
+  "GIG": [
+   {
+    "name": "TviQ",
+    "role": "Damage",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "age": 22
+   },
+   {
+    "name": "LiNkzr",
+    "role": "Damage",
+    "nation": "Finland",
+    "flag": "🇫🇮",
+    "age": 23
+   },
+   {
+    "name": "LhCloudy",
+    "role": "Tank",
+    "nation": "Finland",
+    "flag": "🇫🇮",
+    "age": 18
+   },
+   {
+    "name": "zappis",
+    "role": "Tank",
+    "nation": "Finland",
+    "flag": "🇫🇮",
+    "age": 27
+   },
+   {
+    "name": "Masaa",
+    "role": "Support",
+    "nation": "Finland",
+    "flag": "🇫🇮",
+    "age": 21
+   },
+   {
+    "name": "Zuppeh",
+    "role": "Support",
+    "nation": "Finland",
+    "flag": "🇫🇮",
+    "age": 21
+   }
+  ],
+  "LGD": [
+   {
+    "name": "Eileen",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 16
+   },
+   {
+    "name": "Diya",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 17
+   },
+   {
+    "name": "JIQIREN",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 19
+   },
+   {
+    "name": "guxue",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 16
+   },
+   {
+    "name": "ColdesT",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 18
+   },
+   {
+    "name": "Freefeel",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 21
+   }
+  ],
+  "GAM": [
+   {
+    "name": "Krystal",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 16
+   },
+   {
+    "name": "Jimmy",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 15
+   },
+   {
+    "name": "MirroR",
+    "role": "Tank",
+    "nation": "Vietnam",
+    "flag": "🇻🇳",
+    "age": 15
+   },
+   {
+    "name": "LiGe",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 15
+   },
+   {
+    "name": "Mewtwo",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 16
+   },
+   {
+    "name": "kame",
+    "role": "Support",
+    "nation": "Singapore",
+    "flag": "🇸🇬",
+    "age": 16
+   }
+  ],
+  "JDG": [
+   {
+    "name": "JinMu",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 18
+   },
+   {
+    "name": "Undead",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 21
+   },
+   {
+    "name": "Trill",
+    "role": "Tank",
+    "nation": "Australia",
+    "flag": "🇦🇺",
+    "age": 20
+   },
+   {
+    "name": "punk",
+    "role": "Tank",
+    "nation": "Australia",
+    "flag": "🇦🇺",
+    "age": 15
+   },
+   {
+    "name": "Lengsa",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 15
+   },
+   {
+    "name": "solace",
+    "role": "Support",
+    "nation": "Australia",
+    "flag": "🇦🇺",
+    "age": 20
+   }
+  ],
+  "WG": [
+   {
+    "name": "Nico",
+    "role": "Damage",
+    "nation": "Japan",
+    "flag": "🇯🇵",
+    "age": 18
+   },
+   {
+    "name": "Leave",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 15
+   },
+   {
+    "name": "Silver3",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 17
+   },
+   {
+    "name": "Xushu",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 22
+   },
+   {
+    "name": "Custa",
+    "role": "Support",
+    "nation": "Australia",
+    "flag": "🇦🇺",
+    "age": 23
+   },
+   {
+    "name": "ManGoJai",
+    "role": "Support",
+    "nation": "Hong Kong",
+    "flag": "🇭🇰",
+    "age": 19
+   }
+  ],
+  "RHD": [
+   {
+    "name": "MoLanran",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 16
+   },
+   {
+    "name": "Colourhex",
+    "role": "Damage",
+    "nation": "New Zealand",
+    "flag": "🇳🇿",
+    "age": 19
+   },
+   {
+    "name": "ATing",
+    "role": "Tank",
+    "nation": "Taiwan",
+    "flag": "🇹🇼",
+    "age": 20
+   },
+   {
+    "name": "MG",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 17
+   },
+   {
+    "name": "M1ka",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 17
+   },
+   {
+    "name": "GARRY",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 22
+   }
+  ],
+  "VL": [
+   {
+    "name": "qki",
+    "role": "Damage",
+    "nation": "Japan",
+    "flag": "🇯🇵",
+    "age": 19
+   },
+   {
+    "name": "TaroCook1e",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 16
+   },
+   {
+    "name": "ameng",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 20
+   },
+   {
+    "name": "Elsa",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 17
+   },
+   {
+    "name": "Altering",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 23
+   },
+   {
+    "name": "Mmonk",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 15
+   }
+  ],
+  "CAG": [
+   {
+    "name": "Rrmy",
+    "role": "Damage",
+    "nation": "Japan",
+    "flag": "🇯🇵",
+    "age": 20
+   },
+   {
+    "name": "ta1yo",
+    "role": "Damage",
+    "nation": "Japan",
+    "flag": "🇯🇵",
+    "age": 17
+   },
+   {
+    "name": "Roshan",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 20
+   },
+   {
+    "name": "Mickie",
+    "role": "Tank",
+    "nation": "Thailand",
+    "flag": "🇹🇭",
+    "age": 23
+   },
+   {
+    "name": "Neivis",
+    "role": "Support",
+    "nation": "Japan",
+    "flag": "🇯🇵",
+    "age": 15
+   },
+   {
+    "name": "Gaisen",
+    "role": "Support",
+    "nation": "Japan",
+    "flag": "🇯🇵",
+    "age": 15
+   }
+  ],
+  "TLN": [
+   {
+    "name": "YangXiaoLong",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 20
+   },
+   {
+    "name": "Baconjack",
+    "role": "Damage",
+    "nation": "Taiwan",
+    "flag": "🇹🇼",
+    "age": 19
+   },
+   {
+    "name": "ga9A",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 17
+   },
+   {
+    "name": "lateyoung",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 17
+   },
+   {
+    "name": "Superich",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 17
+   },
+   {
+    "name": "Kyo",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "age": 18
+   }
+  ],
+  "NS": [
+   {
+    "name": "Profit",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 17
+   },
+   {
+    "name": "ivy",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "FEARLESS",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 19
+   },
+   {
+    "name": "Geguri",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "NUS",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "HaGoPeun",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 22
+   }
+  ],
+  "C9": [
+   {
+    "name": "ArHaN",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 21
+   },
+   {
+    "name": "sayaplayer",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "Mano",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 21
+   },
+   {
+    "name": "ZUNBA",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 19
+   },
+   {
+    "name": "Aid",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 23
+   },
+   {
+    "name": "BEBE",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   }
+  ],
+  "HLE": [
+   {
+    "name": "Adora",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 19
+   },
+   {
+    "name": "GodsB",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 20
+   },
+   {
+    "name": "SADO",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "GARGOYLE",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "RaiN",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 17
+   },
+   {
+    "name": "KariV",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 19
+   }
+  ],
+  "BFX": [
+   {
+    "name": "Bunny",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 19
+   },
+   {
+    "name": "Pine",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 19
+   },
+   {
+    "name": "Fissure",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "Cr0ng",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "Fuze",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "AimGod",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   }
+  ],
+  "EM": [
+   {
+    "name": "SAEBYEOLBE",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 21
+   },
+   {
+    "name": "carpe",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "rOar",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 20
+   },
+   {
+    "name": "Ria",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 19
+   },
+   {
+    "name": "Rascal",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "GangNamJin",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   }
+  ],
+  "X6": [
+   {
+    "name": "Stellar",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 19
+   },
+   {
+    "name": "bqb",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "DREAMER",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "Fate",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "tobi",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 23
+   },
+   {
+    "name": "Myunb0ng",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   }
+  ],
+  "LH": [
+   {
+    "name": "Asher",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 21
+   },
+   {
+    "name": "Hooreg",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 20
+   },
+   {
+    "name": "KuKi",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 25
+   },
+   {
+    "name": "Gamsu",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 22
+   },
+   {
+    "name": "Twilight",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 19
+   },
+   {
+    "name": "Rapel",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 19
+   }
+  ],
+  "MA": [
+   {
+    "name": "Munchkin",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 19
+   },
+   {
+    "name": "Bazzi",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "Awesomeguy",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 23
+   },
+   {
+    "name": "Fury",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 17
+   },
+   {
+    "name": "iDK",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 18
+   },
+   {
+    "name": "ryujehong",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "age": 25
+   }
+  ]
+ },
+ "files": {
+  "KR-A-1-1": "a5510af9cbc7933320c28d30ffd0605288f00df2bc07b6aca46d997b5210e293",
+  "KR-A-1-2": "1f6624895f5ef9b4184ff65b33882477edca6291c6b80cd9e9803caec3ff9705",
+  "KR-B-1-1": "a5e25c4248ded0234dedb420eedbdf4e653e9ed9425b92d3aa38099bd585cb7f",
+  "KR-B-1-2": "becfb2c237db6fb164ba94078cf695e18efca8769f0ace6fd840702baf4536f4",
+  "KR-A-2-1": "33b88c0cb43fcfc9117a16b0e6ce0870b39c9ae359c46676ee5667c8edb661b4",
+  "KR-A-2-2": "df32c98ae50775ce9c789071d1b1c55d53e38587963e45d572b63db1de93cb2b",
+  "KR-B-2-1": "efcb6ca7db9c3c33eda5cdc2db55e2c4c9cff4d82805121ca8e9f7f9b463486e",
+  "KR-B-2-2": "a2fde91de00334622afaf86c41d96ca4e720b4739cd6958f0dc4b4ec3602f995",
+  "KR-A-3-1": "8a1374473396fb4517b86aa184aad5d862e4a153aa7e0d59aedb72cf726a4db0",
+  "KR-A-3-2": "e40828e0fbbd7b4f10903c97bd69393e2c2a5e081353098668ed3f314695341e",
+  "KR-B-3-1": "b79892f3abeab723cbd8a69c59aae53802758c452d98031f87b583eaa80a7f6b",
+  "KR-B-3-2": "b334a5aff205b12510215460e874a83624949675e7184d4fad9d836fc57b3952",
+  "KR-SF1": "96d2c9dcab4dac59b43efac8d88f7489830bc4aafcda7c5e3fb10444b0fc6f55",
+  "KR-SF2": "bc1bb818b03569627d35de348744f3b4ad23e68125134fc426f8ed2382903403",
+  "KR-F": "a6686eef39a95e09a5e4087c7986d19faf62ffbbbe6bcf2ecec7f6b3ecc297a1",
+  "PAC-A-1-1": "18d29afaf042f164eb0e1bf042af63a974b31e9fbfac3bfc4a27d7930bd2cbc6",
+  "PAC-A-1-2": "2f6063857ab375857e163a655c0b76549241e85231eec2919dad5b3f7c8d3a39",
+  "PAC-B-1-1": "dc22f86835dd733c1801fe669030daafb014fad1d10afe18f2a12ca9f1141e1c",
+  "PAC-B-1-2": "1bb287f6efe9725e07a4429aad381dae0d8051c316ff01453becac394813eafd",
+  "PAC-A-2-1": "4dbc17525380f538e16c50696924b5c290c83bfa372884023c135fdf50b555fb",
+  "PAC-A-2-2": "47d51094470e0c8541031b864acb26369bf0a89f57299778692264231246f535",
+  "PAC-B-2-1": "39a08b72f2999fed92c081dc98a6a571b60c24bdebae6e0d4d41263ce4a55f50",
+  "PAC-B-2-2": "3bf8b966710cd02bfede3ada2480d413fc5f88527eeed86d0f70453c909b601e",
+  "PAC-A-3-1": "245c5d3b48745c578a998ea271b640acadd5947d7d3bff94f2ea8a7ee2dd8604",
+  "PAC-A-3-2": "e679c89bcd65da78d2f2983b60b5c31a4924ecbf00138d1bd6f7cd353cf20bb7",
+  "PAC-B-3-1": "215b5ee590cbc41a33a300cb3fcc7d5208036b0fbd4f1fa348d50bcb35d50465",
+  "PAC-B-3-2": "56a2c123e700fdeff5ee17321fb25ad11eb47cdfe9500ac7d2ad4f7bc7df326f",
+  "PAC-SF1": "dcee196a8d060c25f1886512548b46ee7a77931bb310b0f57cd8977e9345b786",
+  "PAC-SF2": "2406fb942d6a3c4cb4b03b4bb2834f99e647dcd348cf4532ddec768578fe8551",
+  "PAC-F": "af4187e74643e7d0db91c53730973be265edfec9d26366ac7a58e15a27463272",
+  "EMEA-A-1-1": "a7a390360252634c95473dceca0e99cde488daf04d447bb59496390a6bc2c616",
+  "EMEA-A-1-2": "144a0d60e221852df972758ba5befefcf77bc4b629180ec0e24bb1ecef2a72fd",
+  "EMEA-B-1-1": "0fa4688ea48bc30a18d7d13c8f684e7c8cd69c2a759ef2a2c5c88012ffedc3ef",
+  "EMEA-B-1-2": "b840c2e34157a6376d7edc8f55ac61ece02806a39f1d3357c3610122b31c46ab",
+  "EMEA-A-2-1": "0aae977c73a6b464317f88487df7bfe23d2877e39a4e1ef2d4953600b1e366c4",
+  "EMEA-A-2-2": "d8d78efc7fcf046f8ab461538554c41c935b05dc7116b8958879b58c9b6ff452",
+  "EMEA-B-2-1": "5e3f299edd6d0983e478ed59f82f7582a9e399e79a0fab9dc955ac8f6ca9b700",
+  "EMEA-B-2-2": "fdde0606574960c5898ccf8bce7dd803c4b46b1a84c83f694292eb2363317cd2",
+  "EMEA-A-3-1": "51c3aa92c2f9eab3a31f5c905b7ff904c0c7aace4a4bacc84a283ab122933e86",
+  "EMEA-A-3-2": "6a50b6684f6ff96a617ace552000db681edbef4e2794a1a2079c9ad68e9e7be1",
+  "EMEA-B-3-1": "ccadd3c43fd1c1ac90293b7d9b22ab7c96723b9179ac24d20f5e6b1d028f1f87",
+  "EMEA-B-3-2": "9503147a85887ed36a51fe6346aa5753b40a1a157a300dbcb90ea4b6789812f4",
+  "EMEA-SF1": "8aa9cfac165167da1ee695f2c4c419fb9c15b9e7e881328a24d85186791b2f41",
+  "EMEA-SF2": "3088e4a6a53ba5d8c8393065a72195f35a3daa2dbd956267c63799ce142f61c3",
+  "EMEA-F": "e49dfbaa14bcbc79965e8cab2158befe51761feb623baa73537944291405338a",
+  "AMER-A-1-1": "4f0fbed31fa0d1e2934f982bcf896bb63ae7c3a7d72f99d954c116e931622c8e",
+  "AMER-A-1-2": "c1eccc00d9d9009222ad60f0d0d865c759b3fba79ddea905964709b1a528b418",
+  "AMER-B-1-1": "123a74f7cae0ef139a950a52cdcaada51b9b9659353b071d4f90429af8d3b646",
+  "AMER-B-1-2": "e547c7efcfd4e900cf7371f887ff22dae7971ca2c5a6a88e4b12d9b98ded8362",
+  "AMER-A-2-1": "e1c051e18eae3700c50e483018ae3569b9eca393e8b835da9fbe7c6c29a37a9c",
+  "AMER-A-2-2": "e50943f8b56167d2df9c7046b0a008ba25ce46895918cebb89f0f9db97e3fced",
+  "AMER-B-2-1": "e538898834497f3a9dcff1dcf1adf4fb6b34d12a863cf0f9d3e13e3ac220febb",
+  "AMER-B-2-2": "eae689fe4de614fa0024c7d84760beaf6d147c374978b71f0f0cb75cb4f1f695",
+  "AMER-A-3-1": "75a3ae42acb9582a9abb9d74d51354e35f4b93797bdab0f07f2873a32d8bdf41",
+  "AMER-A-3-2": "6b72fef99ab58668a1f6705a564128191b2b9a7b5c4c94ca96b7172220c0fd3c",
+  "AMER-B-3-1": "90cc49833947477d84f046bf4c472e5ec9d5a6e23bbd0276bf587160d1f2a566",
+  "AMER-B-3-2": "ea8582ac41b8a31096a861c24061c5c5da3d6b3857913c6ccc1e036c5533dee5",
+  "AMER-SF1": "c83d5286a2c4c1e8892004ba0c806ad1fcd2fdf96f86deff625ba57ac6007943",
+  "AMER-SF2": "94d6e61906f52822e937843641ec12b01891d926c6c77ba75903f72a972ea2d0",
+  "AMER-F": "5c14c44990703e561d56a4bbfbbc74b58abf7384bb55d0e2c5ad1372820c5009"
+ }
+}

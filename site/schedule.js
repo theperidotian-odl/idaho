@@ -4,7 +4,8 @@
 (function () {
   "use strict";
   var view = document.getElementById("view");
-  var B = window.Brand, ET = "America/New_York";
+  // ARCH: the archive the competition on show is kept in ("" when it isn't); its teams and logos are then the archived ones.
+  var B = window.Brand, ARCH = "", ET = "America/New_York";
   var data = null, tab = "Contenders", pick = {}; // pick: the day picked on phones, per competition (not saved)
   var NOW = (function () { var m = /[?&]now=(\d+)/.exec(location.search); return m ? +m[1] : 0; })(); // for screenshots: ?now=<ms>
 
@@ -36,6 +37,7 @@
   // The stage of a whole match day, from one of its matches.
   function dayStage(m) { return !m ? "" : m.stage.indexOf("Group") === 0 ? "Groups" : m.stage.indexOf("Semi") === 0 ? "Semifinals" : "Grand Finals"; }
   // One team in a grid cell, with its emoji on the side facing "vs": "HLE ⚕️ vs ☁️ C9". Bold if it won.
+  function use(c) { ARCH = c && c.archive || ""; B = ARCH ? window.Brand.frozen(ARCH, c.teams) : window.Brand; }
   function chip(id, from, win, side) {
     var cls = side === 1 ? " t1" : " t2";
     if (!id) return '<span class="tbd' + cls + '">' + esc(shortFrom(from)) + "</span>";
@@ -121,7 +123,7 @@
     var st = instant(m.date, m.hour);
     if (!m.result && now >= st && now < st + 3 * 3600000) return '<a class="cam live" href="live.html" title="Live now: watch on Live Games">Live</a>';
     // A finished match links to its final result and stats on Live Games (commissioner 2026-12-18). Only matches with a result are revealed.
-    if (m.result) return '<a class="cam" href="live.html?match=' + encodeURIComponent(m.id) + '" title="Final result and stats" aria-label="Final result and stats: ' + esc(team(m.team1).name + " vs " + team(m.team2).name) + '">🎥</a>';
+    if (m.result) return '<a class="cam" href="live.html?match=' + encodeURIComponent(m.id) + (ARCH ? "&amp;archive=" + encodeURIComponent(ARCH) + (window.ArchivePage ? "&amp;from=archive" : "") : "") + '" title="Final result and stats" aria-label="Final result and stats: ' + esc(team(m.team1).name + " vs " + team(m.team2).name) + '">🎥</a>';
     return '<span class="cam none" aria-hidden="true">·</span>';
   }
   function dayCards(c) {
@@ -174,7 +176,7 @@
     return '<div class="bteam' + (win ? " won" : lost ? " lost" : "") + (B.isFollowed(id) ? " followed" : "") + '"><span class="bn">' + B.label(team(id).name) + "</span>" + (w !== null ? '<span class="bw">' + w + "</span>" : "") + "</div>";
   }
   function bmatch(m) {
-    return '<div class="bmatch"><div class="bwhen">' + esc(stageText(m.stage)) + " · " + esc(dayText(m.date)) + ", " + esc(timeText(m.date, m.hour)) + "</div>" + bteam(m, 1) + bteam(m, 2) + "</div>";
+    return '<div class="bmatch"><div class="bwhen">' + esc(stageText(m.stage)) + " · " + esc(dayText(m.date)) + ", " + esc(timeText(m.date, m.hour)) + (window.ArchivePage && m.result ? midCell(m, Date.now()) : "") + "</div>" + bteam(m, 1) + bteam(m, 2) + "</div>";
   }
   // A group's own results, in the same card as Results by day: a band per day and start time, with a Show/Hide toggle.
   function groupResults(c, r, g) {
@@ -207,6 +209,7 @@
     var comps = data.competitions || [];
     if (!comps.some(function (c) { return c.id === tab; }) && comps.length) tab = comps[0].id;
     var c = comps.filter(function (x) { return x.id === tab; })[0];
+    use(c);
     var h = '<h2>Schedule</h2><div class="tabs" role="group" aria-label="Competition">' + comps.map(function (x) {
       return '<button type="button" data-tab="' + esc(x.id) + '" aria-pressed="' + (x.id === tab) + '">' + esc(x.name) + "</button>";
     }).join("") + "</div>";
@@ -234,6 +237,11 @@
 
   function showDay(d) {
     pick[tab] = d; draw();
+  }
+  // The Archive page (archive.js) shows a finished competition with the same tables, cards and brackets.
+  if (window.ArchivePage) {
+    window.ArchivePage.parts = { use: use, groupTable: groupTable, groupResults: groupResults, bmatch: bmatch, hiddenDays: hiddenDays, setHidden: setHidden };
+    return;
   }
   view.addEventListener("change", function (ev) {
     if (ev.target && ev.target.id === "daysel") { showDay(ev.target.value); var s = document.getElementById("daysel"); if (s) s.focus(); }

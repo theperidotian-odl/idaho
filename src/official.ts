@@ -129,7 +129,9 @@ export async function officialFromSheet(sheet: import("./sheet/api.js").SheetsAp
   const { groupsFromSheet } = await import("./schedule.js");
   const { EVENT_DATES, seasonFromGroups } = await import("./contenders.js");
   const { teamsFromSheet } = await import("./teams.js");
-  const season = seasonFromGroups(await groupsFromSheet(sheet), EVENT_DATES);
+  const { archivedGroups } = await import("./archive.js");
+  // Once the season is archived its draw comes from the archive, not from the Groups tab (src/archive.ts).
+  const season = seasonFromGroups(await archivedGroups(sheet) ?? await groupsFromSheet(sheet), EVENT_DATES);
   const teams = (await teamsFromSheet(sheet)).teams;
   const names = new Map(teams.map((t) => [t.id, t.name]));
   let locks = loadLocks(secret, undefined, warn);
