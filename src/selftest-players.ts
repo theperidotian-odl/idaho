@@ -27,6 +27,12 @@ const sheet = new MemorySheets({
 const { players, warnings } = await playersFromSheet(sheet);
 assert.deepEqual(players.map((p) => p.name), ["Alpha", "Beta", "Gamma"], "players without a team are listed; nameless rows are not");
 assert.deepEqual(players.map((p) => p.bornInTime), [true, false, false], "free agents are born before August 18, 2004");
+const ages = await playersFromSheet(new MemorySheets({
+  Players: [["ID", "Name", "Nation", "Region", "Birthday", "Role", "Club team", "Hero 1", "Hero 2", "Hero 3"],
+    ...["2004-05-09", "2004-05-10", "2004-08-18", "2004-08-19", ""].map((b, i) => [`P${i}`, `N${i}`, "Japan", "PAC", b, "Tank", ""])],
+}));
+assert.deepEqual(ages.players.map((p) => p.olympics), [true, false, false, false, false], "Olympics: 13 by May 9, 2017");
+assert.deepEqual(ages.players.map((p) => p.contenders), [true, true, true, false, false], "Contenders Season 1: 13 before August 19, 2017");
 assert.deepEqual(players[0]!.heroes, ["Junker Queen", "Dva"], "hero names follow the Hero meta spelling");
 assert.equal(players[2]!.season, "");
 assert.equal(warnings.length, 1);

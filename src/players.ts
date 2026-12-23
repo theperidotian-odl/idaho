@@ -1,5 +1,6 @@
 // The Players page's data (commissioner, 2026-12-22): every player on the Players tab with their name, role, nation, region,
-// birthday, club team, signature heroes, and the first season they are old enough (18) to play in. Those are the only
+// birthday, club team, signature heroes, the first season they are old enough (18) to play in, and whether
+// they are old enough for the 2017 events. Those are the only
 // columns read into the file: stats, ratings and every other sheet number stay out, because the site is public.
 // Run: npm run players -- <output path>   (needs GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID)
 import { writeFileSync } from "node:fs";
@@ -26,6 +27,12 @@ export const SEASONS: { league: "OWL" | "OWCS"; year: number; start: string; end
 /** Free agents are players born before this day who are not on an OWL team (the page checks the team). */
 export const FREE_AGENT_BORN_BEFORE = "2004-08-18";
 
+/** The 2017 events (commissioner, 2026-12-23): the latest birthday that is old enough for each. Both real rulebooks ask for
+ *  players over 13. Contenders counts that before the first day of competition (Season 1 opened August 19, 2017); the 2017
+ *  World Cup, which Idaho calls the Olympics, counts it on May 9, 2017. A birthday later on does not let a player in. */
+export const CONTENDERS_S1_BORN_BY = "2004-08-18";
+export const OLYMPICS_2017_BORN_BY = "2004-05-09";
+
 export interface Eligibility { season: string; from: string }
 
 /** The first season that is still running when the player turns 18. `from` is their 18th birthday when it falls during that
@@ -42,6 +49,8 @@ export function eligibility(birthday: string): Eligibility | null {
 export interface DirectoryPlayer {
   id: string; name: string; role: string; nation: string; flag: string; region: string; birthday: string; club: string;
   heroes: string[]; season: string; from: string; bornInTime: boolean;
+  /** Old enough for Contenders Season 1 (2017) and for the 2017 Olympics. False with no birthday. */
+  contenders: boolean; olympics: boolean;
 }
 
 const HERO_NAMES = new Map(Object.keys(HERO_ROLES).map((h) => [heroKey(h), h]));
@@ -68,6 +77,7 @@ export async function playersFromSheet(sheet: SheetsApi): Promise<{ players: Dir
       id: get(c.id), name, role: get(c.role), nation: get(c.nation), flag: flagFor(get(c.nation)), region: get(c.region), birthday, club: get(c.club),
       heroes: heroCols.map(get).filter(Boolean).map((h) => HERO_NAMES.get(heroKey(h)) ?? h),
       season: e?.season ?? "", from: e?.from ?? "", bornInTime: birthday !== "" && birthday < FREE_AGENT_BORN_BEFORE,
+      contenders: birthday !== "" && birthday <= CONTENDERS_S1_BORN_BY, olympics: birthday !== "" && birthday <= OLYMPICS_2017_BORN_BY,
     });
   }
   return { players, warnings };
