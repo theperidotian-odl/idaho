@@ -371,7 +371,7 @@ html.boxopen { overflow: hidden; }
 #view.focusing .owsb { font-size: 1.25rem; }
 @media (max-width: 560px) {
   .owsb { --owcol: 2.2em; --owtot: 2.6em; }
-  @media (max-width: 359px) { .owh .owst .sts { white-space: normal; } .owh .owst .sts .mid::before { content: ""; display: block; } }
+  @media (max-width: 389px) { .owh .owst .sts { white-space: normal; } .owh .owst .sts .mid::before { content: ""; display: block; } }
   .ownm { font-size: 1.15rem; padding: 0 6px; gap: 0; flex-direction: column; align-items: flex-start; }
   .owrec { font-size: .7rem; }
   /* Clear of the 📊 and ⛶/✕ pins (margin, not padding: overflow clips at the padding edge); wraps rather than run under them. */

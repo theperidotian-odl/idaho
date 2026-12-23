@@ -242,9 +242,9 @@
       return false;
     },
     colorblind: cb,
-    /** The Contenders regions in the order they play, and their names (the data uses the codes KR and PAC). */
-    REGIONS: ["KR", "PAC", "EMEA", "AMER"],
-    region: function (code) { return { KR: "Korea", PAC: "Asia" }[code] || code; },
+    /** The Contenders regions in the order they are listed (commissioner 2026-12-23), and their names (the data uses the codes KR and PAC). */
+    REGIONS: ["AMER", "EMEA", "KR", "PAC"],
+    region: function (code) { return { KR: "Korea", PAC: "Pacific" }[code] || code; },
     /** A favicon (SVG data address) showing the team's emoji. */
     favicon: function (id) {
       var t = byId[id];

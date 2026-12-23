@@ -23,7 +23,8 @@ export async function groupsFromSheet(sheet: SheetsApi): Promise<Season["groups"
     const [region = "", group = "", groupCode = "", name = ""] = r.map((c) => c.trim());
     const code = codeByName.get(name) ?? groupCode;
     if (!code) continue;
-    const reg = REGIONS.find((x) => x.code === region || x.name === region);
+    // The tab may still say "Asia", the Pacific region's name until 2026-12-23.
+    const reg = REGIONS.find((x) => x.code === region || x.name === region || (x.code === "PAC" && region === "Asia"));
     if (!reg) throw new Error(`Groups tab: "${region}" is not a Contenders region (${REGIONS.map((x) => x.name).join(", ")}).`);
     if (group !== "A" && group !== "B") throw new Error(`Groups tab: ${code} has the group "${group}" (use A or B).`);
     (groups[reg.code] ??= { A: [], B: [] })[group].push(code);
