@@ -1,6 +1,11 @@
 /* Live games */
 .livepage { --live: #e0392b; }
 html.cb .livepage { --live: #d55e00; }
+/* The same red (orange in colorblind mode) for words: dark or light enough for 4.5:1 on the tinted panels. */
+.livepage { --live-text: #a3201b; }
+html.cb .livepage { --live-text: #8a3c00; }
+:root[data-scheme="dark"] .livepage { --live-text: #ffb0aa; }
+:root[data-scheme="dark"].cb .livepage { --live-text: #ffb27a; }
 main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 0 18px; padding: 12px; border-radius: 16px; background: var(--stripe); border: 1px solid var(--line); }
 .game.followed-card { outline: 3px solid var(--accent); outline-offset: 1px; }
@@ -31,7 +36,7 @@ main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .small { font-size: .82rem; margin: 6px 0 0; }
 .rrow, .bar { display: grid; grid-template-columns: 8.5em 1fr auto; gap: 10px; align-items: center; margin: 6px 0; }
 .rt { font-weight: 700; }
-.atk { font-weight: 600; font-size: .72rem; color: var(--live); text-transform: uppercase; letter-spacing: .05em; }
+.atk { font-weight: 700; font-size: .78rem; color: var(--live-text); text-transform: uppercase; letter-spacing: .05em; }
 .pips { display: inline-flex; gap: 8px; }
 .pip { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); }
 .pip.on { background: var(--ink); border-color: var(--ink); }
@@ -52,8 +57,8 @@ main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .next { font-weight: 600; }
 .results { list-style: none; padding: 0; margin: 0; }
 .results li { padding: 6px 0; border-bottom: 1px solid var(--line); }
-.rtime { color: var(--muted); display: inline-block; width: 6em; font-size: .85rem; }
-.rs { font-variant-numeric: tabular-nums; margin: 0 6px; }
+.rtime { color: var(--muted); display: inline-block; min-width: 13em; font-size: .85rem; }
+.rs { white-space: nowrap; font-variant-numeric: tabular-nums; margin: 0 6px; }
 .note { color: var(--muted); font-size: .85rem; margin-top: 18px; }
 @media (max-width: 560px) { .lus { grid-template-columns: 1fr; } .sbt { font-size: 1.05rem; } .sbs { font-size: 1.8rem; } }
 .seg { margin: 8px 0 0; font-size: .9rem; }
@@ -123,11 +128,11 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .cring { display: flex; }
 .atk-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 4px 0 8px; }
 .atk-top .who { font-weight: 800; }
-.atk-top .clock { font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; padding: 2px 14px; border-radius: 10px; background: var(--hover); border: 1px solid var(--line); }
+.atk-top .clock { white-space: nowrap; font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; padding: 2px 14px; border-radius: 10px; background: var(--hover); border: 1px solid var(--line); }
 .atk-top .tobeat { justify-self: end; font-size: .85rem; font-weight: 700; }
 .pts { display: flex; align-items: center; justify-content: center; gap: 0; }
 .pt { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.pt .ptl { font-variant-numeric: tabular-nums; font-weight: 700; font-size: .9rem; }
+.pt .ptl { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; font-size: .9rem; }
 .pts .link { flex: 0 1 120px; height: 4px; background: var(--line); margin: 0 10px 22px; border-radius: 2px; }
 .route { display: flex; align-items: center; gap: 10px; }
 .trkwrap { flex: 1; min-width: 0; }
@@ -144,10 +149,12 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .mp .onp { font-weight: 400; color: var(--muted); font-size: .76rem; }
 .mp .mcl { display: block; font-size: .76rem; color: var(--muted); }
 .atk-top .tobeat .tbt { font-weight: 400; color: var(--muted); white-space: nowrap; }
-.atk-top .clock.ot, .cring.ot .rl { color: var(--live); fill: var(--live); }
+.atk-top .clock.ot, .cring.ot .rl { color: var(--live-text); fill: var(--live-text); }
+.ring .rl.word { font-size: .68rem; letter-spacing: .01em; }
+.cring.ot .rl.word[style] { fill: inherit; }
 .atk-top .clock.paused { border: 2px solid var(--accent); }
 .atk-top .clocks { display: inline-flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: nowrap; }
-@media (max-width: 560px) { .atk-top .clocks .clock { padding: 2px 8px; } }
+@media (max-width: 560px) { .atk-top { gap: 8px; } .atk-top .clocks .clock { padding: 2px 8px; } .atk-top .tobeat .tbt { font-size: .74rem; } }
 .atk-top .clock.ot { font-size: 1.2rem; letter-spacing: .08em; animation: otpulse 1s ease-in-out infinite alternate; }
 @keyframes otpulse { from { opacity: 1; } to { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .atk-top .clock.ot { animation: none; } }
@@ -196,7 +203,7 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .act.fight { border-color: #f0883e; border-style: solid; }
 .act.cont { border-color: #58a6ff; border-style: double; border-width: 4px; padding: 3px 10px; }
 .act.regr { border-color: #8b949e; border-style: dashed; }
-.act.none { opacity: .7; }
+.act.paus { border-color: var(--accent); }
 
 /* Players on the objective: Team 1 top left, Team 2 top right of the point ring or the payload. */
 .rw, .cring { position: relative; display: inline-flex; }
@@ -206,9 +213,9 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 /* A team with a logo: a bigger round bubble with the logo faint behind the count (commissioner 2026-12-13). The count keeps a
    halo in the bubble's colour so it stays readable over the logo. */
 .bub.lg { width: 34px; min-width: 34px; height: 34px; border-radius: 50%; padding: 0; line-height: 30px; font-size: 1rem; overflow: hidden; }
-.bub .bublogo { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; opacity: .6; pointer-events: none; }
+.bub .bublogo { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; opacity: .25; pointer-events: none; }
 .bub .bn { position: relative; text-shadow: 0 0 2px var(--halo, transparent), 0 0 4px var(--halo, transparent), 0 0 6px var(--halo, transparent); }
-.bub.zero .bublogo { opacity: .4; filter: grayscale(1); }
+.bub.zero .bublogo { opacity: .2; filter: grayscale(1); }
 .bub.zero { --halo: var(--hover); }
 .cring .bub { top: -4px; } .cring .bub.b1 { left: -14px; } .cring .bub.b2 { right: -14px; }
 
@@ -230,8 +237,9 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 /* ⚔️ attacking / 🛡️ defending on the team pills. */
 .act .atkdef { font-size: 1.05em; }
 /* The fight display is always there: faded between fights, full during one. */
-.fbar > .fbl:first-child, .fbar .fbtrack { transition: opacity .3s ease; }
-.fbar.idle > .fbl:first-child, .fbar.idle .fbtrack { opacity: .45; } /* the "Last fight" line under it stays readable */
+.fbar .fbtrack { transition: opacity .3s ease; }
+.fbar.idle > .fbl:first-child { color: var(--muted); } /* the words stay readable; only the bar fades */
+.fbar.idle .fbtrack { opacity: .45; }
 @media (prefers-reduced-motion: reduce) { .fbar > .fbl:first-child, .fbar .fbtrack { transition: none; } }
 /* Kill feed: newest elimination first. */
 .kfeed { list-style: none; margin: 0 0 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--hover); font-size: .85rem; }
@@ -294,6 +302,7 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 /* Match pages (live.html?match=<id>, the schedule's 🎥): the meta bar is today's, not the match's, so it's hidden. */
 html.matchpage .metabar { display: none; }
 .mfrom { margin: -4px 0 8px; }
+#view p a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .results a.rcam { text-decoration: none; margin-left: 6px; }
 
 /* Box score button and pop-out (commissioner 2026-12-20: like the Blaseball site's box score). */
@@ -362,7 +371,7 @@ html.boxopen { overflow: hidden; }
 #view.focusing .owsb { font-size: 1.25rem; }
 @media (max-width: 560px) {
   .owsb { --owcol: 2.2em; --owtot: 2.6em; }
-  @media (max-width: 359px) { .owh .owst .sts { white-space: normal; } .owh .owst .sts .mid::before { content: ""; display: block; } }
+  @media (max-width: 389px) { .owh .owst .sts { white-space: normal; } .owh .owst .sts .mid::before { content: ""; display: block; } }
   .ownm { font-size: 1.15rem; padding: 0 6px; gap: 0; flex-direction: column; align-items: flex-start; }
   .owrec { font-size: .7rem; }
   /* Clear of the 📊 and ⛶/✕ pins (margin, not padding: overflow clips at the padding edge); wraps rather than run under them. */
@@ -522,4 +531,41 @@ html.boxopen { overflow: hidden; }
   .pu-top .pua, .pusep { display: none; }
   .pugap { display: block; } /* always its own line, so the card keeps its height */
   .owt .owc.mtr { font-size: .95rem; }
+}
+
+/* Tablets and phones: a long name under a portrait goes onto a second line instead of being cut. Two lines are always kept, so
+   the card doesn't change height from map to map. */
+@media (max-width: 1000px) {
+  .ps .pn { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; min-height: 2.3em; text-overflow: clip; }
+  .ps .pn.mid { font-size: .64rem; letter-spacing: -.02em; line-height: 1.4; }
+}
+@media (max-width: 700px) { .ps .pn.mid { font-size: .54rem; line-height: 1.4; } }
+/* Box score on phones: more room for the names, a smaller size for the long ones, and 💀 takes the role icon's place, so the
+   seconds until a player is back always fit. */
+@media (max-width: 560px) {
+  .sbtab col.c-pl { width: 42%; }
+  .sbtab col.c-n { width: 6.5%; }
+  .sbtab col.c-b { width: 12.8%; }
+  .sbtab .pl.long { font-size: .7rem; letter-spacing: -.01em; }
+  .sbtab tr.dead .role { display: none; }
+}
+/* The narrowest phones: the whole state word fits beside the team code. */
+@media (max-width: 374px) {
+  .act { font-size: .66rem; padding: 3px 4px; gap: 1px; letter-spacing: -.02em; }
+  .atk-top { gap: 6px; }
+  .atk-top .clock { font-size: 1.1rem; padding: 2px 8px; }
+  .atk-top .tobeat .tbt { white-space: normal; }
+}
+/* Kill feed on phones: smaller and tighter, so both names fit on the row. */
+@media (max-width: 560px) {
+  .kfeed { font-size: .76rem; padding: 6px; }
+  .kfeed li { gap: 2px 3px; }
+  .kfeed .kp { gap: 3px; }
+  .kfeed .kp .chip { width: 9px; height: 12px; border-radius: 3px; }
+  .kfeed .kas { font-size: .72rem; }
+  .kfeed .kx { padding: 0; }
+}
+@media (max-width: 374px) {
+  .kfeed { font-size: .69rem; letter-spacing: -.01em; }
+  .kfeed .hicon { width: 15px; height: 15px; }
 }

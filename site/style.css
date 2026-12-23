@@ -22,6 +22,7 @@ body {
 .top { padding: 16px 16px 4px; max-width: 1200px; margin: 0 auto; }
 .top h1 { margin: 0; font-size: 1.5rem; }
 .muted { color: var(--muted); margin: 4px 0 0; }
+span.muted { margin: 0; } /* the margin is for paragraphs: on a word in a row it pushed the word down */
 nav#tabs {
   display: flex; gap: 6px; overflow-x: auto; padding: 8px 16px; max-width: 1200px; margin: 0 auto;
   scrollbar-width: thin; -webkit-overflow-scrolling: touch;

@@ -68,7 +68,7 @@ assert.equal(kr("KR-F").team1, null);
 const semis = filled.map((m) => (m.stage.startsWith("Semi") ? { ...m, result: { wins1: 1, wins2: 3 } } : m));
 const fin = fillPlayoffs({ ...s, matches: semis }, coin).find((m) => m.id === "KR-F")!;
 assert.deepEqual(new Set([fin.team1, fin.team2]), new Set([kr("KR-SF1").team2, kr("KR-SF2").team2]));
-assert.equal(publicContenders(s, coin).regions.length, 4);
+assert.deepEqual(publicContenders(s, coin).regions.map((r) => r.name), ["AMER", "EMEA", "Korea", "Pacific"]);
 assert.throws(() => buildSeason({ ...teams, KR: ["x"] }, dates, makeRng("x")), /needs exactly 8/);
 console.log("contenders format OK");
 
@@ -82,6 +82,10 @@ assert.equal(sd.competitions[0]!.matches.length, 4 * 15);
 assert.deepEqual(sd.competitions.map((c) => c.id), ["Contenders", "OWL", "Olympics"]);
 assert.ok(sd.competitions[0]!.matches.every((m) => !("result" in m) || m.result === undefined), "no results are written here");
 await assert.rejects(scheduleData(new MemorySheets({ Groups: [["Region"], ["Mars", "A", "X", "X"]] })), /not a Contenders region/);
+{
+  const asia = await scheduleData(new MemorySheets({ Groups: gRows.map((r) => r.map((c) => (c === "Pacific" ? "Asia" : c))) }));
+  assert.deepEqual(asia, sd, "the Pacific region's old name still works in the Groups tab");
+}
 console.log("schedule from Groups tab OK");
 {
   // A code changed on the Teams tab after the draw: the schedule follows the Teams tab, found by the team's name.

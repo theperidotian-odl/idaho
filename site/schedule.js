@@ -21,14 +21,8 @@
     var d = date.split("-").map(Number), guess = Date.UTC(d[0], d[1] - 1, d[2]) + hour * 3600000;
     return guess - offsetAt(guess - offsetAt(guess));
   }
-  var LOCAL = (function () {
-    var z = "";
-    try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* very old browser */ }
-    return z && !/^(UTC|Etc\/(UTC|GMT|Unknown|Universal|Zulu))$/i.test(z) ? z : "";
-  })();
-  var ZONE = LOCAL || ET;
-  function timeText(date, hour) { return new Date(instant(date, hour)).toLocaleTimeString([], { timeZone: ZONE, hour: "numeric", minute: "2-digit", timeZoneName: "short" }); }
-  function dayText(date) { return new Date(instant(date, 12)).toLocaleDateString([], { timeZone: ET, weekday: "short", month: "short", day: "numeric" }); }
+  function timeText(date, hour) { return window.Times.clock(instant(date, hour)); }
+  function dayText(date) { return window.Times.day(instant(date, 12), ET); }
   function todayET() { return new Date(NOW || Date.now()).toLocaleDateString("en-CA", { timeZone: ET }); }
 
   function regionName(c, code) { var r = c.regions.filter(function (x) { return x.code === code; })[0]; return r ? r.name : code; }
@@ -36,7 +30,11 @@
   function isMine(m) { return !!(m.team1 && B.isFollowed(m.team1)) || !!(m.team2 && B.isFollowed(m.team2)); }
 
   // One team in a grid cell: emoji + code, bold if it won.
-  function shortFrom(from) { return String(from || "TBD").replace(/^Winner of Semifinal (\d)$/, "SF$1 winner"); }
+  function shortFrom(from) { return String(from || "TBD").replace(/^Winner of (Semifinal \d)$/, "$1 winner"); }
+  // A stage's name on the page: the data's "Final" is the region's Grand Final, as on the live card and in Discord.
+  function stageText(s) { return s === "Final" ? "Grand Final" : s; }
+  // The stage of a whole match day, from one of its matches.
+  function dayStage(m) { return !m ? "" : m.stage.indexOf("Group") === 0 ? "Groups" : m.stage.indexOf("Semi") === 0 ? "Semifinals" : "Grand Finals"; }
   // One team in a grid cell, with its emoji on the side facing "vs": "HLE ⚕️ vs ☁️ C9". Bold if it won.
   function chip(id, from, win, side) {
     var cls = side === 1 ? " t1" : " t2";
@@ -45,18 +43,16 @@
     return '<span class="tm' + cls + (win ? " win" : "") + '" title="' + esc(t.name) + '">' + (side === 1 ? esc(t.id) + (e ? " " + e : "") : (e ? e + " " : "") + esc(t.id)) + "</span>";
   }
   function score(m) { return m.result ? '<span class="sc">' + m.result.wins1 + "–" + m.result.wins2 + "</span>" : '<span class="vs">vs</span>'; }
-  function stageShort(m) { return m.stage.replace("Group ", "Grp ").replace("Semifinal ", "SF").replace("Final", "Final"); }
 
-  // What one start time holds: region (+ group) and its matches. Shared by the grid and the phone day view.
+  // What one start time holds: region and stage, then its matches. Shared by the grid and the phone day view.
   function cellInner(c, ms) {
-    var reg = ms[0].region, grp = ms.every(function (m) { return m.stage === ms[0].stage && m.stage.indexOf("Group") === 0; });
-    return '<div class="rg">' + esc(regionName(c, reg)) + (grp ? ' <span class="gp">· ' + esc(ms[0].stage) + "</span>" : "") + "</div>" + ms.map(function (m) {
-      return '<div class="m' + (grp ? " nost" : "") + (isMine(m) ? " followed" : "") + '">' + (grp ? "" : '<span class="st">' + esc(stageShort(m)) + "</span>") + chip(m.team1, m.from1, won(m, 1), 1) + score(m) + chip(m.team2, m.from2, won(m, 2), 2) + "</div>";
+    var reg = ms[0].region, one = ms.every(function (m) { return m.stage === ms[0].stage; });
+    return '<div class="rg">' + esc(regionName(c, reg)) + (one ? ' <span class="gp">· ' + esc(stageText(ms[0].stage)) + "</span>" : "") + "</div>" + ms.map(function (m) {
+      return '<div class="m' + (one ? " nost" : "") + (isMine(m) ? " followed" : "") + '">' + (one ? "" : '<span class="st">' + esc(stageText(m.stage)) + "</span>") + chip(m.team1, m.from1, won(m, 1), 1) + score(m) + chip(m.team2, m.from2, won(m, 2), 2) + "</div>";
     }).join("");
   }
   function stageName(c, d) {
-    var m = c.matches.filter(function (x) { return x.date === d; })[0];
-    return !m ? "" : m.stage.indexOf("Group") === 0 ? "Groups" : m.stage.indexOf("Semi") === 0 ? "Semifinals" : "Final";
+    return dayStage(c.matches.filter(function (x) { return x.date === d; })[0]);
   }
   // The day a phone opens on: today if it has matches, else the next match day, else (event over) the last day.
   function defaultDay(c) {
@@ -72,8 +68,10 @@
     hours.sort(function (a, b) { return a - b; });
     var h = '<div class="dayview"><div class="daypick"><button type="button" class="step" data-step="-1" aria-label="Previous day"' + (i <= 0 ? " disabled" : "") + '>◀</button>' +
       '<label class="vh" for="daysel">Match day</label><select id="daysel">' + ds.map(function (x, j) {
-        return '<option value="' + esc(x) + '"' + (x === d ? " selected" : "") + ">Day " + (j + 1) + " · " + esc(dayText(x)) + " · " + esc(stageName(c, x).replace("Semifinals", "Semis")) + (x === t ? " (today)" : "") + "</option>";
+        return '<option value="' + esc(x) + '"' + (x === d ? " selected" : "") + ">" + esc(dayText(x)) + " · " + esc(stageName(c, x)) + "</option>";
       }).join("") + '</select><button type="button" class="step" data-step="1" aria-label="Next day"' + (i >= ds.length - 1 ? " disabled" : "") + ">▶</button></div>" +
+      // On its own line, so the menu's text is never cut off on a narrow phone.
+      '<p class="muted daynote">Day ' + (i + 1) + " of " + ds.length + (d === t ? ' · <b>Today</b>' : "") + "</p>" +
       '<div class="dlist" aria-live="polite">';
     hours.forEach(function (hr) {
       var ms = c.matches.filter(function (m) { return m.date === d && m.hour === hr; });
@@ -87,10 +85,7 @@
     var hours = [], dates = c.dates.slice();
     c.matches.forEach(function (m) { if (hours.indexOf(m.hour) < 0) hours.push(m.hour); });
     hours.sort(function (a, b) { return a - b; });
-    var stageOf = dates.map(function (d) {
-      var s = c.matches.filter(function (m) { return m.date === d; }).map(function (m) { return m.stage.indexOf("Group") === 0 ? "Groups" : m.stage.indexOf("Semi") === 0 ? "Semifinals" : "Final"; });
-      return s.length ? s[0] : "";
-    });
+    var stageOf = dates.map(function (d) { return stageName(c, d); });
     var t = todayET();
     var h = dayView(c) + '<div class="gridwrap" tabindex="0" role="region" aria-label="Match grid, scrolls sideways"><table class="sgrid"><thead><tr><th class="l" rowspan="2">Start</th>' +
       dates.map(function (d, i) { return '<th class="stage' + (d === t ? " today" : "") + '">' + esc(stageOf[i]) + "</th>"; }).join("") + "</tr><tr>" +
@@ -135,10 +130,10 @@
       var k = c.id + "|" + d, hide = !!off[k];
       var ms = c.matches.filter(function (m) { return m.date === d; });
       var hours = []; ms.forEach(function (m) { if (hours.indexOf(m.hour) < 0) hours.push(m.hour); }); hours.sort(function (a, b) { return a - b; });
-      var stage = ms.length ? (ms[0].stage.indexOf("Group") === 0 ? "Groups" : ms[0].stage.indexOf("Semi") === 0 ? "Semifinals" : "Finals") : "";
+      var stage = dayStage(ms[0]);
       var body = hide ? "" : '<div class="mbody">' + hours.map(function (hr) {
         var inHr = ms.filter(function (m) { return m.hour === hr; });
-        var grp = inHr[0].stage.indexOf("Group") === 0 ? " · " + inHr[0].stage : " · " + inHr[0].stage;
+        var grp = " · " + stageText(inHr[0].stage);
         return '<div class="slot">' + esc(timeText(d, hr)) + " · " + esc(regionName(c, inHr[0].region)) + esc(grp) + "</div>" +
           inHr.map(function (m) { return '<div class="match' + (isMine(m) ? " mine" : "") + '">' + side(m, 1) + midCell(m, now) + side(m, 2) + "</div>"; }).join("");
       }).join("") + "</div>";
@@ -156,7 +151,7 @@
   }
   function groupTable(g, qualify) {
     var h = '<div class="gtable"><h4>' + esc(g.name) + '</h4><table><thead><tr><th class="pos" scope="col">#</th><th class="chgc" scope="col"><span class="vh">Change</span></th>' +
-      '<th class="tn" scope="col">Participant</th><th scope="col"><abbr title="Matches won–lost">Match</abbr></th><th scope="col"><abbr title="Maps won–lost">Maps</abbr></th><th scope="col"><abbr title="Map difference">MD</abbr></th></tr></thead><tbody>';
+      '<th class="tn" scope="col">Team</th><th scope="col"><abbr title="Matches won–lost">Match</abbr></th><th scope="col"><abbr title="Maps won–lost">Maps</abbr></th><th scope="col"><abbr title="Map difference">MD</abbr></th></tr></thead><tbody>';
     g.standings.forEach(function (r, i) {
       var t = team(r.team), zone = qualify ? (i < qualify ? "in" : "out") : "", lock = r.clinch === "Q" ? "Locked into the semifinals" : r.clinch === "E" ? "Knocked out" : "";
       h += '<tr class="' + zone + (B.isFollowed(r.team) ? " followed" : "") + '">' +
@@ -179,7 +174,7 @@
     return '<div class="bteam' + (win ? " won" : lost ? " lost" : "") + (B.isFollowed(id) ? " followed" : "") + '"><span class="bn">' + B.label(team(id).name) + "</span>" + (w !== null ? '<span class="bw">' + w + "</span>" : "") + "</div>";
   }
   function bmatch(m) {
-    return '<div class="bmatch"><div class="bwhen">' + esc(m.stage) + " · " + esc(dayText(m.date)) + ", " + esc(timeText(m.date, m.hour)) + "</div>" + bteam(m, 1) + bteam(m, 2) + "</div>";
+    return '<div class="bmatch"><div class="bwhen">' + esc(stageText(m.stage)) + " · " + esc(dayText(m.date)) + ", " + esc(timeText(m.date, m.hour)) + "</div>" + bteam(m, 1) + bteam(m, 2) + "</div>";
   }
   // A group's own results, in the same card as Results by day: a band per day and start time, with a Show/Hide toggle.
   function groupResults(c, r, g) {
@@ -204,7 +199,7 @@
     var ms = c.matches.filter(function (m) { return m.region === r.code; });
     var semis = ms.filter(function (m) { return m.stage.indexOf("Semi") === 0; }), fin = ms.filter(function (m) { return m.stage === "Final"; });
     return '<section class="region" id="playoffs-' + esc(r.code) + '" aria-labelledby="ph-' + esc(r.code) + '"><h3 id="ph-' + esc(r.code) + '">' + esc(r.name) + "</h3>" +
-      '<div class="bcols"><div class="bcol"><h4>Semifinals</h4><div class="bstack">' + semis.map(bmatch).join("") + '</div></div><div class="bcol"><h4>Grand final</h4><div class="bstack">' + fin.map(bmatch).join("") + "</div></div></div></section>";
+      '<div class="bcols"><div class="bcol"><h4>Semifinals</h4><div class="bstack">' + semis.map(bmatch).join("") + '</div></div><div class="bcol"><h4>Grand Final</h4><div class="bstack">' + fin.map(bmatch).join("") + "</div></div></div></section>";
   }
 
   function draw() {
@@ -223,9 +218,18 @@
         c.regions.map(function (r) { return standings(c, r); }).join("") +
         '<h2 id="playoffs">Playoffs</h2>' + c.regions.map(function (r) { return playoffs(c, r); }).join("");
     }
-    h += '<p class="note">' + (LOCAL ? "Start times are shown in your time zone (" + esc(LOCAL) + ")." : "Start times are in Eastern time (the league's clock).") +
+    // Only under a schedule: an empty tab has no times, standings or ties to explain.
+    if (c && c.matches && c.matches.length) h += '<p class="note">' + esc(window.Times.note) +
       " Team 1 is on the left: the higher seed, or the home team in the groups. The top two in each group (green, ✓) reach the semifinals; the bottom two (red, ✗) go out. Q = semifinal place locked in, E = knocked out. Arrows show the change since the previous match day. Ties: match wins, then map difference, then head-to-head, then a coin flip (*).</p>";
+    var old = view.querySelector(".gridwrap"), at = old && old.dataset.tab === tab ? old.scrollLeft : null;
     view.innerHTML = h;
+    // When the grid is wider than the screen (a tablet), open it on today; after that it stays where the viewer scrolled it.
+    var g = view.querySelector(".gridwrap");
+    if (g) { g.dataset.tab = tab; if (at !== null) g.scrollLeft = at; else showToday(g); }
+  }
+  function showToday(g) {
+    var th = g.querySelector("th.day.today"), first = g.querySelector("th.l");
+    if (th) g.scrollLeft = th.offsetLeft + th.offsetWidth / 2 - (g.clientWidth + first.offsetWidth) / 2;
   }
 
   function showDay(d) {

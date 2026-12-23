@@ -85,6 +85,7 @@
   function applyTheme() {
     if (prefs.theme) root.setAttribute("data-theme", prefs.theme); else root.removeAttribute("data-theme");
     root.style.colorScheme = scheme();
+    root.setAttribute("data-scheme", scheme()); // "light" or "dark" as shown now, for styles that differ by it
   }
 
   var root = document.documentElement, current = "";
@@ -114,9 +115,9 @@
       rows.forEach(function (r) { if (r.real <= ms) row = r; });
       return row ? row.sim + (ms - row.real) : null;
     },
-    /** "Sun, June 18, 2017", with " · 8:55 AM" when time is true. */
+    /** "Sun, Jun 18, 2017", with " · 8:55 AM" when time is true. */
     fmt: function (sim, time) {
-      var d = new Date(sim), o = { timeZone: "UTC", weekday: "short", month: "long", day: "numeric", year: "numeric" };
+      var d = new Date(sim), o = { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" };
       return d.toLocaleDateString("en-US", o) + (time ? " · " + d.toLocaleTimeString("en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" }) : "");
     },
     ready: null
@@ -125,12 +126,27 @@
     .then(function (j) { if (j && j.rows) { cal = j; try { localStorage.setItem("idaho.cal", JSON.stringify(j)); } catch (e) { /* private mode */ } clock(); } })
     .catch(function () { /* keep the saved copy */ });
 
+  // Real dates and times, written the same way on every page: "Fri, Dec 18" and "9:00 AM ET", in the viewer's own time zone
+  // (Eastern, the league's clock, when the browser doesn't give one).
+  var LOCAL = "";
+  try { LOCAL = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* very old browser */ }
+  if (/^(UTC|Etc\/(UTC|GMT|Unknown|Universal|Zulu))$/i.test(LOCAL)) LOCAL = "";
+  window.Times = {
+    clock: function (ms) {
+      return new Date(ms).toLocaleTimeString([], { timeZone: LOCAL || ET, hour: "numeric", minute: "2-digit", timeZoneName: "short" })
+        .replace(/\b([ECMP])[SD]T$/, "$1T"); // EST / EDT -> ET, as people say it
+    },
+    /** `zone` is only for days that belong to the league's calendar (the match days are Eastern). */
+    day: function (ms, zone) { return new Date(ms).toLocaleDateString([], { timeZone: zone || LOCAL || ET, weekday: "short", month: "short", day: "numeric" }); },
+    note: LOCAL ? "Times are in your time zone (" + LOCAL.replace(/_/g, " ") + ")." : "Times are in Eastern time (the league's clock)."
+  };
+
   // The header's clock: the sim's weekday, date and time (the page colours still follow the Eastern time of day).
   function clock() {
     var el = document.getElementById("todclock");
     if (!el || !window.SimClock) return;
     var sim = window.SimClock.at(Date.now());
-    var text = sim === null ? "" : "📅 " + window.SimClock.fmt(sim, true);
+    var text = sim === null ? "" : "📅 Sim date: " + window.SimClock.fmt(sim, true);
     if (el.textContent !== text) { el.textContent = text; el.title = sim === null ? "" : "Simulation date"; }
   }
 

@@ -4,15 +4,17 @@
 //  - Semifinals: A1 v B2 and B1 v A2. Then a regional grand final. The four regional champions are the end of the season.
 //  - All matches are first to 3 maps. Team 1 is the higher seed, or the home team where there is no seeding.
 //  - All regions play on the same days: three group days, two semifinal days, one final day. Eastern hours:
-//      group days:  Korea 8 + 9, Asia 10 + 11, EMEA 12 + 13, AMER 14 + 15 (Group A's two matches together, then Group B's)
-//      semis day 1: EMEA 8 + 9, AMER 10 + 11;  semis day 2: Korea 8 + 9, Asia 10 + 11 (one semifinal per hour)
-//      final day:   Korea 8, Asia 9, EMEA 10, AMER 11
+//      group days:  Korea 8 + 9, Pacific 10 + 11, EMEA 12 + 13, AMER 14 + 15 (Group A's two matches together, then Group B's)
+//      semis day 1: EMEA 8 + 9, AMER 10 + 11;  semis day 2: Korea 8 + 9, Pacific 10 + 11 (one semifinal per hour)
+//      final day:   Korea 8, Pacific 9, EMEA 10, AMER 11
 import type { Rng } from "./rng.js";
 
 export interface RegionInfo { code: string; name: string }
 export const REGIONS: RegionInfo[] = [
-  { code: "KR", name: "Korea" }, { code: "PAC", name: "Asia" }, { code: "EMEA", name: "EMEA" }, { code: "AMER", name: "AMER" },
+  { code: "KR", name: "Korea" }, { code: "PAC", name: "Pacific" }, { code: "EMEA", name: "EMEA" }, { code: "AMER", name: "AMER" },
 ];
+/** The order regions are listed in for people, on the site and in Discord (commissioner 2026-12-23). REGIONS above stays in playing order. */
+export const REGIONS_SHOWN: RegionInfo[] = ["AMER", "EMEA", "KR", "PAC"].map((c) => REGIONS.find((r) => r.code === c)!);
 const GROUP_HOURS: Record<string, [number, number]> = { KR: [8, 9], PAC: [10, 11], EMEA: [12, 13], AMER: [14, 15] };
 const SEMI_SLOTS: Record<string, { day: number; hours: [number, number] }> = {
   EMEA: { day: 3, hours: [8, 9] }, AMER: { day: 3, hours: [10, 11] }, KR: { day: 4, hours: [8, 9] }, PAC: { day: 4, hours: [10, 11] },
@@ -205,7 +207,7 @@ export function publicContenders(season: Season, coin: (key: string) => Rng) {
   const matches = fillPlayoffs(season, coin);
   return {
     id: "Contenders", name: "Contenders Season 0", dates: season.dates, // shown name (commissioner 2026-12-21)
-    regions: REGIONS.map(({ code, name }) => ({
+    regions: REGIONS_SHOWN.map(({ code, name }) => ({
       code, name,
       groups: (["A", "B"] as const).map((g) => ({
         name: `Group ${g}`,

@@ -9,8 +9,8 @@
     // Hidden for now (commissioner 2026-12-13). Remove `hidden` (and put the jump link back in rosters.html) to bring it back.
     { id: "olympics", comp: "Olympics", title: "Olympics", key: "olympics", hidden: true }
   ];
-  var REGIONS = ["AMER", "EMEA", "PAC", "KR"];
-  var ROLE_ORDER = { Tank: 0, Damage: 1, Support: 2 };
+  var REGIONS = window.Brand.REGIONS;
+  var ROLE_ORDER = { Damage: 0, Tank: 1, Support: 2 };
   var teams = [], players = [], roleEmoji = {}, lineups = {};
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
@@ -82,7 +82,7 @@
         body = REGIONS.concat(list.map(function (t) { return t.region || "Other"; }).filter(function (r, i, a) { return REGIONS.indexOf(r) < 0 && a.indexOf(r) === i; }))
           .map(function (r) {
             var inR = list.filter(function (t) { return (t.region || "Other") === r; });
-            return inR.length ? '<h4 class="region">' + esc(r) + "</h4>" + grid(inR, s.key) : "";
+            return inR.length ? '<h4 class="region">' + esc(window.Brand.region(r)) + "</h4>" + grid(inR, s.key) : "";
           }).join("");
       } else body = grid(list, s.key);
       return '<section class="comp" id="' + s.id + '" aria-labelledby="' + s.id + '-h"><h3 id="' + s.id + '-h">' + esc(s.title) +

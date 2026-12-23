@@ -9,7 +9,7 @@ import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom, type SheetsApi } 
 import { EVENT_DATES, publicContenders, REGIONS, seasonFromGroups, type Season } from "./contenders.js";
 import { makeRng } from "./rng.js";
 
-export const ABOUT = "Each region's 8 teams play in two groups of four. The top two from each group reach the semifinals (A1 v B2, B1 v A2), then the regional grand final. All matches are first to 3 maps.";
+export const ABOUT = "Each region's 8 teams play in two groups of four. The top two from each group reach the semifinals (A1 vs B2, B1 vs A2), then the regional Grand Final. All matches are first to 3 maps.";
 
 /** Groups!A:D = Region (name or code), Group (A/B), Code, Team. */
 export async function groupsFromSheet(sheet: SheetsApi): Promise<Season["groups"]> {
@@ -23,7 +23,8 @@ export async function groupsFromSheet(sheet: SheetsApi): Promise<Season["groups"
     const [region = "", group = "", groupCode = "", name = ""] = r.map((c) => c.trim());
     const code = codeByName.get(name) ?? groupCode;
     if (!code) continue;
-    const reg = REGIONS.find((x) => x.code === region || x.name === region);
+    // The tab may still say "Asia", the Pacific region's name until 2026-12-23.
+    const reg = REGIONS.find((x) => x.code === region || x.name === region || (x.code === "PAC" && region === "Asia"));
     if (!reg) throw new Error(`Groups tab: "${region}" is not a Contenders region (${REGIONS.map((x) => x.name).join(", ")}).`);
     if (group !== "A" && group !== "B") throw new Error(`Groups tab: ${code} has the group "${group}" (use A or B).`);
     (groups[reg.code] ??= { A: [], B: [] })[group].push(code);

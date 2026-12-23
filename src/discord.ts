@@ -18,7 +18,7 @@ import { dirname } from "node:path";
 import type { LiveMatch } from "./live.js";
 import type { Role, RoleWeights } from "./engine/types.js";
 import { fightScore } from "./engine/tick.js";
-import { groupStandings, REGIONS, type Match, type Season } from "./contenders.js";
+import { groupStandings, REGIONS_SHOWN, type Match, type Season } from "./contenders.js";
 import type { Rng } from "./rng.js";
 
 export const ANNOUNCE_FILE = "data/announce.json";
@@ -35,7 +35,7 @@ export interface ResultPost {
   /** When the match ended (UTC ms): its reveal time. */
   endMs: number;
   competition: string;
-  /** Region shown on the top line ("AMER", "EMEA", "Korea", "Asia"); empty when the competition has none. */
+  /** Region shown on the top line ("AMER", "EMEA", "Korea", "Pacific"); empty when the competition has none. */
   region: string;
   /** "Group A", "Semifinal 1", "Final"... */
   stage: string;
@@ -317,7 +317,7 @@ export function groupDayPost(season: Season, results: Map<string, { wins1: numbe
   const due = standingsDue(date);
   const counted = (m: Match): Match => { const r = results.get(m.id); return r && r.endMs <= due ? { ...m, result: { wins1: r.wins1, wins2: r.wins2 } } : { ...m, result: undefined }; };
   const groups: StandingsPost["groups"] = [];
-  for (const { code, name: rname } of REGIONS) for (const g of ["A", "B"] as const) {
+  for (const { code, name: rname } of REGIONS_SHOWN) for (const g of ["A", "B"] as const) {
     if (!todays.some((m) => m.region === code && m.stage === `Group ${g}`)) continue;
     const played = season.matches.filter((m) => m.region === code && m.stage === `Group ${g}` && m.date <= date).map(counted);
     if (!played.some((m) => m.result)) continue;
