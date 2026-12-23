@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { fightMap } from "./engine/match.js";
-import { WALK_B } from "./engine/tick.js";
+import { WALK_B, WALK_B_STAND } from "./engine/tick.js";
 import { makeRng } from "./rng.js";
 
 const slots = ["Damage 1", "Damage 2", "Tank 1", "Tank 2", "Support 1", "Support 2"];
@@ -23,7 +23,7 @@ const league = parseLeague({
   lineups: [["Team", "Slot", "Lineup"]],
 });
 const six = (team: string) => league.players.filter((p) => p.clubTeam === team);
-const old = { ...league, lastPointPace: 0.6, timeBank: true, swapGap: 30 }, now = { ...old, closeSpawn: true };
+const old = { ...league, lastPointPace: 0.6, timeBank: true, swapGap: 30 }, now = { ...old, closeSpawn: true }, stand = { ...now, stand: true };
 const play = (lg: typeof league, map: string, a: string, b: string, seed: string) => { const m = league.maps.find((x) => x.name === map)!; return fightMap(m.mode, m, a, b, six(a), six(b), lg, makeRng(seed)); };
 
 // Escort and Hybrid don't have a point B: exactly the same play.
@@ -31,6 +31,7 @@ for (let i = 0; i < 40; i++) for (const map of ["Route 66", "Midtown"]) assert.d
 
 const N = 1200;
 function tally(lg: typeof league) {
+  const wb = lg.stand ? WALK_B_STAND : WALK_B;
   let reached = 0, held = 0, partial = 0, attacks = 0, drawn = 0, better = 0, decided = 0, walks = 0;
   for (let i = 0; i < N; i++) {
     const r = play(lg, "Hanamura", "Reds", "Blues", `a${i}`);
@@ -45,7 +46,7 @@ function tally(lg: typeof league) {
     let last = -1;
     for (const f of r.frames!) {
       assert.ok(f.t >= last, "frames in time order"); last = f.t;
-      for (const d of f.k ?? []) if (d.length === 7) { walks++; assert.equal(f.st.g!.n, "Point B"); assert.equal(d[6], d[0] === f.st.a ? WALK_B.attackers : WALK_B.defenders); }
+      for (const d of f.k ?? []) if (d.length === 7) { walks++; assert.equal(f.st.g!.n, "Point B"); assert.equal(d[6], d[0] === f.st.a ? wb.attackers : wb.defenders); }
     }
     const home = i % 2 === 0, w = play(lg, "Hanamura", home ? "Better" : "Reds", home ? "Reds" : "Better", `b${i}`).winner;
     if (w) { decided++; if ((w === 1) === home) better++; }
@@ -59,3 +60,20 @@ assert.ok(is.partial > 0.3 && was.partial < 0.05, "more partial takes");
 assert.ok(is.better > 0.8, `players 5% better still win most maps: ${was.better} -> ${is.better}`);
 const pc = (x: number) => `${(x * 100).toFixed(1)}%`;
 console.log(`assault OK: even teams hold B ${pc(was.held)} -> ${pc(is.held)}, partial takes ${pc(was.partial)} -> ${pc(is.partial)}, draws ${pc(was.drawn)} -> ${pc(is.drawn)}, better team wins ${pc(was.better)} -> ${pc(is.better)}`);
+
+// League.stand (commissioner 2026-12-23): defenders fight to the last player on a point, and point B stays at 63%.
+{
+  const st = tally(stand);
+  assert.ok(Math.abs(st.held - 0.63) < 0.04, `standing defenders hold point B ${pc(st.held)}`);
+  assert.ok(st.better > 0.8);
+  let captures = 0, legs = 0;
+  for (let i = 0; i < 200; i++) for (const map of ["Hanamura", "Midtown", "Route 66"]) {
+    for (const f of play(stand, map, "Reds", "Blues", `st${i}`).frames!) {
+      const def = f.st.a === 1 ? 1 : 0;
+      if (f.st.g!.full === 0 && f.st.w![def] === "R" && f.s) { captures++; }
+      if (f.st.g!.full > 0) for (const d of f.k ?? []) if (d.length === 7 && d[0] !== f.st.a) { legs++; assert.equal(d[6], 3); }
+    }
+  }
+  assert.ok(captures > 0 && legs > 0);
+  console.log(`standing defenders OK: hold B ${pc(st.held)}, partial takes ${pc(st.partial)}, draws ${pc(st.drawn)}, better team wins ${pc(st.better)}`);
+}
