@@ -6,7 +6,7 @@
   var SECTIONS = [
     // Hidden for now (commissioner 2026-12-12): the OWL teams are still placeholders. Remove `hidden` to bring the section back.
     { id: "owl", comp: "OWL", title: "Overwatch League", key: "club", hidden: true },
-    { id: "contenders", comp: "Contenders", title: "Contenders Season 0", key: "club", byRegion: true },
+    { id: "contenders", comp: "Contenders", title: "Contenders", key: "club", byRegion: true },
     // Hidden for now (commissioner 2026-12-13). Remove `hidden` (and put the jump link back in rosters.html) to bring it back.
     { id: "olympics", comp: "Olympics", title: "Olympics", key: "olympics", hidden: true }
   ];
