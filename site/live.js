@@ -142,7 +142,8 @@
   // team has taken by time `t`, time bank rounds included. The same count as the map's final score (mapPoints in src/live.ts),
   // which then adds the winner's point if the two are level.
   function pointsNow(x, t) {
-    if (x.mode === "Control") return stateAt(x, t).r || [0, 0];
+    if (x.mode === "Control" || x.mode === "Flashpoint") return stateAt(x, t).r || [0, 0];
+    if (x.mode === "Push") return (stateAt(x, t).pu || { b: [0, 0] }).b.map(Math.round); // metres, as in the final score
     var runs = {}, all = x.mode === "Assault" ? 2 : 3;
     x.ev.forEach(function (e) {
       var st = e.st;
@@ -183,7 +184,7 @@
         '<span class="ownm"><span class="full">' + esc(team.name) + '</span><span class="code">' + esc(tm.id) + "</span>" + (rec ? ' <span class="owrec">(' + rec + ")</span>" : "") + "</span></div>" +
         cols.map(function (c) {
           var v = c.s ? c.s[side - 1] : c.now ? "•" : "–";
-          return '<div class="owc' + (c.now ? " now" : "") + (c.w === side ? " mwin" : c.w ? " mlose" : "") + '" role="cell">' + v + "</div>";
+          return '<div class="owc' + (c.now ? " now" : "") + (c.w === side ? " mwin" : c.w ? " mlose" : "") + (c.mode === "Push" && c.s ? " mtr" : "") + '" role="cell"' + (c.mode === "Push" && c.s ? ' title="' + v + ' metres pushed"' : "") + ">" + v + "</div>";
         }).join("") + '<div class="owc owtot" role="cell">' + tot + "</div></div>";
     });
     h += "</div></div>";
@@ -205,6 +206,7 @@
     if (a.q && b.q && a.q[0] === b.q[0]) st.q = [a.q[0], lerp(a.q[1], b.q[1], f)];
     else if (a.q && b.o === a.q[0]) st.q = [a.q[0], lerp(a.q[1], 100, f)];
     if (b.p && a.p && a.a === b.a) st.p = [lerp(a.p[0], b.p[0], f), lerp(a.p[1], b.p[1], f)];
+    if (b.pu && a.pu) st.pu = { x: lerp(a.pu.x, b.pu.x, f), b: [lerp(a.pu.b[0], b.pu.b[0], f), lerp(a.pu.b[1], b.pu.b[1], f)] };
     if (b.g && a.a === b.a) {
       var from = a.g && a.g.n === b.g.n ? a.g.got : 0;
       st.g = { n: b.g.n, full: b.g.full, got: lerp(from, b.g.got, f) };
@@ -279,7 +281,7 @@
     return '<div class="acts">' + one(1) + one(2) + "</div>";
   }
   // How many of each team's players are on the objective: from the deaths in the live data, a player is off it from the
-  // moment they die until they respawn and walk back (WALK, as in the engine), and a regrouping team has nobody on it. Shown
+  // moment they die until they respawn and walk back (WALK, as in the engine; Push sends each death's own walk), and a regrouping team has nobody on it. Shown
   // as two bubbles, Team 1 top left and Team 2 top right of the point or the payload; hidden until both teams are in play.
   var WALK = 8;
   function bubbles(x, st, t, c1, c2) {
@@ -288,7 +290,7 @@
       var n = 0, col = s === 1 ? c1 : c2;
       if (st.w[s - 1] !== "R") {
         var down = {};
-        (x.k || []).forEach(function (d) { if (d[0] === s && t >= x.s + d[2] * 1000 && t < x.s + (d[3] + WALK) * 1000) down[d[1]] = 1; });
+        (x.k || []).forEach(function (d) { if (d[0] === s && t >= x.s + d[2] * 1000 && t < x.s + (d[3] + (d[6] === undefined ? WALK : d[6])) * 1000) down[d[1]] = 1; });
         n = 6 - Object.keys(down).length;
       }
       var lu = B.logoUrl ? B.logoUrl(bubIds[s - 1]) : "";
@@ -367,6 +369,44 @@
     if (/^Point unlocks/.test(prev.st.c || "")) return { left: left, h: "<b>Round " + n + "</b> · Point unlocks in " + mmss(left / 1000) };
     return null;
   }
+  // Until an objective unlocks (Push's robot, a Flashpoint point): the ms left, or null once it is open.
+  function unlockWait(x, t) {
+    var prev = null, next = null;
+    for (var i = 0; i < x.ev.length; i++) { if (x.ev[i].t <= t) prev = x.ev[i]; else { next = x.ev[i]; break; } }
+    return prev && next && / unlocks in /.test(prev.st.c || "") ? next.t - t : null;
+  }
+  // Push (commissioner 2026-12-23): the robot's route with the middle in the centre. Team 1 pushes to the right and Team 2 to
+  // the left; each team's bar runs from the middle to its barricade, with a marker at its checkpoint. The robot (🤖) sits on a
+  // disc in the colour of the team controlling it.
+  function pushHud(m, x, st, t, c1, c2) {
+    var pu = st.pu || { x: 0, b: [0, 0] }, d = x.d || [60, 80], tot = d[0] + d[1], own = st.o || 0, cols = [c1, c2], ids = [m.t1.id, m.t2.id];
+    var at = function (v) { return (50 + Math.max(-1, Math.min(1, v / tot)) * 50).toFixed(2) + "%"; }, sg = [1, -1];
+    var ck = st.ck, left = ck ? (ck.e !== undefined ? (ck.e - t) / 1000 : ck.l) : 0, wait = unlockWait(x, t);
+    var clk = st.ot ? '<span class="clock ot">OVERTIME</span>' : '<span class="clock" aria-label="Time left ' + mmss(left) + '">⏱ ' + mmss(left) + "</span>";
+    if (st.hu && st.hu > t) clk = '<span class="clocks">' + clk + '<span class="clock paused" role="timer" aria-label="Robot stopped, moves in ' + mmss((st.hu - t) / 1000) + '">⏸️ ' + mmss((st.hu - t) / 1000) + "</span></span>";
+    var side = function (k) {
+      var chip = '<span class="chip" style="background:' + cols[k].fill + ";border-color:" + cols[k].edge + '"></span>', n = '<span class="pum">' + pu.b[k].toFixed(1) + " m</span>";
+      return '<span class="puside p' + (k + 1) + '">' + (k ? '<span class="pua" aria-hidden="true">←</span> ' + n + " " + chip + esc(ids[k]) : chip + esc(ids[k]) + " " + n + ' <span class="pua" aria-hidden="true">→</span>') + "</span>";
+    };
+    var h = '<div class="atk-top pu-top">' + side(0) + clk + side(1) + '</div><div class="trk ptrk" role="img" aria-label="' + esc(ids[0] + " pushed " + pu.b[0].toFixed(1) + " m, " + ids[1] + " pushed " + pu.b[1].toFixed(1) + " m of " + tot.toFixed(1) + " m" + (own ? "; " + ids[own - 1] + " control the robot" : "")) + '"><span class="tbg"></span>';
+    [0, 1].forEach(function (k) {
+      var pos = at(sg[k] * pu.b[k]), c = "background:" + cols[k].fill + ";border-color:" + cols[k].edge, hit = pu.b[k] >= d[0] - 0.01;
+      if (pu.b[k] > 0) h += '<span class="tfill" style="left:' + (k ? pos : "50%") + ";right:" + (k ? "50%" : (100 - parseFloat(pos)).toFixed(2) + "%") + ";" + c + '"></span>';
+      h += '<span class="cpm' + (hit ? " hit" : "") + '" style="left:' + at(sg[k] * d[0]) + (hit ? ";" + c : "") + '"></span><span class="barr b' + (k + 1) + '" style="left:' + pos + ";" + c + '"></span>';
+    });
+    var rc = own ? cols[own - 1] : null;
+    h += '<span class="pmid"></span><span class="cart robot" style="left:' + at(pu.x) + (rc ? ";background:" + rc.fill + ";border-color:" + rc.edge : "") + '"><span class="bot">🤖</span>' + bubbles(x, st, t, c1, c2) + "</span></div>";
+    var gap = Math.abs(pu.b[0] - pu.b[1]), ahead = gap < 0.05 ? "Level" : ids[pu.b[0] > pu.b[1] ? 0 : 1] + " ahead by " + gap.toFixed(1) + " m";
+    return h + '<p class="seg"><b>' + (wait !== null ? "Robot unlocks in " + mmss(wait / 1000) : esc(codesOnly(m, st.c || ""))) + "</b><span class=\"pusep\"> · </span><span class=\"pugap\">" + esc(ahead) + "</span></p>";
+  }
+  // Flashpoint's five points in the order they were played: who captured each, and which one is on now.
+  function flashRow(m, st, c1, c2) {
+    var fp = st.fp || [], over = st.r && Math.max(st.r[0], st.r[1]) >= 3;
+    return '<ol class="fpts" aria-label="Points">' + [0, 1, 2, 3, 4].map(function (k) {
+      var w = fp[k], c = w === 1 ? c1 : w === 2 ? c2 : null, on = !w && k === fp.length && !over, id = w ? (w === 1 ? m.t1 : m.t2).id : "";
+      return '<li class="' + (w ? "won" : on ? "on" : "") + '"><span class="fpn"' + (c ? ' style="background:' + c.fill + ";border-color:" + c.edge + ";color:" + c.ink + '"' : "") + ">" + (k + 1) + '</span><span class="fpw">' + (w ? esc(id) : on ? "Now" : "–") + "</span></li>";
+    }).join("") + "</ol>";
+  }
   function progress(m, x, t) {
     // While the teams set up, the finished attack stays on the tracker as it ended.
     var nx = nextAttack(x, t), st = nx ? nx.last : stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
@@ -374,15 +414,19 @@
     var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>" + 
       // Desktop and tablet: the fight bar sits between the two team pills; phones keep it under them (commissioner 2026-12-22).
       '<div class="frow">' + actsRow(m, st, c1, c2) + fightBar(m, x, t, c1, c2) + "</div>" + killFeed(m, x, t, c1, c2);
-    if (x.mode === "Control") {
-      var r = st.r || [0, 0], cp = st.cp || [0, 0], own = st.o || 0, busy = /Contested|Overtime|capturing/.test(st.c || "");
-      var pips = function (s) { return '<span class="pips" aria-label="' + r[s - 1] + ' rounds won">' + [0, 1].map(function (k) { return '<span class="pip' + (k < r[s - 1] ? " on" : "") + '" style="' + (k < r[s - 1] ? "background:" + (s === 1 ? c1 : c2).fill + ";border-color:" + (s === 1 ? c1 : c2).edge : "") + '"></span>'; }).join("") + "</span>"; };
+    if (x.mode === "Push") h += pushHud(m, x, st, t, c1, c2);
+    else if (x.mode === "Control" || x.mode === "Flashpoint") {
+      var flash = x.mode === "Flashpoint", r = st.r || [0, 0], cp = st.cp || [0, 0], own = st.o || 0, busy = /Contested|Overtime|capturing|taking control/.test(st.c || "");
+      var pips = function (s) { return '<span class="pips" aria-label="' + r[s - 1] + (flash ? " points captured" : " rounds won") + '">' + (flash ? [0, 1, 2] : [0, 1]).map(function (k) { return '<span class="pip' + (k < r[s - 1] ? " on" : "") + '" style="' + (k < r[s - 1] ? "background:" + (s === 1 ? c1 : c2).fill + ";border-color:" + (s === 1 ? c1 : c2).edge : "") + '"></span>'; }).join("") + "</span>"; };
       var sideBox = function (s) { var col = s === 1 ? c1 : c2, side = s === 1 ? m.t1 : m.t2, pct = Math.floor(cp[s - 1]); return '<div class="cside s' + s + '"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><span class="cid">' + esc(side.id) + "</span>" + pips(s) + '<span class="big">' + pct + "%</span></div>"; };
       // The point: in the holder's colour (empty while nobody holds it); crossed swords while it is fought over.
-      var lc = own === 2 ? c2 : c1, cw = controlWait(x, t), mark = cw ? mmss(cw.left / 1000) : st.ot ? "OT" : busy ? "⚔" : "◆";
+      var lc = own === 2 ? c2 : c1, cw = flash ? null : controlWait(x, t), uw = flash ? unlockWait(x, t) : null, mark = cw ? mmss(cw.left / 1000) : st.ot ? "OT" : busy ? "⚔" : "◆";
+      if (uw !== null) cw = { left: uw, h: "<b>Point " + st.pn + "</b> · Unlocks in " + mmss(uw / 1000) };
+      if (cw) mark = mmss(cw.left / 1000);
+      if (flash) h += flashRow(m, st, c1, c2);
       h += '<div class="ctl-hud" role="img" aria-label="' + esc(m.t1.id) + " " + Math.floor(cp[0]) + "%, " + esc(m.t2.id) + " " + Math.floor(cp[1]) + '%">' + sideBox(1) +
         '<div class="cring' + (st.ot && !cw ? " ot" : "") + '">' + (st.q ? ring(Math.min(99, st.q[1]), st.q[0] === 2 ? c2 : c1, Math.floor(Math.min(99, st.q[1])) + "%", 92) : ring(own ? 100 : 0, lc, mark, 92)) + bubbles(x, st, t, c1, c2) + "</div>" + sideBox(2) + "</div>" +
-        (cw ? '<p class="seg">' + cw.h + "</p>" : st.c ? '<p class="seg"><b>' + esc(st.c) + "</b></p>" : "");
+        (cw ? '<p class="seg">' + cw.h + "</p>" : st.c ? '<p class="seg">' + (flash && !/^Point captured/.test(st.c) ? "<b>Point " + st.pn + "</b> · " + esc(codesOnly(m, st.c)) : "<b>" + esc(st.c) + "</b>") + "</p>" : "");
     } else {
       var att = st.a || 1, col = att === 1 ? c1 : c2, side = att === 1 ? m.t1 : m.t2;
       var ck = st.ck, left = ck ? (ck.e !== undefined ? (ck.e - t) / 1000 : ck.l) : null;

@@ -33,6 +33,12 @@ export interface MapState {
   /** While the payload waits (after a capture, at a checkpoint, at a door): when it can move again (seconds from the map
    * start; the live data turns it into ms). */
   hu?: number;
+  /** Push: where the robot is (metres from the middle, above 0 = on Team 2's side, where Team 1 pushes) and how far each
+   * team's barricade has been pushed; `o` is the team controlling the robot. */
+  pu?: { x: number; b: [number, number] };
+  /** Flashpoint: the number of the point being played (1-5) and who captured each point before it; `r` counts captures and
+   * `cp`, `o` and `q` work as on Control. */
+  pn?: number; fp?: Side[];
   /** What each team is doing (Team 1, Team 2): P pushing, K capturing a point, H holding a point, F fighting, C contesting
    * (standing on the objective so it can't move), R regrouping; "" nothing to show (walking in, setting up, map over). */
   w?: [Act, Act];
@@ -42,17 +48,20 @@ export type Act = "P" | "K" | "H" | "F" | "C" | "R" | "";
  * began; the live page builds the match stats from them. */
 export interface Keyframe { t: number; x: string; st: MapState; s?: [Line[], Line[]]; f0?: number; k?: Death[] }
 /** One death in a fight: team, player (0-5 in line-up order), when they died and when they are back (seconds from the map start),
- * then (when known) the killer (0-5 in the other team's line-up) and how many of the other team assisted. */
-export type Death = [Side, number, number, number] | [Side, number, number, number, number, number];
+ * then (when known) the killer (0-5 in the other team's line-up) and how many of the other team assisted. Push adds the walk
+ * back to the robot in seconds, which depends on where the robot is (everywhere else it is WALK). */
+export type Death = [Side, number, number, number] | [Side, number, number, number, number, number] | [Side, number, number, number, number, number, number];
 /** Who killed whom in one fight: the victim's side and index, the killer's index (other side) and the assist count. */
 export type Kill = [Side, number, number, number];
 /** Respawn (Overwatch 2, Season 12 on): 12 s, 14 s in overtime; a player who dies while a teammate's wave is pending joins it
  * if at least 6 s are left, so their wait is 6 to 12 s. */
 export const RESPAWN = 12, RESPAWN_OT = 14, WAVE_MIN = 6;
-/** When each of a fight's dead died (spread over the fight) and when they respawn, waves included. */
-export function deathTimes(lines: [Line[], Line[]], f0: number, f1: number, ot: boolean, rng: Rng, kills: Kill[] = []): Death[] {
-  const out: Death[] = [], wait = ot ? RESPAWN_OT : RESPAWN;
+/** When each of a fight's dead died (spread over the fight) and when they respawn, waves included. `extra`: seconds added to
+ * each team's respawns (Push's forward spawn). */
+export function deathTimes(lines: [Line[], Line[]], f0: number, f1: number, ot: boolean, rng: Rng, kills: Kill[] = [], extra: [number, number] = [0, 0]): Death[] {
+  const out: Death[] = [];
   ([1, 2] as Side[]).forEach((side) => {
+    const wait = (ot ? RESPAWN_OT : RESPAWN) + extra[side - 1]!;
     const ds = lines[side - 1]!.flatMap((x, i) => (x.deaths > 0 ? [[i, f0 + rng() * Math.max(1, f1 - f0)] as [number, number]] : [])).sort((a, b) => a[1] - b[1]);
     let wave = -Infinity;
     for (const [i, at] of ds) {
@@ -84,7 +93,7 @@ export const FIGHTS_PER_MAP = 15;
 /** How tightly a player's fights gather around their median (the Beta distribution's concentration). */
 export const FIGHT_SPREAD = 4;
 
-const between = (rng: Rng, lo: number, hi: number) => lo + rng() * (hi - lo);
+export const between = (rng: Rng, lo: number, hi: number) => lo + rng() * (hi - lo);
 function normal(rng: Rng): number { // Box-Muller
   const u = Math.max(1e-12, rng()), v = rng();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
@@ -259,7 +268,7 @@ const APPROACH: [number, number] = [15, 25];
 /** Seconds as m:ss (0:00 for none). */
 export const mmss = (s: number) => { const r = Math.max(0, Math.round(s)); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}`; };
 /** After a regroup, the seconds a team takes to gather once its last player is back, before it fights again. */
-const GATHER: [number, number] = [8, 16];
+export const GATHER: [number, number] = [8, 16];
 
 /** pause: seconds the payload waits before it can move on this leg; door: a stop partway along it ([metres, seconds]). */
 interface Phase { kind: "point" | "leg"; name: string; full: number; rate?: [number, number, number]; pause?: number; door?: [number, number] }

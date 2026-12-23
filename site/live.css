@@ -490,3 +490,36 @@ html.boxopen { overflow: hidden; }
   #view.focusing .trk { height: 82px; margin-top: -4px; }
   #view.focusing .seg { margin-top: 0; }
 }
+
+/* Push (commissioner 2026-12-23): the route with the middle in the centre, a barricade for each team and the robot. The
+   barricade stands just ahead of the robot, so it stays in view while it is pushed. */
+.pu-top .puside { font-weight: 800; white-space: nowrap; }
+.pu-top .p2 { justify-self: end; }
+.pu-top .p2 .chip { margin-left: 4px; }
+.pu-top .pum { font-size: 1.35rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.ptrk { --bot: 60px; --ahead: 36px; margin: 0 48px; }
+.ptrk .pmid { position: absolute; left: 50%; top: 32px; width: 2px; height: 28px; margin-left: -1px; background: var(--muted); }
+.ptrk .cart.robot { top: calc(46px - var(--bot) / 2); width: var(--bot); height: var(--bot); margin-left: calc(var(--bot) / -2); background: var(--panel); border-color: var(--muted); }
+.ptrk .bot { font-size: calc(var(--bot) * .55); line-height: 1; }
+.ptrk .barr { position: absolute; top: 24px; width: 10px; height: 44px; margin-left: -5px; border: 2px solid; border-radius: 3px; box-sizing: border-box; box-shadow: 0 0 0 1px var(--panel); }
+.ptrk .barr.b1 { transform: translateX(var(--ahead)); }
+.ptrk .barr.b2 { transform: translateX(calc(var(--ahead) * -1)); }
+.owt .owc.mtr { font-size: 1.2rem; }
+/* Flashpoint: the five points in the order played. */
+.fpts { list-style: none; display: flex; justify-content: center; gap: 14px; margin: 4px 0 8px; padding: 0; }
+.fpts li { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); }
+.fpn { width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 2px dashed var(--muted); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .85rem; }
+.fpts .won .fpn { border-style: solid; }
+.fpts .on .fpn { border: 3px solid var(--ink); color: var(--ink); }
+.fpts .won .fpw, .fpts .on .fpw { color: var(--ink); font-weight: 700; }
+.fpw { font-size: .72rem; line-height: 1.1; }
+@media (max-width: 560px) {
+  .ptrk { --bot: 50px; --ahead: 30px; margin: 0 38px; }
+  /* The clock takes its own row above the two distances. */
+  .pu-top { grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 0; }
+  .pu-top > .clock, .pu-top > .clocks { grid-row: 1; grid-column: 1 / -1; justify-self: center; }
+  .pu-top .pum { font-size: 1.15rem; }
+  .pu-top .pua, .pusep { display: none; }
+  .pugap { display: block; } /* always its own line, so the card keeps its height */
+  .owt .owc.mtr { font-size: .95rem; }
+}

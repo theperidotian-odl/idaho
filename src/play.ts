@@ -11,6 +11,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 
 function detail(m: MapResult, t1: string, t2: string): string {
   if (m.rounds) return `rounds ${m.rounds.map((r) => (r === 1 ? t1 : t2)).join(", ")}`;
+  if (m.push) return `${t1} ${m.push[0]} m | ${t2} ${m.push[1]} m`;
   const a = (x: MapResult["attack1"]) => (x ? `${x.progress.join(" + ")}${x.time ? `, ${mmss(x.time)} banked` : ""}` : "");
   return `${t1} ${a(m.attack1)} | ${t2} ${a(m.attack2)}`;
 }

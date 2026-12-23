@@ -11,6 +11,8 @@ import { makeRng, randBetween, type Rng } from "../rng.js";
 import { pickHeroes } from "./heroes.js";
 import { lineupFor, realScore, sheetRound } from "./ratings.js";
 import { SUB_ROLES, type League, type MapInfo, type Mode, type Player } from "./types.js";
+import { playFlashpoint } from "./flashpoint.js";
+import { playPush } from "./push.js";
 import { mmss, newTeam, playAttack, playRound, type AttackPlay, type Form, type Keyframe, type Line } from "./tick.js";
 
 export type Side = 1 | 2;
@@ -23,7 +25,8 @@ export interface MapResult {
   /** P(team 2 wins a draw), the sheet's 1/(1+10^((T1-T2)/400)) */
   p2: number;
   winner: Side | 0; // 0 = draw
-  rounds?: Side[]; // Control: who won each round
+  rounds?: Side[]; // Control: who won each round; Flashpoint: who captured each point
+  push?: [number, number]; // Push: metres each team's barricade was pushed
   attack1?: Attack; attack2?: Attack; // Assault, Hybrid, Escort
   /** Time bank rounds, when both teams cleared the map (league.timeBank): each round's attacks, team 1's then team 2's
    * (null = that team had no time and did not attack). */
@@ -35,7 +38,8 @@ export interface MapResult {
 }
 export interface MatchResult { team1: string; team2: string; maps: MapResult[]; wins1: number; wins2: number; winner: Side }
 
-/** The fixed order of modes (A2:A6 and row 2 of the block). */
+/** The fixed order of modes (A2:A6 and row 2 of the block). Push and Flashpoint can be played (fightMap), but no match picks
+ * them: the commissioner kept this order when they were built (2026-12-23). */
 export const MODE_ORDER: Mode[] = ["Control", "Assault", "Hybrid", "Escort", "Control"];
 
 /** min(TIME(0,0,RAND()*395) x3): time banked by a team that completed the map, whole seconds. */
@@ -225,11 +229,11 @@ function timeBankRounds(mode: Mode, info: MapInfo, names: [string, string], team
 }
 
 /** One map, fight by fight (the engine the commissioner chose on 2026-12-10). */
-function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: Player[], l2: Player[], league: League, rng: Rng, form?: (p: Player) => Form):
-  Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2" | "extra" | "frames" | "dur" | "simStats"> {
+export function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: Player[], l2: Player[], league: League, rng: Rng, form?: (p: Player) => Form):
+  Pick<MapResult, "winner" | "rounds" | "push" | "attack1" | "attack2" | "extra" | "frames" | "dur" | "simStats"> {
   const t1 = newTeam(l1, form, league.heroMeta), t2 = newTeam(l2, form, league.heroMeta), names: [string, string] = [team1, team2];
   const frames: Keyframe[] = [];
-  let out: Pick<MapResult, "winner" | "rounds" | "attack1" | "attack2" | "extra">;
+  let out: Pick<MapResult, "winner" | "rounds" | "push" | "attack1" | "attack2" | "extra">;
   let t = 0;
   if (mode === "Control") {
     const won: [number, number] = [0, 0], rounds: Side[] = [];
@@ -243,6 +247,14 @@ function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string, l1: P
     }
     t -= ROUND_GAP;
     out = { winner: won[0] > won[1] ? 1 : 2, rounds };
+  } else if (mode === "Push") {
+    const p = playPush(info, names, t1, t2, league.weights, rng);
+    frames.push(...p.frames); t = p.end;
+    out = { winner: p.winner, push: p.dist };
+  } else if (mode === "Flashpoint") {
+    const p = playFlashpoint(names, t1, t2, league.weights, rng);
+    frames.push(...p.frames); t = p.end;
+    out = { winner: p.winner, rounds: p.points };
   } else {
     const cmp = (a: Attack, b: Attack) => compareAttacks(mode, a, b);
     const one = playAttack(mode, info, 1, names, t1, t2, league.weights, 0, rng, [0, 0], null, cmp, league.lastPointPace);
@@ -287,6 +299,7 @@ export function playMatch(team1: string, team2: string, league: League, rng: Rng
     let r: MapResult;
     if (engine === "fights") r = { ...base, ...fightMap(s.m.mode, s.m, team1, team2, s.l1, s.l2, league, rng, form) };
     else if (s.m.mode === "Control") { const c = control(s.p2, rng); r = { ...base, winner: c.winner, rounds: c.rounds }; }
+    else if (s.m.mode === "Push" || s.m.mode === "Flashpoint") throw new Error(`The sheet engine has no rules for ${s.m.mode}.`);
     else {
       const a = s.m.mode === "Assault" ? assault(s.p2, rng) : s.m.mode === "Hybrid" ? hybrid(s.p2, s.m.distances, rng) : escort(s.p2, s.m.distances, rng);
       r = { ...base, winner: compareAttacks(s.m.mode, a.a1, a.a2), attack1: a.a1, attack2: a.a2 };

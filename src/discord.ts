@@ -183,7 +183,7 @@ export function mapLines(p: ResultPost): string[] {
     const head = `${keycaps(i + 1)} ${x.mode} · ${x.map}${x.tb ? " (tiebreak)" : ""}:`;
     if (!x.w) return `${head} drawn ${x.sc[0]}–${x.sc[1]}`;
     const win = x.w === 1 ? p.t1 : p.t2;
-    return `${head} **${win.id} ${Math.max(...x.sc)}–${Math.min(...x.sc)}**`;
+    return `${head} **${win.id} ${Math.max(...x.sc)}–${Math.min(...x.sc)}${x.mode === "Push" ? " m" : ""}**`;
   });
 }
 

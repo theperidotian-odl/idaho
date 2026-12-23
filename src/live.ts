@@ -7,6 +7,7 @@
 // Since 2026-12-10 the maps are played fight by fight by the engine (src/engine/tick.ts), which also records what the page
 // shows second by second; this file lays the maps out on the clock with a 1-minute break between them.
 import { compareAttacks } from "./engine/match.js";
+import { PUSH_CLOCK, pushLegs } from "./engine/push.js";
 import type { Attack, MapResult, MatchResult } from "./engine/match.js";
 import type { League, MapInfo } from "./engine/types.js";
 
@@ -30,7 +31,7 @@ export interface LiveMap {
   /** The hero each player of l1 / l2 plays on this map (public: signature heroes and the meta are public). */
   h1?: string[]; h2?: string[];
   s: number; e: number; w: 0 | 1 | 2; ev: LiveEvent[];
-  /** The map's score: Control rounds won; on attack maps, points and checkpoints taken (as Overwatch counts them), plus one
+  /** The map's score: Control rounds won; Flashpoint points captured; Push metres pushed (pushScore); on attack maps, points and checkpoints taken (as Overwatch counts them), plus one
    * for the winner when those are level (winnersPoint). Only a drawn map has a level score. */
   sc: [number, number];
   /** How an attack map with level points and checkpoints was won: "t" = more time banked (same progress), "p" = more progress. */
@@ -38,12 +39,13 @@ export interface LiveMap {
   /** Attack maps: the time each team had left when they cleared the map, in seconds (0 = cleared in overtime), or null if
    * they didn't clear it (commissioner 2026-12-13). Left out when neither team cleared. */
   cl?: [number | null, number | null];
-  /** Payload maps: each leg's length in metres (for the track and its checkpoints). */
+  /** Payload maps: each leg's length in metres (for the track and its checkpoints). Push: from the middle to a team's
+   * checkpoint, then on to the end (the same both ways). */
   d?: number[];
   /** The match stats, fight by fight (rolled numbers only, never the sheet's lines): [start s, end s (seconds from the map's start), then for each player of
    * l1 and then l2: elims, assists, deaths, damage, healing, mitigated]. The page adds them up as the fights happen. */
   f?: number[][];
-  /** Deaths: [team, player 0-5, died s, back s] (seconds from the map's start); the page strikes the name through with a skull until they are back. */
+  /** Deaths: [team, player 0-5, died s, back s, killer, assists, walk back s (Push only)] (seconds from the map's start); the page strikes the name through with a skull until they are back. */
   k?: number[][];
 }
 export interface LiveMatch { k: string; t1: { id: string; n: string }; t2: { id: string; n: string }; s: number; e: number; m: LiveMap[]; w: 1 | 2; label: string }
@@ -69,6 +71,20 @@ export function winnersPoint(sc: [number, number], w: 0 | 1 | 2): [number, numbe
   return w && sc[0] === sc[1] ? (w === 1 ? [sc[0] + 1, sc[1]] : [sc[0], sc[1] + 1]) : sc;
 }
 
+/** Push: the metres each team pushed, whole unless that would hide who pushed further (then with decimals). */
+export function pushScore(d: [number, number]): [number, number] {
+  for (const p of [1, 10]) { const r = d.map((v) => Math.round(v * p) / p) as [number, number]; if (r[0] !== r[1] || d[0] === d[1]) return r; }
+  return d;
+}
+
+/** A map's state before its first event. */
+function openingState(mode: string): MapState {
+  if (mode === "Control") return { r: [0, 0], cp: [0, 0], o: 0, c: "Point unlocks in 30 s" };
+  if (mode === "Flashpoint") return { r: [0, 0], cp: [0, 0], o: 0, pn: 1, fp: [], c: "Point unlocks in 30 s" };
+  if (mode === "Push") return { pu: { x: 0, b: [0, 0] }, o: 0, ck: { l: PUSH_CLOCK }, c: "Robot unlocks in 30 s" };
+  return { a: 1, p: [0, 0], c: "Setting up" };
+}
+
 /** Applies winnersPoint to a match saved before that rule (src/locks.ts): only the score shown changes, never who won. */
 export function withWinnersPoints(m: LiveMatch): LiveMatch {
   return { ...m, m: m.m.map((x) => {
@@ -92,28 +108,30 @@ export function liveMatch(key: string, m: MatchResult, ids: [string, string], le
     if (!r.frames) throw new Error("The live page needs maps played by the fight-by-fight engine.");
     const info = league.maps.find((x) => x.name === r.map);
     const mapStart = t;
-    const ev: LiveEvent[] = [{ t: ms(t), x: `Map ${r.n}${r.tiebreak ? " (tiebreak)" : ""}: ${r.mode}, ${r.map}.`, st: r.mode === "Control" ? { r: [0, 0], cp: [0, 0], o: 0, c: "Point unlocks in 30 s" } : { a: 1, p: [0, 0], c: "Setting up" } }];
+    const ev: LiveEvent[] = [{ t: ms(t), x: `Map ${r.n}${r.tiebreak ? " (tiebreak)" : ""}: ${r.mode}, ${r.map}.`, st: openingState(r.mode) }];
     const fights: number[][] = [], deaths: number[][] = [];
     for (const f of r.frames) {
       const st: MapState = { ...f.st, ...(f.st.ck?.e !== undefined ? { ck: { e: ms(mapStart + f.st.ck.e) } } : {}), ...(f.st.hu !== undefined ? { hu: ms(mapStart + f.st.hu) } : {}) };
       ev.push({ t: ms(mapStart + f.t), x: f.x, st });
-      (f.k ?? []).forEach((d) => deaths.push(d.slice(0, 6)));
+      (f.k ?? []).forEach((d) => deaths.push(d.slice(0, 7)));
       if (f.s) fights.push([f.f0 ?? f.t, f.t, ...f.s[0].concat(f.s[1]).flatMap((x) => [x.elims, Math.round(x.assists * 100) / 100, x.deaths, Math.round(x.damage), Math.round(x.healing), Math.round(x.mitigated)])]);
     }
     t = mapStart + (r.dur ?? 0);
-    let sc: [number, number] = r.mode === "Control" ? [(r.rounds ?? []).filter((x) => x === 1).length, (r.rounds ?? []).filter((x) => x === 2).length] : [mapPoints(r.mode, info, r.attack1!), mapPoints(r.mode, info, r.attack2!)];
+    const byRounds = r.mode === "Control" || r.mode === "Flashpoint", attacks = !byRounds && r.mode !== "Push";
+    let sc: [number, number] = r.mode === "Push" ? pushScore(r.push!) : byRounds ? [(r.rounds ?? []).filter((x) => x === 1).length, (r.rounds ?? []).filter((x) => x === 2).length] : [mapPoints(r.mode, info, r.attack1!), mapPoints(r.mode, info, r.attack2!)];
     // Time bank rounds add their points to the map score (as Overwatch's scoreboard does).
     for (const xr of r.extra ?? []) { if (xr.a1) sc[0] += mapPoints(r.mode, info, xr.a1); if (xr.a2) sc[1] += mapPoints(r.mode, info, xr.a2); }
     if (r.winner === 1) s1++; else if (r.winner === 2) s2++;
     // Level points on an attack map: the same progress means it went to time banked (commissioner 2026-12-10), not "progress".
-    const by = r.winner && r.mode !== "Control" && sc[0] === sc[1] ? (r.extra?.length ? "p" : compareAttacks(r.mode, { ...r.attack1!, time: 0 }, { ...r.attack2!, time: 0 }) === 0 ? "t" : "p") : undefined;
+    const by = r.winner && attacks && sc[0] === sc[1] ? (r.extra?.length ? "p" : compareAttacks(r.mode, { ...r.attack1!, time: 0 }, { ...r.attack2!, time: 0 }) === 0 ? "t" : "p") : undefined;
     sc = winnersPoint(sc, r.winner);
-    ev.push({ t: ms(t), x: r.winner ? `${name(r.winner)} take ${r.map} ${Math.max(...sc)}–${Math.min(...sc)}. ${m.team1} ${s1}–${s2} ${m.team2}.` : `${r.map} is drawn ${sc[0]}–${sc[1]}. ${m.team1} ${s1}–${s2} ${m.team2}.`, st: ev[ev.length - 1]!.st });
+    ev.push({ t: ms(t), x: r.winner ? `${name(r.winner)} take ${r.map} ${Math.max(...sc)}–${Math.min(...sc)}${r.mode === "Push" ? " m" : ""}. ${m.team1} ${s1}–${s2} ${m.team2}.` : `${r.map} is drawn ${sc[0]}–${sc[1]}. ${m.team1} ${s1}–${s2} ${m.team2}.`, st: ev[ev.length - 1]!.st });
     const phases = r.mode === "Assault" ? 2 : 3, cleared = (a?: Attack) => (a && mapPoints(r.mode, info, a) >= phases ? a.time : null);
-    const cl: [number | null, number | null] = r.mode === "Control" ? [null, null] : [cleared(r.attack1), cleared(r.attack2)];
+    const cl: [number | null, number | null] = !attacks ? [null, null] : [cleared(r.attack1), cleared(r.attack2)];
     maps.push({ n: r.n, mode: r.mode, map: r.map, tb: r.tiebreak, l1: r.lineup1, l2: r.lineup2, ...(r.heroes1 ? { h1: r.heroes1, h2: r.heroes2 ?? [] } : {}), s: ms(mapStart), e: ms(t), w: r.winner, sc, ...(by ? { by } : {}),
       ...(cl[0] !== null || cl[1] !== null ? { cl } : {}),
-      ...(r.mode === "Escort" || r.mode === "Hybrid" ? { d: (info?.distances ?? []).slice(0, r.mode === "Hybrid" ? 2 : 3) } : {}), ev, f: fights, k: deaths });
+      ...(r.mode === "Escort" || r.mode === "Hybrid" ? { d: (info?.distances ?? []).slice(0, r.mode === "Hybrid" ? 2 : 3) } : {}),
+      ...(r.mode === "Push" ? { d: pushLegs(info) } : {}), ev, f: fights, k: deaths });
     t += BREAK;
   }
   t -= BREAK;
