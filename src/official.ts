@@ -30,12 +30,12 @@ export const LAST_POINT_PACE = 0.6;
  * 2026-12-22), for matches starting from Wednesday 12/23 midnight Eastern (the finals). Earlier matches keep their times. */
 export const SWAP_FROM = Date.UTC(2026, 11, 23, 5);
 export const SWAP_GAP = 30;
-/** Defenders hold Assault point B more often (League.closeSpawn; commissioner 2026-12-23), for matches starting from Thursday
+/** Partial captures, tuned to the real league (League.partialCaps; commissioner 2026-12-23), for matches starting from Thursday
  * 12/24 midnight Eastern: the next competition on. Contenders Season 0 ends on 12/23, so none of its matches change. */
-export const CLOSE_SPAWN_FROM = Date.UTC(2026, 11, 24, 5);
+export const PARTIAL_CAPS_FROM = Date.UTC(2026, 11, 24, 5);
 /** The engine rules in force for a match starting at `start`. Every competition should play by these. */
-export function rulesAt(start: number): Pick<League, "lastPointPace" | "timeBank" | "swapGap" | "closeSpawn"> {
-  return { ...(start >= RULES_FROM ? { lastPointPace: LAST_POINT_PACE, timeBank: true } : {}), ...(start >= SWAP_FROM ? { swapGap: SWAP_GAP } : {}), ...(start >= CLOSE_SPAWN_FROM ? { closeSpawn: true } : {}) };
+export function rulesAt(start: number): Pick<League, "lastPointPace" | "timeBank" | "swapGap" | "partialCaps"> {
+  return { ...(start >= RULES_FROM ? { lastPointPace: LAST_POINT_PACE, timeBank: true } : {}), ...(start >= SWAP_FROM ? { swapGap: SWAP_GAP } : {}), ...(start >= PARTIAL_CAPS_FROM ? { partialCaps: true } : {}) };
 }
 
 /** A slot's start: the match date at its Eastern hour. The event runs 12/18-12/23, all in Eastern Standard Time (UTC-5). */
