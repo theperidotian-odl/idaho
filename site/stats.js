@@ -10,7 +10,7 @@
   var EXH_END = Date.UTC(2026, 11, 12, 5); // EXH_STATS_END in src/livetest.ts
   var ROLE = ["Damage", "Damage", "Tank", "Tank", "Support", "Support"], ICON = { Damage: "⚔️", Tank: "🛡️", Support: "💉" };
   var COLS = [["E", "Eliminations"], ["A", "Assists"], ["D", "Deaths"], ["DMG", "Damage"], ["H", "Healing"], ["MIT", "Mitigated"]];
-  var B = window.Brand, view = document.getElementById("view");
+  var B = window.Brand, view = document.getElementById(window.ArchivePage ? "astats" : "view"); // the Archive page shows this table too
   var NOW = (function () { var m = /[?&]now=(\d+)/.exec(location.search); return m ? +m[1] : 0; })(); // for screenshots: ?now=<ms>
   var players = [], label = "", per = "map", sortK = 5, sortDir = -1, fTeam = "", fRole = "", open = null;
 
@@ -46,14 +46,16 @@
 
   function load() {
     var t = NOW || Date.now();
-    var sj = fetch("data/stats.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-    var lv = fetch("data/live.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (x) { return x ? decode(x) : null; }).catch(function () { return null; });
+    var sj = fetch((window.ArchivePage ? "archive/" + window.ArchivePage.id + "/" : "data/") + "stats.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var lv = window.ArchivePage ? null : fetch("data/live.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (x) { return x ? decode(x) : null; }).catch(function () { return null; });
     return Promise.all([sj, lv, B.ready]).then(function (res) {
       var st = res[0], live = res[1], byKey = {}, until = st ? st.until : 0, wiped = t >= EXH_END;
       label = wiped ? "Official matches" : "Exhibitions (until 3 PM ET on 12/15, then wiped)";
       if (st && !(wiped && st.label === "Exhibitions")) st.players.forEach(function (p) {
         p.r.forEach(function (r) { var key = r[1] + "|" + p.n, q = byKey[key] || (byKey[key] = { n: p.n, role: p.role, r: [] }); q.r.push(r); });
       });
+      // A finished competition kept in the Archive shows its teams as they were.
+      if (st && st.archive) B = window.Brand.frozen(st.archive, st.teams);
       if (live) live.matches.forEach(function (m) {
         if (m.s < until || m.e > t || (wiped && m.label === "Exhibition")) return;
         addMatch(m, byKey);
@@ -91,7 +93,7 @@
     var list = players.filter(function (p) { return (!fTeam || p.team === fTeam) && (!fRole || p.role === fRole); });
     list.sort(function (a, b) { var x = sortVal(a, sortK), y = sortVal(b, sortK); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || a.n.localeCompare(b.n); });
     var heads = [["Player", 0], ["Team", 1], ["Role", 2], ["Maps", 3], ["Match", 4, "Matches won–lost"]].concat(COLS.map(function (c, j) { return [c[0], 5 + j, c[1]]; }));
-    var h = "<h2>Stats</h2><p class=\"muted\">" + esc(label) + ". Rolled numbers from simulated matches; finished matches only. Select a player for their match-by-match record.</p>" +
+    var h = "<h2>" + (window.ArchivePage ? "Player stats" : "Stats") + "</h2><p class=\"muted\">" + esc(label) + ". Rolled numbers from simulated matches; finished matches only. Select a player for their match-by-match record.</p>" +
       '<div class="ctrls"><div class="seg" role="group" aria-label="Show">' + [["map", "Per map"], ["10", "Per 10 min"], ["tot", "Totals"]].map(function (b) {
         return '<button type="button" data-per="' + b[0] + '" aria-pressed="' + String(per === b[0]) + '">' + b[1] + "</button>";
       }).join("") + "</div>" +
@@ -127,5 +129,6 @@
     var id = e.target.id; draw(); var el = document.getElementById(id); if (el) el.focus();
   });
   window.addEventListener("prefs", draw);
-  load().then(draw).catch(function () { view.innerHTML = '<h2>Stats</h2><p class="muted">The stats could not be loaded.</p>'; });
+  if (window.ArchivePage) window.ArchivePage.stats = function (b) { B = b; return load().then(draw); };
+  else load().then(draw).catch(function () { view.innerHTML = '<h2>Stats</h2><p class="muted">The stats could not be loaded.</p>'; });
 })();

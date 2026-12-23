@@ -39,6 +39,13 @@ Ten minutes before an official match starts, the match job saves it in `data/res
 (`src/locks.ts`). Editing the Command Center only changes matches that are not locked yet. Until a match ends its file is
 encrypted (`.lock`); then it becomes `.json.gz`, the same data its match page shows. Don't edit or delete these files.
 
+## The Archive
+
+A finished competition is frozen in `data/archive/<id>/` (`src/archive.ts`): teams, draw, results, standings, rosters, stats and
+logos, plus a fingerprint of each match file in `data/results`. The Archive page, and the Schedule, Stats and match pages for as
+long as they show that competition, use this copy, so nothing changed later in the Command Center alters it. The build never
+writes to it; don't edit it. The next competition must save its matches under new ids (Season 0 owns `AMER-A-1-1` and so on).
+
 ## Discord posts
 
 Each finished **official** match (never an exhibition) is posted to Discord once, and on Contenders group days the group

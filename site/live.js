@@ -14,6 +14,8 @@
   // Match pages (commissioner 2026-12-18: the schedule's 🎥 "pulls up the final results and stats"): live.html?match=<schedule
   // id> shows one finished match's card as it stood at the end (final score, every map, the player scoreboard).
   var MATCH = (function () { var m = /[?&]match=([A-Za-z0-9-]+)/.exec(location.search); return m ? m[1] : ""; })();
+  // A match of a finished competition (the Archive): its own copy, with the teams and records as they were.
+  var ARCH = (function () { var m = /[?&]archive=([a-z0-9-]+)/.exec(location.search); return m && MATCH ? m[1] : ""; })();
   function now() { return MATCH ? (data && data.matches[0] ? data.matches[0].e : 0) : NOW ? NOW + (Date.now() - started) : Date.now(); }
 
   // Hero icons (commissioner 2026-12-16): heroes.json lists the icons copied from Drive at deploy, by key ("soldier76").
@@ -39,7 +41,7 @@
   // the Stats data (older matches) plus the finished maps in the live data. Exhibitions no longer count (commissioner 2026-12-12).
   var EXH_END = Date.UTC(2026, 11, 12, 5), pastMaps = [], statsUntil = 0;
   function loadPast() {
-    return fetch("data/stats.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+    return fetch((ARCH ? "archive/" + ARCH + "/" : "data/") + "stats.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (s) { if (s && s.maps && !(now() >= EXH_END && s.label === "Exhibitions")) { pastMaps = s.maps; statsUntil = s.until; } }).catch(function () { /* none yet */ });
   }
   function h2h(m, x, t) {
@@ -59,7 +61,7 @@
     return '<p class="h2h"><b>Head to head</b> · ' + esc(x.mode) + ": " + rec(mode) + " · " + esc(x.map) + ": " + rec(map) + "</p>";
   }
   function load() {
-    if (MATCH) return fetch("data/matches/" + MATCH + ".dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
+    if (MATCH) return fetch((ARCH ? "archive/" + ARCH + "/" : "data/") + "matches/" + MATCH + ".dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
       .then(function (t) { data = decode(t); loadedAt = Date.now(); lastHtml = ""; })
       .catch(function () { data = { matches: [] }; loadedAt = Date.now(); });
     return fetch("data/live.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
@@ -115,8 +117,8 @@
   // shows the record going into it; once it is over, the result counts too.
   var sched = null;
   function loadSched() {
-    return fetch("data/schedule.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (s) { if (s) { sched = s; lastHtml = ""; } }).catch(function () { /* no records */ });
+    return fetch((ARCH ? "archive/" + ARCH + "/season.json" : "data/schedule.json") + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) { return s && ARCH ? { competitions: [s.competition] } : s; }).then(function (s) { if (s) { sched = s; lastHtml = ""; } }).catch(function () { /* no records */ });
   }
   function record(m, id, done) {
     if (!sched || !/^CON-/.test(m.k || "")) return "";
@@ -716,7 +718,7 @@
       if (focusK !== null && focusK !== k) focusK = null;
       view.classList.toggle("focusing", focusK !== null);
       document.documentElement.classList.toggle("focusmode", focusK !== null);
-      h = '<h2>Match result</h2><p class="muted small mfrom"><a href="schedule.html">← Schedule</a></p>' + liveGame(m, now()) + boxScore([m], now());
+      h = '<h2>Match result</h2><p class="muted small mfrom">' + (ARCH && /[?&]from=archive\b/.test(location.search) ? '<a href="archive.html?season=' + ARCH + "#" + MATCH.split("-")[0].toLowerCase() + '">← Archive</a>' : '<a href="schedule.html">← Schedule</a>') + '</p>' + liveGame(m, now()) + boxScore([m], now());
     }
     if (h !== lastHtml) { var sc = keepScroll(), bf = keepBoxFocus(); view.innerHTML = h; lastHtml = h; sc(); bf(); }
   }
@@ -799,6 +801,7 @@
     .then(function (b) { heroIcons = (b && b.icons) || {}; heroPortraits = (b && b.portraits) || {}; lastHtml = ""; draw(); });
   window.addEventListener("logos", function () { lastHtml = ""; tileCache = {}; draw(); });
   Promise.all([load(), loadPast(), loadSched()]).then(function () { return B.ready; }).then(function () {
+    if (data && data.archive) B = window.Brand.frozen(data.archive, data.teams);
     if (MATCH) document.documentElement.classList.add("matchpage");
     draw();
     setInterval(function () { if (!MATCH && Date.now() - loadedAt > 10 * 60000) { loadSched(); load().then(draw); } else draw(); }, 1000);
