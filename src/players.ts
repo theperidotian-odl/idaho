@@ -7,6 +7,7 @@ import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { HERO_ROLES } from "./engine/heroes.js";
 import { heroKey } from "./heroicons.js";
+import { loadHistory, playedFor, type PlayedFor } from "./history.js";
 import { flagFor, ROLE_EMOJI } from "./rosters.js";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom, type SheetsApi } from "./sheet/api.js";
 
@@ -89,7 +90,10 @@ async function main(): Promise<void> {
   const sheet = new GoogleSheetsApi(sheetIdFrom(process.env.COMMAND_CENTER_SHEET_ID ?? ""), parseServiceAccountKey(process.env.GOOGLE_SERVICE_ACCOUNT_JSON ?? ""));
   const { players, warnings } = await playersFromSheet(sheet);
   for (const w of warnings) console.log(`::warning::${w}`);
-  writeFileSync(out, JSON.stringify({ roleEmoji: ROLE_EMOJI, seasons: SEASONS.map((s) => `${s.league} ${s.year}`), players }) + "\n");
+  // The teams each has played official matches for (src/history.ts). Without the history the page still lists the players.
+  let teams = new Map<string, PlayedFor[]>();
+  try { teams = playedFor(loadHistory()); } catch (e) { console.log(`::warning::Match history: ${e instanceof Error ? e.message : String(e)}`); }
+  writeFileSync(out, JSON.stringify({ roleEmoji: ROLE_EMOJI, seasons: SEASONS.map((s) => `${s.league} ${s.year}`), players: players.map((p) => ({ ...p, played: teams.get(p.id) ?? [] })) }) + "\n");
   console.log(`Wrote ${players.length} players to ${out}`);
 }
 

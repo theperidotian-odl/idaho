@@ -93,6 +93,22 @@ export function teamSpells(h: History): TeamSpell[] {
   return [...out.values()].map((e) => ({ ...e, player: latest.get(keyOf(e.player))! }));
 }
 
+/** One team a player has played for in one competition, for the Players page. */
+export interface PlayedFor { competition: string; team: string; matches: number; won: number; lost: number; mapsWon: number; mapsLost: number; mapsDrawn: number; last: number }
+
+/** Each player's teams by Players tab ID, newest first: one line per team and competition. */
+export function playedFor(h: History): Map<string, PlayedFor[]> {
+  const comps = new Map<string, HistoryMatch[]>(), out = new Map<string, PlayedFor[]>();
+  for (const m of h.matches) { const c = m.label.split(" · ")[0]!; comps.set(c, [...(comps.get(c) ?? []), m]); }
+  for (const [competition, matches] of comps) for (const e of teamSpells({ v: 1, matches })) {
+    if (!e.player.id) continue;
+    const { team, won, lost, mapsWon, mapsLost, mapsDrawn, last } = e;
+    out.set(e.player.id, [...(out.get(e.player.id) ?? []), { competition, team, matches: e.matches, won, lost, mapsWon, mapsLost, mapsDrawn, last }]);
+  }
+  for (const list of out.values()) list.sort((a, b) => b.last - a.last);
+  return out;
+}
+
 /** Every pair of players who have shared a map as teammates, on any team, with their record together. */
 export function teammates(h: History): Pair[] {
   const out = new Map<string, Pair>(), latest = new Map<string, HistoryPlayer>();

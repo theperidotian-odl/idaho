@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { addToHistory, historyKey, loadHistory, playerId, saveHistory, teammates, teamSpells, type History, type SheetPlayer } from "./history.js";
+import { addToHistory, historyKey, loadHistory, playedFor, playerId, saveHistory, teammates, teamSpells, type History, type SheetPlayer } from "./history.js";
 import type { LiveMatch } from "./live.js";
 
 const team = (n: string, p: string) => ({ t: { id: n.slice(0, 3).toUpperCase(), n }, six: [1, 2, 3, 4, 5, 6].map((i) => `${p}${i}`) });
@@ -41,6 +41,11 @@ h = addToHistory(h, [later], sheet.map((p) => (p.name === "a2" ? { ...p, name: "
 assert.deepEqual(teamSpells(h).filter((e) => e.player.name === "a1").map((e) => [e.team, e.matches]), [["Alpha", 1], ["Beta", 1]]);
 assert.equal(spell("a2"), undefined); assert.equal(spell("new2").matches, 2); assert.equal(pair("new2", "a3")!.matches, 2);
 assert.deepEqual([pair("new2", "a3")!.won, pair("new2", "a3")!.lost, pair("a1", "b1")!.won], [1, 1, 1]);
+
+// The Players page: a1's teams, newest first, one line per competition.
+const a1 = playedFor(h).get("P-a1")!;
+assert.deepEqual(a1.map((e) => [e.competition, e.team, e.won, e.lost, e.mapsWon]), [["Test", "Beta", 1, 0, 3], ["Test", "Alpha", 1, 0, 3]]);
+assert.ok(!playedFor(h).has(""), "a player without an ID is not mixed up with another");
 
 // Two players with one name: the club team decides; if it can't, no ID is guessed.
 const twins = [{ id: "1", name: "x", clubTeam: "Alpha" }, { id: "2", name: "x", clubTeam: "Beta" }];

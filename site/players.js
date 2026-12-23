@@ -7,6 +7,7 @@
   var COLS = [["name", "Player"], ["role", "Role"], ["nation", "Nation"], ["region", "Region"], ["age", "Age"], ["team", "Team"], ["heroes", "Signature heroes"], ["season", "First eligible season"], ["contenders", "Contenders Season 1 (2017)"], ["olympics", "Olympics (2017)"]];
   var players = [], seasons = [], roleEmoji = {};
   var state = { free: /[?&]free=1\b/.test(location.search), q: "", role: "", region: "", season: "", event: "", sort: "name", dir: 1 };
+  var open = null; // the player (id) whose teams are showing
   var dir = document.getElementById("dir"), intro = document.getElementById("intro");
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   /** For searching: lower case, accents dropped. */
@@ -49,16 +50,24 @@
   function old(p, key, name) {
     return '<td class="ev ' + key + '">' + (!p.birthday ? '<span class="none">–</span>' : p[key] ? "✓ Yes" : '<span class="none">✗ No</span>') + '<span class="evname">' + name + "</span></td>";
   }
+  /** The teams a player has played official matches for, newest first (src/history.ts). Opens under their row. */
+  function teamsRow(p) {
+    var some = p.played && p.played.length;
+    return '<tr class="det"><td colspan="' + COLS.length + '"><h3>Teams ' + esc(p.name) + " has played for</h3>" + (!some ? '<p class="none">No official matches yet.</p>' :
+      '<ul class="tpf">' + p.played.map(function (t) {
+        return "<li><b>" + window.Brand.label(t.team) + '</b><span class="none">' + esc(t.competition) + "</span><span>Matches " + t.won + "–" + t.lost + "</span><span>Maps " + t.mapsWon + "–" + t.mapsLost + (t.mapsDrawn ? ", " + t.mapsDrawn + " drawn" : "") + "</span></li>";
+      }).join("") + "</ul>") + "</td></tr>";
+  }
   function row(p, sim) {
     var a = age(p, sim), none = '<span class="none">–</span>', t = window.Brand.byName(p.club);
-    return '<tr' + (t && window.Brand.isFollowed(t.id) ? ' class="followed"' : "") + '><th scope="row">' + esc(p.name) + "</th>" +
+    return '<tr' + (t && window.Brand.isFollowed(t.id) ? ' class="followed"' : "") + '><th scope="row"><button type="button" class="pn" data-open="' + esc(p.id) + '" aria-expanded="' + (open === p.id) + '">' + esc(p.name) + "</button></th>" +
       '<td class="role"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + "</span> " + esc(p.role) + "</td>" +
       '<td class="nation"><span aria-hidden="true">' + esc(p.flag) + "</span>&nbsp;" + esc(p.nation) + "</td>" +
       '<td class="region">' + esc(window.Brand.region(p.region)) + "</td>" +
       '<td class="age"' + (p.birthday ? ' title="Born ' + esc(day(p.birthday)) + '"' : "") + ">" + (a === null ? none : a) + "</td>" +
       '<td class="team">' + (p.club ? window.Brand.label(p.club) : '<span class="none">No team</span>') + "</td>" +
       '<td class="heroes">' + (p.heroes.length ? esc(p.heroes.join(", ")) : none) + "</td>" +
-      '<td class="season">' + (p.season ? esc(p.season) + (p.from ? '<span class="from">from ' + esc(day(p.from)) + "</span>" : "") : none) + "</td>" + old(p, "contenders", "Contenders Season 1") + old(p, "olympics", "Olympics") + "</tr>";
+      '<td class="season">' + (p.season ? esc(p.season) + (p.from ? '<span class="from">from ' + esc(day(p.from)) + "</span>" : "") : none) + "</td>" + old(p, "contenders", "Contenders Season 1") + old(p, "olympics", "Olympics") + "</tr>" + (open === p.id ? teamsRow(p) : "");
   }
 
   /** Redraws the rows, the count and the sort marks. The filter bar stays as it is, so typing never loses its place. */
@@ -71,7 +80,7 @@
     dir.querySelector("tbody").innerHTML = list.map(function (p) { return row(p, sim); }).join("") || '<tr><td class="none" colspan="' + COLS.length + '">No players match.</td></tr>';
     dir.querySelector(".count").textContent = (list.length === pool.length ? list.length : list.length + " of " + pool.length) + (state.free ? " eligible free agents" : " players");
     dir.querySelector(".free").setAttribute("aria-checked", String(state.free));
-    dir.querySelectorAll("thead th").forEach(function (th) {
+    dir.querySelectorAll(".ptable > thead th").forEach(function (th) {
       th.setAttribute("aria-sort", th.dataset.col === state.sort ? (state.dir > 0 ? "ascending" : "descending") : "none");
     });
     document.getElementById("psort").value = state.sort;
@@ -84,7 +93,7 @@
   function same(x) { return [x, x]; }
 
   function build() {
-    intro.textContent = "Eligible free agents were born before August 18, 2004 and are not on an Overwatch League (OWL) team. A player can join once they turn 18, during a season too. After 2023 the Overwatch Champions Series (OWCS) stands in for the league. For the 2017 events, players had to be 13: by May 9 for the Olympics, and before August 19 for Contenders Season 1.";
+    intro.textContent = "Eligible free agents were born before August 18, 2004 and are not on an Overwatch League (OWL) team. A player can join once they turn 18, during a season too. After 2023 the Overwatch Champions Series (OWCS) stands in for the league. For the 2017 events, players had to be 13: by May 9 for the Olympics, and before August 19 for Contenders Season 1. Select a player for the teams they have played for.";
     dir.innerHTML = '<div class="pfilters"><button type="button" class="free" role="switch" aria-checked="false">Eligible free agents</button>' +
       '<label class="search">Search <input type="search" id="pq" placeholder="Player name" autocomplete="off"></label>' +
       select("prole", "Role", "All roles", ROLES.map(same)) + select("pregion", "Region", "All regions", REGIONS.map(function (r) { return [r, window.Brand.region(r)]; })) +
@@ -108,6 +117,14 @@
       if (!th) return;
       if (state.sort === th.dataset.col) state.dir = -state.dir; else { state.sort = th.dataset.col; state.dir = 1; }
       update();
+    });
+    dir.querySelector("tbody").addEventListener("click", function (e) {
+      var b = e.target.closest(".pn");
+      if (!b) return;
+      open = open === b.dataset.open ? null : b.dataset.open;
+      var id = b.dataset.open;
+      update();
+      dir.querySelectorAll(".pn").forEach(function (x) { if (x.dataset.open === id) x.focus(); });
     });
     update();
   }
