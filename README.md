@@ -39,6 +39,13 @@ Ten minutes before an official match starts, the match job saves it in `data/res
 (`src/locks.ts`). Editing the Command Center only changes matches that are not locked yet. Until a match ends its file is
 encrypted (`.lock`); then it becomes `.json.gz`, the same data its match page shows. Don't edit or delete these files.
 
+## Match history
+
+`data/history.json` (`src/history.ts`) is the permanent list of who played for whom: every finished official match, with both
+teams' players on each map and the result. The match job adds matches as they end and never changes one that is there. A player's
+teams and the record of every pair of teammates are worked out from it (`npm run history -- <folder>` writes both as CSV).
+Exhibitions are never in it. Don't delete it: it is what player chemistry will be built on.
+
 ## Discord posts
 
 Each finished **official** match (never an exhibition) is posted to Discord once, and on Contenders group days the group

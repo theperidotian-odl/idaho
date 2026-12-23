@@ -2,6 +2,7 @@
 // 4:20 PM Eastern group standings, in data/announce.json. The announce job sends them after the site is published.
 // It also locks matches (src/locks.ts): from 10 minutes before a match starts, its result is saved in data/results and later
 // builds never play it again, so a sheet edit can't change it.
+// Each ended match is also added to the permanent match history (src/history.ts, data/history.json).
 // Writes changed=true|false and live=true|false to $GITHUB_OUTPUT.
 // Run: npm run job   (needs GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID)
 import { createHash } from "node:crypto";
@@ -10,6 +11,7 @@ import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom } from "./sheet/ap
 import { loadLeague } from "./engine/data.js";
 import { officialFromSheet, regionName, slotStart, OFFICIAL_NAME } from "./official.js";
 import { LOCK_LEAD, publishedMatch, saveLocks } from "./locks.js";
+import { addToHistory, loadHistory, saveHistory } from "./history.js";
 import { unscramble, type LiveMatch } from "./live.js";
 import { SITE_URL, ANNOUNCE_FILE, groupDayPost, loadAnnounce, postTeam, queueResult, queueStandings, resultPost, saveAnnounce, standingsDue } from "./discord.js";
 import { parseCalendar, simAt } from "./calendar.js";
@@ -33,6 +35,17 @@ async function main(): Promise<void> {
   });
   const locked = saveLocks(new Map(played.map((p) => [p.match.id, p.live])), secret, now);
   if (locked) console.log(`Locked results: ${locked} files written.`);
+  // A problem with the history must not hold back results or posts: warn, and the next run adds what is missing.
+  let recorded = 0;
+  try {
+    const was = loadHistory(), is = addToHistory(was, played.map((p) => p.live), league.players, now);
+    recorded = is.matches.length - was.matches.length;
+    if (recorded) saveHistory(is);
+    const old = new Set(was.matches.map((m) => m.key));
+    const noId = is.matches.filter((m) => !old.has(m.key)).flatMap((m) => m.teams.flatMap((t) => t.players.filter((p) => !p.id).map((p) => `${p.name} (${t.name})`)));
+    if (recorded) console.log(`Match history: ${recorded} matches added.`);
+    if (noId.length) console.log(`::warning::Match history: no single Players tab ID for ${[...new Set(noId)].join(", ")}; kept by name.`);
+  } catch (e) { console.log(`::warning::Match history: ${e instanceof Error ? e.message : String(e)}`); }
   const hints = new Map((await sheet.getValues("Teams!A2:H1000").catch(() => [] as string[][])).map((r) => [(r[0] ?? "").trim(), (r[7] ?? "").trim()]));
   const cal = parseCalendar(await sheet.getValues("Calendar!A1:Z3000").catch(() => [] as string[][])).rows;
   const byId = new Map(teams.map((t) => [t.id, t]));
@@ -53,7 +66,7 @@ async function main(): Promise<void> {
     if (d) a = queueStandings(a, d);
   }
   saveAnnounce(ANNOUNCE_FILE, a);
-  const changed = locked > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
+  const changed = locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
   console.log(`${ended.length} official matches have ended; ${a.pending.length} match posts and ${a.pendingDays.length} standings posts waiting.`);
   const out = process.env.GITHUB_OUTPUT;
   if (out) appendFileSync(out, `changed=${changed}\nlive=${process.env.LIVE_TEST === "on"}\n`);
