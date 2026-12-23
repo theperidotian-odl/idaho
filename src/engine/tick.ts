@@ -48,8 +48,8 @@ export type Act = "P" | "K" | "H" | "F" | "C" | "R" | "";
  * began; the live page builds the match stats from them. */
 export interface Keyframe { t: number; x: string; st: MapState; s?: [Line[], Line[]]; f0?: number; k?: Death[] }
 /** One death in a fight: team, player (0-5 in line-up order), when they died and when they are back (seconds from the map start),
- * then (when known) the killer (0-5 in the other team's line-up) and how many of the other team assisted. Push and Flashpoint add
- * the walk back in seconds, which depends on the map and the objective (everywhere else it is WALK). */
+ * then (when known) the killer (0-5 in the other team's line-up) and how many of the other team assisted. Push, Flashpoint and Assault
+ * point B (League.closeSpawn) add the walk back in seconds, which depends on the map and the objective (everywhere else it is WALK). */
 export type Death = [Side, number, number, number] | [Side, number, number, number, number, number] | [Side, number, number, number, number, number, number];
 /** Who killed whom in one fight: the victim's side and index, the killer's index (other side) and the assist count. */
 export type Kill = [Side, number, number, number];
@@ -258,6 +258,9 @@ const byCount = (base: number): [number, number, number] => [3 / base, 3 / (base
 const POINT_RATE = { A: byCount(30), B: byCount(20) };
 /** Seconds from respawning to being back on the objective (the walk from spawn). */
 export const WALK = 8;
+/** The same walk on Assault point B with League.closeSpawn: the defenders spawn right behind it, the attackers far away.
+ * Tuned so that between even teams the defenders hold B 63% of the time (commissioner 2026-12-23). */
+export const WALK_B = { attackers: 22, defenders: 3 };
 /** Hybrid first point, full capture with one attacker (wiki); three or more capture twice as fast. */
 const HYBRID_POINT: Record<string, number> = { "Blizzard World": 25, Eichenwalde: 20, Hollywood: 30, "King's Row": 32, Midtown: 30, "Neon Junction": 32, Numbani: 25, "Paraíso": 30 };
 /** Where along the last leg a door stops the payload (Eichenwalde's castle gate): a share of the leg. */
@@ -304,7 +307,7 @@ export interface ExtraRound { clock: number; bonus: number[]; xr: number; xf: Si
  * beat (team 2 only): the attack ends the moment it is passed, as in Overwatch.
  */
 export function playAttack(mode: string, info: MapInfo | undefined, side: Side, names: [string, string], att: FightTeam, def: FightTeam,
-  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0, lastPace = 1, extra?: ExtraRound): AttackPlay {
+  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0, lastPace = 1, extra?: ExtraRound, closeSpawn = false): AttackPlay {
   const phases = phasesOf(mode, info), bonus = extra ? extra.bonus : BONUS[mode] ?? [];
   const team = names[side - 1]!, foe = names[2 - side]!;
   const frames: Keyframe[] = [];
@@ -418,7 +421,12 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     const gone = (s: Side) => onAt[s - 1]!.map((v) => v > fStart);
     const f = fight(side === 1 ? att : def, side === 1 ? def : att, weights, rng, [gone(1), gone(2)]);
     const k = deathTimes(f.lines, fStart, Math.round(t), ot, rng, f.kills);
-    k.forEach((d) => { onAt[d[0] - 1]![d[1]] = Math.max(onAt[d[0] - 1]![d[1]]!, d[3] + WALK); });
+    const nearSpawn = closeSpawn && mode === "Assault" && cur === total - 1;
+    k.forEach((d) => {
+      const walk = !nearSpawn ? WALK : d[0] === side ? WALK_B.attackers : WALK_B.defenders;
+      if (nearSpawn && d.length === 6) (d as number[]).push(walk); // the live page's on-objective counts need it
+      onAt[d[0] - 1]![d[1]] = Math.max(onAt[d[0] - 1]![d[1]]!, d[3] + walk);
+    });
     pend = { s: f.lines, f0: fStart, k };
     const won = f.winner === side, kw = f.elims[f.winner - 1]!, kl = f.elims[2 - f.winner]!;
     const line = `${won ? team : foe} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
@@ -436,8 +444,9 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
         contested = true; left = pace(Math.round(between(rng, 3, 6)));
         status = "Defenders holding"; aw = ph.kind === "point" ? "K" : "P"; dw = "C";
       } else {
-        // 3+ down: the defenders regroup and concede a push until their last player is back.
-        contested = false; heldLast = false; left = pace(Math.max(8, backIn(defSide) + Math.round(between(rng, GATHER[0], GATHER[1]))));
+        // 3+ down: the defenders regroup and concede a push until their last player is back (next to their spawn they don't
+        // wait to gather, so they often break up a capture partway).
+        contested = false; heldLast = false; left = pace(Math.max(8, backIn(defSide) + Math.round(between(rng, GATHER[0], GATHER[1]) * (nearSpawn ? 0 : 1))));
         status = ph.kind === "point" ? `Capturing ${low(ph.name)}` : "Pushing the payload"; aw = ph.kind === "point" ? "K" : "P"; dw = "R";
       }
       snap(line);

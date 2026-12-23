@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { EVENT_DATES, REGIONS, seasonFromGroups, publicContenders } from "./contenders.js";
-import { finishedMatches, liveWindow, playSeason, revealedSeason, slotStart, SWAP_GAP } from "./official.js";
+import { CLOSE_SPAWN_FROM, finishedMatches, liveWindow, playSeason, revealedSeason, rulesAt, slotStart, SWAP_GAP } from "./official.js";
 import { statsData } from "./stats.js";
 import { makeRng } from "./rng.js";
 
@@ -78,6 +78,10 @@ for (const p of played) { const m = pub.matches.find((x) => x.id === p.match.id)
   }
   assert.ok(shorter > 0, "time bank rounds were covered too");
 }
+
+// Point B's closer defender spawn waits for the next competition: no Contenders Season 0 match gets it.
+assert.ok(played.every((p) => !rulesAt(p.start).closeSpawn), "Season 0 keeps the old point B");
+assert.deepEqual(rulesAt(CLOSE_SPAWN_FROM), { lastPointPace: 0.6, timeBank: true, swapGap: 30, closeSpawn: true });
 
 // Stats: official matches that started before the live window, finished.
 const st = statsData(league, "secret", [], Date.UTC(2026, 11, 18, 20), played.map((p) => p.live));

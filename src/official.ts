@@ -30,6 +30,13 @@ export const LAST_POINT_PACE = 0.6;
  * 2026-12-22), for matches starting from Wednesday 12/23 midnight Eastern (the finals). Earlier matches keep their times. */
 export const SWAP_FROM = Date.UTC(2026, 11, 23, 5);
 export const SWAP_GAP = 30;
+/** Defenders hold Assault point B more often (League.closeSpawn; commissioner 2026-12-23), for matches starting from Thursday
+ * 12/24 midnight Eastern: the next competition on. Contenders Season 0 ends on 12/23, so none of its matches change. */
+export const CLOSE_SPAWN_FROM = Date.UTC(2026, 11, 24, 5);
+/** The engine rules in force for a match starting at `start`. Every competition should play by these. */
+export function rulesAt(start: number): Pick<League, "lastPointPace" | "timeBank" | "swapGap" | "closeSpawn"> {
+  return { ...(start >= RULES_FROM ? { lastPointPace: LAST_POINT_PACE, timeBank: true } : {}), ...(start >= SWAP_FROM ? { swapGap: SWAP_GAP } : {}), ...(start >= CLOSE_SPAWN_FROM ? { closeSpawn: true } : {}) };
+}
 
 /** A slot's start: the match date at its Eastern hour. The event runs 12/18-12/23, all in Eastern Standard Time (UTC-5). */
 export function slotStart(date: string, hour: number): number {
@@ -73,7 +80,7 @@ export function playSeason(season: Season, league: League, secret: string, names
       }
       if (!m.team1 || !m.team2) continue;
       const n1 = names.get(m.team1) ?? m.team1, n2 = names.get(m.team2) ?? m.team2, start = slotStart(m.date, m.hour);
-      const rules = { ...lg, ...(start >= RULES_FROM ? { lastPointPace: LAST_POINT_PACE, timeBank: true } : {}), ...(start >= SWAP_FROM ? { swapGap: SWAP_GAP } : {}) };
+      const rules = { ...lg, ...rulesAt(start) };
       const seed = `${secret}|contenders|${SEED_ROLL}|${m.id}|${m.team1}|${m.team2}`;
       try {
         const r = playMatch(n1, n2, rules, makeRng(seed), "fights", formsForDay(secret, easternDay(start), makeRng), seed);

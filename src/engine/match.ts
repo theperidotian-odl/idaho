@@ -197,7 +197,7 @@ function timeBankRounds(mode: Mode, info: MapInfo, names: [string, string], team
       : `Time bank round ${xr}: ${names[first - 1]} ${mmss(bank[first - 1]!)}, ${names[second - 1]} ${mmss(bank[second - 1]!)}.`;
     const play = (side: Side, at: number, other: [number, number], beat: Attack | null): AttackPlay =>
       playAttack(mode, info, side, names, teams[side - 1]!, teams[2 - side]!, league.weights, at, rng, other, beat, cmp, league.lastPointPace,
-        { clock: bank[side - 1]!, bonus, xr, xf: solo ? soloSide : first });
+        { clock: bank[side - 1]!, bonus, xr, xf: solo ? soloSide : first }, league.closeSpawn);
     if (solo) {
       const none: Attack = { progress: [0], time: 0 };
       const a = play(soloSide, t, [0, 0], none);
@@ -257,11 +257,11 @@ export function fightMap(mode: Mode, info: MapInfo, team1: string, team2: string
     out = { winner: p.winner, rounds: p.points };
   } else {
     const cmp = (a: Attack, b: Attack) => compareAttacks(mode, a, b);
-    const one = playAttack(mode, info, 1, names, t1, t2, league.weights, 0, rng, [0, 0], null, cmp, league.lastPointPace);
+    const one = playAttack(mode, info, 1, names, t1, t2, league.weights, 0, rng, [0, 0], null, cmp, league.lastPointPace, undefined, league.closeSpawn);
     frames.push(...one.frames);
     t = one.end + (league.swapGap ?? SWAP);
     frames.push({ t: one.end + 1, x: "", st: { ...one.frames[one.frames.length - 1]!.st, c: "Teams swap sides" } });
-    const two = playAttack(mode, info, 2, names, t2, t1, league.weights, t, rng, [one.frac, 0], one.attack, cmp, league.lastPointPace);
+    const two = playAttack(mode, info, 2, names, t2, t1, league.weights, t, rng, [one.frac, 0], one.attack, cmp, league.lastPointPace, undefined, league.closeSpawn);
     frames.push(...two.frames);
     t = two.end;
     out = { winner: compareAttacks(mode, one.attack, two.attack), attack1: one.attack, attack2: two.attack };
