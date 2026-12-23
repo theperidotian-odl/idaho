@@ -1,5 +1,6 @@
-// The Team Rosters page: one section per competition (Overwatch League, Contenders by region, Olympics), one card per
-// team in the team's colours, listing each player's role, name and nation. The followed team is outlined and listed first.
+// The Team Rosters page: the teams with a manager first, then one section per competition (Overwatch League, Contenders with
+// a tab per region, Olympics). One card per team in the team's colours, listing each player's role, name and nation. A managed
+// team is shown twice, at the top and in its region's tab (commissioner 2026-12-23). The followed team is outlined and first.
 (function () {
   "use strict";
   var SECTIONS = [
@@ -30,7 +31,10 @@
     }
     return '<span class="age">Age ' + age + " · " + elig + "</span>";
   }
-  function card(t, key) {
+  /** Who runs the team, from the Teams tab's Manager column. "NPC" means nobody manages it, as on the Blalorant site. */
+  function managerLine(t) { return '<span class="mgr">Manager: ' + esc(t.manager || "NPC") + "</span>"; }
+  /** `idPrefix` keeps the two copies of a managed team apart. */
+  function card(t, key, idPrefix) {
     var f = window.Brand.isFollowed(t.id);
     var list = players.filter(function (p) { return p[key] === t.name; }).sort(function (a, b) {
       return (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
@@ -40,11 +44,11 @@
         '<span class="pname">' + esc(p.name) + "</span>" +
         '<span class="nation"><span aria-hidden="true">' + esc(p.flag) + "</span> " + esc(p.nation) + "</span>" + ageLine(p) + "</li>";
     }).join("") + "</ul>" : '<p class="muted empty">No players yet.</p>';
-    return '<li class="rcard' + (f ? " followed-card" : "") + '" id="team-' + slug(t.id) + '">' +
+    return '<li class="rcard' + (f ? " followed-card" : "") + '" id="' + (idPrefix || "team-") + slug(t.id) + '">' +
       '<h4 class="rhead" style="' + window.Brand.cardStyle(t.id) + '">' + (f ? '<span class="star-follow" aria-label="Your team"></span>' : "") +
       // The logo sits in its own white or black cell (commissioner 2026-12-16); no player count.
       (window.Brand.hasLogo(t.id) ? '<span class="lcell" style="background:' + (window.Brand.logoBg(t.id) || "#ffffff") + '">' + window.Brand.mark(t.id) + "</span>" +
-        '<span class="tname">' + esc(t.name) + "</span>" : window.Brand.label(t.name)) + ' <span class="tcode">' + esc(t.id) + "</span></h4>" + rows + mapLineups(t) + "</li>";
+        '<span class="tinfo"><span class="tname">' + esc(t.name) + "</span>" : '<span class="tinfo">' + window.Brand.label(t.name)) + ' <span class="tcode">' + esc(t.id) + "</span>" + managerLine(t) + "</span></h4>" + rows + mapLineups(t) + "</li>";
   }
   // Who starts on each map this competition (from testing at the start of the competition; names only), and the bench.
   // A player who isn't in the team's usual six (the most common starter in that slot) is marked, so a bench player who
@@ -66,29 +70,60 @@
           (m.bench.length ? '<span class="bench muted">Bench: ' + esc(m.bench.join(", ")) + "</span>" : "") + "</li>";
       }).join("") + "</ul></details>";
   }
-  function grid(list, key) {
+  function grid(list, key, idPrefix) {
     list = list.slice().sort(function (a, b) {
       var fa = window.Brand.isFollowed(a.id) ? 0 : 1, fb = window.Brand.isFollowed(b.id) ? 0 : 1;
       return fa - fb || a.name.localeCompare(b.name, undefined, { numeric: true });
     });
-    return '<ul class="rgrid">' + list.map(function (t) { return card(t, key); }).join("") + "</ul>";
+    return '<ul class="rgrid">' + list.map(function (t) { return card(t, key, idPrefix); }).join("") + "</ul>";
+  }
+  // The region tab being shown: the one tapped (also kept in the address, so a link can open it: rosters.html#korea), else the
+  // followed team's region, else the first.
+  var picked = "";
+  function regionSlug(r) { return slug(window.Brand.region(r)); }
+  function regionTabs(list, key) {
+    var regions = REGIONS.concat(list.map(function (t) { return t.region || "Other"; })).filter(function (r, i, a) {
+      return a.indexOf(r) === i && list.some(function (t) { return (t.region || "Other") === r; });
+    });
+    var mine = list.filter(function (t) { return window.Brand.isFollowed(t.id); })[0];
+    var now = regions.filter(function (r) { return regionSlug(r) === picked; })[0] || (mine ? mine.region || "Other" : regions[0]);
+    return '<div class="tabs" role="group" aria-label="Region">' + regions.map(function (r) {
+      return '<button type="button" data-region="' + esc(regionSlug(r)) + '" aria-pressed="' + (r === now) + '">' + esc(window.Brand.region(r)) + "</button>";
+    }).join("") + "</div>" + grid(list.filter(function (t) { return (t.region || "Other") === now; }), key);
+  }
+  /** Every managed team of the competitions shown, in one grid. */
+  function managedSection(shown) {
+    var n = 0, cards = shown.map(function (s) {
+      var list = teams.filter(function (t) { return t.competition === s.comp && t.manager; });
+      n += list.length;
+      return list.length ? grid(list, s.key, "managed-") : "";
+    }).join("");
+    return '<section class="comp" id="managed" aria-labelledby="managed-h"><h3 id="managed-h">Managed teams <span class="muted">(' + n + (n === 1 ? " team" : " teams") + ")</span></h3>" +
+      (cards || '<p class="muted">No team has a manager yet.</p>') + "</section>";
   }
   function draw() {
-    document.getElementById("rosters").innerHTML = SECTIONS.filter(function (s) { return !s.hidden; }).map(function (s) {
+    var shown = SECTIONS.filter(function (s) { return !s.hidden; });
+    document.getElementById("rosters").innerHTML = managedSection(shown) + shown.map(function (s) {
       var list = teams.filter(function (t) { return t.competition === s.comp; });
       var body;
       if (!list.length) body = '<p class="muted">No teams yet.</p>';
-      else if (s.byRegion) {
-        body = REGIONS.concat(list.map(function (t) { return t.region || "Other"; }).filter(function (r, i, a) { return REGIONS.indexOf(r) < 0 && a.indexOf(r) === i; }))
-          .map(function (r) {
-            var inR = list.filter(function (t) { return (t.region || "Other") === r; });
-            return inR.length ? '<h4 class="region">' + esc(window.Brand.region(r)) + "</h4>" + grid(inR, s.key) : "";
-          }).join("");
-      } else body = grid(list, s.key);
+      else if (s.byRegion) body = regionTabs(list, s.key);
+      else body = grid(list, s.key);
       return '<section class="comp" id="' + s.id + '" aria-labelledby="' + s.id + '-h"><h3 id="' + s.id + '-h">' + esc(s.title) +
         ' <span class="muted">(' + list.length + " teams)</span></h3>" + body + "</section>";
     }).join("");
   }
+  function pickFromAddress() { picked = location.hash.slice(1); }
+  pickFromAddress();
+  window.addEventListener("hashchange", function () { pickFromAddress(); if (teams.length) draw(); });
+  document.getElementById("rosters").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-region]");
+    if (!b) return;
+    picked = b.getAttribute("data-region");
+    history.replaceState(null, "", "#" + picked);
+    draw();
+    document.querySelector('button[data-region="' + picked + '"]').focus({ preventScroll: true });
+  });
   function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }); }
   Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json")]).then(function (res) {
     lineups = (res[2] && res[2].competitions) || {};
