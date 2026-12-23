@@ -45,7 +45,7 @@
       '<ul class="menu setmenu" id="setmenu" role="menu" hidden>' +
       '<li role="none"><button type="button" role="menuitemcheckbox" data-set="cb">Colorblind mode</button></li>' +
       '<li role="none"><button type="button" role="menuitemcheckbox" data-set="dark">Dark mode</button></li>' +
-      '<li role="none"><button type="button" role="menuitemcheckbox" data-set="emoji">Emoji background</button></li>' +
+      '<li role="none"><button type="button" role="menuitemcheckbox" data-set="emoji">Logo background</button></li>' +
       // (The ⚾ link to the Blaseball site was removed, commissioner 2026-12-13.)
       "</ul></div>" +
       // The sister league's live games (Blalorant), top right after ⚙️ Settings (commissioner 2026-12-14).
@@ -117,7 +117,7 @@
   }
   // Small copies (64px data addresses) of the logos, for patterns drawn inside SVG (the live cards' background), where an
   // outside image can't be loaded. Made once after the page loads; a "logos" event tells pages they are ready.
-  var logoData = {}, logoBg = {};
+  var logoData = {}, logoBg = {}, darkLogos = [];
   // White or black behind a logo, whichever it shows up on better (commissioner 2026-12-16): from the logo's own pixels, the
   // background that differs most in lightness from them on average (transparent pixels don't count).
   function pickBg(ctx) {
@@ -130,6 +130,22 @@
     }
     if (!n) return "#ffffff";
     return sum / n > 0.55 ? "#000000" : "#ffffff";
+  }
+  // A logo too dark to see on the dark mode panels, or on the black home square of the live scoreboard: under 3:1 against
+  // them on average. Those get a thin white outline there (outlineDarkLogos).
+  function isDark(ctx) {
+    var d = ctx.getImageData(0, 0, 64, 64).data, sum = 0, n = 0;
+    function lin(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 60) { sum += 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]); n++; }
+    return n > 0 && (sum / n + 0.05) / (0.012 + 0.05) < 3;
+  }
+  // As style rules rather than a class, so logos already on the page get the outline without a redraw.
+  function outlineDarkLogos() {
+    if (!darkLogos.length) return;
+    var is = ":is(" + darkLogos.map(function (id) { return '[src^="logos/' + encodeURIComponent(id) + '.png"]'; }).join(",") + ")", st = document.createElement("style");
+    st.textContent = ':root[data-scheme="dark"] img.tlogo' + is + ", .owlogo.home img.tlogo" + is +
+      " { filter: drop-shadow(.7px 0 0 #fff) drop-shadow(-.7px 0 0 #fff) drop-shadow(0 .7px 0 #fff) drop-shadow(0 -.7px 0 #fff); }";
+    document.head.appendChild(st);
   }
   function makeLogoData() {
     var ids = Object.keys(logos);
@@ -145,13 +161,14 @@
             ctx.drawImage(img, (64 - w) / 2, (64 - h) / 2, w, h);
             logoData[id] = c.toDataURL("image/png");
             logoBg[id] = pickBg(ctx);
+            if (isDark(ctx)) darkLogos.push(id);
           } catch (e) { /* the emoji stays */ }
           done();
         };
         img.onerror = function () { done(); };
         img.src = logoUrl(id);
       });
-    })).then(function () { window.dispatchEvent(new Event("logos")); });
+    })).then(function () { outlineDarkLogos(); window.dispatchEvent(new Event("logos")); });
   }
   function logoUrl(id) { return Object.prototype.hasOwnProperty.call(logos, id) ? "logos/" + encodeURIComponent(id) + ".png?v=" + encodeURIComponent(logos[id]) : ""; }
   /** The team's logo (or its emoji when it has none) as decorative HTML; the name or code next to it says who the team is. */
@@ -225,6 +242,9 @@
       return false;
     },
     colorblind: cb,
+    /** The Contenders regions in the order they play, and their names (the data uses the codes KR and PAC). */
+    REGIONS: ["KR", "PAC", "EMEA", "AMER"],
+    region: function (code) { return { KR: "Korea", PAC: "Asia" }[code] || code; },
     /** A favicon (SVG data address) showing the team's emoji. */
     favicon: function (id) {
       var t = byId[id];

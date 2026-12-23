@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InterDimensional Association of Historic Overwatch - Δ Delta Dimension Δ</title>
 <meta name="description" content="InterDimensional Association of Historic Overwatch - Δ Delta Dimension Δ: a simulated Overwatch league, played out in real time. How to watch, and how Contenders Season 0 works.">
-<link rel="stylesheet" href="style.css?v=20261214a">
-<script src="theme.js"></script>
-<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="style.css?v=20261223a">
+<script src="theme.js?v=20261223a"></script>
+<link rel="stylesheet" href="home.css?v=20261223a">
 </head>
 <body>
 <header class="top">
@@ -27,17 +27,18 @@
   <ol class="steps">
     <li><span class="ico" aria-hidden="true">1️⃣</span><div><b>Open <a href="live.html">Live Games</a>.</b> A match appears the moment its first map starts and stays up until its last map is decided. Matches can run past the hour, so two may be live at once.</div></li>
     <li><span class="ico" aria-hidden="true">2️⃣</span><div><b>Pick Your team</b> from the drop-down at the top of any page. Their matches get highlighted. Your browser remembers the pick.</div></li>
-    <li><span class="ico" aria-hidden="true">3️⃣</span><div><b>Settle in.</b> Each card shows the map score, the map being played and how far each team has got, both line-ups, and the match feed as it happens.</div></li>
+    <li><span class="ico" aria-hidden="true">3️⃣</span><div><b>Settle in.</b> Each card shows the map score, the map being played and how far each team has got, all twelve players and their heroes, and every elim as it happens.</div></li>
   </ol>
 
   <h3>What you're looking at</h3>
   <ul class="feats">
     <li><span class="ico" aria-hidden="true">⛶</span><div><b>Focus view.</b> Blow one match up to fill the screen. Press ✕, Esc or click outside it to go back.</div></li>
-    <li><span class="ico" aria-hidden="true">🎨</span><div><b>Home team tint.</b> Every card is shaded in the home team's colours, with both teams' emoji faintly in the background. The home team is Team 1, the higher seed, listed first.</div></li>
-    <li><span class="ico" aria-hidden="true">🗺️</span><div><b>Map tiles.</b> All five maps of the match in order. Finished maps show the winner and the map score, like "KOR wins 2–1".</div></li>
+    <li><span class="ico" aria-hidden="true">🎨</span><div><b>Home team tint.</b> Every card is shaded in the home team's color, with both teams' logos faintly in the background. The home team is Team 1, the higher seed, listed first.</div></li>
+    <li><span class="ico" aria-hidden="true">🗺️</span><div><b>Scoreboard.</b> A column for each map in order, with the points each team has won on it, then maps won. Tap a map's icon for its name.</div></li>
     <li><span class="ico" aria-hidden="true">🚚</span><div><b>Progress bars.</b> Capture % on Control, and how far the attackers have pushed the payload or taken the points on the other maps, moving as it happens.</div></li>
-    <li><span class="ico" aria-hidden="true">📣</span><div><b>Match feed.</b> Every round, point, checkpoint and map result, newest first, with the time it happened.</div></li>
-    <li><span class="ico" aria-hidden="true">🧑‍🤝‍🧑</span><div><b>Line-ups.</b> Who is playing this map for each team: 2 damage, 2 tanks and 2 supports.</div></li>
+    <li><span class="ico" aria-hidden="true">📣</span><div><b>Kill feed.</b> The last three elims, newest first, with who got them and how many helped.</div></li>
+    <li><span class="ico" aria-hidden="true">🧑‍🤝‍🧑</span><div><b>Players.</b> Who is playing this map and on which hero: 2 damage, 2 tanks and 2 supports a team. A dead player's picture turns grey with 💀.</div></li>
+    <li><span class="ico" aria-hidden="true">📊</span><div><b>Box score.</b> Every player's elims, assists, deaths, damage, healing and mitigation, for this map or the whole match.</div></li>
   </ul>
 </section>
 
@@ -50,25 +51,25 @@
       <ul class="sub">
         <li>Groups: Fri Dec 18, Sat Dec 19, Sun Dec 20</li>
         <li>Semifinals: Mon Dec 21 and Tue Dec 22</li>
-        <li>Regional finals: Wed Dec 23</li>
+        <li>Grand Finals: Wed Dec 23</li>
       </ul></div></li>
-    <li><span class="ico" aria-hidden="true">⏰</span><div><b>Two matches at a time from 8 AM ET.</b> On group days each region gets two hours, Group A then Group B: Korea at 8 AM, Asia at 10 AM, EMEA at noon and AMER at 2 PM.</div></li>
-    <li><span class="ico" aria-hidden="true">⚔️</span><div><b>Top two in each group reach the semifinals.</b> They cross over: A1 plays B2 and B1 plays A2. The winners meet in the regional final.</div></li>
+    <li><span class="ico" aria-hidden="true">⏰</span><div><b>Two matches at a time from 8:00 AM ET.</b> On group days each region gets two hours, Group A then Group B: Korea at 8:00 AM, Asia at 10:00 AM, EMEA at 12:00 PM and AMER at 2:00 PM, all Eastern.</div></li>
+    <li><span class="ico" aria-hidden="true">⚔️</span><div><b>Top two in each group reach the semifinals.</b> They cross over: A1 plays B2 and B1 plays A2. The winners meet in the regional Grand Final.</div></li>
     <li><span class="ico" aria-hidden="true">⚖️</span><div><b>Group ties</b> are split by match wins, then map difference, then head-to-head, then a coin flip.</div></li>
   </ul>
 
   <h3>The fine print, briefly</h3>
   <ul class="feats compact">
     <li><span class="ico" aria-hidden="true">🥇</span><div><b>First to 3 maps.</b> The maps always come in this order: Control, Assault, Hybrid, Escort, Control, each picked at random from its mode. A map can be drawn; if it's 2–2 after five maps, a tiebreak Control map decides it.</div></li>
-    <li><span class="ico" aria-hidden="true">🛡️</span><div><b>6v6 role lock.</b> 2 tanks, 2 damage, 2 supports, with substitutions between matches.</div></li>
+    <li><span class="ico" aria-hidden="true">🛡️</span><div><b>6v6 role lock.</b> 2 damage, 2 tanks, 2 supports, with substitutions between maps.</div></li>
     <li><span class="ico" aria-hidden="true">🏠</span><div><b>Home team.</b> Team 1, the higher seed, is listed first everywhere and tints the live card.</div></li>
-    <li><span class="ico" aria-hidden="true">🌐</span><div><b>More competitions are coming.</b> OWL and the Olympics have their own tabs on the <a href="schedule.html">Schedule</a>, ready for when they're announced.</div></li>
+    <li><span class="ico" aria-hidden="true">🌐</span><div><b>More competitions are coming.</b> The Overwatch League and the Olympics have their own tabs on the <a href="schedule.html">Schedule</a>, ready for when they're announced.</div></li>
   </ul>
 </section>
 
 <section aria-labelledby="h-calc" class="calc">
   <h2 id="h-calc">🧮 How map calculations work</h2>
-  <p>Every map is played out second by second, one fight at a time, by the sim. Here's how a Hybrid map is decided, with <b>King's Row</b> as the example: first capture the point in the streets, then escort the payload through two legs.</p>
+  <p>Every map is played out second by second, one fight at a time, by the sim. Here's how a Hybrid map is decided, with <b>King's Row</b> as the example: first capture the point in the streets, then escort the payload past a checkpoint to the end.</p>
 
   <ol class="flow" aria-label="How a map is decided, step by step">
     <li class="node"><span class="num" aria-hidden="true">1</span><div><b>Line-ups lock in.</b> Each team puts out its six for King's Row. Every player brings their own stat lines: a typical map (their median) and their best (their max). With only one game on record, the median is taken as half the max.</div></li>
@@ -87,7 +88,7 @@
     <li class="node"><span class="num" aria-hidden="true">4</span><div><b>Checkpoint reached:</b> +1:30 on the clock. <b>Payload delivered:</b> the attack is complete, and whatever is left on the clock is banked.</div></li>
     <li class="node"><span class="num" aria-hidden="true">5</span><div><b>Clock hits 0:00.</b> If the attackers are still on the objective, it's <b>overtime</b>: they keep going until they lose a fight. If they're all regrouping, the attack ends there.</div></li>
     <li class="node"><span class="num" aria-hidden="true">6</span><div><b>Sides swap.</b> Team 2 attacks with its own 4:00 and has a mark to beat (the flag on the live tracker). The map ends the moment they pass it.</div></li>
-    <li class="node end"><span class="num" aria-hidden="true">7</span><div><b>The map is decided.</b> More progress wins: the point first, then metres of payload. If both are level, more time banked wins. If that's level too, the map is drawn.</div></li>
+    <li class="node end"><span class="num" aria-hidden="true">7</span><div><b>The map is decided.</b> More progress wins: the point first, then meters of payload. If both teams finish the map, they play <b>time bank rounds</b>: each attacks again with the time it had left, until one gets further. If they stop at the same place, the map is drawn.</div></li>
   </ol>
 
   <h3>Inside a fight</h3>
@@ -96,22 +97,24 @@
       <li><span class="fi" aria-hidden="true">🎲</span><div><b>Each player's numbers for this fight</b> (elims, assists, deaths, damage, healing and mitigation) land anywhere between zero and their max, and over many fights they average out at their median. Some fights they pop off, some they don't. Players also have good days and bad days: each match day a player's form nudges where their fights land and how streaky they are, and that form holds for every map they play that day.</div></li>
       <li><span class="fi" aria-hidden="true">🧮</span><div><b>Each player's fight is scored</b> with their role's weights. That's the same formula behind every player's rating: elims and assists add, deaths take away, and damage, healing and mitigation count for each role in their own measure.</div></li>
       <li><span class="fi" aria-hidden="true">⚖️</span><div><b>The six scores are added up for each team.</b> The higher total wins the fight.</div></li>
-      <li><span class="fi" aria-hidden="true">💥</span><div><b>The margin matters.</b> A one-sided fight costs the losers more players (the "4 elims to 1" in the match feed) and gets the winners onto the objective at full strength.</div></li>
+      <li><span class="fi" aria-hidden="true">💥</span><div><b>The margin matters.</b> A one-sided fight costs the losers more players (the "4 elims to 1" on the live card) and gets the winners onto the objective at full strength.</div></li>
     </ol>
-    <p class="muted small">Control maps use the same fights. Whoever wins a fight takes the point, and the team holding it gains 1% every 1.2 seconds while nobody contests it. First to 100% wins the round. Player ratings and stats stay private.</p>
+    <p class="muted small">Control maps use the same fights. Whoever wins a fight takes the point, and the team holding it gains 1% every 1.2 seconds while nobody contests it. First to 100% wins the round. The numbers players put up in matches are on the <a href="stats.html">Stats</a> page; the ratings and typical numbers behind them stay private.</p>
   </div>
 </section>
 
 <section aria-labelledby="h-where">
   <h2 id="h-where">🧭 Where to find things</h2>
   <dl class="where">
-    <div><dt><a href="live.html">Live Games</a></dt><dd>Matches in progress, right now, plus what's up next.</dd></div>
+    <div><dt><a href="live.html">Live Games</a></dt><dd>Matches in progress, right now, plus what's up next and recent results.</dd></div>
     <div><dt><a href="schedule.html">Schedule</a></dt><dd>Every match by day, the group standings and the playoff bracket, for each competition.</dd></div>
-    <div><dt><a href="rosters.html">Team Rosters</a></dt><dd>Every team's players, with their role and nation.</dd></div>
+    <div><dt><a href="rosters.html">Team Rosters</a></dt><dd>Every team's players, with their role, nation and age.</dd></div>
+    <div><dt><a href="players.html">Players</a></dt><dd>Every player in the league's files, on a team or not, and the eligible free agents.</dd></div>
+    <div><dt><a href="stats.html">Stats</a></dt><dd>What each player has done in finished official matches, and their match-by-match record.</dd></div>
   </dl>
 </section>
 
 </main>
-<script src="branding.js?v=20261220a" defer></script>
+<script src="branding.js?v=20261223a" defer></script>
 </body>
 </html>

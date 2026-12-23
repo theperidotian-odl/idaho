@@ -79,7 +79,7 @@
       COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>";
     p.r.forEach(function (r) {
       var o = team(r[2]);
-      h += "<tr><td>" + esc(new Date(r[0]).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + "</td><td>" + (B.mark(r[2]) ? B.mark(r[2]) + " " : "") + esc(o.id) +
+      h += "<tr><td>" + esc(window.Times.day(r[0]) + " · " + window.Times.clock(r[0])) + "</td><td>" + (B.mark(r[2]) ? B.mark(r[2]) + " " : "") + esc(o.id) +
         '</td><td><span class="wl ' + (r[11] ? "w" : "l") + '">' + (r[11] ? "W" : "L") + "</span></td><td>" + r[3] + "</td><td>" + Math.round(r[4]) + "</td>" +
         [5, 6, 7, 8, 9, 10].map(function (j) { return "<td>" + r[j].toLocaleString() + "</td>"; }).join("") + "</tr>";
     });
@@ -90,13 +90,13 @@
     var teams = {}; players.forEach(function (p) { teams[p.team] = 1; });
     var list = players.filter(function (p) { return (!fTeam || p.team === fTeam) && (!fRole || p.role === fRole); });
     list.sort(function (a, b) { var x = sortVal(a, sortK), y = sortVal(b, sortK); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || a.n.localeCompare(b.n); });
-    var heads = [["Player", 0], ["Team", 1], ["Role", 2], ["Maps", 3], ["W–L", 4]].concat(COLS.map(function (c, j) { return [c[0], 5 + j, c[1]]; }));
+    var heads = [["Player", 0], ["Team", 1], ["Role", 2], ["Maps", 3], ["Match", 4, "Matches won–lost"]].concat(COLS.map(function (c, j) { return [c[0], 5 + j, c[1]]; }));
     var h = "<h2>Stats</h2><p class=\"muted\">" + esc(label) + ". Rolled numbers from simulated matches; finished matches only. Select a player for their match-by-match record.</p>" +
       '<div class="ctrls"><div class="seg" role="group" aria-label="Show">' + [["map", "Per map"], ["10", "Per 10 min"], ["tot", "Totals"]].map(function (b) {
         return '<button type="button" data-per="' + b[0] + '" aria-pressed="' + String(per === b[0]) + '">' + b[1] + "</button>";
       }).join("") + "</div>" +
       '<label>Team <select id="fteam"><option value="">All teams</option>' + Object.keys(teams).sort().map(function (id) { return '<option value="' + esc(id) + '"' + (fTeam === id ? " selected" : "") + ">" + esc(team(id).name) + "</option>"; }).join("") + "</select></label>" +
-      '<label>Role <select id="frole"><option value="">All roles</option>' + ["Tank", "Damage", "Support"].map(function (r) { return '<option' + (fRole === r ? " selected" : "") + ">" + r + "</option>"; }).join("") + "</select></label></div>";
+      '<label>Role <select id="frole"><option value="">All roles</option>' + ["Damage", "Tank", "Support"].map(function (r) { return '<option' + (fRole === r ? " selected" : "") + ">" + r + "</option>"; }).join("") + "</select></label></div>";
     if (!players.length) { view.innerHTML = h + '<p class="muted">No official matches yet. Stats start with Contenders Season 0 on Friday, December 18.</p>'; return; }
     h += '<div class="tw" tabindex="0" role="region" aria-label="Player stats, scrolls sideways"><table class="st"><thead><tr>' + heads.map(function (c) {
       var on = sortK === c[1], dir = on ? (sortDir < 0 ? "descending" : "ascending") : "none";

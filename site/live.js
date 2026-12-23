@@ -65,8 +65,8 @@
     return fetch("data/live.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
       .then(function (t) { data = decode(t); loadedAt = Date.now(); lastHtml = ""; }).catch(function () { data = data || { matches: [] }; loadedAt = Date.now(); });
   }
-  function clock(ms) { return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
-  function clockZ(ms) { return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZoneName: "short" }); }
+  function clockZ(ms) { return window.Times.clock(ms); }
+  function dayClock(ms) { return window.Times.day(ms) + " · " + clockZ(ms); }
   function teamOf(side) { var t = B.byId(side.id); return { id: side.id, name: t ? t.name : side.n, emoji: t && t.emoji ? t.emoji : "" }; }
   // The sim date the match was played on (Calendar tab, via theme.js), so it reads as a moment in the league's history.
   function simDay(ms) {
@@ -131,7 +131,7 @@
       var won = y.team1 === id ? y.result.wins1 > y.result.wins2 : y.result.wins2 > y.result.wins1;
       if (won) w++; else l++;
     });
-    return w + "-" + l;
+    return w + "–" + l;
   }
   // The strip's label, split after the competition so phones can put the stage on a second line.
   function stageHtml(label) {
@@ -179,7 +179,7 @@
       var rec = record(m, tm.id, st.done), tot = side === 1 ? st.s1 : st.s2;
       h += '<div class="owr owt' + (lead === side ? " lead" : "") + (st.done && m.w === side ? " won" : "") + '" role="row">' +
         // Logo square: solid black for the home team, solid white for the away team (commissioner 2026-12-21).
-        '<div class="owname" role="rowheader"><span class="owlogo" style="background:' + (side === 1 ? "#000" : "#fff") + '">' + (B.mark(tm.id) || "") + "</span>" +
+        '<div class="owname" role="rowheader"><span class="owlogo' + (side === 1 ? " home" : "") + '" style="background:' + (side === 1 ? "#000" : "#fff") + '">' + (B.mark(tm.id) || "") + "</span>" +
         '<span class="ownm"><span class="full">' + esc(team.name) + '</span><span class="code">' + esc(tm.id) + "</span>" + (rec ? ' <span class="owrec">(' + rec + ")</span>" : "") + "</span></div>" +
         cols.map(function (c) {
           var v = c.s ? c.s[side - 1] : c.now ? "•" : "–";
@@ -231,7 +231,7 @@
     if (!done && f > 0) [[col.edge, 9], [col.fill, 5]].forEach(function (k) { h += '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + k[0] + '" stroke-width="' + k[1] + '" stroke-dasharray="' + (f * c).toFixed(1) + " " + c.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + " " + size / 2 + ')" class="rarc"/>'; });
     if (opts.thirds) [0, 1, 2].forEach(function (k) { var ang = (k / 3) * 2 * Math.PI - Math.PI / 2, x1 = size / 2 + Math.cos(ang) * (r - 6), y1 = size / 2 + Math.sin(ang) * (r - 6), x2 = size / 2 + Math.cos(ang) * (r + 5), y2 = size / 2 + Math.sin(ang) * (r + 5); h += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" class="tick"/>'; });
     if (opts.beat !== undefined && opts.beat > 0 && opts.beat < 100) { var bg = (opts.beat / 100) * 2 * Math.PI - Math.PI / 2; h += '<circle cx="' + (size / 2 + Math.cos(bg) * r).toFixed(1) + '" cy="' + (size / 2 + Math.sin(bg) * r).toFixed(1) + '" r="5" class="beat" style="fill:' + opts.beatCol.fill + ";stroke:" + opts.beatCol.edge + '"/>'; }
-    h += '<text x="50%" y="50%" class="rl" dominant-baseline="central" text-anchor="middle"' + (done ? ' style="fill:' + col.ink + '"' : "") + ">" + esc(label) + "</text></svg>";
+    h += '<text x="50%" y="50%" class="rl' + (label === "OVERTIME" ? " word" : "") + '" dominant-baseline="central" text-anchor="middle"' + (done ? ' style="fill:' + col.ink + '"' : "") + ">" + esc(label) + "</text></svg>";
     return h;
   }
   // Where a team got to: which phase (point or leg) and how far into it (0-1).
@@ -267,12 +267,14 @@
   // What each team is doing right now, as two pills (Team 1 left, Team 2 right). The icon and word carry the meaning; the
   // pill's colour only repeats it.
   var ACTS = { P: ["▶️", "Pushing", "push"], K: ["▶️", "Capturing", "push"], H: ["▶️", "Holding", "push"], F: ["💥", "Fighting", "fight"], C: ["✋", "Contesting", "cont"], R: ["🔄", "Regrouping", "regr"] };
-  function actsRow(m, st, c1, c2) {
+  var PAUSED = ["⏸️", "Paused", "paus"]; // the attackers while the payload waits (after a point, at a checkpoint or a door)
+  // `attacker`: the team that attacks now, or next while the teams set up. `paused`: the payload is waiting.
+  function actsRow(m, st, c1, c2, attacker, paused) {
     if (!st.w) return "";
     var one = function (s) {
-      var a = ACTS[st.w[s - 1]], col = s === 1 ? c1 : c2, side = s === 1 ? m.t1 : m.t2;
+      var a = paused && s === attacker && /[PK]/.test(st.w[s - 1]) ? PAUSED : ACTS[st.w[s - 1]], col = s === 1 ? c1 : c2, side = s === 1 ? m.t1 : m.t2;
       // Attack modes: ⚔️ on the attacking team, 🛡️ on the defending team.
-      var role = st.a ? (st.a === s ? '<span class="atkdef" title="Attacking">⚔️</span> ' : '<span class="atkdef" title="Defending">🛡️</span> ') : "";
+      var role = attacker ? (attacker === s ? '<span class="atkdef" title="Attacking">⚔️</span> ' : '<span class="atkdef" title="Defending">🛡️</span> ') : "";
       return '<span class="act s' + s + (a ? " " + a[2] : " none") + '"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span>' +
         role + esc(side.id) + " " + (a ? '<span aria-hidden="true">' + a[0] + "</span> <b>" + a[1] + "</b>" : '<span class="muted">–</span>') + "</span>";
     };
@@ -312,8 +314,8 @@
     var last = null;
     if (!cur) x.ev.forEach(function (e) { if (e.t <= t && / win the fight \(/.test(e.x || "")) last = e; });
     var tot = alive[0] + alive[1], w1 = tot ? (alive[0] / tot) * 100 : 50;
-    var label = cur ? "💥 Fight · " + alive[0] + " v " + alive[1] : "No fight · " + alive[0] + " v " + alive[1];
-    var foot = cur ? '<span><span class="fkt">' + esc(m.t1.id) + " </span>" + kills[0] + " kill" + (kills[0] === 1 ? "" : "s") + '</span><span><span class="fkt">' + esc(m.t2.id) + " </span>" + kills[1] + " kill" + (kills[1] === 1 ? "" : "s") + "</span>"
+    var label = cur ? "💥 Fight · " + alive[0] + " vs " + alive[1] : "No fight · " + alive[0] + " vs " + alive[1];
+    var foot = cur ? '<span><span class="fkt">' + esc(m.t1.id) + " </span>" + kills[0] + " elim" + (kills[0] === 1 ? "" : "s") + '</span><span><span class="fkt">' + esc(m.t2.id) + " </span>" + kills[1] + " elim" + (kills[1] === 1 ? "" : "s") + "</span>"
       : "<span>" + (last ? "Last fight: " + esc(codesOnly(m, last.x.replace(/\.$/, ""))).replace(" win the fight (", ' win <span class="ftf">the fight </span>(') : "No fights yet") + "</span>";
     return '<div class="fbar' + (cur ? " on" : " idle") + '" role="img" aria-label="' + esc(label) + '">' +
       '<div class="fbl"><b>' + esc(m.t1.id) + " " + alive[0] + '</b><span class="fbt">' + label + '</span><b>' + alive[1] + " " + esc(m.t2.id) + "</b></div>" +
@@ -329,7 +331,7 @@
       .sort(function (a, b) { return b[2] - a[2]; }).slice(0, FEED_N);
     var h = '<ol class="kfeed" aria-label="Kill feed">';
     var pad = function (n) { var e = ""; for (var i = n; i < FEED_N; i++) e += '<li class="kblank" aria-hidden="true"></li>'; return e; };
-    if (!ds.length) return h + '<li class="kempty muted">No eliminations in the last 30 s</li>' + pad(1) + "</ol>";
+    if (!ds.length) return h + '<li class="kempty muted">No elims in the last 30 s</li>' + pad(1) + "</ol>";
     // Overwatch style: killer (with "+N" assists) ⚔ victim. Older data without a killer shows only who died.
     function who(sd, i) {
       var col = sd === 1 ? c1 : c2, side = sd === 1 ? m.t1 : m.t2, name = ((sd === 1 ? x.l1 : x.l2) || [])[i] || "?", h = ((sd === 1 ? x.h1 : x.h2) || [])[i];
@@ -367,22 +369,30 @@
     if (/^Point unlocks/.test(prev.st.c || "")) return { left: left, h: "<b>Round " + n + "</b> · Point unlocks in " + mmss(left / 1000) };
     return null;
   }
+  // The status line under the tracker, in the page's words: a fight reads the same as on the team pills, and the payload's legs
+  // are named by what they lead to (checkpoint 1, 2, the end), as the diamonds on the track are.
+  function legEnd(x, k) { return +k < (x.d || []).length ? "checkpoint " + k : "the end"; }
+  function statusWords(x, st) {
+    if (st.c === "Contested" && st.w && st.w.join("") === "FF") return "Fighting";
+    return String(st.c || "").replace(/^Stopped in leg (\d)$/, function (_, k) { return "Stopped before " + legEnd(x, k); });
+  }
+  function goalWords(x, n) { return n.replace(/^Leg (\d)$/, function (_, k) { return "To " + legEnd(x, k); }); }
   function progress(m, x, t) {
     // While the teams set up, the finished attack stays on the tracker as it ended.
     var nx = nextAttack(x, t), st = nx ? nx.last : stateAt(x, t), c1 = sideCol(m, 1), c2 = sideCol(m, 2);
     bubIds = [m.t1.id, m.t2.id];
     var h = '<div class="cur hud"><h3>Map ' + x.n + ": " + esc(x.mode) + " · " + esc(x.map) + "</h3>" + 
       // Desktop and tablet: the fight bar sits between the two team pills; phones keep it under them (commissioner 2026-12-22).
-      '<div class="frow">' + actsRow(m, st, c1, c2) + fightBar(m, x, t, c1, c2) + "</div>" + killFeed(m, x, t, c1, c2);
+      '<div class="frow">' + actsRow(m, st, c1, c2, nx ? nx.st.a : st.a, !!(st.hu && st.hu > t)) + fightBar(m, x, t, c1, c2) + "</div>" + killFeed(m, x, t, c1, c2);
     if (x.mode === "Control") {
       var r = st.r || [0, 0], cp = st.cp || [0, 0], own = st.o || 0, busy = /Contested|Overtime|capturing/.test(st.c || "");
       var pips = function (s) { return '<span class="pips" aria-label="' + r[s - 1] + ' rounds won">' + [0, 1].map(function (k) { return '<span class="pip' + (k < r[s - 1] ? " on" : "") + '" style="' + (k < r[s - 1] ? "background:" + (s === 1 ? c1 : c2).fill + ";border-color:" + (s === 1 ? c1 : c2).edge : "") + '"></span>'; }).join("") + "</span>"; };
       var sideBox = function (s) { var col = s === 1 ? c1 : c2, side = s === 1 ? m.t1 : m.t2, pct = Math.floor(cp[s - 1]); return '<div class="cside s' + s + '"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><span class="cid">' + esc(side.id) + "</span>" + pips(s) + '<span class="big">' + pct + "%</span></div>"; };
       // The point: in the holder's colour (empty while nobody holds it); crossed swords while it is fought over.
-      var lc = own === 2 ? c2 : c1, cw = controlWait(x, t), mark = cw ? mmss(cw.left / 1000) : st.ot ? "OT" : busy ? "⚔" : "◆";
+      var lc = own === 2 ? c2 : c1, cw = controlWait(x, t), mark = cw ? mmss(cw.left / 1000) : st.ot ? "OVERTIME" : busy ? "⚔" : "◆";
       h += '<div class="ctl-hud" role="img" aria-label="' + esc(m.t1.id) + " " + Math.floor(cp[0]) + "%, " + esc(m.t2.id) + " " + Math.floor(cp[1]) + '%">' + sideBox(1) +
         '<div class="cring' + (st.ot && !cw ? " ot" : "") + '">' + (st.q ? ring(Math.min(99, st.q[1]), st.q[0] === 2 ? c2 : c1, Math.floor(Math.min(99, st.q[1])) + "%", 92) : ring(own ? 100 : 0, lc, mark, 92)) + bubbles(x, st, t, c1, c2) + "</div>" + sideBox(2) + "</div>" +
-        (cw ? '<p class="seg">' + cw.h + "</p>" : st.c ? '<p class="seg"><b>' + esc(st.c) + "</b></p>" : "");
+        (cw ? '<p class="seg">' + cw.h + "</p>" : st.c ? '<p class="seg"><b>' + esc(statusWords(x, st)) + "</b></p>" : "");
     } else {
       var att = st.a || 1, col = att === 1 ? c1 : c2, side = att === 1 ? m.t1 : m.t2;
       var ck = st.ck, left = ck ? (ck.e !== undefined ? (ck.e - t) / 1000 : ck.l) : null;
@@ -417,9 +427,9 @@
         var swap = nx.st.a !== st.a, bank = nx.st.ck && nx.st.ck.e !== undefined ? mmss((nx.st.ck.e - nx.at) / 1000) : "";
         h += '<p class="seg"><b>' + (swap ? "Teams swap sides" : "Teams reset") + "</b> · " + nid + " attack" + (bank ? " with " + bank + " on the clock" : "") + "</p>";
       } else if (st.g) {
-        var g = st.g, txt = g.full ? g.n + ": " + g.got.toFixed(1) + " m of " + g.full.toFixed(1) + " m" : g.n + ": " + Math.floor(g.got) + "% captured";
-        h += '<p class="seg"><b>' + esc(txt) + "</b>" + (st.c ? " · " + esc(st.c) : "") + "</p>";
-      } else if (st.c) h += '<p class="muted small">' + esc(st.c) + "</p>";
+        var g = st.g, txt = g.full ? goalWords(x, g.n) + ": " + g.got.toFixed(1) + " m of " + g.full.toFixed(1) + " m" : g.n + ": " + Math.floor(g.got) + "% captured";
+        h += '<p class="seg"><b>' + esc(txt) + "</b>" + (st.c ? " · " + esc(statusWords(x, st)) : "") + "</p>";
+      } else if (st.c) h += '<p class="muted small">' + esc(statusWords(x, st)) + "</p>";
     }
     return h + "</div>";
   }
@@ -501,14 +511,14 @@
     });
     var fmt = function (v, k) { v = Math.floor(v + 1e-6); return k < 3 ? String(v) : v.toLocaleString(); };
     var btns = (done ? [] : [["map", "This map"]]).concat(played.length > 1 || done ? played.map(function (y) { return ["m" + y.n, "Map " + y.n]; }) : []).concat([["match", "Match"]]);
-    var h = '<div class="sbx"><div class="sbtabs" role="group" aria-label="Scoreboard">' + btns.map(function (b) {
+    var h = '<div class="sbx"><div class="sbtabs" role="group" aria-label="Box score">' + btns.map(function (b) {
       return '<button type="button" data-sb="' + esc(key) + '" data-mode="' + b[0] + '" aria-pressed="' + String(mode === b[0]) + '">' + esc(b[1]) + "</button>";
     }).join("") + "</div>";
     [m.t1, m.t2].forEach(function (side, s) {
       h += '<table class="sbtab"><caption>' + tname(side) + '</caption><colgroup><col class="c-pl"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-b"><col class="c-b"><col class="c-b"></colgroup><thead><tr><th scope="col" class="pl">Player</th>' +
         COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>" +
         rows[s].map(function (r) {
-          return '<tr' + (r.dead !== null ? ' class="dead"' : "") + '><th scope="row" class="pl"><span class="role" title="' + r.role[1] + '" aria-hidden="true">' + r.role[0] + "</span> " + (r.h ? hero(r.h) + " " : "") +
+          return '<tr' + (r.dead !== null ? ' class="dead"' : "") + '><th scope="row" class="pl' + (r.n.length > 9 ? " long" : "") + '"><span class="role" title="' + r.role[1] + '" aria-hidden="true">' + r.role[0] + "</span> " + (r.h ? hero(r.h) + " " : "") +
             (r.dead !== null ? '<span class="skull" role="img" aria-label="dead, back in ' + r.dead + ' seconds">💀</span> <s>' + esc(r.n) + '</s> <span class="rsp">' + r.dead + "</span>" : esc(r.n)) + "</th>" +
             r.v.map(function (v, k) { return "<td>" + fmt(v, k) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table>";
@@ -581,6 +591,10 @@
     var age = real - seenAt[key];
     return age < len ? age : -1;
   }
+  // A long name may go onto a second line, best between its words ("Taro|Cook1e") or halfway ("Paint|brush"), so it is never cut off.
+  function nameHtml(n) { return n.replace(/([a-z])([A-Z])/g, "$1 $2").split(" ").map(function (w) { var h = Math.ceil(w.length / 2); return w.length > 8 ? esc(w.slice(0, h)) + "<wbr>" + esc(w.slice(h)) : esc(w); }).join("<wbr>"); }
+  // Seven or eight letters with no break between words: a little smaller on phones and tablets, so it stays on one line.
+  function nameMid(n) { return n.replace(/([a-z])([A-Z])/g, "$1 $2").split(" ").some(function (w) { return w.length === 7 || w.length === 8; }); }
   function playerStrip(m, x, t) {
     var one = function (s) {
       var col = sideCol(m, s), side = s === 1 ? m.t1 : m.t2, hs = x["h" + s] || [], dead = {}, fl = {}, up = {};
@@ -597,7 +611,7 @@
         var rise = !dead[i] && up[i] !== undefined;
         return '<li class="' + (dead[i] ? "dead" : rise ? "back" : "") + '"' + (rise ? ' style="--fd:-' + up[i] + 'ms"' : "") + ' title="' + esc(n + (h ? " · " + h : "") + (dead[i] ? " · dead" : "")) + '"><span class="pp">' +
           (has ? '<img src="portraits/' + k + ".png?v=" + encodeURIComponent(heroPortraits[k]) + '" alt="' + esc(h) + '" width="256" height="256">' : hero(h)) +
-          (dead[i] ? '<span class="psk" role="img" aria-label="dead">💀</span>' : "") + (fl[i] || "") + (rise ? '<span class="psk" aria-hidden="true">💀</span>' : "") + '</span><span class="pn">' + esc(n) + "</span></li>";
+          (dead[i] ? '<span class="psk" role="img" aria-label="dead">💀</span>' : "") + (fl[i] || "") + (rise ? '<span class="psk" aria-hidden="true">💀</span>' : "") + '</span><span class="pn' + (nameMid(n) ? " mid" : "") + '">' + nameHtml(n) + "</span></li>";
       }).join("") + "</ul>";
     };
     return '<div class="pstrip">' + one(1) + one(2) + "</div>";
@@ -645,7 +659,7 @@
   var openRes = {};
   function resultRow(m, t) {
     var st = state(m, t), k = m.s + "-" + m.t1.id + "-" + m.t2.id, last = m.m[m.m.length - 1];
-    return '<li><details data-res="' + esc(k) + '"' + (openRes[k] ? " open" : "") + '><summary><span class="rtime">' + esc(clock(m.s)) + "</span> " + tname(m.t1) + ' <b class="rs">' + st.s1 + "–" + st.s2 + "</b> " + tname(m.t2) + ' <span class="muted small">Scoreboard</span>' + (/^CON-/.test(m.k) ? ' <a class="rcam" href="live.html?match=' + encodeURIComponent(m.k.slice(4)) + '" title="Final result and stats" aria-label="Final result and stats">🎥</a>' : "") + '</summary>' +
+    return '<li><details data-res="' + esc(k) + '"' + (openRes[k] ? " open" : "") + '><summary><span class="rtime">' + esc(dayClock(m.s)) + "</span> " + tname(m.t1) + ' <b class="rs">' + st.s1 + "–" + st.s2 + "</b> " + tname(m.t2) + ' <span class="muted small">📊 Box score</span>' + (/^CON-/.test(m.k) ? ' <a class="rcam" href="live.html?match=' + encodeURIComponent(m.k.slice(4)) + '" title="Final result and stats" aria-label="Final result and stats">🎥</a>' : "") + '</summary>' +
       (openRes[k] ? sbView(m, last, t, k, true) : "") + "</details></li>";
   }
 
@@ -682,7 +696,7 @@
     if (next) h += '<h2>Up next</h2>' + ms.filter(function (m) { return m.s === next.s; }).sort(function (a, b) { return a.k < b.k ? -1 : 1; })
       .map(function (m) { return '<p class="next">' + tname(m.t1) + " vs " + tname(m.t2) + " · " + esc(clockZ(m.s)) + "</p>"; }).join("");
     if (done.length) h += '<h2>Recent results</h2><ul class="results">' + done.map(function (m) { return resultRow(m, t); }).join("") + "</ul>";
-    h += '<p class="note">Times are in your time zone. Map progress is how much of the map a team got through on attack. A match can run past the hour, so two may be live at once.</p>';
+    h += '<p class="note">' + esc(window.Times.note) + ' Map progress is how much of the map a team got through on attack. A match can run past the hour, so two may be live at once.</p>';
     h += boxScore(live, t);
     if (h !== lastHtml) { var sc = keepScroll(), bf = keepBoxFocus(); view.innerHTML = h; lastHtml = h; sc(); bf(); }
   }

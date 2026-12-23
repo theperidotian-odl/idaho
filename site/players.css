@@ -41,3 +41,13 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
   .ptable .heroes:has(.none) { display: none; }
   .ptable .age::before { content: "Age "; }
 }
+
+/* Upright tablets: tighter cells and wrapped text, so all eight columns fit without scrolling sideways. */
+@media (min-width: 701px) and (max-width: 1000px) {
+  .ptable { width: 100%; min-width: 0; font-size: .84rem; }
+  .ptable tbody th, .ptable tbody td { padding: 6px; white-space: normal; }
+  .ptable thead th { white-space: normal; vertical-align: bottom; }
+  .ptable thead th button { padding: 8px 6px; }
+  .ptable .role { white-space: nowrap; }
+  .ptable .heroes { min-width: 0; }
+}
