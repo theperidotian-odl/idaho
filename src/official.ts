@@ -34,8 +34,8 @@ export const SWAP_GAP = 30;
  * 12/24 midnight Eastern: the next competition on. Contenders Season 0 ends on 12/23, so none of its matches change. */
 export const CLOSE_SPAWN_FROM = Date.UTC(2026, 11, 24, 5);
 /** The engine rules in force for a match starting at `start`. Every competition should play by these. */
-export function rulesAt(start: number): Pick<League, "lastPointPace" | "timeBank" | "swapGap" | "closeSpawn" | "stand"> {
-  return { ...(start >= RULES_FROM ? { lastPointPace: LAST_POINT_PACE, timeBank: true } : {}), ...(start >= SWAP_FROM ? { swapGap: SWAP_GAP } : {}), ...(start >= CLOSE_SPAWN_FROM ? { closeSpawn: true, stand: true } : {}) };
+export function rulesAt(start: number): Pick<League, "lastPointPace" | "timeBank" | "swapGap" | "closeSpawn"> {
+  return { ...(start >= RULES_FROM ? { lastPointPace: LAST_POINT_PACE, timeBank: true } : {}), ...(start >= SWAP_FROM ? { swapGap: SWAP_GAP } : {}), ...(start >= CLOSE_SPAWN_FROM ? { closeSpawn: true } : {}) };
 }
 
 /** A slot's start: the match date at its Eastern hour. The event runs 12/18-12/23, all in Eastern Standard Time (UTC-5). */

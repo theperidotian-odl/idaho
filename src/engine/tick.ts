@@ -261,10 +261,6 @@ export const WALK = 8;
 /** The same walk on Assault point B with League.closeSpawn: the defenders spawn right behind it, the attackers far away.
  * Tuned so that between even teams the defenders hold B 63% of the time (commissioner 2026-12-23). */
 export const WALK_B = { attackers: 22, defenders: 3 };
-/** The same with League.stand, where defenders fight on until all six are down. */
-export const WALK_B_STAND = { attackers: 19, defenders: 3 };
-/** The walks on the last leg of Escort and Hybrid with League.stand (commissioner 2026-12-23: back to the fight much quicker). */
-export const WALK_LAST = { attackers: 8, defenders: 3 };
 /** Hybrid first point, full capture with one attacker (wiki); three or more capture twice as fast. */
 const HYBRID_POINT: Record<string, number> = { "Blizzard World": 25, Eichenwalde: 20, Hollywood: 30, "King's Row": 32, Midtown: 30, "Neon Junction": 32, Numbani: 25, "Paraíso": 30 };
 /** Where along the last leg a door stops the payload (Eichenwalde's castle gate): a share of the leg. */
@@ -311,7 +307,7 @@ export interface ExtraRound { clock: number; bonus: number[]; xr: number; xf: Si
  * beat (team 2 only): the attack ends the moment it is passed, as in Overwatch.
  */
 export function playAttack(mode: string, info: MapInfo | undefined, side: Side, names: [string, string], att: FightTeam, def: FightTeam,
-  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0, lastPace = 1, extra?: ExtraRound, closeSpawn = false, stand = false): AttackPlay {
+  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0, lastPace = 1, extra?: ExtraRound, closeSpawn = false): AttackPlay {
   const phases = phasesOf(mode, info), bonus = extra ? extra.bonus : BONUS[mode] ?? [];
   const team = names[side - 1]!, foe = names[2 - side]!;
   const frames: Keyframe[] = [];
@@ -358,8 +354,6 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
   // Defenders who lost a fight but kept 4+ alive stay on it and contest: the
   // attackers can't move it until the next fight (fight research, commissioner 2026-12-10).
   let contested = false, heldLast = false;
-  // League.stand: the defenders who died since this stand began. They come back together once it is over, not one by one.
-  let fallen: Death[] = [];
   status = phases[0]!.kind === "point" ? `Moving to ${low(phases[0]!.name)}` : "Pushing the payload";
   const passed = () => beat !== null && compare(beat, asAttack(phases, done, cur, x, 0)) === 2;
   const finishPhase = () => {
@@ -424,13 +418,12 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
       continue;
     }
     // A fight ends.
-    const gone = (s: Side) => onAt[s - 1]!.map((v, i) => v > fStart || (s !== side && fallen.some((d) => d[1] === i)));
+    const gone = (s: Side) => onAt[s - 1]!.map((v) => v > fStart);
     const f = fight(side === 1 ? att : def, side === 1 ? def : att, weights, rng, [gone(1), gone(2)]);
     const k = deathTimes(f.lines, fStart, Math.round(t), ot, rng, f.kills);
-    const last = cur === total - 1, nearSpawn = last && (stand || (closeSpawn && mode === "Assault"));
-    const walks = mode === "Assault" ? (stand ? WALK_B_STAND : WALK_B) : WALK_LAST;
+    const nearSpawn = closeSpawn && mode === "Assault" && cur === total - 1;
     k.forEach((d) => {
-      const walk = !nearSpawn ? WALK : d[0] === side ? walks.attackers : walks.defenders;
+      const walk = !nearSpawn ? WALK : d[0] === side ? WALK_B.attackers : WALK_B.defenders;
       if (nearSpawn && d.length === 6) (d as number[]).push(walk); // the live page's on-objective counts need it
       onAt[d[0] - 1]![d[1]] = Math.max(onAt[d[0] - 1]![d[1]]!, d[3] + walk);
     });
@@ -440,29 +433,20 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     // How long until a side's last dead player is back on the objective (respawn, then the walk back).
     const backIn = (s: Side) => Math.max(0, ...onAt[s - 1]!.map((v) => Math.ceil(v - t)));
     // Defenders down: everyone not yet back on the objective, so a second lost fight while short-handed counts the first one's dead too.
-    const defSide = (3 - side) as Side, defLost = onAt[defSide - 1]!.filter((v, i) => v > t || fallen.some((d) => d[1] === i)).length;
-    if (stand) {
-      if (ph.kind === "point") fallen.push(...k.filter((d) => d[0] === defSide));
-      if (!won || defLost >= 6) fallen = [];
-    }
+    const defSide = (3 - side) as Side, defLost = onAt[defSide - 1]!.filter((v) => v > t).length;
     if (won) {
       regime = "window"; sinceFight = 0;
       // Two lost fights in a row break the hold: the second one always concedes a push.
-      if (stand && ph.kind === "point" && defLost < 6) {
-        // Defenders never leave a point to regroup (commissioner 2026-12-23): whoever is still up stays on it and
-        // fights on, until all six are down. The fallen wait for each other and come back together.
-        contested = true; left = pace(Math.round(between(rng, 3, 6)));
-        status = "Defenders holding"; aw = ph.kind === "point" ? "K" : "P"; dw = "C";
-      } else if (defLost <= 2 && !heldLast) {
+      if (defLost <= 2 && !heldLast) {
         heldLast = true;
         // Fight research (2026-12-10): defenders down only 1-2 hold and keep contesting. The next fight comes quickly,
         // before their dead are back, and they fight it short-handed.
         contested = true; left = pace(Math.round(between(rng, 3, 6)));
         status = "Defenders holding"; aw = ph.kind === "point" ? "K" : "P"; dw = "C";
       } else {
-        // 3+ down: the defenders regroup and concede a push until their last player is back (at point B they don't
+        // 3+ down: the defenders regroup and concede a push until their last player is back (next to their spawn they don't
         // wait to gather, so they often break up a capture partway).
-        contested = false; heldLast = false; left = pace(Math.max(8, backIn(defSide) + Math.round(between(rng, GATHER[0], GATHER[1]) * (nearSpawn && ph.kind === "point" ? 0 : 1))));
+        contested = false; heldLast = false; left = pace(Math.max(8, backIn(defSide) + Math.round(between(rng, GATHER[0], GATHER[1]) * (nearSpawn ? 0 : 1))));
         status = ph.kind === "point" ? `Capturing ${low(ph.name)}` : "Pushing the payload"; aw = ph.kind === "point" ? "K" : "P"; dw = "R";
       }
       snap(line);

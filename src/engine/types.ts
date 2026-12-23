@@ -49,9 +49,6 @@ export interface League {
   /** Assault point B sits next to the defenders' spawn: they walk back in 3 s and rejoin at once, the attackers walk 22 s
    * (commissioner 2026-12-23: between even teams the defenders hold B 63% of the time). Missing = 8 s for both, as before. */
   closeSpawn?: boolean;
-  /** Attack maps (commissioner 2026-12-23): defenders never leave a point to regroup, they fight on until all six are
-   * down; on the last point or leg they get back to the fight much sooner. Missing = they regroup when 3 or more are down. */
-  stand?: boolean;
   /** Seconds between two attacks on an attack map (sides swap, or a time bank round is set up). Missing = 60, as before
    * 2026-12-23. It only moves the clock: no dice are involved, so it can't change a result. */
   swapGap?: number;

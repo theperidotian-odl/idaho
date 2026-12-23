@@ -81,7 +81,7 @@ for (const p of played) { const m = pub.matches.find((x) => x.id === p.match.id)
 
 // Point B's closer defender spawn waits for the next competition: no Contenders Season 0 match gets it.
 assert.ok(played.every((p) => !rulesAt(p.start).closeSpawn), "Season 0 keeps the old point B");
-assert.deepEqual(rulesAt(CLOSE_SPAWN_FROM), { lastPointPace: 0.6, timeBank: true, swapGap: 30, closeSpawn: true, stand: true });
+assert.deepEqual(rulesAt(CLOSE_SPAWN_FROM), { lastPointPace: 0.6, timeBank: true, swapGap: 30, closeSpawn: true });
 
 // Stats: official matches that started before the live window, finished.
 const st = statsData(league, "secret", [], Date.UTC(2026, 11, 18, 20), played.map((p) => p.live));
