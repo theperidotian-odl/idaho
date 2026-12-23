@@ -62,61 +62,9 @@
   "PAC-SF2": "2026-12-22T17:03:56.507Z",
   "KR-F": "2026-12-23T14:10:45.856Z",
   "PAC-F": "2026-12-23T14:45:42.011Z",
-  "EMEA-F": "2026-12-23T16:12:31.981Z"
+  "EMEA-F": "2026-12-23T16:12:31.981Z",
+  "AMER-F": "2026-12-23T16:31:35.157Z"
  },
- "pending": [
-  {
-   "id": "AMER-F",
-   "endMs": 1798043328000,
-   "competition": "Contenders Season 0",
-   "region": "AMER",
-   "stage": "Final",
-   "day": 6,
-   "t1": {
-    "id": "AT",
-    "name": "American Tornado",
-    "emoji": "🌪️",
-    "colour": "#CC1F24"
-   },
-   "t2": {
-    "id": "ODY",
-    "name": "Odyssey",
-    "emoji": "🔱",
-    "colour": "#E81828"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Horizon Lunar Colony",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Midtown",
-     "w": 1,
-     "sc": [
-      3,
-      1
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "Landon",
-   "sim": 1498908528000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
