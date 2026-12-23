@@ -61,6 +61,77 @@
   "PAC-SF1": "2026-12-22T15:31:29.468Z",
   "PAC-SF2": "2026-12-22T17:03:56.507Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "KR-F",
+   "endMs": 1798034784000,
+   "competition": "Contenders Season 0",
+   "region": "Korea",
+   "stage": "Final",
+   "day": 6,
+   "t1": {
+    "id": "HLE",
+    "name": "HanWha Life",
+    "emoji": "⚕️",
+    "colour": "#F37321"
+   },
+   "t2": {
+    "id": "EM",
+    "name": "Element Mystic",
+    "emoji": "✨",
+    "colour": "#FFC53D"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Oasis",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Hanamura",
+     "w": 2,
+     "sc": [
+      6,
+      7
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Paraíso",
+     "w": 1,
+     "sc": [
+      4,
+      3
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Junkertown",
+     "w": 2,
+     "sc": [
+      2,
+      3
+     ]
+    },
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "SAEBYEOLBE",
+   "sim": 1498899984000
+  }
+ ],
  "pendingDays": []
 }
