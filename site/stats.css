@@ -12,14 +12,11 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .st th, .st td, .mt th, .mt td { padding: 5px 8px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; font-size: .9rem; }
 .st thead th, .mt thead th { border-top: 0; color: var(--accent-ink); }
 .st thead th button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 2px 0; cursor: pointer; }
-.st thead th button:focus-visible, .pn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.st thead th button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .st .pl, .mt td:first-child, .mt td:nth-child(2) { text-align: left; }
 .st td:nth-child(2), .st td:nth-child(3), .st thead th:nth-child(2), .st thead th:nth-child(3) { text-align: left; }
-.pn { font: inherit; font-weight: 700; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .st tr.followed { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.det > td { padding: 0 !important; }
-.detbox { padding: 10px 12px 14px; background: var(--stripe); }
-.detbox h3 { margin: 0 0 8px; font-size: 1rem; text-align: left; }
+.pcard .mt { margin-bottom: 8px; }
 .wl { display: inline-block; min-width: 1.4em; text-align: center; font-weight: 800; border-radius: 4px; }
 .wl.w { color: #17692a; }
 .wl.l { color: #a3201b; }

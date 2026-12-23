@@ -339,7 +339,7 @@
     // Overwatch style: killer (with "+N" assists) ⚔ victim. Older data without a killer shows only who died.
     function who(sd, i) {
       var col = sd === 1 ? c1 : c2, side = sd === 1 ? m.t1 : m.t2, name = ((sd === 1 ? x.l1 : x.l2) || [])[i] || "?", h = ((sd === 1 ? x.h1 : x.h2) || [])[i];
-      return '<span class="kp"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><b>' + esc(side.id) + "</b> " + (h ? hero(h) + " " : "") + '<span class="kn">' + esc(name) + "</span></span>";
+      return '<span class="kp"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><b>' + esc(side.id) + "</b> " + (h ? hero(h) + " " : "") + '<span class="kn" data-p="' + esc(name) + '">' + esc(name) + "</span></span>";
     }
     return h + ds.map(function (d) {
       var ks = 3 - d[0];
@@ -534,6 +534,9 @@
     });
     return out;
   }
+  /** A player's name that opens their pop-up (site/player.js). The strip and the kill feed redraw too often to hold keyboard
+   *  focus, so their names only take a tap or click; the box score has all twelve as buttons. */
+  function pbtn(n) { return '<button type="button" class="plink" data-p="' + esc(n) + '" aria-haspopup="dialog">' + esc(n) + "</button>"; }
   function sbView(m, x, t, key, done) {
     var played = m.m.filter(function (y) { return y.s <= t; });
     var mode = sbMode[key] !== undefined ? sbMode[key] : done ? "match" : "map";
@@ -565,7 +568,7 @@
         COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>" +
         rows[s].map(function (r) {
           return '<tr' + (r.dead !== null ? ' class="dead"' : "") + '><th scope="row" class="pl' + (r.n.length > 9 ? " long" : "") + '"><span class="role" title="' + r.role[1] + '" aria-hidden="true">' + r.role[0] + "</span> " + (r.h ? hero(r.h) + " " : "") +
-            (r.dead !== null ? '<span class="skull" role="img" aria-label="dead, back in ' + r.dead + ' seconds">💀</span> <s>' + esc(r.n) + '</s> <span class="rsp">' + r.dead + "</span>" : esc(r.n)) + "</th>" +
+            (r.dead !== null ? '<span class="skull" role="img" aria-label="dead, back in ' + r.dead + ' seconds">💀</span> <s>' + pbtn(r.n) + '</s> <span class="rsp">' + r.dead + "</span>" : pbtn(r.n)) + "</th>" +
             r.v.map(function (v, k) { return "<td>" + fmt(v, k) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table>";
     });
@@ -657,7 +660,7 @@
         var rise = !dead[i] && up[i] !== undefined;
         return '<li class="' + (dead[i] ? "dead" : rise ? "back" : "") + '"' + (rise ? ' style="--fd:-' + up[i] + 'ms"' : "") + ' title="' + esc(n + (h ? " · " + h : "") + (dead[i] ? " · dead" : "")) + '"><span class="pp">' +
           (has ? '<img src="portraits/' + k + ".png?v=" + encodeURIComponent(heroPortraits[k]) + '" alt="' + esc(h) + '" width="256" height="256">' : hero(h)) +
-          (dead[i] ? '<span class="psk" role="img" aria-label="dead">💀</span>' : "") + (fl[i] || "") + (rise ? '<span class="psk" aria-hidden="true">💀</span>' : "") + '</span><span class="pn' + (nameMid(n) ? " mid" : "") + '">' + nameHtml(n) + "</span></li>";
+          (dead[i] ? '<span class="psk" role="img" aria-label="dead">💀</span>' : "") + (fl[i] || "") + (rise ? '<span class="psk" aria-hidden="true">💀</span>' : "") + '</span><span class="pn' + (nameMid(n) ? " mid" : "") + '" data-p="' + esc(n) + '">' + nameHtml(n) + "</span></li>";
       }).join("") + "</ul>";
     };
     return '<div class="pstrip">' + one(1) + one(2) + "</div>";
@@ -699,7 +702,7 @@
   function keepBoxFocus() {
     var a = document.activeElement;
     if (!a || !a.closest || !a.closest(".boxdlg")) return function () {};
-    var sel = a.getAttribute("data-sb") ? 'button[data-sb="' + a.getAttribute("data-sb") + '"][data-mode="' + a.getAttribute("data-mode") + '"]' : ".boxx";
+    var sel = a.getAttribute("data-sb") ? 'button[data-sb="' + a.getAttribute("data-sb") + '"][data-mode="' + a.getAttribute("data-mode") + '"]' : a.getAttribute("data-p") ? 'button[data-p="' + a.getAttribute("data-p").replace(/["\\]/g, "\\$&") + '"]' : ".boxx";
     return function () { var n = view.querySelector(".boxdlg " + sel); if (n) n.focus(); };
   }
   var openRes = {};

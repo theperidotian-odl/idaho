@@ -19,14 +19,6 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .ptable .none { color: var(--muted); }
 .ptable .evname { display: none; }
 
-/* The teams a player has played for, opened under their row. */
-.pn { font: inherit; font-weight: 700; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
-.pn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.ptable tbody tr.det > td, .ptable tbody tr.det:hover > td, .ptable tbody tr.det:nth-child(even) > td { padding: 10px 12px 14px; background: var(--stripe); }
-.det h3 { margin: 0 0 8px; font-size: 1rem; }
-.det p { margin: 0; }
-.tpf { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
-.tpf li { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 4px 0; }
 
 @media (max-width: 700px) {
   .pfilters { display: grid; grid-template-columns: 1fr 1fr; }
@@ -52,11 +44,7 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
   .ptable .age::before { content: "Age "; }
   .ptable .ev { grid-area: 6 / 1; }
   .ptable .ev.olympics { grid-area: 6 / 2; text-align: right; }
-  .ptable tbody tr:has(+ .det) { margin-bottom: 0; border-radius: 10px 10px 0 0; }
-  .ptable tbody tr.det > td { padding: 10px 12px 12px; }
-  .ptable tbody tr.det { display: block; padding: 0; border-top: 0; border-radius: 0 0 10px 10px; }
-  .pn { min-height: 28px; }
-  .tpf li b { flex-basis: 100%; }
+  .ptable .plink { min-height: 28px; }
   .ptable .evname { display: inline; }
   .ptable .evname::before { content: " · "; }
 }

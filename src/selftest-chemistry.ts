@@ -1,6 +1,6 @@
 // Tests player chemistry (src/chemistry.ts) against the numbers the commissioner approved.
 import assert from "node:assert/strict";
-import { chemistry } from "./chemistry.js";
+import { chemistry, chemistryData } from "./chemistry.js";
 import { loadHistory, type History } from "./history.js";
 
 const DAY = 86400_000, S = [0, 1000, 2000].map((d, i) => ({ name: `S${i}`, from: d * DAY }));
@@ -18,4 +18,6 @@ assert.equal(apart.points, 96); assert.equal(apart.pair.matches, 40);
 
 const real = chemistry(loadHistory(), Date.UTC(2026, 11, 24));
 assert.equal(real.length, 480); assert.ok(real.every((c) => c.points > 0 && c.chemistry < 100));
+const d = chemistryData(loadHistory(), Date.UTC(2026, 11, 24));
+assert.equal(Object.keys(d.names).length, 192); assert.ok(d.pairs.every(([a, b]) => d.names[a] && d.names[b]));
 console.log("Chemistry OK");

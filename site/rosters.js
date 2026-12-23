@@ -41,7 +41,7 @@
     });
     var rows = list.length ? '<ul class="plist">' + list.map(function (p) {
       return '<li><span class="role" title="' + esc(p.role) + '"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + "</span> " + esc(p.role) + "</span>" +
-        '<span class="pname">' + esc(p.name) + "</span>" +
+        '<button type="button" class="pname plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + esc(p.name) + "</button>" +
         '<span class="nation"><span aria-hidden="true">' + esc(p.flag) + "</span> " + esc(p.nation) + "</span>" + ageLine(p) + "</li>";
     }).join("") + "</ul>" : '<p class="muted empty">No players yet.</p>';
     return '<li class="rcard' + (f ? " followed-card" : "") + '" id="' + (idPrefix || "team-") + slug(t.id) + '">' +

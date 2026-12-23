@@ -12,7 +12,7 @@
   var COLS = [["E", "Eliminations"], ["A", "Assists"], ["D", "Deaths"], ["DMG", "Damage"], ["H", "Healing"], ["MIT", "Mitigated"]];
   var B = window.Brand, view = document.getElementById(window.ArchivePage ? "astats" : "view"); // the Archive page shows this table too
   var NOW = (function () { var m = /[?&]now=(\d+)/.exec(location.search); return m ? +m[1] : 0; })(); // for screenshots: ?now=<ms>
-  var players = [], label = "", per = "map", sortK = 5, sortDir = -1, fTeam = "", fRole = "", open = null;
+  var players = [], label = "", per = "map", sortK = 5, sortDir = -1, fTeam = "", fRole = "";
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
   function decode(text) {
@@ -77,7 +77,7 @@
   function sortVal(p, k) { return k === 0 ? p.n.toLowerCase() : k === 1 ? p.team : k === 2 ? p.role : k === 3 ? p.maps : k === 4 ? p.w / Math.max(1, p.gp) : val(p, k - 5); }
 
   function detail(p) {
-    var h = '<tr class="det"><td colspan="11"><div class="detbox"><h3>' + esc(p.n) + " · " + B.label(team(p.team).name) + " · " + esc(p.role) + '</h3><div class="tw" tabindex="0" role="region" aria-label="' + esc(p.n) + ' match by match"><table class="mt"><thead><tr><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Result</th><th scope="col">Maps</th><th scope="col">Min</th>' +
+    var h = '<h4>' + B.label(team(p.team).name) + '</h4><div class="tw" tabindex="0" role="region" aria-label="' + esc(p.n) + ' match by match"><table class="mt"><thead><tr><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Result</th><th scope="col">Maps</th><th scope="col">Min</th>' +
       COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>";
     p.r.forEach(function (r) {
       var o = team(r[2]);
@@ -85,7 +85,7 @@
         '</td><td><span class="wl ' + (r[11] ? "w" : "l") + '">' + (r[11] ? "W" : "L") + "</span></td><td>" + r[3] + "</td><td>" + Math.round(r[4]) + "</td>" +
         [5, 6, 7, 8, 9, 10].map(function (j) { return "<td>" + r[j].toLocaleString() + "</td>"; }).join("") + "</tr>";
     });
-    return h + "</tbody></table></div></div></td></tr>";
+    return h + "</tbody></table></div>";
   }
 
   function draw() {
@@ -93,7 +93,7 @@
     var list = players.filter(function (p) { return (!fTeam || p.team === fTeam) && (!fRole || p.role === fRole); });
     list.sort(function (a, b) { var x = sortVal(a, sortK), y = sortVal(b, sortK); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || a.n.localeCompare(b.n); });
     var heads = [["Player", 0], ["Team", 1], ["Role", 2], ["Maps", 3], ["Match", 4, "Matches won–lost"]].concat(COLS.map(function (c, j) { return [c[0], 5 + j, c[1]]; }));
-    var h = "<h2>" + (window.ArchivePage ? "Player stats" : "Stats") + "</h2><p class=\"muted\">" + esc(label) + ". Rolled numbers from simulated matches; finished matches only. Select a player for their match-by-match record.</p>" +
+    var h = "<h2>" + (window.ArchivePage ? "Player stats" : "Stats") + "</h2><p class=\"muted\">" + esc(label) + ". Rolled numbers from simulated matches; finished matches only. Select a player for their match-by-match record and chemistry.</p>" +
       '<div class="ctrls"><div class="seg" role="group" aria-label="Show">' + [["map", "Per map"], ["10", "Per 10 min"], ["tot", "Totals"]].map(function (b) {
         return '<button type="button" data-per="' + b[0] + '" aria-pressed="' + String(per === b[0]) + '">' + b[1] + "</button>";
       }).join("") + "</div>" +
@@ -105,11 +105,10 @@
       return '<th scope="col" aria-sort="' + dir + '"' + (c[1] === 0 ? ' class="pl"' : "") + '><button type="button" data-sort="' + c[1] + '"' + (c[2] ? ' title="' + c[2] + '"' : "") + ">" + esc(c[0]) + "</button></th>";
     }).join("") + "</tr></thead><tbody>";
     list.forEach(function (p) {
-      var t = team(p.team), isOpen = open === p.key;
-      h += '<tr class="' + (B.isFollowed(p.team) ? "followed" : "") + '"><th scope="row" class="pl"><button type="button" class="pn" data-open="' + esc(p.key) + '" aria-expanded="' + String(isOpen) + '">' + esc(p.n) + "</button></th>" +
+      var t = team(p.team);
+      h += '<tr class="' + (B.isFollowed(p.team) ? "followed" : "") + '"><th scope="row" class="pl"><button type="button" class="plink" data-p="' + esc(p.n) + '" aria-haspopup="dialog">' + esc(p.n) + "</button></th>" +
         "<td>" + (B.mark(p.team) ? B.mark(p.team) + " " : "") + esc(t.id) + '</td><td><span aria-hidden="true">' + ICON[p.role] + "</span> " + esc(p.role) + "</td><td>" + p.maps + "</td><td>" + p.w + "–" + (p.gp - p.w) + "</td>" +
         [0, 1, 2, 3, 4, 5].map(function (j) { return "<td>" + fmt(val(p, j), j) + "</td>"; }).join("") + "</tr>";
-      if (isOpen) h += detail(p);
     });
     view.innerHTML = h + "</tbody></table></div>";
   }
@@ -120,7 +119,6 @@
     var sel = null;
     if (b.dataset.per) { per = b.dataset.per; sel = 'button[data-per="' + per + '"]'; }
     else if (b.dataset.sort) { var k = +b.dataset.sort; if (sortK === k) sortDir = -sortDir; else { sortK = k; sortDir = k <= 2 ? 1 : -1; } sel = 'button[data-sort="' + k + '"]'; }
-    else if (b.dataset.open) { open = open === b.dataset.open ? null : b.dataset.open; sel = 'button[data-open="' + b.dataset.open.replace(/"/g, '\\"') + '"]'; }
     else return;
     draw(); var nb = sel && view.querySelector(sel); if (nb) nb.focus();
   });
@@ -128,6 +126,11 @@
     if (e.target.id === "fteam") fTeam = e.target.value; else if (e.target.id === "frole") fRole = e.target.value; else return;
     var id = e.target.id; draw(); var el = document.getElementById(id); if (el) el.focus();
   });
+  // The player pop-up shows the match-by-match record under the chemistry on this page.
+  window.PlayerCard.extra = function (name) {
+    var mine = players.filter(function (p) { return p.n === name; });
+    return mine.length ? "<section><h3>Match by match</h3>" + mine.map(detail).join("") + "</section>" : "";
+  };
   window.addEventListener("prefs", draw);
   if (window.ArchivePage) window.ArchivePage.stats = function (b) { B = b; return load().then(draw); };
   else load().then(draw).catch(function () { view.innerHTML = '<h2>Stats</h2><p class="muted">The stats could not be loaded.</p>'; });

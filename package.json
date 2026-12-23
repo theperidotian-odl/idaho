@@ -23,7 +23,8 @@
     "announce": "tsx src/announce.ts",
     "job": "tsx src/jobcli.ts",
     "archive": "tsx src/archive.ts",
-    "history": "tsx src/history.ts"
+    "history": "tsx src/history.ts",
+    "chemistry": "tsx src/chemistry.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

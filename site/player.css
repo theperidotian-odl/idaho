@@ -1,0 +1,45 @@
+/* A player's name that opens their pop-up, and the pop-up itself (site/player.js). It has the box score pop-out's look:
+   over the page, and the whole screen on phones. */
+.plink { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.plink:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+s .plink { text-decoration: line-through underline; }
+span[data-p] { cursor: pointer; }
+html:has(dialog.pcard[open]) { overflow: hidden; }
+.pcard { width: min(880px, 94vw); max-width: none; max-height: 92vh; margin: 4vh auto; box-sizing: border-box; overflow: auto; padding: 14px 18px 20px; background: var(--panel); color: var(--ink); border: 2px solid var(--line); border-radius: 16px; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+.pcard::backdrop { background: rgba(0, 0, 0, .6); }
+.pcard h2 { margin: 0 3rem 2px 0; font-size: 1.35rem; }
+.pcard h2:focus { outline: none; }
+.pcard h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+.pcard h4 { margin: 8px 0 4px; font-size: .95rem; }
+.pcard p { margin: 0 0 8px; }
+.pcard .pcx { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--hover); color: var(--ink); font-size: 1.1rem; cursor: pointer; }
+.pcard .pcfacts { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.pcard .tpf { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+.pcard .tpf li { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 3px 0; }
+.pcard .pctabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.pcard .pctabs button { font: inherit; font-size: .9rem; min-height: 38px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.pcard .pctabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pcard button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* The web: lines in one SVG, with the names and scores laid over it at the same percentages. */
+.pcmap { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
+.web { position: relative; height: 340px; border: 1px solid var(--line); border-radius: 12px; background: var(--stripe); overflow: hidden; }
+.web svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.web line { stroke: var(--muted); stroke-opacity: .45; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.web line.mine { stroke: var(--accent); stroke-opacity: 1; }
+.web .node, .web .score { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.web .node { font: inherit; font-size: .88rem; font-weight: 700; min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--accent); background: var(--panel); color: var(--ink); cursor: pointer; }
+.web .node.me { background: var(--accent); color: var(--accent-ink); font-size: 1rem; cursor: default; }
+.web .score { font-size: .78rem; font-weight: 800; line-height: 1; padding: 3px 6px; border-radius: 999px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.pcard .ties { width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
+.pcard .ties th, .pcard .ties td { padding: 6px 8px; white-space: normal; background: none; }
+.pcard .ties th:first-child { text-align: left; }
+.pcard .ties thead th { position: static; background: var(--accent); }
+.pcard .ties td.chem { font-weight: 800; }
+
+@media (max-width: 700px) {
+  .pcard { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; padding: 14px 14px 24px; }
+  .pcmap { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .web { height: 330px; }
+  .web .node { font-size: .82rem; padding: 4px 9px; }
+}

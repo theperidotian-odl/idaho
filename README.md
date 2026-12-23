@@ -47,6 +47,7 @@ teams and the record of every pair of teammates are worked out from it (`npm run
 Season 0 is already in it, with Players tab IDs, so later renames and moves don't matter. Exhibitions are never in it, and a new competition's
 job must add its matches too (`addToHistory`). Don't delete it: player chemistry
 (`src/chemistry.ts`) is worked out from it. Add a line to `SEASONS` there when a new season starts, so older results fade.
+The site shows it in the player pop-up (`site/player.js`), which opens from any element with `data-p="<player name>"`.
 
 ## The Archive
 
