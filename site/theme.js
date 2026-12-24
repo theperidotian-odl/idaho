@@ -32,6 +32,14 @@
     },
   };
   var INK = { light: "#1c1f23", dark: "#e8eaed" };
+  // Status colors shared by every page (League Bible, 2026-12-24): win and loss text, live text (ATTACKING, OVERTIME) and the
+  // "● LIVE" pill (white on red, the same red in light and dark). Each text color passes 4.5:1 on every surface of all ten
+  // palettes and their fades (tools/contrast.mjs). Colorblind mode turns the live red orange.
+  var STATUS = {
+    light: { win: "#17692a", loss: "#a3201b", liveText: "#a3201b", live: "#b8141f", liveInk: "#ffffff" },
+    dark:  { win: "#7ee2a8", loss: "#ff9a9a", liveText: "#ffb0aa", live: "#b8141f", liveInk: "#ffffff" },
+    cb: { light: { liveText: "#8a3c00", live: "#a84300" }, dark: { liveText: "#ffb27a", live: "#a84300" } }
+  };
   var ORDER = ["night", "dawn", "morning", "midday", "afternoon"];
   var LABEL = { dawn: "Dawn", morning: "Morning", midday: "Midday", afternoon: "Afternoon", night: "Night" };
   // the hour (Eastern) each block starts
@@ -93,7 +101,10 @@
     var s = scheme(), ph = phaseAt(Date.now());
     var a = PALETTES[s][ph.from], b = PALETTES[s][ph.to];
     var vars = { "--ink": INK[s] };
-    Object.keys(a).forEach(function (k) { vars["--" + k.replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); })] = mix(a[k], b[k], ph.t); });
+    function css(k) { return "--" + k.replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); }); }
+    Object.keys(a).forEach(function (k) { vars[css(k)] = mix(a[k], b[k], ph.t); });
+    var st = Object.assign({}, STATUS[s], prefs.cb ? STATUS.cb[s] : {});
+    Object.keys(st).forEach(function (k) { vars[css(k)] = st[k]; });
     var key = JSON.stringify(vars) + ph.block;
     clock();
     if (key === current) return;
@@ -133,12 +144,12 @@
   if (/^(UTC|Etc\/(UTC|GMT|Unknown|Universal|Zulu))$/i.test(LOCAL)) LOCAL = "";
   window.Times = {
     clock: function (ms) {
-      return new Date(ms).toLocaleTimeString([], { timeZone: LOCAL || ET, hour: "numeric", minute: "2-digit", timeZoneName: "short" })
+      return new Date(ms).toLocaleTimeString("en-US", { timeZone: LOCAL || ET, hour: "numeric", minute: "2-digit", timeZoneName: "short" })
         .replace(/\b([ECMP])[SD]T$/, "$1T"); // EST / EDT -> ET, as people say it
     },
     /** `zone` is only for days that belong to the league's calendar (the match days are Eastern). */
-    day: function (ms, zone) { return new Date(ms).toLocaleDateString([], { timeZone: zone || LOCAL || ET, weekday: "short", month: "short", day: "numeric" }); },
-    note: LOCAL ? "Times are in your time zone (" + LOCAL.replace(/_/g, " ") + ")." : "Times are in Eastern time (the league's clock)."
+    day: function (ms, zone) { return new Date(ms).toLocaleDateString("en-US", { timeZone: zone || LOCAL || ET, weekday: "short", month: "short", day: "numeric" }); },
+    note: LOCAL ? "Times are in your time zone." : "Times are in Eastern time (the league's clock)."
   };
 
   // The header's clock: the sim's weekday, date and time (the page colours still follow the Eastern time of day).
@@ -199,7 +210,7 @@
     followed: function () { return prefs.follow; },
     setFollowed: function (id) { prefs.follow = id || ""; write("idaho.follow", prefs.follow); changed(); },
     colorblind: function () { return prefs.cb; },
-    setColorblind: function (on) { prefs.cb = !!on; write("idaho.colorblind", on ? "1" : ""); applyCb(); changed(); },
+    setColorblind: function (on) { prefs.cb = !!on; write("idaho.colorblind", on ? "1" : ""); applyCb(); current = ""; apply(); changed(); },
     emojiBg: function () { return prefs.emoji; },
     setEmojiBg: function (on) { prefs.emoji = !!on; write("idaho.noemoji", on ? "" : "1"); applyCb(); changed(); },
     /** "light" or "dark", as the page is showing now. */
@@ -212,6 +223,7 @@
     order: ORDER,
     palettes: PALETTES,
     ink: INK,
+    status: STATUS,
   };
   function changed() { window.dispatchEvent(new CustomEvent("prefs")); }
 

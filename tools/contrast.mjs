@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const src = readFileSync(new URL("../site/theme.js", import.meta.url), "utf8");
 const store = {};
-const ctx = { window: {}, location: { search: "" }, document: { documentElement: { style: { setProperty() {} }, setAttribute() {}, removeAttribute() {}, classList: { toggle() {} } }, addEventListener() {}, getElementById() { return null; } },
+const ctx = { window: {}, location: { search: "" }, document: { documentElement: { style: { setProperty() {} }, setAttribute() {}, removeAttribute() {}, classList: { toggle() {} } }, addEventListener() {}, getElementById() { return null; }, querySelectorAll() { return []; } },
   localStorage: { getItem: (k) => store[k] ?? null, setItem() {}, removeItem() {} }, Intl, Date, setInterval() {}, CustomEvent: class {}, JSON, Object, Math };
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
@@ -32,6 +32,21 @@ for (const s of ["light", "dark"]) {
     const a = pal[order[i]], z = pal[order[(i + 1) % order.length]];
     for (const t of [0.25, 0.5, 0.75]) check(`${s} ${order[i]}>${order[(i + 1) % order.length]} @${t}`, Object.fromEntries(Object.keys(a).map((k) => [k, mix(a[k], z[k], t)])), P.ink[s]);
   }
+}
+// Shared status colors (theme.js STATUS): win, loss and live text on every surface of every palette and fade; the "● LIVE"
+// pill's white text on its red (orange in colorblind mode).
+const SURF = ["bg", "panel", "stripe", "hover", "follow"];
+for (const s of ["light", "dark"]) {
+  const pal = P.palettes[s], order = P.order, st = P.status[s], cb = { ...st, ...P.status.cb[s] };
+  const all = [];
+  for (let i = 0; i < order.length; i++) {
+    const a = pal[order[i]], z = pal[order[(i + 1) % order.length]];
+    for (const t of [0, 0.25, 0.5, 0.75]) all.push([`${s} ${order[i]}${t ? ">" + order[(i + 1) % order.length] + " @" + t : ""}`, Object.fromEntries(Object.keys(a).map((k) => [k, mix(a[k], z[k], t)]))]);
+  }
+  for (const [name, c] of all) for (const b of SURF) for (const [f, v] of [["win", st.win], ["loss", st.loss], ["liveText", st.liveText], ["liveText (colorblind)", cb.liveText]]) {
+    const r = ratio(v, c[b]); worst = Math.min(worst, r); if (r < 4.5) { bad++; console.log(`FAIL ${name}: ${f} on ${b} ${r.toFixed(2)}`); }
+  }
+  for (const [f, v] of [["liveInk on live", st.live], ["liveInk on live (colorblind)", cb.live]]) { const r = ratio(st.liveInk, v); if (r < 4.5) { bad++; console.log(`FAIL ${s}: ${f} ${r.toFixed(2)}`); } }
 }
 console.log(bad ? `${bad} failing pairs` : `All pairs pass (lowest text contrast ${worst.toFixed(2)}:1)`);
 process.exit(bad ? 1 : 0);

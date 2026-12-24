@@ -32,10 +32,10 @@
 
   // One team in a grid cell: emoji + code, bold if it won.
   function shortFrom(from) { return String(from || "TBD").replace(/^Winner of (Semifinal \d)$/, "$1 winner"); }
-  // A stage's name on the page: the data's "Final" is the region's Grand Final, as on the live card and in Discord.
-  function stageText(s) { return s === "Final" ? "Grand Final" : s; }
+  // A stage's name on the page: the data's "Final" is the region's Grand final, as on the live card and in Discord.
+  function stageText(s) { return s === "Final" ? "Grand final" : s; }
   // The stage of a whole match day, from one of its matches.
-  function dayStage(m) { return !m ? "" : m.stage.indexOf("Group") === 0 ? "Groups" : m.stage.indexOf("Semi") === 0 ? "Semifinals" : "Grand Finals"; }
+  function dayStage(m) { return !m ? "" : m.stage.indexOf("Group") === 0 ? "Groups" : m.stage.indexOf("Semi") === 0 ? "Semifinals" : "Grand final day"; }
   // One team in a grid cell, with its emoji on the side facing "vs": "HLE ⚕️ vs ☁️ C9". Bold if it won.
   function use(c) { ARCH = c && c.archive || ""; B = ARCH ? window.Brand.frozen(ARCH, c.teams) : window.Brand; }
   function chip(id, from, win, side) {
@@ -121,7 +121,7 @@
   }
   function midCell(m, now) {
     var st = instant(m.date, m.hour);
-    if (!m.result && now >= st && now < st + 3 * 3600000) return '<a class="cam live" href="live.html" title="Live now: watch on Live Games">Live</a>';
+    if (!m.result && now >= st && now < st + 3 * 3600000) return '<a class="cam live" href="live.html" title="Live now: watch on Live Games">● Live</a>';
     // A finished match links to its final result and stats on Live Games (commissioner 2026-12-18). Only matches with a result are revealed.
     if (m.result) return '<a class="cam" href="live.html?match=' + encodeURIComponent(m.id) + (ARCH ? "&amp;archive=" + encodeURIComponent(ARCH) + (window.ArchivePage ? "&amp;from=archive" : "") : "") + '" title="Final result and stats" aria-label="Final result and stats: ' + esc(team(m.team1).name + " vs " + team(m.team2).name) + '">🎥</a>';
     return '<span class="cam none" aria-hidden="true">·</span>';
@@ -201,7 +201,7 @@
     var ms = c.matches.filter(function (m) { return m.region === r.code; });
     var semis = ms.filter(function (m) { return m.stage.indexOf("Semi") === 0; }), fin = ms.filter(function (m) { return m.stage === "Final"; });
     return '<section class="region" id="playoffs-' + esc(r.code) + '" aria-labelledby="ph-' + esc(r.code) + '"><h3 id="ph-' + esc(r.code) + '">' + esc(r.name) + "</h3>" +
-      '<div class="bcols"><div class="bcol"><h4>Semifinals</h4><div class="bstack">' + semis.map(bmatch).join("") + '</div></div><div class="bcol"><h4>Grand Final</h4><div class="bstack">' + fin.map(bmatch).join("") + "</div></div></div></section>";
+      '<div class="bcols"><div class="bcol"><h4>Semifinals</h4><div class="bstack">' + semis.map(bmatch).join("") + '</div></div><div class="bcol"><h4>Grand final</h4><div class="bstack">' + fin.map(bmatch).join("") + "</div></div></div></section>";
   }
 
   function draw() {
@@ -215,7 +215,7 @@
     }).join("") + "</div>";
     if (!c || !c.matches || !c.matches.length) h += '<p class="muted">Nothing is scheduled for ' + esc(c ? c.name : "this competition") + " yet.</p>";
     else {
-      h += '<p class="muted">' + (c.about ? esc(c.about) : "") + "</p>" + grid(c) +
+      h += '<p class="muted">' + (c.about ? esc(c.about.replace(/Grand Final/g, "Grand final")) : "") + "</p>" + grid(c) +
         dayCards(c) +
         '<h2 id="standings">Standings</h2>' +
         c.regions.map(function (r) { return standings(c, r); }).join("") +

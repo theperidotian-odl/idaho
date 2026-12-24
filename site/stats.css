@@ -18,9 +18,7 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .st tr.followed { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .pcard .mt { margin-bottom: 8px; }
 .wl { display: inline-block; min-width: 1.4em; text-align: center; font-weight: 800; border-radius: 4px; }
-.wl.w { color: #17692a; }
-.wl.l { color: #a3201b; }
-:root[data-scheme="dark"] .wl.w { color: #7ee2a8; }
-:root[data-scheme="dark"] .wl.l { color: #ff9a9a; }
+.wl.w { color: var(--win); }
+.wl.l { color: var(--loss); }
 .mt thead th:nth-child(-n+2) { text-align: left; }
 .mt th:nth-child(3), .mt td:nth-child(3) { text-align: center; }

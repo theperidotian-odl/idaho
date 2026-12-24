@@ -70,11 +70,24 @@
           (m.bench.length ? '<span class="bench muted">Bench: ' + esc(m.bench.join(", ")) + "</span>" : "") + "</li>";
       }).join("") + "</ul></details>";
   }
-  function grid(list, key, idPrefix) {
-    list = list.slice().sort(function (a, b) {
+  function ordered(list) {
+    return list.slice().sort(function (a, b) {
       var fa = window.Brand.isFollowed(a.id) ? 0 : 1, fb = window.Brand.isFollowed(b.id) ? 0 : 1;
       return fa - fb || a.name.localeCompare(b.name, undefined, { numeric: true });
     });
+  }
+  /** A row of team buttons (logo + code) that jump to each card below, the followed team first (League Bible, 2026-12-24). */
+  function jumpRow(list, idPrefix) {
+    return '<nav class="jump" aria-label="Jump to a team">' + ordered(list).map(function (t) {
+      var f = window.Brand.isFollowed(t.id);
+      return '<button type="button" class="jbtn' + (f ? " mine" : "") + '" data-jump="' + (idPrefix || "team-") + slug(t.id) + '" title="' + esc(t.name) + '">' +
+        (f ? '<span class="star-follow" aria-hidden="true"></span>' : "") +
+        (window.Brand.hasLogo(t.id) ? '<span class="jlogo" style="background:' + (window.Brand.logoBg(t.id) || "#ffffff") + '">' + window.Brand.mark(t.id) + "</span>" : window.Brand.mark(t.id) + " ") +
+        '<span class="jcode">' + esc(t.id) + '</span><span class="sr">' + esc(t.name) + "</span></button>";
+    }).join("") + "</nav>";
+  }
+  function grid(list, key, idPrefix) {
+    list = ordered(list);
     return '<ul class="rgrid">' + list.map(function (t) { return card(t, key, idPrefix); }).join("") + "</ul>";
   }
   // The region tab being shown: the one tapped (also kept in the address, so a link can open it: rosters.html#korea), else the
@@ -89,7 +102,7 @@
     var now = regions.filter(function (r) { return regionSlug(r) === picked; })[0] || (mine ? mine.region || "Other" : regions[0]);
     return '<div class="tabs" role="group" aria-label="Region">' + regions.map(function (r) {
       return '<button type="button" data-region="' + esc(regionSlug(r)) + '" aria-pressed="' + (r === now) + '">' + esc(window.Brand.region(r)) + "</button>";
-    }).join("") + "</div>" + grid(list.filter(function (t) { return (t.region || "Other") === now; }), key);
+    }).join("") + "</div>" + (function (here) { return jumpRow(here) + grid(here, key); })(list.filter(function (t) { return (t.region || "Other") === now; }));
   }
   /** Every managed team of the competitions shown, in one grid. */
   function managedSection(shown) {
@@ -117,6 +130,12 @@
   pickFromAddress();
   window.addEventListener("hashchange", function () { pickFromAddress(); if (teams.length) draw(); });
   document.getElementById("rosters").addEventListener("click", function (e) {
+    var j = e.target.closest("button[data-jump]");
+    if (j) {
+      var card = document.getElementById(j.getAttribute("data-jump"));
+      if (card) { card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); card.setAttribute("tabindex", "-1"); card.focus({ preventScroll: true }); }
+      return;
+    }
     var b = e.target.closest("button[data-region]");
     if (!b) return;
     picked = b.getAttribute("data-region");

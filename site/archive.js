@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
-  function day(iso) { return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }); }
+  function day(iso) { return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }); }
   function span(x, y) { return day(x) + " – " + (x.slice(0, 7) === y.slice(0, 7) ? +y.slice(8) : day(y)) + ", " + y.slice(0, 4); }
 
   function champions() {
@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", function () {
       var id = a.champions[r.code], t = B.byId(id), m = a.competition.matches.filter(function (x) { return x.region === r.code && x.stage === "Final"; })[0];
       var one = m.team1 === id, other = one ? m.team2 : m.team1, w = one ? m.result.wins1 : m.result.wins2, l = one ? m.result.wins2 : m.result.wins1;
       return '<li class="rcard' + (B.isFollowed(id) ? " followed-card" : "") + '"><div class="creg"><span aria-hidden="true">🏆</span> ' + esc(r.name) + " champion</div>" + head(t, "div") +
-        '<p class="cfin">Beat ' + esc(B.byId(other).name) + " " + w + "–" + l + " in the Grand Final</p></li>";
+        '<p class="cfin">Beat ' + esc(B.byId(other).name) + " " + w + "–" + l + " in the Grand final</p></li>";
     }).join("") + "</ul>";
   }
   // A team's name bar, as on Team Rosters: the logo in its own white or black cell, on the team's colours.
@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var semis = ms.filter(function (m) { return /^Semi/.test(m.stage); }), fin = ms.filter(function (m) { return m.stage === "Final"; });
     var teams = a.teams.filter(function (t) { return t.region === r.code; }).sort(function (x, y) { return (B.isFollowed(y.id) - B.isFollowed(x.id)) || x.name.localeCompare(y.name); });
     return '<section class="areg" aria-labelledby="ar-h"><h3 id="ar-h">' + esc(r.name) + "</h3>" +
-      '<h4 class="sec">Playoffs</h4><div class="bcols"><div class="bcol"><h5>Semifinals</h5><div class="bstack">' + semis.map(P.bmatch).join("") + '</div></div><div class="bcol"><h5>Grand Final</h5><div class="bstack">' + fin.map(P.bmatch).join("") + "</div></div></div>" +
+      '<h4 class="sec">Playoffs</h4><div class="bcols"><div class="bcol"><h5>Semifinals</h5><div class="bstack">' + semis.map(P.bmatch).join("") + '</div></div><div class="bcol"><h5>Grand final</h5><div class="bstack">' + fin.map(P.bmatch).join("") + "</div></div></div>" +
       '<h4 class="sec">Group standings and results</h4><div class="groups">' + r.groups.map(function (g) { return '<div class="gcol">' + P.groupTable(g, 2) + P.groupResults(c, r, g) + "</div>"; }).join("") + "</div>" +
       '<h4 class="sec">Rosters</h4><p class="muted small">The players who played, with their age on the first match day (' + esc(day(a.sim[0]) + ", " + a.sim[0].slice(0, 4)) + ' on the sim calendar).</p><ul class="rgrid">' + teams.map(roster).join("") + "</ul></section>";
   }

@@ -52,10 +52,10 @@ for (let i = 0; i < 60; i++) {
   assert.ok(ls[lm.w]!.endsWith("✅") && ls[3 - lm.w]!.endsWith("❌"));
 }
 
-// Stage lines: only the Grand Final gets the trophy.
+// Stage lines: only the Grand final gets the trophy.
 const base = { id: "x", endMs: 0, competition: "Contenders", region: "Korea", stage: "Group A", day: 4, t1: TL, t2: SWL, maps: [], w: 1, mvp: "" } as ResultPost;
 assert.equal(topLine({ ...base, stage: "Semifinal 2" }), "Contenders · Korea · Semifinal");
-assert.equal(topLine({ ...base, stage: "Final", day: 6 }), "Contenders · Korea · 🏆 Grand Final");
+assert.equal(topLine({ ...base, stage: "Final", day: 6 }), "Contenders · Korea · 🏆 Grand final");
 assert.ok(!topLine({ ...base, stage: "Group B" }).includes("🏆"));
 // No logo on the site: no corner picture; no sim date: no date in the footer.
 const bare = matchEmbed({ ...base, stage: "Group A", maps: [{ mode: "Control", map: "Ilios", w: 1, sc: [2, 1] }] });

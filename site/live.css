@@ -1,11 +1,5 @@
 /* Live games */
-.livepage { --live: #e0392b; }
-html.cb .livepage { --live: #d55e00; }
-/* The same red (orange in colorblind mode) for words: dark or light enough for 4.5:1 on the tinted panels. */
-.livepage { --live-text: #a3201b; }
-html.cb .livepage { --live-text: #8a3c00; }
-:root[data-scheme="dark"] .livepage { --live-text: #ffb0aa; }
-:root[data-scheme="dark"].cb .livepage { --live-text: #ffb27a; }
+/* --live (the shared live red, orange in colorblind mode), --live-ink and --live-text come from theme.js STATUS. */
 main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 0 18px; padding: 12px; border-radius: 16px; background: var(--stripe); border: 1px solid var(--line); }
 .game.followed-card { outline: 3px solid var(--accent); outline-offset: 1px; }
@@ -20,7 +14,7 @@ main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .sbs { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; display: flex; gap: 10px; align-items: center; }
 .sbs .dash { color: var(--muted); font-weight: 400; }
 .sbmeta { text-align: center; color: var(--muted); font-size: .85rem; margin: 4px 0 10px; }
-.tag-live { color: var(--live); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.tag-live { color: var(--live-ink); background: var(--live); border-radius: 999px; padding: 1px 8px; font-size: .78em; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
 .tag-live::before { content: "● "; }
 .final { font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
 .maps { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
@@ -28,7 +22,7 @@ main h2 { font-size: 1.15rem; margin: 22px 0 8px; }
 .mp .mn { color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; }
 .mp .mm { font-weight: 600; }
 .mp .mw { font-weight: 800; }
-.mp .mw.live { color: var(--live); }
+.mp .mw.live { color: var(--live-text); }
 .mp.now { border-color: var(--live); box-shadow: inset 0 0 0 1px var(--live); }
 .mp.next { border-style: dashed; color: var(--muted); }
 .cur { border-top: 1px solid var(--line); padding-top: 10px; }
@@ -300,7 +294,7 @@ html.focusmode { font-size: clamp(14px, min(1.3vw, 2.3vh), 30px); overflow: hidd
 .sbtab tr.dead .hicon, .sbtab tr.dead .hpill { opacity: 0.55; }
 .kfeed .hicon { width: 18px; height: 18px; }
 /* Match pages (live.html?match=<id>, the schedule's 🎥): the meta bar is today's, not the match's, so it's hidden. */
-html.matchpage .metabar { display: none; }
+html.matchpage .metabar, html.matchpage .pagehead { display: none; }
 .mfrom { margin: -4px 0 8px; }
 #view p a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .results a.rcam { text-decoration: none; margin-left: 6px; }

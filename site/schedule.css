@@ -79,9 +79,9 @@ main h2 { font-size: 1.15rem; margin: 26px 0 8px; scroll-margin-top: 12px; }
 .region h3 { font-size: 1.08rem; margin: 14px 0 8px; scroll-margin-top: 12px; }
 .region h4 { font-size: .92rem; margin: 0 0 6px; }
 .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-.gtable { --zin: rgba(46, 160, 67, .14); --zout: rgba(218, 54, 51, .11); --zinbar: #2e7d32; --zoutbar: #c62828; --up: #17692a; --down: #a3201b; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gtable { --zin: rgba(46, 160, 67, .2); --zout: rgba(218, 54, 51, .17); --up: #7ad98f; --down: #ff9b94; } }
-:root[data-theme="dark"] .gtable { --zin: rgba(46, 160, 67, .2); --zout: rgba(218, 54, 51, .17); --up: #7ad98f; --down: #ff9b94; }
+.gtable { --zin: rgba(46, 160, 67, .14); --zout: rgba(218, 54, 51, .11); --zinbar: #2e7d32; --zoutbar: #c62828; --up: var(--win); --down: var(--loss); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gtable { --zin: rgba(46, 160, 67, .2); --zout: rgba(218, 54, 51, .17); } }
+:root[data-theme="dark"] .gtable { --zin: rgba(46, 160, 67, .2); --zout: rgba(218, 54, 51, .17); }
 .gtable table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .gtable th, .gtable td { padding: 7px 8px; border-top: 1px solid var(--line); text-align: center; font-variant-numeric: tabular-nums; font-size: .9rem; }
 .gtable th { font-size: .8rem; color: var(--accent-ink); font-weight: 700; position: static; }
@@ -161,8 +161,7 @@ main h2 { font-size: 1.15rem; margin: 26px 0 8px; scroll-margin-top: 12px; }
 .mday .side.followed .tri { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .mday .cam { display: flex; align-items: center; justify-content: center; text-decoration: none; border-left: 1px solid var(--line); border-right: 1px solid var(--line); font-size: .9rem; }
 .mday .cam.none { color: var(--muted); }
-.mday a.cam.live { color: #fff; background: #c62828; font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
-html.cb .mday a.cam.live { background: #a64500; }
+.mday a.cam.live { color: var(--live-ink); background: var(--live); font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
 .mday a.cam:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .gcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .gres { margin-top: 0; }

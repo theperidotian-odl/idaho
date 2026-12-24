@@ -7,7 +7,7 @@
 // The webhook address is read only from DISCORD_WEBHOOK_URL and is never printed, logged or written anywhere.
 //
 // The match post (agreed 2026-12-14):
-//   top line:  "Contenders · AMER · Group A · Day 1" (the stage or phase; only the Grand Final gets 🏆)
+//   top line:  "Contenders · AMER · Group A · Day 1" (the stage or phase; only the Grand final gets 🏆)
 //   title:     "🐴 Team Liquid 3–1 Swole Patrol 💪" (team 1 first), linked to the Schedule page
 //   body:      the emoji map line score, one line per map ("1️⃣ Control · Ilios: TL 2–1"), then "⭐ MVP: 🐴 Ludwig"
 //   corner:    the winner's logo; the edge in the winner's colour
@@ -153,14 +153,14 @@ export function standingsDue(date: string): number {
 const KEYCAP = ["0️⃣", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣"];
 const keycaps = (n: number): string => [...String(n)].map((d) => KEYCAP[Number(d)]).join("");
 
-/** "Final" is shown as "Grand Final" with 🏆 (the only stage with an emoji); "Semifinal 1" as "Semifinal". */
+/** "Final" is shown as "Grand final" with 🏆 (the only stage with an emoji); "Semifinal 1" as "Semifinal". */
 export function stageLabel(stage: string): string {
-  if (stage === "Final" || stage === "Grand Final") return "🏆 Grand Final";
+  if (stage === "Final" || stage === "Grand final") return "🏆 Grand final";
   if (/^Semifinal/.test(stage)) return "Semifinal";
   return stage;
 }
 
-/** The top line: "Contenders · AMER · Group A · Day 1", "Contenders · AMER · Semifinal", "Contenders · AMER · 🏆 Grand Final". */
+/** The top line: "Contenders · AMER · Group A · Day 1", "Contenders · AMER · Semifinal", "Contenders · AMER · 🏆 Grand final". */
 export function topLine(p: ResultPost): string {
   const group = /^Group /.test(p.stage);
   return [p.competition, p.region, stageLabel(p.stage), group ? `Day ${p.day}` : ""].filter(Boolean).join(" · ");
@@ -220,7 +220,7 @@ export function matchEmbed(p: ResultPost, siteUrl = SITE_URL, logos: Map<string,
 export function standingsEmbed(d: StandingsPost, siteUrl = SITE_URL): Embed {
   const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0");
   const blocks = d.groups.map((g) => [`**${g.title}**`, ...g.rows.map((r, i) =>
-    `**${i + 1}.** ${[r.emoji, r.name].filter(Boolean).join(" ")} **${r.w}-${r.l}** (${signed(r.diff)} ${Math.abs(r.diff) === 1 ? "map" : "maps"})`)].join("\n"));
+    `**${i + 1}.** ${[r.emoji, r.name].filter(Boolean).join(" ")} **${r.w}–${r.l}** (${signed(r.diff)} ${Math.abs(r.diff) === 1 ? "map" : "maps"})`)].join("\n"));
   return {
     title: clip(`📊 ${d.competition} groups after Day ${d.day}`, LIMITS.title),
     description: clip(blocks.join("\n\n"), LIMITS.description), url: scheduleLink(siteUrl),

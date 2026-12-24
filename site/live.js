@@ -186,7 +186,7 @@
         '<span class="ownm"><span class="full">' + esc(team.name) + '</span><span class="code">' + esc(tm.id) + "</span>" + (rec ? ' <span class="owrec">(' + rec + ")</span>" : "") + "</span></div>" +
         cols.map(function (c) {
           var v = c.s ? c.s[side - 1] : c.now ? "•" : "–";
-          return '<div class="owc' + (c.now ? " now" : "") + (c.w === side ? " mwin" : c.w ? " mlose" : "") + (c.mode === "Push" && c.s ? " mtr" : "") + '" role="cell"' + (c.mode === "Push" && c.s ? ' title="' + v + ' metres pushed"' : "") + ">" + v + "</div>";
+          return '<div class="owc' + (c.now ? " now" : "") + (c.w === side ? " mwin" : c.w ? " mlose" : "") + (c.mode === "Push" && c.s ? " mtr" : "") + '" role="cell"' + (c.mode === "Push" && c.s ? ' title="' + v + ' meters pushed"' : "") + ">" + v + "</div>";
         }).join("") + '<div class="owc owtot" role="cell">' + tot + "</div></div>";
     });
     h += "</div></div>";

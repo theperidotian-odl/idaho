@@ -9,7 +9,7 @@ import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom, type SheetsApi } 
 import { EVENT_DATES, publicContenders, REGIONS, seasonFromGroups, type Season } from "./contenders.js";
 import { makeRng } from "./rng.js";
 
-export const ABOUT = "Each region's 8 teams play in two groups of four. The top two from each group reach the semifinals (A1 vs B2, B1 vs A2), then the regional Grand Final. All matches are first to 3 maps.";
+export const ABOUT = "Each region's 8 teams play in two groups of four. The top two from each group reach the semifinals (A1 vs B2, B1 vs A2), then the regional Grand final. All matches are first to 3 maps.";
 
 /** Groups!A:D = Region (name or code), Group (A/B), Code, Team. */
 export async function groupsFromSheet(sheet: SheetsApi): Promise<Season["groups"]> {
