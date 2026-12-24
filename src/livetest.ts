@@ -97,7 +97,7 @@ async function main(): Promise<void> {
   const exh = exhibitions(league, secret, now, LIVE_BACK, 24, field);
   // The official Contenders matches (from 2026-12-18), in the same window.
   const { season, played } = await officialFromSheet(sheet, league, secret);
-  const off = liveWindow(played, now, first, now + 24 * HOUR);
+  const off = liveWindow(played, now, first, now + 24 * HOUR, season.order);
   const matches = [...exh, ...off].sort((a, b) => a.s - b.s || (a.k < b.k ? -1 : 1));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, scramble({ v: 1, built: now, matches }) + "\n");

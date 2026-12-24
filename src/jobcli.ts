@@ -9,13 +9,12 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom } from "./sheet/api.js";
 import { loadLeague } from "./engine/data.js";
-import { officialFromSheet, regionName, slotStart, OFFICIAL_NAME } from "./official.js";
+import { coinOf, officialFromSheet, regionName, seasonName, slotStart } from "./official.js";
 import { LOCK_LEAD, publishedMatch, saveLocks } from "./locks.js";
 import { addToHistory, loadHistory, saveHistory } from "./history.js";
 import { unscramble, type LiveMatch } from "./live.js";
 import { SITE_URL, ANNOUNCE_FILE, groupDayPost, loadAnnounce, postTeam, queueResult, queueStandings, resultPost, saveAnnounce, standingsDue } from "./discord.js";
 import { parseCalendar, simAt } from "./calendar.js";
-import { makeRng } from "./rng.js";
 
 async function main(): Promise<void> {
   const now = Date.now();
@@ -55,14 +54,14 @@ async function main(): Promise<void> {
   let a = loadAnnounce(ANNOUNCE_FILE);
   const ended = played.filter((p) => p.live.e <= now);
   a = queueResult(a, ended.map((p) => resultPost({
-    id: p.match.id, competition: OFFICIAL_NAME, region: regionName(p.match.region), stage: p.match.stage, day: p.match.day + 1,
+    id: p.match.id, competition: seasonName(season), region: regionName(p.match.region), stage: p.match.stage, day: p.match.day + 1,
     match: p.live, t1: pt(p.match.team1!), t2: pt(p.match.team2!), weights: league.weights, sim: simAt(cal, p.live.e),
   })));
   const results = new Map(ended.map((p) => [p.match.id, { ...p.match.result!, endMs: p.live.e }]));
   const names = new Map(teams.map((t) => [t.id, { name: t.name, emoji: t.emoji }]));
   for (const date of season.dates) {
     if (standingsDue(date) > now) continue;
-    const d = groupDayPost(season, results, date, names, (k) => makeRng(`contenders|coin|${k}`));
+    const d = groupDayPost(season, results, date, names, coinOf(season));
     if (d) a = queueStandings(a, d);
   }
   saveAnnounce(ANNOUNCE_FILE, a);

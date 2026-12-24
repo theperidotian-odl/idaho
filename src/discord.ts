@@ -327,5 +327,5 @@ export function groupDayPost(season: Season, results: Map<string, { wins1: numbe
     });
     groups.push({ title: `${rname} Group ${g}`, rows });
   }
-  return groups.length ? { id: `day|Contenders|${date}`, dueMs: due, competition: "Contenders Season 0", day: day + 1, groups } : null;
+  return groups.length ? { id: `day|Contenders|${date}`, dueMs: due, competition: season.name ?? "Contenders Season 0", day: day + 1, groups } : null;
 }

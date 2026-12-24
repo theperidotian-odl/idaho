@@ -1,0 +1,98 @@
+// Contenders Season 1 (commissioner 2026-12-24): Season 0's format on Mon 12/28-Wed 12/30, two matches an hour from 6 AM Eastern,
+// one region at a time (Pacific, AMER, EMEA, Korea), new match ids, its own coin, and playoffs that wait for late group matches.
+import assert from "node:assert/strict";
+import { parseLeague } from "./engine/data.js";
+import { EVENT_DATES, REGIONS, SEASON1_PLAN, seasonFromGroups, publicContenders } from "./contenders.js";
+import { makeDraw, drawnGroups } from "./draw.js";
+import { liveWindow, playSeason, revealedSeason, slotStart } from "./official.js";
+import { makeRng } from "./rng.js";
+
+const PH = ["ID", "Name", "Role", "Club team", "Olympics team", "Max Elims", "Max Assists", "Max Deaths", "Max Damage", "Max Healing", "Max Mitigated", "Sub-role override"];
+const players = [PH], slots = ["Damage 1", "Damage 2", "Tank 1", "Tank 2", "Support 1", "Support 2"];
+const groups: Record<string, { A: string[]; B: string[] }> = {}, names = new Map<string, string>();
+for (const { code } of REGIONS) {
+  const ids = Array.from({ length: 8 }, (_, i) => `${code}${i}`);
+  groups[code] = { A: ids.slice(0, 4), B: ids.slice(4) };
+  for (const id of ids) { names.set(id, `Team ${id}`); slots.forEach((s, i) => players.push([`${id}-${i}`, `${id}p${i}`, s.split(" ")[0]!, `Team ${id}`, "", String(15 + (i % 5)), "8", "6", "12000", "3000", "3000", s])); }
+}
+const league = parseLeague({
+  players,
+  weights: [["Role", "Elims (x)", "Assists (x)", "Deaths (x)", "Damage (÷)", "Healing (÷)", "Mitigated (÷)"], ["Damage", "1.5", "1", "-1", "500", "5000", "5000"], ["Tank", "1", "1", "-2", "1500", "5000", "500"], ["Support", "1", "2", "-1", "2000", "500", "5000"]],
+  heroMeta: [["Hero", "Sub-Role"]],
+  maps: [["Map", "Mode", "Min speed", "Max speed", "Distance 1", "Distance 2", "Distance 3", "In match pool"],
+    ["Nepal", "Control", "", "", "", "", "", "yes"], ["Ilios", "Control", "", "", "", "", "", "yes"], ["Oasis", "Control", "", "", "", "", "", "yes"],
+    ["Hanamura", "Assault", "", "", "", "", "", "yes"], ["Midtown", "Hybrid", "1.5", "2", "113.45", "95.24", "", "yes"], ["Dorado", "Escort", "1.5", "2", "84.94", "96.25", "85.79", "yes"]],
+  lineups: [["Team", "Slot", "Lineup"]],
+});
+
+const s0 = seasonFromGroups(groups, EVENT_DATES), s1 = seasonFromGroups(groups, SEASON1_PLAN.dates, SEASON1_PLAN);
+assert.equal(s1.matches.length, 60);
+assert.deepEqual(s1.dates, ["2026-12-28", "2026-12-29", "2026-12-30"]);
+assert.ok(s1.matches.every((m) => m.id.startsWith("S1-")), "Season 1 has its own match ids");
+const ids0 = new Set(s0.matches.map((m) => m.id));
+assert.ok(s1.matches.every((m) => !ids0.has(m.id)), "no Season 0 id is reused");
+assert.equal(s0.name, undefined, "Season 0 is laid out as before");
+// Two matches an hour (the Grand final on its own), never the same team twice in an hour, one region at a time.
+const slot = (m: { date: string; hour: number }) => slotStart(m.date, m.hour);
+const byHour = new Map<number, typeof s1.matches>();
+for (const m of s1.matches) byHour.set(slot(m), [...(byHour.get(slot(m)) ?? []), m]);
+for (const [, ms] of byHour) {
+  assert.equal(ms.length, ms[0]!.stage === "Final" ? 1 : 2, "two matches an hour (the Grand final on its own)");
+  assert.equal(new Set(ms.map((m) => m.region)).size, 1, "one region at a time");
+  assert.equal(new Set(ms.flatMap((m) => [m.team1, m.team2]).filter(Boolean)).size, ms.length * 2 - (ms[0]!.team1 ? 0 : ms.length * 2));
+}
+assert.equal(Math.min(...s1.matches.map(slot)), Date.UTC(2026, 11, 28, 11), "first match Monday 6 AM Eastern");
+// Matches per team on each group day: Pacific and Korea 2 then 1, AMER and EMEA 1 then 2.
+for (const code of ["PAC", "AMER", "EMEA", "KR"]) for (const [d, want] of [[0, code === "PAC" || code === "KR" ? 2 : 1], [1, code === "PAC" || code === "KR" ? 1 : 2]] as const) {
+  const g = s1.matches.filter((m) => m.region === code && m.day === d);
+  for (const t of [...groups[code]!.A, ...groups[code]!.B]) assert.equal(g.filter((m) => m.team1 === t || m.team2 === t).length, want, `${code} ${t} day ${d + 1}`);
+}
+// 12/30: the playoffs only, region by region, semifinals together then the Grand final, 6 AM to 1 PM.
+const po = s1.matches.filter((m) => m.day === 2);
+assert.ok(po.every((m) => !/^Group/.test(m.stage)) && po.length === 12);
+assert.deepEqual(["PAC", "AMER", "EMEA", "KR"].map((c) => po.filter((m) => m.region === c).map((m) => m.hour)), [[6, 6, 7], [8, 8, 9], [10, 10, 11], [12, 12, 13]]);
+assert.ok(s1.matches.filter((m) => m.day < 2).every((m) => /^Group/.test(m.stage)));
+const hours = (d: number) => s1.matches.filter((m) => m.day === d).map((m) => m.hour);
+assert.deepEqual([Math.min(...hours(0)), Math.max(...hours(0)), Math.min(...hours(1)), Math.max(...hours(1))], [6, 17, 6, 17], "group days 6 AM to the 5 PM slot");
+
+// Played: its own coin and results; playoffs start on their slot or 10 minutes after the last deciding match, whichever is later.
+const played = playSeason(s1, league, "secret", names);
+assert.equal(played.length, 60);
+assert.ok(played.every((p) => p.live.label.startsWith("Contenders Season 1 · ")));
+const end = new Map(played.map((p) => [p.match.id, p.live.e]));
+let waited = 0;
+for (const p of played) {
+  const s = slot(p.match);
+  if (/^Group/.test(p.match.stage)) { assert.equal(p.start, s); continue; }
+  const order = ["PAC", "AMER", "EMEA", "KR"], prev = order[order.indexOf(p.match.region) - 1];
+  const feeders = played.filter((q) => q.match.region === p.match.region && (p.match.stage === "Final" ? q.match.stage !== "Final" : /^Group/.test(q.match.stage)))
+    .concat(/^Semi/.test(p.match.stage) && prev ? played.filter((q) => q.match.region === prev && q.match.stage === "Final") : []);
+  const want = Math.max(s, Math.max(...feeders.map((q) => end.get(q.match.id)!)) + 10 * 60_000);
+  assert.equal(p.start, want, `${p.match.id} starts once its teams are known`);
+  assert.equal(p.live.s, p.start);
+  if (want > s) waited++;
+}
+console.log(`  playoff matches that waited for a late match: ${waited} of 12`);
+// The live page only shows a playoff match once its deciding matches have ended.
+const sf = played.find((p) => p.match.id === "S1-PAC-SF1")!;
+const lastGroup = Math.max(...played.filter((p) => p.match.region === "PAC" && /^Group/.test(p.match.stage)).map((p) => p.live.e));
+// AMER's semifinals wait for Pacific's Grand final.
+const pacF = played.find((p) => p.match.id === "S1-PAC-F")!, amSF = played.find((p) => p.match.id === "S1-AMER-SF1")!;
+assert.ok(amSF.start >= pacF.live.e + 10 * 60_000 || amSF.start === slot(amSF.match));
+assert.ok(liveWindow(played, pacF.live.e - 1, pacF.live.e - 3 * 3600_000, pacF.live.e + 24 * 3600_000, s1.order).every((m) => m.k !== amSF.live.k), "not shown before the final before it ends");
+assert.ok(liveWindow(played, lastGroup - 1, lastGroup - 3 * 3600_000, lastGroup + 24 * 3600_000).every((m) => !/Semifinal|Grand/.test(m.label)));
+assert.ok(liveWindow(played, lastGroup, lastGroup - 3 * 3600_000, lastGroup + 24 * 3600_000).some((m) => m.k === sf.live.k));
+const pub = publicContenders(revealedSeason(s1, played, Date.UTC(2026, 11, 31)), (k) => makeRng(`contenders-s1|coin|${k}`));
+assert.equal(pub.name, "Contenders Season 1");
+assert.ok(pub.matches.every((m) => m.team1 && m.team2 && m.result));
+// Same seed, same season; Season 0's matches under the same seed are different matches.
+assert.deepEqual(playSeason(s1, league, "secret", names).map((p) => p.match.result), played.map((p) => p.match.result));
+
+// The draw: 8 per region into two groups of four, kept by name so a later code change still finds the team.
+const teams = REGIONS.flatMap(({ code }) => Array.from({ length: 8 }, (_, i) => ({ id: `${code}${i}`, name: `Team ${code}${i}`, emoji: "", primary: "", secondary: "", competition: "Contenders", region: code })));
+const d = makeDraw("contenders-s1", teams, new Date(Date.UTC(2026, 11, 27)), () => 0);
+for (const { code } of REGIONS) assert.deepEqual([...d.groups[code]!.A, ...d.groups[code]!.B].map((t) => t.code).sort(), teams.filter((t) => t.region === code).map((t) => t.id).sort());
+const renamed = drawnGroups(d, teams.map((t) => (t.id === "KR0" ? { ...t, id: "NEW" } : t)));
+assert.ok([...renamed.KR!.A, ...renamed.KR!.B].includes("NEW"));
+assert.throws(() => makeDraw("x", teams.slice(1), new Date()), /needs exactly 8/);
+console.log("Contenders Season 1 OK");

@@ -22,6 +22,65 @@ const SEMI_SLOTS: Record<string, { day: number; hours: [number, number] }> = {
 const FINAL_HOUR: Record<string, number> = { KR: 8, PAC: 9, EMEA: 10, AMER: 11 };
 export const MATCH_DAYS = 6;
 
+/** When and under what name a season is played. Season 0's slots are the constants above; later seasons have their own plan.
+ *  Slots are a day (index into `dates`) and an Eastern hour. */
+export interface SeasonPlan {
+  /** Archive id, e.g. "contenders-s0". */
+  key: string;
+  /** The name people see on the site and in Discord. */
+  name: string;
+  /** Put in front of every match id, so each season's saved matches (data/results/<id>) are its own. Season 0 has none. */
+  prefix: string;
+  /** Seeds the standings coin flips: "<coinKey>|coin|<region>|<group>". */
+  coinKey: string;
+  dates: string[];
+  group(code: string, round: number, group: 0 | 1): [number, number];
+  semi(code: string): [number, number, number];
+  final(code: string): [number, number];
+  /** Minutes a playoff match waits after the last match that decides its teams ends, when that one runs past the playoff's
+   *  slot. Leave out to always start on the slot (Season 0: the playoffs were on later days). */
+  playoffWait?: number;
+  /** Regions played one after another, in this order: a region's semifinals also wait for the previous region's Grand final
+   *  on the same day. Left out: all regions at once. */
+  order?: string[];
+}
+
+/** Contenders Season 0, 12/18-12/23 (played and archived; never change this). */
+export const SEASON0_PLAN: SeasonPlan = {
+  key: "contenders-s0", name: "Contenders Season 0", prefix: "", coinKey: "contenders", dates: [],
+  group: (code, round, g) => [round, GROUP_HOURS[code]![g]!],
+  semi: (code) => [SEMI_SLOTS[code]!.day, SEMI_SLOTS[code]!.hours[0], SEMI_SLOTS[code]!.hours[1]],
+  final: (code) => [5, FINAL_HOUR[code]!],
+};
+
+/** Contenders Season 1, Monday 12/28 to Wednesday 12/30 (commissioner 2026-12-24): Season 0's format, two matches an hour
+ *  from 6 AM Eastern, one region at a time in the order Pacific, AMER, EMEA, Korea. Each hour is one group's two matches.
+ *    12/28: Pacific and Korea play rounds 1 and 2 (two matches per team), AMER and EMEA round 1 (one match per team).
+ *    12/29: the other way round: Pacific and Korea round 3, AMER and EMEA rounds 2 and 3.
+ *    12/30: the playoffs, in 8 hourly blocks: each region's two semifinals together, then its Grand final.
+ *  Group matches start on the hour. A playoff match waits until 10 minutes after any match it depends on has ended, when that
+ *  one runs late: its group matches, its semifinals, and the previous region's Grand final (so regions never overlap). */
+export const SEASON1_DATES = ["2026-12-28", "2026-12-29", "2026-12-30"];
+/** The rounds (0-2) each region plays on each group day, in the day's order. */
+const S1_ROUNDS: [string, number[]][][] = [
+  [["PAC", [0, 1]], ["AMER", [0]], ["EMEA", [0]], ["KR", [0, 1]]],
+  [["PAC", [2]], ["AMER", [1, 2]], ["EMEA", [1, 2]], ["KR", [2]]],
+];
+const S1_FIRST_HOUR = 6;
+const S1_GROUP_SLOTS: Record<string, [number, number]> = {}; // "<code>|<round>|<group>" -> [day, hour]
+S1_ROUNDS.forEach((day, d) => {
+  let hour = S1_FIRST_HOUR;
+  for (const [code, rounds] of day) for (const r of rounds) for (const g of [0, 1]) S1_GROUP_SLOTS[`${code}|${r}|${g}`] = [d, hour++];
+});
+const S1_PLAYOFF_HOUR: Record<string, number> = { PAC: 6, AMER: 8, EMEA: 10, KR: 12 };
+export const SEASON1_PLAN: SeasonPlan = {
+  key: "contenders-s1", name: "Contenders Season 1", prefix: "S1-", coinKey: "contenders-s1", dates: SEASON1_DATES,
+  group: (code, round, g) => S1_GROUP_SLOTS[`${code}|${round}|${g}`]!,
+  semi: (code) => [2, S1_PLAYOFF_HOUR[code]!, S1_PLAYOFF_HOUR[code]!],
+  final: (code) => [2, S1_PLAYOFF_HOUR[code]! + 1],
+  playoffWait: 10, order: ["PAC", "AMER", "EMEA", "KR"],
+};
+
 export type Stage = "Group A" | "Group B" | "Semifinal 1" | "Semifinal 2" | "Final";
 export interface Result { wins1: number; wins2: number }
 export interface Match {
@@ -31,7 +90,13 @@ export interface Match {
   from1?: string; from2?: string;
   result?: Result;
 }
-export interface Season { dates: string[]; groups: Record<string, { A: string[]; B: string[] }>; matches: Match[] }
+export interface Season {
+  dates: string[]; groups: Record<string, { A: string[]; B: string[] }>; matches: Match[];
+  /** From the season's plan (left out = Season 0). */
+  key?: string; name?: string; coinKey?: string; playoffWait?: number; order?: string[];
+}
+/** The standings coin for a season: the same key always breaks a tie the same way. */
+export function coinKeyOf(season: Pick<Season, "coinKey">): string { return season.coinKey ?? SEASON0_PLAN.coinKey; }
 
 /** The match dates: from the season start, Monday to Thursday only, unless a date is in `extra` (approved by the commissioner). */
 export function matchDates(start: string, n: number, extra: string[] = []): string[] {
@@ -65,8 +130,10 @@ export function buildSeason(teamsByRegion: Record<string, string[]>, dates: stri
 }
 
 /** Lays out the whole season from groups already drawn (the Command Center's Groups tab). */
-export function seasonFromGroups(groups: Season["groups"], dates: string[]): Season {
-  if (dates.length < MATCH_DAYS) throw new Error(`Contenders needs ${MATCH_DAYS} match days; only ${dates.length} were given.`);
+export function seasonFromGroups(groups: Season["groups"], dates: string[], plan: SeasonPlan = SEASON0_PLAN): Season {
+  const need = Math.max(...REGIONS.flatMap(({ code }) => [plan.final(code)[0], plan.semi(code)[0], plan.group(code, 2, 1)[0]])) + 1;
+  if (dates.length < need) throw new Error(`${plan.name} needs ${need} match days; only ${dates.length} were given.`);
+  const P = plan.prefix;
   const matches: Match[] = [];
   for (const { code, name: rname } of REGIONS) {
     const g = groups[code];
@@ -75,17 +142,20 @@ export function seasonFromGroups(groups: Season["groups"], dates: string[]): Sea
     ROUND_ROBIN.forEach((pairs, round) => {
       (["A", "B"] as const).forEach((name, gi) => {
         pairs.forEach(([h, a], k) => {
-          matches.push({ id: `${code}-${name}-${round + 1}-${k + 1}`, region: code, stage: `Group ${name}`, round: round + 1, day: round,
-            date: dates[round]!, hour: GROUP_HOURS[code]![gi]!, team1: g[name][h]!, team2: g[name][a]! });
+          const [day, hour] = plan.group(code, round, gi as 0 | 1);
+          matches.push({ id: `${P}${code}-${name}-${round + 1}-${k + 1}`, region: code, stage: `Group ${name}`, round: round + 1, day,
+            date: dates[day]!, hour, team1: g[name][h]!, team2: g[name][a]! });
         });
       });
     });
-    const semi = SEMI_SLOTS[code]!;
-    matches.push({ id: `${code}-SF1`, region: code, stage: "Semifinal 1", round: 4, day: semi.day, date: dates[semi.day]!, hour: semi.hours[0], team1: null, team2: null, from1: "A1", from2: "B2" });
-    matches.push({ id: `${code}-SF2`, region: code, stage: "Semifinal 2", round: 4, day: semi.day, date: dates[semi.day]!, hour: semi.hours[1], team1: null, team2: null, from1: "B1", from2: "A2" });
-    matches.push({ id: `${code}-F`, region: code, stage: "Final", round: 5, day: 5, date: dates[5]!, hour: FINAL_HOUR[code]!, team1: null, team2: null, from1: "Winner of Semifinal 1", from2: "Winner of Semifinal 2" });
+    const [sd, s1, s2] = plan.semi(code), [fd, fh] = plan.final(code);
+    matches.push({ id: `${P}${code}-SF1`, region: code, stage: "Semifinal 1", round: 4, day: sd, date: dates[sd]!, hour: s1, team1: null, team2: null, from1: "A1", from2: "B2" });
+    matches.push({ id: `${P}${code}-SF2`, region: code, stage: "Semifinal 2", round: 4, day: sd, date: dates[sd]!, hour: s2, team1: null, team2: null, from1: "B1", from2: "A2" });
+    matches.push({ id: `${P}${code}-F`, region: code, stage: "Final", round: 5, day: fd, date: dates[fd]!, hour: fh, team1: null, team2: null, from1: "Winner of Semifinal 1", from2: "Winner of Semifinal 2" });
   }
-  return { dates: dates.slice(0, MATCH_DAYS), groups, matches };
+  const season: Season = { dates: dates.slice(0, need), groups, matches };
+  // Season 0 stays exactly as it was saved (no plan fields), so its archive and pages never change.
+  return plan === SEASON0_PLAN ? season : { ...season, key: plan.key, name: plan.name, coinKey: plan.coinKey, playoffWait: plan.playoffWait, order: plan.order };
 }
 
 export interface StandingRow { team: string; played: number; wins: number; losses: number; mapsWon: number; mapsLost: number; diff: number; coinFlip?: boolean }
@@ -179,12 +249,12 @@ export function fillPlayoffs(season: Season, coin: (region: string) => Rng): Mat
       if (!games.every((m) => m.result)) continue;
       groupStandings(g[name], games, coin(`${code}|${name}`)).forEach((r, i) => { place[`${name}${i + 1}`] = r.team; });
     }
-    const sf = [ms.find((m) => m.id === `${code}-SF1`)!, ms.find((m) => m.id === `${code}-SF2`)!];
+    const sf = [ms.find((m) => m.region === code && m.stage === "Semifinal 1")!, ms.find((m) => m.region === code && m.stage === "Semifinal 2")!];
     for (const m of sf) {
       if (!m.team1 && place[m.from1!]) m.team1 = place[m.from1!]!;
       if (!m.team2 && place[m.from2!]) m.team2 = place[m.from2!]!;
     }
-    const f = ms.find((m) => m.id === `${code}-F`)!;
+    const f = ms.find((m) => m.region === code && m.stage === "Final")!;
     const winner = (m: Match) => (m.result && m.team1 && m.team2 ? (m.result.wins1 > m.result.wins2 ? m.team1 : m.team2) : null);
     const w1 = winner(sf[0]!), w2 = winner(sf[1]!);
     if (w1 && w2 && !f.team1) {
@@ -206,7 +276,7 @@ export function fillPlayoffs(season: Season, coin: (region: string) => Rng): Mat
 export function publicContenders(season: Season, coin: (key: string) => Rng) {
   const matches = fillPlayoffs(season, coin);
   return {
-    id: "Contenders", name: "Contenders Season 0", dates: season.dates, // shown name (commissioner 2026-12-21)
+    id: "Contenders", name: season.name ?? SEASON0_PLAN.name, dates: season.dates, // shown name (commissioner 2026-12-21)
     regions: REGIONS_SHOWN.map(({ code, name }) => ({
       code, name,
       groups: (["A", "B"] as const).map((g) => ({
