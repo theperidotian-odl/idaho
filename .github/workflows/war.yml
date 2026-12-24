@@ -1,0 +1,34 @@
+name: Hidden WAR
+
+# Works out every player's hidden WAR and writes it to the Players tab's "WAR" column (commissioner 2026-12-24).
+# WAR is hidden: the site never reads that column, and this job prints counts only (these logs are public).
+# Runs by hand (Actions, Hidden WAR, Run workflow) and when the WAR code changes on its build branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/project-thread-1ksunt"]
+    paths: ["src/war.ts", ".github/workflows/war.yml"]
+
+concurrency:
+  group: sim
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  war:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsx src/selftest-war.ts
+      - run: npm run war
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}
