@@ -134,13 +134,15 @@ export function warOf(players: Player[], totals: Map<string, Totals>, b: number[
   for (const role of ROLES) {
     const ps = players.filter((p) => p.role === role && (totals.get(p.id)?.min ?? 0) > 0);
     const sum = empty();
-    for (const p of ps) { const t = totals.get(p.id)!; sum.min += t.min; t.v.forEach((v, j) => { sum.v[j]! += v; }); }
+    for (const p of ps) { const t = totals.get(p.id)!; sum.min += t.min; sum.maps += t.maps; t.v.forEach((v, j) => { sum.v[j]! += v; }); }
     const avg = sum.v.map((v) => v / (sum.min || 1));
     for (const p of ps) {
       const t = totals.get(p.id)!;
-      const perMin = t.v.map((v) => v / t.min), mapMin = t.min / t.maps;
-      const aboveAvgPerMap = perMin.reduce((s, v, j) => s + b[j]! * (v - avg[j]!) * mapMin, 0);
-      out.set(p.id, t.maps * (aboveAvgPerMap + perMap));
+      // The fit turns a team's per-minute stat edge into win chance, so a player's per-minute edge over the role average,
+      // over the minutes they played (counted in average-length maps), is the maps they won above average.
+      const avgMapMin = sum.min / (sum.maps || 1);
+      const aboveAvg = t.v.reduce((s, v, j) => s + b[j]! * (v - avg[j]! * t.min), 0) / avgMapMin;
+      out.set(p.id, aboveAvg + t.maps * perMap);
     }
   }
   return out;
