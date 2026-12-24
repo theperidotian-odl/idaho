@@ -15,6 +15,8 @@ import { addToHistory, loadHistory, saveHistory } from "./history.js";
 import { unscramble, type LiveMatch } from "./live.js";
 import { SITE_URL, ANNOUNCE_FILE, groupDayPost, loadAnnounce, postTeam, queueResult, queueStandings, resultPost, saveAnnounce, standingsDue } from "./discord.js";
 import { parseCalendar, simAt } from "./calendar.js";
+import { freezeIfDue } from "./draw.js";
+import { SEASON1_PLAN } from "./contenders.js";
 
 async function main(): Promise<void> {
   const now = Date.now();
@@ -22,6 +24,9 @@ async function main(): Promise<void> {
   const sheet = new GoogleSheetsApi(sheetIdFrom(process.env.COMMAND_CENTER_SHEET_ID ?? ""), key);
   const league = await loadLeague(sheet);
   const secret = createHash("sha256").update(key.private_key).digest("hex");
+  // Contenders Season 1: the draw and the rosters are saved once, from 3:30 PM Eastern on 12/27 (src/draw.ts).
+  const drawn = await freezeIfDue(SEASON1_PLAN.key, sheet, league, now, (s) => console.log(`::warning::${s}`));
+  if (drawn) console.log(`Saved the ${SEASON1_PLAN.name} draw and rosters.`);
   // Matches that should be locked but have no file yet: take what the website shows, if it has them.
   const { season, teams, played } = await officialFromSheet(sheet, league, secret, undefined, async (s, have) => {
     const seen = new Map<string, LiveMatch>();
@@ -65,7 +70,7 @@ async function main(): Promise<void> {
     if (d) a = queueStandings(a, d);
   }
   saveAnnounce(ANNOUNCE_FILE, a);
-  const changed = locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
+  const changed = !!drawn || locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
   console.log(`${ended.length} official matches have ended; ${a.pending.length} match posts and ${a.pendingDays.length} standings posts waiting.`);
   const out = process.env.GITHUB_OUTPUT;
   if (out) appendFileSync(out, `changed=${changed}\nlive=${process.env.LIVE_TEST === "on"}\n`);

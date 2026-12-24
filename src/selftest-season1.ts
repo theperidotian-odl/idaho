@@ -3,7 +3,11 @@
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { EVENT_DATES, REGIONS, SEASON1_PLAN, seasonFromGroups, publicContenders } from "./contenders.js";
-import { makeDraw, drawnGroups } from "./draw.js";
+import { FREEZE_AT, drawnGroups, freezeDraw, freezeIfDue, loadDraw, withFrozenRosters } from "./draw.js";
+import { MemorySheets } from "./sheet/memory.js";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { liveWindow, playSeason, revealedSeason, slotStart } from "./official.js";
 import { makeRng } from "./rng.js";
 
@@ -88,11 +92,33 @@ assert.ok(pub.matches.every((m) => m.team1 && m.team2 && m.result));
 // Same seed, same season; Season 0's matches under the same seed are different matches.
 assert.deepEqual(playSeason(s1, league, "secret", names).map((p) => p.match.result), played.map((p) => p.match.result));
 
-// The draw: 8 per region into two groups of four, kept by name so a later code change still finds the team.
+// The draw (commissioner 2026-12-24: drawn in the Groups tab at 3 PM on 12/27, rosters freeze at the draw).
 const teams = REGIONS.flatMap(({ code }) => Array.from({ length: 8 }, (_, i) => ({ id: `${code}${i}`, name: `Team ${code}${i}`, emoji: "", primary: "", secondary: "", competition: "Contenders", region: code })));
-const d = makeDraw("contenders-s1", teams, new Date(Date.UTC(2026, 11, 27)), () => 0);
-for (const { code } of REGIONS) assert.deepEqual([...d.groups[code]!.A, ...d.groups[code]!.B].map((t) => t.code).sort(), teams.filter((t) => t.region === code).map((t) => t.id).sort());
+const swapped = Object.fromEntries(Object.entries(groups).map(([r, g]) => [r, { A: [g.B[0]!, ...g.A.slice(1)], B: [g.A[0]!, ...g.B.slice(1)] }]));
+assert.throws(() => freezeDraw("contenders-s1", groups, teams, league, new Date(FREEZE_AT), groups), /previous season/, "Season 0's draw is never taken");
+assert.throws(() => freezeDraw("contenders-s1", { ...swapped, KR: { A: swapped.KR!.A.slice(1), B: swapped.KR!.B } }, teams, league, new Date(FREEZE_AT), groups), /4 teams in Group A/);
+const d = freezeDraw("contenders-s1", swapped, teams, league, new Date(FREEZE_AT), groups);
+assert.equal(Object.keys(d.rosters!).length, 32);
+assert.ok(Object.values(d.rosters!).every((ps) => ps.length === 6));
+// A player who moves after the draw still plays for his old team; one who joins later doesn't play.
+const moved = { ...league, players: league.players.map((p) => (p.id === "KR0-0" ? { ...p, clubTeam: "Team KR1" } : p.id === "KR2-0" ? { ...p, clubTeam: "" } : p)) };
+const frozen = withFrozenRosters(moved, d);
+assert.equal(frozen.players.find((p) => p.id === "KR0-0")!.clubTeam, "Team KR0");
+assert.equal(frozen.players.find((p) => p.id === "KR2-0")!.clubTeam, "Team KR2");
+const late = withFrozenRosters({ ...league, players: [...league.players, { ...league.players[0]!, id: "NEW-1", name: "Newbie", clubTeam: "Team KR0" }] }, d);
+assert.equal(late.players.find((p) => p.id === "NEW-1")!.clubTeam, "", "a signing after the draw sits out the season");
 const renamed = drawnGroups(d, teams.map((t) => (t.id === "KR0" ? { ...t, id: "NEW" } : t)));
 assert.ok([...renamed.KR!.A, ...renamed.KR!.B].includes("NEW"));
-assert.throws(() => makeDraw("x", teams.slice(1), new Date()), /needs exactly 8/);
+// The match job saves it from 3:30 PM Eastern on 12/27, once, and only a finished new draw.
+{
+  const dir = mkdtempSync(join(tmpdir(), "draw-"));
+  const rows = (g: typeof groups): string[][] => Object.entries(g).flatMap(([r, x]) => (["A", "B"] as const).flatMap((n) => x[n].map((c) => [r, n, c, `Team ${c}`])));
+  const sheet = new MemorySheets({ Groups: [["Region", "Group", "Code", "Team"], ...rows(swapped)], Teams: [["Code", "Name", "Emoji", "Primary", "Secondary", "Competition", "Region"], ...teams.map((t) => [t.id, t.name, "", "", "", "Contenders", t.region])] });
+  const w: string[] = [];
+  assert.equal(await freezeIfDue("contenders-s1", sheet, league, FREEZE_AT - 1, (s) => w.push(s), dir), null, "not before 3:30 PM");
+  assert.ok(await freezeIfDue("contenders-s1", sheet, league, FREEZE_AT, (s) => w.push(s), dir));
+  assert.equal(w.length, 0, w.join("; "));
+  assert.ok(loadDraw("contenders-s1", dir));
+  assert.equal(await freezeIfDue("contenders-s1", sheet, league, FREEZE_AT + 60_000, (s) => w.push(s), dir), null, "saved once");
+}
 console.log("Contenders Season 1 OK");

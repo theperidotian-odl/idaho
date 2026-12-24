@@ -24,6 +24,10 @@ on:
     # (10:50 UTC, for the locks 10 minutes before the first match, to 00:55 UTC the next morning).
     - cron: "2-57/5 10-23 28-30 12 *"
     - cron: "2-57/5 0 29-31 12 *"
+    # Sunday 12/27 (commissioner 2026-12-24): the commissioner draws Contenders Season 1's groups at 3 PM Eastern; from
+    # 3:30 PM the job saves the draw and freezes the rosters (src/draw.ts), and publishes the new schedule. No matches.
+    - cron: "32-57/5 20 27 12 *"
+    - cron: "2-57/5 21-23 27 12 *"
   workflow_dispatch:
     inputs:
       announce_baseline:
@@ -34,7 +38,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:

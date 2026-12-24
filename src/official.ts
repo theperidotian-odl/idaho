@@ -145,7 +145,7 @@ export function revealedSeason(season: Season, played: OfficialMatch[], now: num
 
 /** The season on the site now: the latest season whose groups are drawn (src/draw.ts), else Season 0 from its archive (or the
  * Groups tab before it was archived). Season 0 is over and archived, so a build plays only the current season. */
-export async function currentSeason(sheet: import("./sheet/api.js").SheetsApi): Promise<Season> {
+export async function currentSeason(sheet: import("./sheet/api.js").SheetsApi): Promise<Season & { draw?: import("./draw.js").Draw }> {
   const { groupsFromSheet } = await import("./schedule.js");
   const { EVENT_DATES, SEASON1_PLAN, seasonFromGroups } = await import("./contenders.js");
   const { archivedGroups } = await import("./archive.js");
@@ -153,7 +153,7 @@ export async function currentSeason(sheet: import("./sheet/api.js").SheetsApi): 
   const s1 = loadDraw(SEASON1_PLAN.key);
   if (s1) {
     const { teamsFromSheet } = await import("./teams.js");
-    return seasonFromGroups(drawnGroups(s1, (await teamsFromSheet(sheet)).teams), SEASON1_PLAN.dates, SEASON1_PLAN);
+    return { ...seasonFromGroups(drawnGroups(s1, (await teamsFromSheet(sheet)).teams), SEASON1_PLAN.dates, SEASON1_PLAN), draw: s1 };
   }
   // Once Season 0 is archived its draw comes from the archive, not from the Groups tab (src/archive.ts).
   return seasonFromGroups(await archivedGroups(sheet) ?? await groupsFromSheet(sheet), EVENT_DATES);
@@ -164,7 +164,9 @@ export async function currentSeason(sheet: import("./sheet/api.js").SheetsApi): 
 export async function officialFromSheet(sheet: import("./sheet/api.js").SheetsApi, league: League, secret: string, warn: (s: string) => void = (s) => console.log(`::warning::${s}`),
   extra?: (season: Season, locks: Map<string, LiveMatch>) => Promise<Map<string, LiveMatch>>) {
   const { teamsFromSheet } = await import("./teams.js");
-  const season = await currentSeason(sheet);
+  const { draw, ...season } = await currentSeason(sheet);
+  // Rosters freeze at the draw (commissioner 2026-12-24): who plays for whom comes from the saved draw.
+  if (draw) league = (await import("./draw.js")).withFrozenRosters(league, draw);
   const teams = (await teamsFromSheet(sheet)).teams;
   const names = new Map(teams.map((t) => [t.id, t.name]));
   let locks = loadLocks(secret, undefined, warn);
