@@ -114,6 +114,8 @@ jobs:
           npm run -s rosters -- _site/rosters.json || echo "::warning::Could not read the Players tab; the rosters page shows no players"
           # The player directory (every player: name, role, nation, region, birthday, club, signature heroes, first season they can play).
           npm run -s players -- _site/players.json || echo "::warning::Could not read the Players tab; the Players page shows no players"
+          # Jersey numbers: fills a number for each OWL player who has none, flags repeats in the Number check column.
+          npm run -s jerseys -- _site/jerseys.json || echo "::warning::Could not read the jersey numbers; the site shows players without numbers"
           # Player chemistry, for the pop-up behind every player's name (from data/history.json).
           npm run -s chemistry -- _site/chemistry.json || echo "::warning::Could not work out the chemistry; the player pop-up shows none"
           # Where the My Team page signs managers in (Settings tab, Manager app URL). With no address the My Team button stays hidden.

@@ -223,10 +223,20 @@
       });
     });
   }
+  // Jersey numbers (commissioner, 2026-12-26): team code -> player name -> number, written at deploy from the Players tab.
+  var jerseys = {};
+  function fetchJerseys() {
+    return fetch("jerseys.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      .then(function (b) { jerseys = (b && b.jerseys) || {}; });
+  }
+  function jerseyOf(team, player) {
+    var t = byId[team] || byName[team], m = t && jerseys[t.id];
+    return m && Object.prototype.hasOwnProperty.call(m, player) ? m[player] : undefined;
+  }
   var refreshing = null;
 
   window.Brand = {
-    ready: Promise.all([fetchTeams(), fetchLogos()]).then(function () {
+    ready: Promise.all([fetchTeams(), fetchLogos(), fetchJerseys()]).then(function () {
       makeLogoData();
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", controls); else controls();
     }),
@@ -235,6 +245,10 @@
       if (!refreshing) refreshing = fetchTeams().then(function () { setTimeout(function () { refreshing = null; }, 60000); });
       return refreshing;
     },
+    /** A player's jersey number on a club team (code or name), or undefined. Olympics teams never have numbers. */
+    jersey: jerseyOf,
+    /** "#13 " as safe HTML in front of a name (a span with class jn), or "" for a player with no number. */
+    jn: function (team, player) { var n = jerseyOf(team, player); return n === undefined ? "" : '<span class="jn">#' + n + "</span>&nbsp;"; },
     byId: function (id) { return byId[id]; },
     byName: function (name) { return byName[name]; },
     /** The team's name with its emoji in front, as safe HTML. Anything that is not a team name comes back escaped as it is.

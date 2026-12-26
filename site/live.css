@@ -563,3 +563,7 @@ html.boxopen { overflow: hidden; }
   .kfeed { font-size: .69rem; letter-spacing: -.01em; }
   .kfeed .hicon { width: 15px; height: 15px; }
 }
+/* The kill feed is tight on phones, so jersey numbers stay out of it there (commissioner, 2026-12-26). */
+@media (max-width: 560px) { .kfeed .kj { display: none; } }
+/* On narrow screens the portrait strip's names are tight: the jersey number goes on its own line above the name. */
+@media (max-width: 700px) { .ps .pn .jn { display: block; } }

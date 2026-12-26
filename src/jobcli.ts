@@ -7,6 +7,7 @@
 // Run: npm run job   (needs GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID)
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { jerseysFromSheet, type Jerseys } from "./jerseys.js";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom } from "./sheet/api.js";
 import { loadLeague } from "./engine/data.js";
 import { coinOf, officialFromSheet, regionName, seasonName, slotStart } from "./official.js";
@@ -53,6 +54,8 @@ async function main(): Promise<void> {
   const hints = new Map((await sheet.getValues("Teams!A2:H1000").catch(() => [] as string[][])).map((r) => [(r[0] ?? "").trim(), (r[7] ?? "").trim()]));
   const cal = parseCalendar(await sheet.getValues("Calendar!A1:Z3000").catch(() => [] as string[][])).rows;
   const byId = new Map(teams.map((t) => [t.id, t]));
+  // Jersey numbers for the MVP line, read only (the deploy fills them). Olympics teams have none.
+  const jerseys = await jerseysFromSheet(sheet, { fill: false }).then((j) => j.jerseys).catch(() => ({} as Jerseys));
   const pt = (id: string) => { const t = byId.get(id); return postTeam(t ?? { id, name: id, emoji: "" }, hints.get(id) ?? ""); };
 
   const before = existsSync(ANNOUNCE_FILE) ? readFileSync(ANNOUNCE_FILE, "utf8") : "";
@@ -60,7 +63,7 @@ async function main(): Promise<void> {
   const ended = played.filter((p) => p.live.e <= now);
   a = queueResult(a, ended.map((p) => resultPost({
     id: p.match.id, competition: seasonName(season), region: regionName(p.match.region), stage: p.match.stage, day: p.match.day + 1,
-    match: p.live, t1: pt(p.match.team1!), t2: pt(p.match.team2!), weights: league.weights, sim: simAt(cal, p.live.e),
+    match: p.live, t1: pt(p.match.team1!), t2: pt(p.match.team2!), weights: league.weights, sim: simAt(cal, p.live.e), jersey: (team, n) => jerseys[team]?.[n],
   })));
   const results = new Map(ended.map((p) => [p.match.id, { ...p.match.result!, endMs: p.live.e }]));
   const names = new Map(teams.map((t) => [t.id, { name: t.name, emoji: t.emoji }]));

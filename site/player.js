@@ -88,7 +88,7 @@ window.PlayerCard = { extra: null };
     if (p.nation) facts.push('<span><span aria-hidden="true">' + esc(p.flag) + "</span> " + esc(p.nation) + "</span>");
     if (a !== null) facts.push("<span>Age " + a + "</span>");
     facts.push("<span>" + (p.club ? window.Brand.label(p.club) : "No team") + "</span>");
-    return '<h2 id="pch" tabindex="-1">' + esc(p.name) + '</h2><p class="pcfacts">' + facts.join("") + "</p>" + teams(p) + chem(d, p) + (window.PlayerCard.extra ? window.PlayerCard.extra(p.name) : "");
+    return '<h2 id="pch" tabindex="-1">' + (p.club ? window.Brand.jn(p.club, p.name) : "") + esc(p.name) + '</h2><p class="pcfacts">' + facts.join("") + "</p>" + teams(p) + chem(d, p) + (window.PlayerCard.extra ? window.PlayerCard.extra(p.name) : "");
   }
   function show(focus) {
     var close = '<button type="button" class="pcx" data-close="1" aria-label="Close">✕</button>', want = name;

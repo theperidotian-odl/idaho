@@ -47,6 +47,12 @@ for (let i = 0; i < 60; i++) {
   assert.ok(!/on time bank|on progress|E,|mitigated|Group A:/.test(e.description), "no player stats, win context or group record");
   assert.equal(e.description.split("\n").filter((l) => /^\d️⃣ (Control|Assault|Hybrid|Escort) · /.test(l)).length, lm.m.length, "one line per map");
   assert.equal(e.footer?.text, "📅 Mon, June 26, 2017 · Full results on the Schedule page");
+  if (i === 0) { // jersey numbers (commissioner, 2026-12-26): "⭐ MVP: 🐴 #13 Name" when the MVP has one
+    const pj = resultPost({ id: "j", competition: "Contenders", region: "AMER", stage: "Group A", day: 1, match: lm, t1: TL, t2: SWL, weights: league.weights, jersey: (t, n) => (t === w.id && n === p.mvp ? 13 : undefined) });
+    assert.equal(pj.mvpNum, 13);
+    assert.ok(matchEmbed(pj).description.includes(`⭐ **MVP:** ${w.emoji} #13 ${p.mvp}`));
+    assert.equal(p.mvpNum, undefined, "no number, no mvpNum");
+  }
   const ls = emojiLineScore(p).split("\n");
   assert.equal(ls.length, 3);
   assert.ok(ls[lm.w]!.endsWith("✅") && ls[3 - lm.w]!.endsWith("❌"));

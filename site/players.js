@@ -51,7 +51,7 @@
   }
   function row(p, sim) {
     var a = age(p, sim), none = '<span class="none">–</span>', t = window.Brand.byName(p.club);
-    return '<tr' + (t && window.Brand.isFollowed(t.id) ? ' class="followed"' : "") + '><th scope="row"><button type="button" class="plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + esc(p.name) + "</button></th>" +
+    return '<tr' + (t && window.Brand.isFollowed(t.id) ? ' class="followed"' : "") + '><th scope="row"><button type="button" class="plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + (p.club ? window.Brand.jn(p.club, p.name) : "") + esc(p.name) + "</button></th>" +
       '<td class="role"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + "</span> " + esc(p.role) + "</td>" +
       '<td class="nation"><span aria-hidden="true">' + esc(p.flag) + "</span>&nbsp;" + esc(p.nation) + "</td>" +
       '<td class="region">' + esc(window.Brand.region(p.region)) + "</td>" +
