@@ -54,3 +54,18 @@ html.cb .rhead .lcell { margin-left: 0; }
 .rcard { scroll-margin-top: 12px; }
 .rcard:focus { outline: none; }
 @media (max-width: 600px) { .jbtn { padding-right: 9px; } }
+
+/* League tabs (Overwatch League, Contenders, National Teams) above everything; region tabs sit inside Contenders. */
+.tabs.league { margin: 14px 0 4px; }
+.tabs.league button { font-size: 1rem; min-height: 40px; padding: 7px 16px; }
+.comp .subh { font-size: 1rem; margin: 14px 0 4px; }
+.comp .subh .muted { font-weight: 400; }
+.managed { margin-bottom: 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+/* An OWL franchise's operating partner: a logo square (dashed while there is no logo) and the partner's name. */
+.partner { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.partner .plogo { flex: none; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: #ffffff; display: inline-flex; align-items: center; justify-content: center; }
+.partner .plogo.none { background: transparent; border: 2px dashed var(--line); }
+.partner .plogo img { width: 30px; height: 30px; object-fit: contain; }
+.partner .ptext { display: flex; flex-direction: column; line-height: 1.25; }
+.partner .plabel { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.partner .pval { font-weight: 700; }

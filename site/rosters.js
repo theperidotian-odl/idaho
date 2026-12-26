@@ -3,12 +3,13 @@
 // team is shown twice, at the top and in its region's tab (commissioner 2026-12-23). The followed team is outlined and first.
 (function () {
   "use strict";
+  // Three league tabs (commissioner 2026-12-26). Only the first 12 OWL rows of the Teams tab are shown (the league has 12
+  // franchises), in the tab's order, each with its operating partner. The National Teams tab is open but shows no teams yet.
+  // Managed teams sit at the top of the Contenders tab.
   var SECTIONS = [
-    // Hidden for now (commissioner 2026-12-12): the OWL teams are still placeholders. Remove `hidden` to bring the section back.
-    { id: "owl", comp: "OWL", title: "Overwatch League", key: "club", hidden: true },
-    { id: "contenders", comp: "Contenders", title: "Contenders", key: "club", byRegion: true },
-    // Hidden for now (commissioner 2026-12-13). Remove `hidden` (and put the jump link back in rosters.html) to bring it back.
-    { id: "olympics", comp: "Olympics", title: "Olympics", key: "olympics", hidden: true }
+    { id: "owl", comp: "OWL", title: "Overwatch League", key: "club", limit: 12, sheetOrder: true, partner: true },
+    { id: "contenders", comp: "Contenders", title: "Contenders", key: "club", byRegion: true, managed: true },
+    { id: "national", comp: "Olympics", title: "National Teams", key: "olympics", noTeams: true }
   ];
   var REGIONS = window.Brand.REGIONS;
   var ROLE_ORDER = { Damage: 0, Tank: 1, Support: 2 };
@@ -31,10 +32,17 @@
     }
     return '<span class="age">Age ' + age + " · " + elig + "</span>";
   }
-  /** Who runs the team, from the Teams tab's Manager column. "NPC" means nobody manages it, as on the Blalorant site. */
-  function managerLine(t) { return '<span class="mgr">Manager: ' + esc(t.manager || "NPC") + "</span>"; }
+  /** Who runs the team, from the Teams tab's Manager column. "NPC" means nobody manages it, as on the Blalorant site. OWL teams
+   *  never have a manager, so their header leaves the line out. */
+  function managerLine(t) { return t.competition === "OWL" ? "" : '<span class="mgr">Manager: ' + esc(t.manager || "NPC") + "</span>"; }
+  /** An OWL franchise's operating partner (Teams tab "Operating partner" + "Partner logo"), with a square kept for its logo. */
+  function partnerRow(t) {
+    var u = t.partnerLogo ? window.Brand.logoUrl(t.partnerLogo) : "";
+    return '<div class="partner"><span class="plogo' + (u ? "" : " none") + '">' + (u ? '<img src="' + esc(u) + '" alt="" aria-hidden="true">' : "") + "</span>" +
+      '<span class="ptext"><span class="plabel">Operating partner</span><span class="pval' + (t.partner ? "" : " muted") + '">' + esc(t.partner || "To be announced") + "</span></span></div>";
+  }
   /** `idPrefix` keeps the two copies of a managed team apart. */
-  function card(t, key, idPrefix) {
+  function card(t, key, idPrefix, withPartner) {
     var f = window.Brand.isFollowed(t.id);
     var list = players.filter(function (p) { return p[key] === t.name; }).sort(function (a, b) {
       return (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
@@ -49,7 +57,7 @@
       '<h4 class="rhead" style="' + window.Brand.cardStyle(t.id) + '">' + (f ? '<span class="star-follow" aria-label="Your team"></span>' : "") +
       // The logo sits in its own white or black cell (commissioner 2026-12-16); no player count.
       (window.Brand.hasLogo(t.id) ? '<span class="lcell" style="background:' + (window.Brand.logoBg(t.id) || "#ffffff") + '">' + window.Brand.mark(t.id) + "</span>" +
-        '<span class="tinfo"><span class="tname">' + esc(t.name) + "</span>" : '<span class="tinfo">' + window.Brand.label(t.name)) + ' <span class="tcode">' + esc(t.id) + "</span>" + managerLine(t) + "</span></h4>" + rows + mapLineups(t) + "</li>";
+        '<span class="tinfo"><span class="tname">' + esc(t.name) + "</span>" : '<span class="tinfo">' + window.Brand.label(t.name)) + ' <span class="tcode">' + esc(t.id) + "</span>" + managerLine(t) + "</span></h4>" + (withPartner ? partnerRow(t) : "") + rows + mapLineups(t) + "</li>";
   }
   // Who starts on each map this competition (from testing at the start of the competition; names only), and the bench.
   // A player who isn't in the team's usual six (the most common starter in that slot) is marked, so a bench player who
@@ -71,15 +79,16 @@
           (m.bench.length ? '<span class="bench muted">Bench: ' + esc(m.bench.join(", ")) + "</span>" : "") + "</li>";
       }).join("") + "</ul></details>";
   }
-  function ordered(list) {
-    return list.slice().sort(function (a, b) {
-      var fa = window.Brand.isFollowed(a.id) ? 0 : 1, fb = window.Brand.isFollowed(b.id) ? 0 : 1;
-      return fa - fb || a.name.localeCompare(b.name, undefined, { numeric: true });
-    });
+  /** Followed team first, then A to Z, or the Teams tab's order with `sheetOrder` (OWL: the order the franchises were awarded). */
+  function ordered(list, sheetOrder) {
+    return list.map(function (t, i) { return { t: t, i: i }; }).sort(function (a, b) {
+      var fa = window.Brand.isFollowed(a.t.id) ? 0 : 1, fb = window.Brand.isFollowed(b.t.id) ? 0 : 1;
+      return fa - fb || (sheetOrder ? a.i - b.i : a.t.name.localeCompare(b.t.name, undefined, { numeric: true }));
+    }).map(function (x) { return x.t; });
   }
   /** A row of team buttons (logo + code) that jump to each card below, the followed team first (League Bible, 2026-12-24). */
-  function jumpRow(list, idPrefix) {
-    return '<nav class="jump" aria-label="Jump to a team">' + ordered(list).map(function (t) {
+  function jumpRow(list, idPrefix, sheetOrder) {
+    return '<nav class="jump" aria-label="Jump to a team">' + ordered(list, sheetOrder).map(function (t) {
       var f = window.Brand.isFollowed(t.id);
       return '<button type="button" class="jbtn' + (f ? " mine" : "") + '" data-jump="' + (idPrefix || "team-") + slug(t.id) + '" title="' + esc(t.name) + '">' +
         (f ? '<span class="star-follow" aria-hidden="true"></span>' : "") +
@@ -87,45 +96,56 @@
         '<span class="jcode">' + esc(t.id) + '</span><span class="sr">' + esc(t.name) + "</span></button>";
     }).join("") + "</nav>";
   }
-  function grid(list, key, idPrefix) {
-    list = ordered(list);
-    return '<ul class="rgrid">' + list.map(function (t) { return card(t, key, idPrefix); }).join("") + "</ul>";
+  function grid(list, key, idPrefix, s) {
+    list = ordered(list, s && s.sheetOrder);
+    return '<ul class="rgrid">' + list.map(function (t) { return card(t, key, idPrefix, s && s.partner); }).join("") + "</ul>";
   }
   // The region tab being shown: the one tapped (also kept in the address, so a link can open it: rosters.html#korea), else the
   // followed team's region, else the first.
-  var picked = "";
+  var picked = "", pickedRegion = "";
   function regionSlug(r) { return slug(window.Brand.region(r)); }
   function regionTabs(list, key) {
     var regions = REGIONS.concat(list.map(function (t) { return t.region || "Other"; })).filter(function (r, i, a) {
       return a.indexOf(r) === i && list.some(function (t) { return (t.region || "Other") === r; });
     });
     var mine = list.filter(function (t) { return window.Brand.isFollowed(t.id); })[0];
-    var now = regions.filter(function (r) { return regionSlug(r) === picked; })[0] || (mine ? mine.region || "Other" : regions[0]);
+    var now = regions.filter(function (r) { return regionSlug(r) === pickedRegion; })[0] || (mine ? mine.region || "Other" : regions[0]);
     return '<div class="tabs" role="group" aria-label="Region">' + regions.map(function (r) {
       return '<button type="button" data-region="' + esc(regionSlug(r)) + '" aria-pressed="' + (r === now) + '">' + esc(window.Brand.region(r)) + "</button>";
     }).join("") + "</div>" + (function (here) { return jumpRow(here) + grid(here, key); })(list.filter(function (t) { return (t.region || "Other") === now; }));
   }
-  /** Every managed team of the competitions shown, in one grid. */
-  function managedSection(shown) {
-    var n = 0, cards = shown.map(function (s) {
-      var list = teams.filter(function (t) { return t.competition === s.comp && t.manager; });
-      n += list.length;
-      return list.length ? grid(list, s.key, "managed-") : "";
-    }).join("");
-    return '<section class="comp" id="managed" aria-labelledby="managed-h"><h3 id="managed-h">Managed teams <span class="muted">(' + n + (n === 1 ? " team" : " teams") + ")</span></h3>" +
-      (cards || '<p class="muted">No team has a manager yet.</p>') + "</section>";
+  /** Every managed team of a competition, in one grid, above that competition's region tabs. */
+  function managedSection(s) {
+    var list = teams.filter(function (t) { return t.competition === s.comp && t.manager; });
+    return '<section class="managed" id="managed" aria-labelledby="managed-h"><h4 id="managed-h" class="subh">Managed teams <span class="muted">(' + list.length + (list.length === 1 ? " team" : " teams") + ")</span></h4>" +
+      (list.length ? grid(list, s.key, "managed-") : '<p class="muted">No team has a manager yet.</p>') + "</section>";
+  }
+  function teamsOf(s) {
+    var list = teams.filter(function (t) { return t.competition === s.comp; });
+    return s.limit ? list.slice(0, s.limit) : list;
+  }
+  /** The league tab being shown: the one tapped or named in the address (rosters.html#owl), else the followed team's league,
+   *  else Contenders. A region in the address (rosters.html#korea) opens Contenders on that region. */
+  function currentLeague() {
+    var byId = SECTIONS.filter(function (s) { return s.id === picked; })[0];
+    if (byId) return byId;
+    if (REGIONS.some(function (r) { return regionSlug(r) === picked; })) return SECTIONS[1];
+    var mine = SECTIONS.filter(function (s) { return !s.noTeams && teamsOf(s).some(function (t) { return window.Brand.isFollowed(t.id); }); })[0];
+    return mine || SECTIONS[1];
   }
   function draw() {
-    var shown = SECTIONS.filter(function (s) { return !s.hidden; });
-    document.getElementById("rosters").innerHTML = managedSection(shown) + shown.map(function (s) {
-      var list = teams.filter(function (t) { return t.competition === s.comp; });
-      var body;
-      if (!list.length) body = '<p class="muted">No teams yet.</p>';
-      else if (s.byRegion) body = regionTabs(list, s.key);
-      else body = grid(list, s.key);
-      return '<section class="comp" id="' + s.id + '" aria-labelledby="' + s.id + '-h"><h3 id="' + s.id + '-h">' + esc(s.title) +
-        ' <span class="muted">(' + list.length + " teams)</span></h3>" + body + "</section>";
-    }).join("");
+    var s = currentLeague(), list = s.noTeams ? [] : teamsOf(s), body;
+    pickedRegion = s.byRegion && SECTIONS.every(function (x) { return x.id !== picked; }) ? picked : "";
+    if (s.noTeams) body = '<p class="muted">National team rosters will be shown here later.</p>';
+    else if (!list.length) body = '<p class="muted">No teams yet.</p>';
+    else if (s.byRegion) body = regionTabs(list, s.key);
+    else body = jumpRow(list, "", s.sheetOrder) + grid(list, s.key, "", s);
+    document.getElementById("rosters").innerHTML =
+      '<div class="tabs league" role="group" aria-label="League">' + SECTIONS.map(function (x) {
+        return '<button type="button" data-league="' + x.id + '" aria-pressed="' + (x === s) + '">' + esc(x.title) + "</button>";
+      }).join("") + "</div>" +
+      '<section class="comp" id="' + s.id + '" aria-labelledby="' + s.id + '-h"><h3 id="' + s.id + '-h">' + esc(s.title) +
+      (s.noTeams ? "" : ' <span class="muted">(' + list.length + " teams)</span>") + "</h3>" + (s.managed ? managedSection(s) : "") + body + "</section>";
   }
   function pickFromAddress() { picked = location.hash.slice(1); }
   pickFromAddress();
@@ -137,12 +157,13 @@
       if (card) { card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); card.setAttribute("tabindex", "-1"); card.focus({ preventScroll: true }); }
       return;
     }
-    var b = e.target.closest("button[data-region]");
+    var b = e.target.closest("button[data-region], button[data-league]");
     if (!b) return;
-    picked = b.getAttribute("data-region");
+    var attr = b.hasAttribute("data-league") ? "data-league" : "data-region";
+    picked = b.getAttribute(attr);
     history.replaceState(null, "", "#" + picked);
     draw();
-    document.querySelector('button[data-region="' + picked + '"]').focus({ preventScroll: true });
+    document.querySelector("button[" + attr + '="' + picked + '"]').focus({ preventScroll: true });
   });
   function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }); }
   Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json")]).then(function (res) {
