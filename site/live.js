@@ -339,7 +339,7 @@
     // Overwatch style: killer (with "+N" assists) ⚔ victim. Older data without a killer shows only who died.
     function who(sd, i) {
       var col = sd === 1 ? c1 : c2, side = sd === 1 ? m.t1 : m.t2, name = ((sd === 1 ? x.l1 : x.l2) || [])[i] || "?", h = ((sd === 1 ? x.h1 : x.h2) || [])[i];
-      return '<span class="kp"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><b>' + esc(side.id) + "</b> " + (h ? hero(h) + " " : "") + '<span class="kn" data-p="' + esc(name) + '">' + esc(name) + "</span></span>";
+      return '<span class="kp"><span class="chip" style="background:' + col.fill + ";border-color:" + col.edge + '"></span><b>' + esc(side.id) + "</b> " + (h ? hero(h) + " " : "") + jn(side, name, "kj") + '<span class="kn" data-p="' + esc(name) + '">' + esc(name) + "</span></span>";
     }
     return h + ds.map(function (d) {
       var ks = 3 - d[0];
@@ -536,6 +536,9 @@
   }
   /** A player's name that opens their pop-up (site/player.js). The strip and the kill feed redraw too often to hold keyboard
    *  focus, so their names only take a tap or click; the box score has all twelve as buttons. */
+  // Jersey numbers (commissioner, 2026-12-26): "#13 " before a name. Not in the Archive (frozen as it was played), and never for
+  // the Olympics (national teams have no numbers). `cls` adds a class (the kill feed hides it on phones).
+  function jn(side, n, cls) { var h = ARCH ? "" : B.jn(side.id, n); return h && cls ? h.replace('class="jn"', 'class="jn ' + cls + '"').replace("&nbsp;", "") : h; }
   function pbtn(n) { return '<button type="button" class="plink" data-p="' + esc(n) + '" aria-haspopup="dialog">' + esc(n) + "</button>"; }
   function sbView(m, x, t, key, done) {
     var played = m.m.filter(function (y) { return y.s <= t; });
@@ -555,6 +558,17 @@
       });
     }
     (shownMap ? [shownMap] : played).forEach(function (y) { addRows(y, mapStats(y, t)); });
+    // Map rating (commissioner, 2026-12-27; site/rating.js): shown once a map has ended; Match = the average of the ended maps.
+    var RT = window.Rating, rts = [{}, {}];
+    if (RT) (shownMap ? [shownMap] : played).forEach(function (y) {
+      if (y.e > t) return;
+      var r = RT.ofMap(y);
+      [y.l1, y.l2].forEach(function (names, s) { names.forEach(function (n, i) { (rts[s][n] = rts[s][n] || []).push(r[s][i]); }); });
+    });
+    function rcell(s, n) {
+      var r = rts[s][n] ? RT.avg(rts[s][n]) : null;
+      return '<td class="rt' + (r === null ? "" : r >= 1.15 ? " hi" : r < 0.9 ? " lo" : "") + '">' + (RT ? RT.fmt(r) : "–") + "</td>";
+    }
     if (shownMap && shownMap.e > t) (shownMap.k || []).forEach(function (d) {
       var d2 = shownMap.s + d[2] * 1000, d3 = shownMap.s + d[3] * 1000; if (d2 <= t && t < d3) { var r = rows[d[0] - 1].filter(function (q) { return q.n === shownMap["l" + d[0]][d[1]]; })[0]; if (r) r.dead = Math.ceil((d3 - t) / 1000); }
     });
@@ -564,12 +578,12 @@
       return '<button type="button" data-sb="' + esc(key) + '" data-mode="' + b[0] + '" aria-pressed="' + String(mode === b[0]) + '">' + esc(b[1]) + "</button>";
     }).join("") + "</div>";
     [m.t1, m.t2].forEach(function (side, s) {
-      h += '<table class="sbtab"><caption>' + tname(side) + '</caption><colgroup><col class="c-pl"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-b"><col class="c-b"><col class="c-b"></colgroup><thead><tr><th scope="col" class="pl">Player</th>' +
-        COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>" +
+      h += '<table class="sbtab"><caption>' + tname(side) + '</caption><colgroup><col class="c-pl"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-b"><col class="c-b"><col class="c-b"><col class="c-r"></colgroup><thead><tr><th scope="col" class="pl">Player</th>' +
+        COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + '<th scope="col"><abbr title="Map rating, 1.00 = average for the role; shown when the map ends">RTG</abbr></th></tr></thead><tbody>' +
         rows[s].map(function (r) {
           return '<tr' + (r.dead !== null ? ' class="dead"' : "") + '><th scope="row" class="pl' + (r.n.length > 9 ? " long" : "") + '"><span class="role" title="' + r.role[1] + '" aria-hidden="true">' + r.role[0] + "</span> " + (r.h ? hero(r.h) + " " : "") +
-            (r.dead !== null ? '<span class="skull" role="img" aria-label="dead, back in ' + r.dead + ' seconds">💀</span> <s>' + pbtn(r.n) + '</s> <span class="rsp">' + r.dead + "</span>" : pbtn(r.n)) + "</th>" +
-            r.v.map(function (v, k) { return "<td>" + fmt(v, k) + "</td>"; }).join("") + "</tr>";
+            (r.dead !== null ? '<span class="skull" role="img" aria-label="dead, back in ' + r.dead + ' seconds">💀</span> <s>' + jn(side, r.n) + pbtn(r.n) + '</s> <span class="rsp">' + r.dead + "</span>" : jn(side, r.n) + pbtn(r.n)) + "</th>" +
+            r.v.map(function (v, k) { return "<td>" + fmt(v, k) + "</td>"; }).join("") + rcell(s, r.n) + "</tr>";
         }).join("") + "</tbody></table>";
     });
     return h + "</div>";
@@ -658,9 +672,9 @@
       return '<ul class="ps s' + s + '" style="--pf:' + col.fill + ";--pe:" + col.edge + '" aria-label="' + esc(teamOf(side).name) + ' players">' + (x["l" + s] || []).map(function (n, i) {
         var h = hs[i] || "", k = heroKey(h), has = Object.prototype.hasOwnProperty.call(heroPortraits, k);
         var rise = !dead[i] && up[i] !== undefined;
-        return '<li class="' + (dead[i] ? "dead" : rise ? "back" : "") + '"' + (rise ? ' style="--fd:-' + up[i] + 'ms"' : "") + ' title="' + esc(n + (h ? " · " + h : "") + (dead[i] ? " · dead" : "")) + '"><span class="pp">' +
+        return '<li class="' + (dead[i] ? "dead" : rise ? "back" : "") + '"' + (rise ? ' style="--fd:-' + up[i] + 'ms"' : "") + ' title="' + esc((jn(side, n) ? "#" + B.jersey(side.id, n) + " " : "") + n + (h ? " · " + h : "") + (dead[i] ? " · dead" : "")) + '"><span class="pp">' +
           (has ? '<img src="portraits/' + k + ".png?v=" + encodeURIComponent(heroPortraits[k]) + '" alt="' + esc(h) + '" width="256" height="256">' : hero(h)) +
-          (dead[i] ? '<span class="psk" role="img" aria-label="dead">💀</span>' : "") + (fl[i] || "") + (rise ? '<span class="psk" aria-hidden="true">💀</span>' : "") + '</span><span class="pn' + (nameMid(n) ? " mid" : "") + '" data-p="' + esc(n) + '">' + nameHtml(n) + "</span></li>";
+          (dead[i] ? '<span class="psk" role="img" aria-label="dead">💀</span>' : "") + (fl[i] || "") + (rise ? '<span class="psk" aria-hidden="true">💀</span>' : "") + '</span><span class="pn' + (nameMid(n) ? " mid" : "") + '" data-p="' + esc(n) + '">' + jn(side, n) + nameHtml(n) + "</span></li>";
       }).join("") + "</ul>";
     };
     return '<div class="pstrip">' + one(1) + one(2) + "</div>";

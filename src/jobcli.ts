@@ -7,15 +7,17 @@
 // Run: npm run job   (needs GOOGLE_SERVICE_ACCOUNT_JSON and COMMAND_CENTER_SHEET_ID)
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { jerseysFromSheet, type Jerseys } from "./jerseys.js";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom } from "./sheet/api.js";
 import { loadLeague } from "./engine/data.js";
-import { officialFromSheet, regionName, slotStart, OFFICIAL_NAME } from "./official.js";
+import { coinOf, officialFromSheet, regionName, seasonName, slotStart } from "./official.js";
 import { LOCK_LEAD, publishedMatch, saveLocks } from "./locks.js";
 import { addToHistory, loadHistory, saveHistory } from "./history.js";
 import { unscramble, type LiveMatch } from "./live.js";
 import { SITE_URL, ANNOUNCE_FILE, groupDayPost, loadAnnounce, postTeam, queueResult, queueStandings, resultPost, saveAnnounce, standingsDue } from "./discord.js";
 import { parseCalendar, simAt } from "./calendar.js";
-import { makeRng } from "./rng.js";
+import { freezeIfDue } from "./draw.js";
+import { SEASON1_PLAN } from "./contenders.js";
 
 async function main(): Promise<void> {
   const now = Date.now();
@@ -23,6 +25,9 @@ async function main(): Promise<void> {
   const sheet = new GoogleSheetsApi(sheetIdFrom(process.env.COMMAND_CENTER_SHEET_ID ?? ""), key);
   const league = await loadLeague(sheet);
   const secret = createHash("sha256").update(key.private_key).digest("hex");
+  // Contenders Season 1: the draw and the rosters are saved once, from 3:30 PM Eastern on 12/27 (src/draw.ts).
+  const drawn = await freezeIfDue(SEASON1_PLAN.key, sheet, league, now, (s) => console.log(`::warning::${s}`));
+  if (drawn) console.log(`Saved the ${SEASON1_PLAN.name} draw and rosters.`);
   // Matches that should be locked but have no file yet: take what the website shows, if it has them.
   const { season, teams, played } = await officialFromSheet(sheet, league, secret, undefined, async (s, have) => {
     const seen = new Map<string, LiveMatch>();
@@ -49,24 +54,26 @@ async function main(): Promise<void> {
   const hints = new Map((await sheet.getValues("Teams!A2:H1000").catch(() => [] as string[][])).map((r) => [(r[0] ?? "").trim(), (r[7] ?? "").trim()]));
   const cal = parseCalendar(await sheet.getValues("Calendar!A1:Z3000").catch(() => [] as string[][])).rows;
   const byId = new Map(teams.map((t) => [t.id, t]));
+  // Jersey numbers for the MVP line, read only (the deploy fills them). Olympics teams have none.
+  const jerseys = await jerseysFromSheet(sheet, { fill: false }).then((j) => j.jerseys).catch(() => ({} as Jerseys));
   const pt = (id: string) => { const t = byId.get(id); return postTeam(t ?? { id, name: id, emoji: "" }, hints.get(id) ?? ""); };
 
   const before = existsSync(ANNOUNCE_FILE) ? readFileSync(ANNOUNCE_FILE, "utf8") : "";
   let a = loadAnnounce(ANNOUNCE_FILE);
   const ended = played.filter((p) => p.live.e <= now);
   a = queueResult(a, ended.map((p) => resultPost({
-    id: p.match.id, competition: OFFICIAL_NAME, region: regionName(p.match.region), stage: p.match.stage, day: p.match.day + 1,
-    match: p.live, t1: pt(p.match.team1!), t2: pt(p.match.team2!), weights: league.weights, sim: simAt(cal, p.live.e),
+    id: p.match.id, competition: seasonName(season), region: regionName(p.match.region), stage: p.match.stage, day: p.match.day + 1,
+    match: p.live, t1: pt(p.match.team1!), t2: pt(p.match.team2!), weights: league.weights, sim: simAt(cal, p.live.e), jersey: (team, n) => jerseys[team]?.[n],
   })));
   const results = new Map(ended.map((p) => [p.match.id, { ...p.match.result!, endMs: p.live.e }]));
   const names = new Map(teams.map((t) => [t.id, { name: t.name, emoji: t.emoji }]));
   for (const date of season.dates) {
     if (standingsDue(date) > now) continue;
-    const d = groupDayPost(season, results, date, names, (k) => makeRng(`contenders|coin|${k}`));
+    const d = groupDayPost(season, results, date, names, coinOf(season));
     if (d) a = queueStandings(a, d);
   }
   saveAnnounce(ANNOUNCE_FILE, a);
-  const changed = locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
+  const changed = !!drawn || locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
   console.log(`${ended.length} official matches have ended; ${a.pending.length} match posts and ${a.pendingDays.length} standings posts waiting.`);
   const out = process.env.GITHUB_OUTPUT;
   if (out) appendFileSync(out, `changed=${changed}\nlive=${process.env.LIVE_TEST === "on"}\n`);

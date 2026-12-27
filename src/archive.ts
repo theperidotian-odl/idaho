@@ -16,7 +16,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
-import { EVENT_DATES, REGIONS, publicContenders, seasonFromGroups, type Season } from "./contenders.js";
+import { loadDraw } from "./draw.js";
+import { EVENT_DATES, REGIONS, SEASON1_PLAN, publicContenders, seasonFromGroups, type Season } from "./contenders.js";
 import type { League } from "./engine/types.js";
 import { scramble, type LiveMatch } from "./live.js";
 import { RESULTS_DIR } from "./locks.js";
@@ -121,7 +122,8 @@ export function buildArchives(site: string, dir = ARCHIVE_DIR, results = RESULTS
       writeFileSync(join(out, "matches", `${p.match.id}.dat`), page);
       if (id === SEASON0) { mkdirSync(join(site, "data", "matches"), { recursive: true }); writeFileSync(join(site, "data", "matches", `${p.match.id}.dat`), page); } // links made before the Archive
     }
-    if (id === SEASON0) keepOnSite(site, a, JSON.parse(readFileSync(join(dir, id, "stats.json"), "utf8")) as StatsData);
+    // ...until the next season is drawn: then it has the Schedule and Stats pages, and Season 0 is on the Archive only.
+    if (id === SEASON0 && !loadDraw(SEASON1_PLAN.key)) keepOnSite(site, a, JSON.parse(readFileSync(join(dir, id, "stats.json"), "utf8")) as StatsData);
     list.push({ id, name: a.name, dates: a.dates, sim: a.sim });
   }
   mkdirSync(join(site, "archive"), { recursive: true });

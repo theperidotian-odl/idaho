@@ -53,8 +53,11 @@
       return '<div class="m' + (one ? " nost" : "") + (isMine(m) ? " followed" : "") + '">' + (one ? "" : '<span class="st">' + esc(stageText(m.stage)) + "</span>") + chip(m.team1, m.from1, won(m, 1), 1) + score(m) + chip(m.team2, m.from2, won(m, 2), 2) + "</div>";
     }).join("");
   }
+  // A day with both semifinals and Grand finals (Contenders Season 1, 12/30) is "Playoffs".
   function stageName(c, d) {
-    return dayStage(c.matches.filter(function (x) { return x.date === d; })[0]);
+    var ms = c.matches.filter(function (x) { return x.date === d; }), names = [];
+    ms.forEach(function (m) { var n = dayStage(m); if (names.indexOf(n) < 0) names.push(n); });
+    return names.length > 1 ? "Playoffs" : names[0] || "";
   }
   // The day a phone opens on: today if it has matches, else the next match day, else (event over) the last day.
   function defaultDay(c) {
@@ -132,10 +135,10 @@
       var k = c.id + "|" + d, hide = !!off[k];
       var ms = c.matches.filter(function (m) { return m.date === d; });
       var hours = []; ms.forEach(function (m) { if (hours.indexOf(m.hour) < 0) hours.push(m.hour); }); hours.sort(function (a, b) { return a - b; });
-      var stage = dayStage(ms[0]);
+      var stage = stageName(c, d);
       var body = hide ? "" : '<div class="mbody">' + hours.map(function (hr) {
         var inHr = ms.filter(function (m) { return m.hour === hr; });
-        var grp = " · " + stageText(inHr[0].stage);
+        var grp = " · " + (inHr.length > 1 && inHr[0].stage.indexOf("Semi") === 0 ? "Semifinals" : stageText(inHr[0].stage));
         return '<div class="slot">' + esc(timeText(d, hr)) + " · " + esc(regionName(c, inHr[0].region)) + esc(grp) + "</div>" +
           inHr.map(function (m) { return '<div class="match' + (isMine(m) ? " mine" : "") + '">' + side(m, 1) + midCell(m, now) + side(m, 2) + "</div>"; }).join("");
       }).join("") + "</div>";

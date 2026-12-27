@@ -5,7 +5,7 @@ import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom, type SheetsApi } from "./sheet/api.js";
 
-export interface BrandTeam { id: string; name: string; emoji: string; primary: string; secondary: string; competition: string; region: string; manager?: string }
+export interface BrandTeam { id: string; name: string; emoji: string; primary: string; secondary: string; competition: string; region: string; manager?: string; partner?: string; partnerLogo?: string }
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 export const COMPETITIONS = ["OWL", "Contenders", "Olympics"];
@@ -15,7 +15,12 @@ export const COMPETITIONS = ["OWL", "Contenders", "Olympics"];
  *  Problems come back as plain-English warnings. */
 export async function teamsFromSheet(sheet: SheetsApi): Promise<{ teams: BrandTeam[]; warnings: string[] }> {
   const rows = await sheet.getValues("Teams!A2:Z1000");
-  const managerCol = ((await sheet.getValues("Teams!A1:Z1"))[0] ?? []).findIndex((h) => h.trim().toLowerCase() === "manager");
+  const head = (await sheet.getValues("Teams!A1:Z1"))[0] ?? [];
+  const colOf = (h: string) => head.findIndex((x) => x.trim().toLowerCase() === h);
+  const managerCol = colOf("manager");
+  // OWL franchises only (commissioner 2026-12-26): the operating partner's name, and the code of its logo file in the Team logos
+  // folder (TSM -> TSM.png). Type a partner in only once it is public: whatever is in the cell is published at the next deploy.
+  const partnerCol = colOf("operating partner"), partnerLogoCol = colOf("partner logo");
   const teams: BrandTeam[] = [], warnings: string[] = [], seen = new Set<string>();
   rows.forEach((r, i) => {
     const [code = "", name = "", emoji = "", primary = "", secondary = "", competition = "", region = ""] = r.map((c) => c.trim());
@@ -30,7 +35,13 @@ export async function teamsFromSheet(sheet: SheetsApi): Promise<{ teams: BrandTe
     if (/^npc$/i.test(manager)) manager = "";
     // The site is public, so an email address typed there by mistake is never published.
     if (/\S@\S/.test(manager)) { warnings.push(`Teams row ${row} (${code}): the Manager looks like an email address, so it was left out. Use a display name.`); manager = ""; }
-    teams.push({ id: code, name, emoji, primary: colour(primary, "primary"), secondary: colour(secondary, "secondary"), competition, region, manager });
+    const team: BrandTeam = { id: code, name, emoji, primary: colour(primary, "primary"), secondary: colour(secondary, "secondary"), competition, region, manager };
+    if (competition === "OWL") {
+      const cell = (c: number) => (c < 0 ? "" : (r[c] ?? "").trim());
+      team.partner = cell(partnerCol);
+      team.partnerLogo = /^[A-Za-z0-9]+$/.test(cell(partnerLogoCol)) ? cell(partnerLogoCol).toUpperCase() : "";
+    }
+    teams.push(team);
   });
   return { teams, warnings };
 }

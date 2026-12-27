@@ -16,6 +16,8 @@ on:
   # Contenders 12/18-12/23 (commissioner 2026-12-18): matches 8 AM-about 5 PM Eastern every day.
   schedule:
     - cron: "7 12-21 18-23 12 *"
+  # Contenders Season 1, Mon 12/28-Wed 12/30 (commissioner 2026-12-24): matches 6 AM to about 7 PM Eastern.
+    - cron: "7 10-23 28-30 12 *"
   workflow_dispatch:
 
 concurrency:

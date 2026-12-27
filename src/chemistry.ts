@@ -17,6 +17,7 @@ export const TOGETHER = 2, WIN = 3, LOSS = -1, KEEP = 0.8, HALF = 120;
  * then fades by one season. */
 export const SEASONS: { name: string; from: number }[] = [
   { name: "Contenders Season 0", from: Date.UTC(2026, 11, 18, 5) },
+  { name: "Contenders Season 1", from: Date.UTC(2026, 11, 28, 5) },
 ];
 
 export const scale = (points: number) => (100 * points) / (points + HALF);

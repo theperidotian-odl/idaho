@@ -1,0 +1,31 @@
+/* The My Team page: the sign-in form, then one card with the team's players. */
+main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
+.mgr-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; max-width: 760px; margin: 12px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.mgr-code { flex: 1 1 20em; display: flex; flex-direction: column; gap: 3px; font-weight: 700; }
+.mgr-code input { font: inherit; font-weight: 400; font-size: 1.05rem; width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid var(--muted); border-radius: 8px; background: var(--panel); color: var(--ink); text-transform: uppercase; }
+.mgr-rem { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+.mgr-rem input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+/* The shared error red is too dark on the dark palettes. */
+:root[data-scheme="dark"] .error { color: #ff8a80; }
+
+.mgr-team { max-width: 760px; margin: 12px 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.mgr-head { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px 0 0; }
+.mgr-head > :first-child:not(.lcell) { margin-left: 14px; }
+.mgr-head h3 { margin: 0; font-size: 1.1rem; outline: none; }
+.mgr-head .tcode { font-size: .78rem; letter-spacing: .06em; }
+.mgr-head .lcell { align-self: stretch; display: inline-flex; align-items: center; padding: 6px 10px; }
+.mgr-head .lcell img.tlogo { width: 2.4em; height: 2.4em; }
+.mgr-table { width: 100%; }
+.mgr-table th, .mgr-table td { text-align: left; }
+.mgr-table thead th { position: static; padding: 9px 14px; }
+.mgr-table tbody th, .mgr-table tbody td { padding: 9px 14px; }
+.mgr-table tbody tr:last-child > * { border-bottom: 0; }
+.mgr-table tbody tr:nth-child(even) th { background: var(--stripe); }
+.mgr-table tbody tr:hover th { background: var(--hover); }
+.mgr-table .heroes { white-space: normal; width: 50%; }
+@media (max-width: 600px) {
+  .mgr-table thead th, .mgr-table tbody th, .mgr-table tbody td { padding: 8px; font-size: .88rem; }
+  .mgr-table thead th { white-space: normal; vertical-align: bottom; }
+  .mgr-table .role span { display: none; } /* room for the player's name on one line */
+  .mgr-table .heroes { width: auto; }
+}

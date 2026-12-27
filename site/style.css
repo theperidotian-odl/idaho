@@ -173,3 +173,19 @@ h1.idaho.short b { font-size: 1em; letter-spacing: .03em; }
 @media (max-width: 600px) { h1.idaho.short { font-size: 1.3rem; } }
 /* A page heading that sits outside main (Live Games: above the Meta Heroes bar) */
 .pagehead { width: calc(100% - 32px); max-width: 1168px; margin: 18px auto 0; font-size: 1.15rem; }
+/* Jersey numbers (commissioner, 2026-12-26): "#13" before a player's name, in the name's own colour, a little lighter in weight. */
+.jn { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+/* Player map rating (site/rating.js): bold for a great map (1.15+), muted for a rough one (under 0.90); the number says it too. */
+.rt { font-variant-numeric: tabular-nums; }
+.rt.hi { font-weight: 800; }
+.rt.lo { color: var(--muted); }
+.bymap { color: var(--muted); font-size: .85em; }
+/* Small hero icons outside Live Games (site/heroes.js; the same look as the box score's, in live.css). */
+.hicon { width: 20px; height: 20px; vertical-align: -5px; object-fit: contain; border-radius: 4px; }
+.hpill { display: inline-block; min-width: 20px; text-align: center; box-sizing: border-box; text-decoration: none; font-size: 0.68em;
+  font-weight: 700; line-height: 18px; padding: 0 3px; border-radius: 4px;
+  background: #e4e6e9; color: #2b2f33; border: 1px solid #b9bec4; vertical-align: 1px; }
+:root[data-theme="dark"] .hpill { background: #33373c; color: #e6e8eb; border-color: #5b6168; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hpill { background: #33373c; color: #e6e8eb; border-color: #5b6168; } }
+.sig { white-space: nowrap; }
+.sig .hicon, .sig .hpill { margin-right: 3px; }

@@ -223,10 +223,20 @@
       });
     });
   }
+  // Jersey numbers (commissioner, 2026-12-26): team code -> player name -> number, written at deploy from the Players tab.
+  var jerseys = {};
+  function fetchJerseys() {
+    return fetch("jerseys.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      .then(function (b) { jerseys = (b && b.jerseys) || {}; });
+  }
+  function jerseyOf(team, player) {
+    var t = byId[team] || byName[team], m = t && jerseys[t.id];
+    return m && Object.prototype.hasOwnProperty.call(m, player) ? m[player] : undefined;
+  }
   var refreshing = null;
 
   window.Brand = {
-    ready: Promise.all([fetchTeams(), fetchLogos()]).then(function () {
+    ready: Promise.all([fetchTeams(), fetchLogos(), fetchJerseys()]).then(function () {
       makeLogoData();
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", controls); else controls();
     }),
@@ -235,6 +245,10 @@
       if (!refreshing) refreshing = fetchTeams().then(function () { setTimeout(function () { refreshing = null; }, 60000); });
       return refreshing;
     },
+    /** A player's jersey number on a club team (code or name), or undefined. Olympics teams never have numbers. */
+    jersey: jerseyOf,
+    /** "#13 " as safe HTML in front of a name (a span with class jn), or "" for a player with no number. */
+    jn: function (team, player) { var n = jerseyOf(team, player); return n === undefined ? "" : '<span class="jn">#' + n + "</span>&nbsp;"; },
     byId: function (id) { return byId[id]; },
     byName: function (name) { return byName[name]; },
     /** The team's name with its emoji in front, as safe HTML. Anything that is not a team name comes back escaped as it is.
@@ -285,4 +299,17 @@
       return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">' + t.emoji + "</text></svg>");
     },
   };
+
+  // The My Team button (manager sign-in) shows only once the Settings tab has a "Manager app URL" (commissioner, 2026-12-24:
+  // the code is ready, switched on later). site.json is written at deploy from that row.
+  fetch("site.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (s) {
+    function add() {
+      var ul = document.querySelector(".pagebar ul");
+      if (!s.managerUrl || !ul || ul.querySelector('a[href="myteam.html"]')) return;
+      var li = document.createElement("li");
+      li.innerHTML = '<a href="myteam.html">My Team</a>';
+      ul.appendChild(li);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+  });
 })();

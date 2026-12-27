@@ -22,3 +22,9 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .wl.l { color: var(--loss); }
 .mt thead th:nth-child(-n+2) { text-align: left; }
 .mt th:nth-child(3), .mt td:nth-child(3) { text-align: center; }
+.mt thead th:nth-child(4), .mt td.rc { text-align: center; }
+.mt td.rc a { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 28px; text-decoration: none; border-radius: 6px; }
+.mt td.rc a:hover { background: var(--hover, color-mix(in srgb, var(--accent) 15%, transparent)); }
+.mt td.rc a:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+h4 .small { font-weight: 400; font-size: .85rem; }
+.st th.sigh, .st td.sig { text-align: left; }
