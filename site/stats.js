@@ -48,13 +48,17 @@
   // Competitions (commissioner, 2026-12-27): every official competition, newest first, plus "All competitions" (one row per
   // player). Each match line says its competition (r[13]); the current one comes from data/stats.json + data/live.dat, finished
   // ones from the Archive (archive/<id>/stats.json). The page opens on the competition that started a match last.
-  var ALL = "*", lines = [], comps = [], fComp = "", frozenB = {};
+  var ALL = "*", lines = [], comps = [], fComp = "", frozenB = {}, sigs = {};
+  // Signature heroes (public), from players.json, shown as the box score's small icons right of Role (commissioner, 2026-12-27).
+  var sigLoad = fetch("players.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    .then(function (d) { ((d && d.players) || []).forEach(function (p) { if (p.heroes && p.heroes.length) sigs[p.name] = p.heroes; }); return window.HeroIcons ? window.HeroIcons.ready : null; });
+  function sigCell(n) { var h = sigs[n] || []; return '<td class="sig">' + (h.length && window.HeroIcons ? h.map(window.HeroIcons.html).join("") : '<span class="muted">–</span>') + "</td>"; }
   function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function compOf(label) { return String(label || "").split(" · ")[0]; }
   function load() {
     var t = NOW || Date.now();
     if (window.ArchivePage) {
-      return Promise.all([getJson("archive/" + window.ArchivePage.id + "/stats.json"), B.ready]).then(function (res) {
+      return Promise.all([getJson("archive/" + window.ArchivePage.id + "/stats.json"), B.ready, sigLoad]).then(function (res) {
         var st = res[0]; label = "Official matches";
         lines = []; comps = [];
         if (st) st.players.forEach(function (p) { p.r.forEach(function (r) { lines.push({ n: p.n, role: p.role, r: r, c: r[13] || window.ArchivePage.id, arch: window.ArchivePage.id }); }); });
@@ -63,7 +67,7 @@
     }
     var sj = getJson("data/stats.json"), ai = getJson("archive/index.json");
     var lv = fetch("data/live.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (x) { return x ? decode(x) : null; }).catch(function () { return null; });
-    return Promise.all([sj, lv, ai, B.ready]).then(function (res) {
+    return Promise.all([sj, lv, ai, B.ready, sigLoad]).then(function (res) {
       var st = res[0], live = res[1], idx = res[2], until = st ? st.until : 0, wiped = t >= EXH_END, seen = {}, started = {};
       label = wiped ? "Official matches" : "Exhibitions (until 3 PM ET on 12/15, then wiped)";
       lines = [];
@@ -163,12 +167,12 @@
     if (!players.length) { view.innerHTML = h + '<p class="muted">' + (lines.length ? "No finished matches in " + esc(fComp === ALL ? "any competition" : fComp) + " yet." : "No official matches yet.") + "</p>"; return; }
     h += '<div class="tw" tabindex="0" role="region" aria-label="Player stats, scrolls sideways"><table class="st"><thead><tr>' + heads.map(function (c) {
       var on = sortK === c[1], dir = on ? (sortDir < 0 ? "descending" : "ascending") : "none";
-      return '<th scope="col" aria-sort="' + dir + '"' + (c[1] === 0 ? ' class="pl"' : "") + '><button type="button" data-sort="' + c[1] + '"' + (c[2] ? ' title="' + c[2] + '"' : "") + ">" + esc(c[0]) + "</button></th>";
+      return (c[1] === 3 ? '<th scope="col" class="sigh">Heroes</th>' : "") + '<th scope="col" aria-sort="' + dir + '"' + (c[1] === 0 ? ' class="pl"' : "") + '><button type="button" data-sort="' + c[1] + '"' + (c[2] ? ' title="' + c[2] + '"' : "") + ">" + esc(c[0]) + "</button></th>";
     }).join("") + "</tr></thead><tbody>";
     list.forEach(function (p) {
       var b = brandOf(p), t = team(p.team, b);
       h += '<tr class="' + (window.Brand.isFollowed(p.team) ? "followed" : "") + '"><th scope="row" class="pl"><button type="button" class="plink" data-p="' + esc(p.n) + '" aria-haspopup="dialog">' + esc(p.n) + "</button></th>" +
-        "<td>" + (b.mark(p.team) ? b.mark(p.team) + " " : "") + esc(t.id) + '</td><td><span aria-hidden="true">' + ICON[p.role] + "</span> " + esc(p.role) + "</td><td>" + p.maps + "</td><td>" + p.w + "–" + (p.gp - p.w) + "</td>" + rcell(p.rating) +
+        "<td>" + (b.mark(p.team) ? b.mark(p.team) + " " : "") + esc(t.id) + '</td><td><span aria-hidden="true">' + ICON[p.role] + "</span> " + esc(p.role) + "</td>" + sigCell(p.n) + "<td>" + p.maps + "</td><td>" + p.w + "–" + (p.gp - p.w) + "</td>" + rcell(p.rating) +
         [0, 1, 2, 3, 4, 5].map(function (j) { return "<td>" + fmt(val(p, j), j) + "</td>"; }).join("") + "</tr>";
     });
     view.innerHTML = h + "</tbody></table></div>";

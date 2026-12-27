@@ -27,3 +27,4 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .mt td.rc a:hover { background: var(--hover, color-mix(in srgb, var(--accent) 15%, transparent)); }
 .mt td.rc a:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 h4 .small { font-weight: 400; font-size: .85rem; }
+.st th.sigh, .st td.sig { text-align: left; }

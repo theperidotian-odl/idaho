@@ -49,3 +49,4 @@ html:has(dialog.pcard[open]) { overflow: hidden; }
 .pcard .pcrt { margin: 0; }
 .pcard .pcrt b { font-size: 1.6rem; margin-right: 4px; }
 .pcard p.small { font-size: .85rem; margin: 4px 0 0; }
+.pcard .pcsig { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 6px 0 0; }

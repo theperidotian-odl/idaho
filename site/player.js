@@ -12,12 +12,12 @@ window.PlayerCard = { extra: null };
 
   function get(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
   function load() {
-    if (!data) data = Promise.all([get("players.json"), get("chemistry.json").catch(function () { return { ids: {}, names: {}, pairs: [] }; }), window.Brand.ready,
+    if (!data) data = Promise.all([get("players.json"), window.HeroIcons ? window.HeroIcons.ready : null, get("chemistry.json").catch(function () { return { ids: {}, names: {}, pairs: [] }; }), window.Brand.ready,
       get("trophies.json").catch(function () { return { teams: {}, players: {} }; }),
       get("data/stats.json").catch(function () { return { players: [] }; })]).then(function (r) {
       var byId = {}, byName = {}, ties = {};
       r[0].players.forEach(function (p) { byId[p.id] = p; byName[p.name] = p; });
-      r[1].pairs.forEach(function (x) {
+      r.splice(1, 1); r[1].pairs.forEach(function (x) {
         [[x[0], x[1]], [x[1], x[0]]].forEach(function (y) { (ties[y[0]] = ties[y[0]] || []).push({ id: y[1], c: x[2], n: x[3], w: x[4], l: x[5] }); });
       });
       // Map ratings (site/rating.js) from the Stats page's data, newest map first. A page with fresher numbers (Stats) gives its own.
@@ -102,13 +102,19 @@ window.PlayerCard = { extra: null };
     return '<section><h3>Map rating</h3><p class="pcrt"><b class="' + cls(a) + '">' + R.fmt(a) + '</b> <span class="muted">average over ' + list.length + " official map" + (list.length === 1 ? "" : "s") + ". 1.00 is an average map for the role.</span></p>" +
       '<p class="small">Last maps: ' + list.slice(0, 5).map(function (r) { return '<span class="' + cls(r) + '">' + R.fmt(r) + "</span>"; }).join(" · ") + "</p></section>";
   }
+  /** Signature heroes (public), with the box score's small icons (commissioner, 2026-12-27). */
+  function sig(p) {
+    if (!(p.heroes && p.heroes.length)) return "";
+    var H = window.HeroIcons;
+    return '<p class="pcsig"><span class="muted">Signature heroes</span> ' + p.heroes.map(function (h) { return '<span class="sig">' + (H ? H.html(h) : "") + esc(h) + "</span>"; }).join(" ") + "</p>";
+  }
   function body(d) {
     var p = find(d, name), a = age(p), facts = [];
     if (p.role) facts.push('<span><span aria-hidden="true">' + esc(d.emoji[p.role] || "") + "</span> " + esc(p.role) + "</span>");
     if (p.nation) facts.push('<span><span aria-hidden="true">' + esc(p.flag) + "</span> " + esc(p.nation) + "</span>");
     if (a !== null) facts.push("<span>Age " + a + "</span>");
     facts.push("<span>" + (p.club ? window.Brand.label(p.club) : "No team") + "</span>");
-    return '<h2 id="pch" tabindex="-1">' + (p.club ? window.Brand.jn(p.club, p.name) : "") + esc(p.name) + '</h2><p class="pcfacts">' + facts.join("") + "</p>" + rating(d, p) + trophies(d, p) + teams(p) + chem(d, p) + (window.PlayerCard.extra ? window.PlayerCard.extra(p.name) : "");
+    return '<h2 id="pch" tabindex="-1">' + (p.club ? window.Brand.jn(p.club, p.name) : "") + esc(p.name) + '</h2><p class="pcfacts">' + facts.join("") + "</p>" + sig(p) + rating(d, p) + trophies(d, p) + teams(p) + chem(d, p) + (window.PlayerCard.extra ? window.PlayerCard.extra(p.name) : "");
   }
   function show(focus) {
     var close = '<button type="button" class="pcx" data-close="1" aria-label="Close">✕</button>', want = name;
