@@ -16,7 +16,8 @@ import type { LiveMatch } from "./live.js";
 export const HISTORY_FILE = "data/history.json";
 
 /** `id`: the Players tab ID ("" if the name could not be matched to one player), so a player who changes name stays one player. */
-export interface HistoryPlayer { id: string; name: string }
+/** `role`: Tank, Damage or Support, saved from 12/27 on (older matches take it from their frozen rosters). */
+export interface HistoryPlayer { id: string; name: string; role?: string }
 export interface HistoryTeam { id: string; name: string; players: HistoryPlayer[] }
 /** `w`: 1 or 2 = the team that won, 0 = drawn (maps only). `l1`, `l2`: who played the map, as positions in the teams' players. */
 export interface HistoryMap { w: 0 | 1 | 2; l1: number[]; l2: number[] }
@@ -26,7 +27,7 @@ export interface History { v: 1; matches: HistoryMatch[] }
 /** Match ids repeat every season (KR-F), so the start time is part of the key. A locked match never changes its start. */
 export const historyKey = (m: LiveMatch) => `${m.k}@${new Date(m.s).toISOString().slice(0, 16)}Z`;
 
-export type SheetPlayer = { id: string; name: string; clubTeam: string };
+export type SheetPlayer = { id: string; name: string; clubTeam: string; role?: string };
 
 /** The Players tab ID of someone who played for `team`: by name, and by club team too when two players share a name. */
 export function playerId(name: string, team: string, players: SheetPlayer[]): string {
@@ -36,7 +37,10 @@ export function playerId(name: string, team: string, players: SheetPlayer[]): st
 
 export function historyMatch(m: LiveMatch, players: SheetPlayer[]): HistoryMatch {
   const side = (t: LiveMatch["t1"], l: "l1" | "l2"): HistoryTeam =>
-    ({ id: t.id, name: t.n, players: [...new Set(m.m.flatMap((x) => x[l]))].map((name) => ({ id: playerId(name, t.n, players), name })) });
+    ({ id: t.id, name: t.n, players: [...new Set(m.m.flatMap((x) => x[l]))].map((name) => {
+      const id = playerId(name, t.n, players), role = players.find((p) => p.id === id)?.role;
+      return role ? { id, name, role } : { id, name };
+    }) });
   const teams: [HistoryTeam, HistoryTeam] = [side(m.t1, "l1"), side(m.t2, "l2")];
   const at = (t: HistoryTeam, names: string[]) => names.map((n) => t.players.findIndex((p) => p.name === n));
   return { key: historyKey(m), label: m.label, start: m.s, end: m.e, teams, w: m.w, maps: m.m.map((x) => ({ w: x.w, l1: at(teams[0], x.l1), l2: at(teams[1], x.l2) })) };
