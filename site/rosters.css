@@ -17,7 +17,7 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .rhead .lcell { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; margin: -10px 4px -10px -14px; padding: 6px 10px; min-width: 3.4em; }
 .rhead .lcell img.tlogo { width: 2.2em; height: 2.2em; margin: 0; }
 .plist { list-style: none; margin: 0; padding: 4px 0; }
-.plist li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) 2ch auto 3.2em; gap: 8px; align-items: center; padding: 6px 14px; border-top: 1px solid var(--line); }
+.plist li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) 2.6ch 1.4em 4.2ch; column-gap: 8px; gap: 8px; align-items: center; padding: 6px 14px; border-top: 1px solid var(--line); }
 .plist li:first-child { border-top: 0; }
 .plist .role, .plist .flag, .plist .owl { white-space: nowrap; line-height: 1; }
 .plist .pname { font-weight: 700; overflow-wrap: anywhere; }
@@ -34,8 +34,8 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .mapl .swap { font-weight: 800; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
 
 /* Age, 🦉 and OWL eligibility on the sim date, at the end of the player's line: ✅, or the days until 18 in red. */
-.plist .age { text-align: right; font-variant-numeric: tabular-nums; }
-.plist .elig { text-align: right; font-variant-numeric: tabular-nums; }
+/* Three even, centred columns so ages, 🦉 and ✅ / day counts line up down the card. */
+.plist .age, .plist .owl, .plist .elig { text-align: center; font-variant-numeric: tabular-nums; }
 .plist .elig.no { font-weight: 800; color: #c62828; }
 :root[data-theme="dark"] .plist .elig.no { color: #ff7b72; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plist .elig.no { color: #ff7b72; } }
