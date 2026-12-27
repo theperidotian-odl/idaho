@@ -19,18 +19,21 @@
 
   // Age and OWL eligibility (18 or older) on the current sim date (commissioner, 2026-12-10). Birthdays are public.
   function simToday() { var s = window.SimClock ? window.SimClock.at(Date.now()) : null; return s === null ? null : new Date(s); }
-  function ageLine(p) {
+  /** Age and the OWL mark: ✅ when 18 or older, otherwise a red count of days until 18 (the date is in the tooltip and read out). */
+  function ageCells(p) {
     var now = simToday(), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.birthday || "");
-    if (!now || !m) return "";
+    if (!now || !m) return '<span class="age"></span><span class="owl"></span><span class="elig"></span>';
     var by = +m[1], bm = +m[2] - 1, bd = +m[3];
     var age = now.getUTCFullYear() - by - ((now.getUTCMonth() < bm || (now.getUTCMonth() === bm && now.getUTCDate() < bd)) ? 1 : 0);
     var at18 = Date.UTC(by + 18, bm, bd), elig;
-    if (age >= 18) elig = '<span class="elig yes">✓ OWL eligible</span>';
+    if (age >= 18) elig = '<span class="elig yes" title="OWL eligible"><span aria-hidden="true">✅</span><span class="vh">OWL eligible</span></span>';
     else {
       var days = Math.ceil((at18 - now.getTime()) / 86400000);
-      elig = '<span class="elig no">✗ OWL eligible in ' + days + (days === 1 ? " day" : " days") + " (" + esc(new Date(at18).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" })) + ")</span>";
+      var when = "OWL eligible in " + days + (days === 1 ? " day" : " days") + " (" + new Date(at18).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" }) + ")";
+      elig = '<span class="elig no" title="' + esc(when) + '"><span aria-hidden="true">' + days + '</span><span class="vh">' + esc(when) + "</span></span>";
     }
-    return '<span class="age">Age ' + age + " · " + elig + "</span>";
+    return '<span class="age" title="Age ' + age + '"><span class="vh">Age </span>' + age + "</span>" +
+      '<span class="owl" aria-hidden="true" title="Overwatch League">🦉</span>' + elig;
   }
   /** Who runs the team, from the Teams tab's Manager column. "NPC" means nobody manages it, as on the Blalorant site. OWL teams
    *  never have a manager, so their header leaves the line out. */
@@ -55,10 +58,12 @@
       return (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
     });
     var rows = list.length ? '<ul class="plist">' + list.map(function (p) {
-      return '<li><span class="role" title="' + esc(p.role) + '"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + "</span> " + esc(p.role) + "</span>" +
+      // One line (commissioner 2026-12-27): role emoji, flag, name, age, 🦉, ✅ or red days until 18. Words stay as tooltips + for screen readers.
+      return '<li><span class="role" title="' + esc(p.role) + '"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + '</span><span class="vh">' + esc(p.role) + "</span></span>" +
+        '<span class="flag" title="' + esc(p.nation) + '"><span aria-hidden="true">' + esc(p.flag) + '</span><span class="vh">' + esc(p.nation) + "</span></span>" +
         // Jersey numbers on club teams only: the Olympics never use them (commissioner, 2026-12-26).
         '<button type="button" class="pname plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + (key === "club" ? window.Brand.jn(t.id, p.name) : "") + esc(p.name) + "</button>" +
-        '<span class="nation"><span aria-hidden="true">' + esc(p.flag) + "</span> " + esc(p.nation) + "</span>" + ageLine(p) + "</li>";
+        ageCells(p) + "</li>";
     }).join("") + "</ul>" : '<p class="muted empty">No players yet.</p>';
     return '<li class="rcard' + (f ? " followed-card" : "") + '" id="' + (idPrefix || "team-") + slug(t.id) + '">' +
       '<h4 class="rhead" style="' + window.Brand.cardStyle(t.id) + '">' + (f ? '<span class="star-follow" aria-label="Your team"></span>' : "") +

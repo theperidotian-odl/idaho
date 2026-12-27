@@ -17,11 +17,10 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .rhead .lcell { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; margin: -10px 4px -10px -14px; padding: 6px 10px; min-width: 3.4em; }
 .rhead .lcell img.tlogo { width: 2.2em; height: 2.2em; margin: 0; }
 .plist { list-style: none; margin: 0; padding: 4px 0; }
-.plist li { display: grid; grid-template-columns: 6.2em 1fr auto; gap: 8px; align-items: center; padding: 6px 14px; border-top: 1px solid var(--line); }
+.plist li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) 2ch auto 3.2em; gap: 8px; align-items: center; padding: 6px 14px; border-top: 1px solid var(--line); }
 .plist li:first-child { border-top: 0; }
-.plist .role { font-size: .85rem; color: var(--muted); white-space: nowrap; }
+.plist .role, .plist .flag, .plist .owl { white-space: nowrap; line-height: 1; }
 .plist .pname { font-weight: 700; overflow-wrap: anywhere; }
-.plist .nation { font-size: .85rem; text-align: right; white-space: nowrap; }
 .rcard .empty { margin: 0; padding: 10px 14px; }
 
 /* Map line-ups: who starts on each map this competition, and the bench (names only). */
@@ -34,10 +33,13 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .mapl-l .bench { font-size: .8rem; }
 .mapl .swap { font-weight: 800; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
 
-/* Age and OWL eligibility on the sim date, under the player's row. */
-.plist .age { grid-column: 2 / -1; font-size: .8rem; color: var(--muted); margin-top: -4px; }
-.plist .elig.yes { color: var(--ink); }
-.plist .elig.no { font-weight: 700; color: var(--ink); }
+/* Age, 🦉 and OWL eligibility on the sim date, at the end of the player's line: ✅, or the days until 18 in red. */
+.plist .age { text-align: right; font-variant-numeric: tabular-nums; }
+.plist .elig { text-align: right; font-variant-numeric: tabular-nums; }
+.plist .elig.no { font-weight: 800; color: #c62828; }
+:root[data-theme="dark"] .plist .elig.no { color: #ff7b72; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plist .elig.no { color: #ff7b72; } }
+.plist .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html.cb .rhead .lcell { margin-left: 0; }
 
 /* Team buttons under the region tabs: logo + code, jump to the team's card (followed team first, starred). */
