@@ -1,0 +1,844 @@
+{
+ "v": 1,
+ "key": "contenders-s1",
+ "drawn": "2026-12-27T20:58:45.171Z",
+ "groups": {
+  "KR": {
+   "A": [
+    {
+     "code": "HLE",
+     "name": "HanWha Life"
+    },
+    {
+     "code": "BFX",
+     "name": "FEARX"
+    },
+    {
+     "code": "NS",
+     "name": "NS"
+    },
+    {
+     "code": "C9",
+     "name": "Cloud9"
+    }
+   ],
+   "B": [
+    {
+     "code": "LH",
+     "name": "LH"
+    },
+    {
+     "code": "X6",
+     "name": "X6 Gaming"
+    },
+    {
+     "code": "MA",
+     "name": "Meta Athena"
+    },
+    {
+     "code": "EM",
+     "name": "Element Mystic"
+    }
+   ]
+  },
+  "PAC": {
+   "A": [
+    {
+     "code": "VL",
+     "name": "Varrel"
+    },
+    {
+     "code": "CAG",
+     "name": "CYCLOPS"
+    },
+    {
+     "code": "JDG",
+     "name": "JD Gaming"
+    },
+    {
+     "code": "RHD",
+     "name": "Rhodes"
+    }
+   ],
+   "B": [
+    {
+     "code": "LGD",
+     "name": "LGD Gaming"
+    },
+    {
+     "code": "GAM",
+     "name": "GAM Esports"
+    },
+    {
+     "code": "WG",
+     "name": "Wings Gaming"
+    },
+    {
+     "code": "TLN",
+     "name": "Talon Esports"
+    }
+   ]
+  },
+  "EMEA": {
+   "A": [
+    {
+     "code": "MDT",
+     "name": "Mandatory"
+    },
+    {
+     "code": "BAR",
+     "name": "FC Barça Esports"
+    },
+    {
+     "code": "EXO",
+     "name": "Ex Oblivione"
+    },
+    {
+     "code": "GIG",
+     "name": "Team Gigantti"
+    }
+   ],
+   "B": [
+    {
+     "code": "BPP",
+     "name": "BPP"
+    },
+    {
+     "code": "SC",
+     "name": "Sheer Cold"
+    },
+    {
+     "code": "VIT",
+     "name": "Team Vitality"
+    },
+    {
+     "code": "NK",
+     "name": "NK"
+    }
+   ]
+  },
+  "AMER": {
+   "A": [
+    {
+     "code": "LYON",
+     "name": "LYON"
+    },
+    {
+     "code": "AT",
+     "name": "American Tornado"
+    },
+    {
+     "code": "ODY",
+     "name": "Odyssey"
+    },
+    {
+     "code": "TL",
+     "name": "Team Liquid"
+    }
+   ],
+   "B": [
+    {
+     "code": "FLY",
+     "name": "FlyQuest"
+    },
+    {
+     "code": "RVV",
+     "name": "RVV"
+    },
+    {
+     "code": "SWL",
+     "name": "Swole Patrol"
+    },
+    {
+     "code": "SW",
+     "name": "SW"
+    }
+   ]
+  }
+ },
+ "rosters": {
+  "HanWha Life": [
+   {
+    "id": "P0208",
+    "name": "RaiN"
+   },
+   {
+    "id": "P0221",
+    "name": "Adora"
+   },
+   {
+    "id": "P0263",
+    "name": "Cr0ng"
+   },
+   {
+    "id": "P0278",
+    "name": "Fissure"
+   },
+   {
+    "id": "P0292",
+    "name": "GodsB"
+   },
+   {
+    "id": "P0325",
+    "name": "KariV"
+   }
+  ],
+  "FEARX": [
+   {
+    "id": "P0253",
+    "name": "Bunny"
+   },
+   {
+    "id": "P0282",
+    "name": "Fuze"
+   },
+   {
+    "id": "P0302",
+    "name": "Jasm1ne"
+   },
+   {
+    "id": "P0328",
+    "name": "KuKi"
+   },
+   {
+    "id": "P0344",
+    "name": "Nenne"
+   },
+   {
+    "id": "P0354",
+    "name": "Rapel"
+   }
+  ],
+  "NS": [],
+  "Cloud9": [
+   {
+    "id": "P0222",
+    "name": "Aid"
+   },
+   {
+    "id": "P0303",
+    "name": "Hooreg"
+   },
+   {
+    "id": "P0334",
+    "name": "Mano"
+   },
+   {
+    "id": "P0361",
+    "name": "ryujehong"
+   },
+   {
+    "id": "P0368",
+    "name": "sayaplayer"
+   },
+   {
+    "id": "P0388",
+    "name": "ZUNBA"
+   }
+  ],
+  "LH": [],
+  "X6 Gaming": [
+   {
+    "id": "P0251",
+    "name": "bqb"
+   },
+   {
+    "id": "P0286",
+    "name": "GARGOYLE"
+   },
+   {
+    "id": "P0341",
+    "name": "Myunb0ng"
+   },
+   {
+    "id": "P0359",
+    "name": "rOar"
+   },
+   {
+    "id": "P0372",
+    "name": "Stellar"
+   },
+   {
+    "id": "P0377",
+    "name": "tobi"
+   }
+  ],
+  "Meta Athena": [
+   {
+    "id": "P0203",
+    "name": "Fury"
+   },
+   {
+    "id": "P0284",
+    "name": "Gamsu"
+   },
+   {
+    "id": "P0285",
+    "name": "GangNamJin"
+   },
+   {
+    "id": "P0309",
+    "name": "iDK"
+   },
+   {
+    "id": "P0339",
+    "name": "Munchkin"
+   },
+   {
+    "id": "P0351",
+    "name": "Pine"
+   }
+  ],
+  "Element Mystic": [
+   {
+    "id": "P0239",
+    "name": "Bazzi"
+   },
+   {
+    "id": "P0301",
+    "name": "Highly"
+   },
+   {
+    "id": "P0338",
+    "name": "Miro"
+   },
+   {
+    "id": "P0346",
+    "name": "NUS"
+   },
+   {
+    "id": "P0357",
+    "name": "Ria"
+   },
+   {
+    "id": "P0364",
+    "name": "SAEBYEOLBE"
+   }
+  ],
+  "Varrel": [
+   {
+    "id": "P0050",
+    "name": "Altering"
+   },
+   {
+    "id": "P0051",
+    "name": "ameng"
+   },
+   {
+    "id": "P0069",
+    "name": "Elsa"
+   },
+   {
+    "id": "P0082",
+    "name": "Mmonk"
+   },
+   {
+    "id": "P0096",
+    "name": "TaroCook1e"
+   },
+   {
+    "id": "P0173",
+    "name": "qki"
+   }
+  ],
+  "CYCLOPS": [
+   {
+    "id": "P0176",
+    "name": "Gaisen"
+   },
+   {
+    "id": "P0177",
+    "name": "KSG"
+   },
+   {
+    "id": "P0178",
+    "name": "Neivis"
+   },
+   {
+    "id": "P0180",
+    "name": "ta1yo"
+   },
+   {
+    "id": "P0499",
+    "name": "sgy"
+   },
+   {
+    "id": "P0532",
+    "name": "Mickie"
+   }
+  ],
+  "JD Gaming": [
+   {
+    "id": "P0005",
+    "name": "solace"
+   },
+   {
+    "id": "P0006",
+    "name": "Trill"
+   },
+   {
+    "id": "P0008",
+    "name": "punk"
+   },
+   {
+    "id": "P0058",
+    "name": "JinMu"
+   },
+   {
+    "id": "P0064",
+    "name": "Undead"
+   },
+   {
+    "id": "P0078",
+    "name": "Lengsa"
+   }
+  ],
+  "Rhodes": [
+   {
+    "id": "P0057",
+    "name": "GARRY"
+   },
+   {
+    "id": "P0080",
+    "name": "M1ka"
+   },
+   {
+    "id": "P0083",
+    "name": "MoLanran"
+   },
+   {
+    "id": "P0094",
+    "name": "SUNZO"
+   },
+   {
+    "id": "P0453",
+    "name": "Colourhex"
+   },
+   {
+    "id": "P0525",
+    "name": "ATing"
+   }
+  ],
+  "LGD Gaming": [
+   {
+    "id": "P0052",
+    "name": "ColdesT"
+   },
+   {
+    "id": "P0054",
+    "name": "Diya"
+   },
+   {
+    "id": "P0059",
+    "name": "JIQIREN"
+   },
+   {
+    "id": "P0068",
+    "name": "Eileen"
+   },
+   {
+    "id": "P0072",
+    "name": "guxue"
+   },
+   {
+    "id": "P0090",
+    "name": "Recall"
+   }
+  ],
+  "GAM Esports": [
+   {
+    "id": "P0074",
+    "name": "Jimmy"
+   },
+   {
+    "id": "P0076",
+    "name": "Krystal"
+   },
+   {
+    "id": "P0079",
+    "name": "LiGe"
+   },
+   {
+    "id": "P0081",
+    "name": "Mewtwo"
+   },
+   {
+    "id": "P0497",
+    "name": "kame"
+   },
+   {
+    "id": "P0647",
+    "name": "MirroR"
+   }
+  ],
+  "Wings Gaming": [
+   {
+    "id": "P0004",
+    "name": "Custa"
+   },
+   {
+    "id": "P0063",
+    "name": "Roshan"
+   },
+   {
+    "id": "P0065",
+    "name": "Xushu"
+   },
+   {
+    "id": "P0077",
+    "name": "Leave"
+   },
+   {
+    "id": "P0157",
+    "name": "ManGoJai"
+   },
+   {
+    "id": "P0172",
+    "name": "Nico"
+   }
+  ],
+  "Talon Esports": [
+   {
+    "id": "P0060",
+    "name": "Kyo"
+   },
+   {
+    "id": "P0061",
+    "name": "lateyoung"
+   },
+   {
+    "id": "P0066",
+    "name": "YangXiaoLong"
+   },
+   {
+    "id": "P0071",
+    "name": "ga9A"
+   },
+   {
+    "id": "P0095",
+    "name": "Superich"
+   },
+   {
+    "id": "P0526",
+    "name": "Baconjack"
+   }
+  ],
+  "Mandatory": [
+   {
+    "id": "P0122",
+    "name": "rCk"
+   },
+   {
+    "id": "P0134",
+    "name": "HyP"
+   },
+   {
+    "id": "P0138",
+    "name": "SoOn"
+   },
+   {
+    "id": "P0139",
+    "name": "uNKOE"
+   },
+   {
+    "id": "P0142",
+    "name": "KroxZ"
+   },
+   {
+    "id": "P0143",
+    "name": "Tsuna"
+   }
+  ],
+  "FC Barça Esports": [
+   {
+    "id": "P0118",
+    "name": "LhCloudy"
+   },
+   {
+    "id": "P0137",
+    "name": "Poko"
+   },
+   {
+    "id": "P0501",
+    "name": "Bones"
+   },
+   {
+    "id": "P0541",
+    "name": "FunnyAstro"
+   },
+   {
+    "id": "P0543",
+    "name": "Kai"
+   },
+   {
+    "id": "P0546",
+    "name": "Boombox"
+   }
+  ],
+  "Ex Oblivione": [
+   {
+    "id": "P0016",
+    "name": "Logix"
+   },
+   {
+    "id": "P0108",
+    "name": "Naga"
+   },
+   {
+    "id": "P0133",
+    "name": "BenBest"
+   },
+   {
+    "id": "P0149",
+    "name": "Kaan"
+   },
+   {
+    "id": "P0504",
+    "name": "neptuNo"
+   },
+   {
+    "id": "P0511",
+    "name": "ELLIVOTE"
+   }
+  ],
+  "Team Gigantti": [
+   {
+    "id": "P0106",
+    "name": "Shax"
+   },
+   {
+    "id": "P0119",
+    "name": "LiNkzr"
+   },
+   {
+    "id": "P0120",
+    "name": "Masaa"
+   },
+   {
+    "id": "P0124",
+    "name": "zappis"
+   },
+   {
+    "id": "P0125",
+    "name": "Zuppeh"
+   },
+   {
+    "id": "P0509",
+    "name": "cocco"
+   }
+  ],
+  "BPP": [],
+  "Sheer Cold": [
+   {
+    "id": "P0017",
+    "name": "Spree"
+   },
+   {
+    "id": "P0132",
+    "name": "aKm"
+   },
+   {
+    "id": "P0472",
+    "name": "Greyy"
+   },
+   {
+    "id": "P0550",
+    "name": "Kruise"
+   },
+   {
+    "id": "P0551",
+    "name": "Kyb"
+   },
+   {
+    "id": "P0552",
+    "name": "Numlocked"
+   }
+  ],
+  "Team Vitality": [
+   {
+    "id": "P0116",
+    "name": "BigG00se"
+   },
+   {
+    "id": "P0117",
+    "name": "fragi"
+   },
+   {
+    "id": "P0123",
+    "name": "Shaz"
+   },
+   {
+    "id": "P0162",
+    "name": "Finnsi"
+   },
+   {
+    "id": "P0458",
+    "name": "Onigod"
+   },
+   {
+    "id": "P0488",
+    "name": "ShaDowBurn"
+   }
+  ],
+  "NK": [],
+  "LYON": [
+   {
+    "id": "P0031",
+    "name": "NotE"
+   },
+   {
+    "id": "P0100",
+    "name": "eqo"
+   },
+   {
+    "id": "P0480",
+    "name": "Anderp"
+   },
+   {
+    "id": "P0482",
+    "name": "iRemiix"
+   },
+   {
+    "id": "P0634",
+    "name": "moth"
+   },
+   {
+    "id": "P0638",
+    "name": "Rawkus"
+   }
+  ],
+  "American Tornado": [
+   {
+    "id": "P0036",
+    "name": "Noxious"
+   },
+   {
+    "id": "P0566",
+    "name": "Carcar"
+   },
+   {
+    "id": "P0578",
+    "name": "Hawk"
+   },
+   {
+    "id": "P0587",
+    "name": "Landon"
+   },
+   {
+    "id": "P0623",
+    "name": "GiG"
+   },
+   {
+    "id": "P0639",
+    "name": "ZachaREEE"
+   }
+  ],
+  "Odyssey": [
+   {
+    "id": "P0032",
+    "name": "Roolf"
+   },
+   {
+    "id": "P0612",
+    "name": "coolmatt"
+   },
+   {
+    "id": "P0613",
+    "name": "super"
+   },
+   {
+    "id": "P0629",
+    "name": "KSF"
+   },
+   {
+    "id": "P0636",
+    "name": "Paintbrush"
+   },
+   {
+    "id": "P0640",
+    "name": "Seagull"
+   }
+  ],
+  "Team Liquid": [
+   {
+    "id": "P0020",
+    "name": "Ludwig"
+   },
+   {
+    "id": "P0021",
+    "name": "Dalca"
+   },
+   {
+    "id": "P0022",
+    "name": "Mocha"
+   },
+   {
+    "id": "P0602",
+    "name": "babybay"
+   },
+   {
+    "id": "P0618",
+    "name": "Dogman"
+   },
+   {
+    "id": "P0620",
+    "name": "FCTFCTN"
+   }
+  ],
+  "FlyQuest": [
+   {
+    "id": "P0039",
+    "name": "ShRedLock"
+   },
+   {
+    "id": "P0604",
+    "name": "SPACE"
+   },
+   {
+    "id": "P0611",
+    "name": "Stratus"
+   },
+   {
+    "id": "P0621",
+    "name": "Fire"
+   },
+   {
+    "id": "P0643",
+    "name": "silkthread"
+   },
+   {
+    "id": "P0644",
+    "name": "sleepy"
+   }
+  ],
+  "RVV": [],
+  "Swole Patrol": [
+   {
+    "id": "P0037",
+    "name": "Reyzr"
+   },
+   {
+    "id": "P0593",
+    "name": "Neptune"
+   },
+   {
+    "id": "P0594",
+    "name": "nero"
+   },
+   {
+    "id": "P0608",
+    "name": "Boink"
+   },
+   {
+    "id": "P0632",
+    "name": "Mcgravy"
+   },
+   {
+    "id": "P0635",
+    "name": "Muma"
+   }
+  ],
+  "SW": []
+ },
+ "lineups": []
+}
