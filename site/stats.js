@@ -48,10 +48,12 @@
   // Competitions (commissioner, 2026-12-27): every official competition, newest first, plus "All competitions" (one row per
   // player). Each match line says its competition (r[13]); the current one comes from data/stats.json + data/live.dat, finished
   // ones from the Archive (archive/<id>/stats.json). The page opens on the competition that started a match last.
-  var ALL = "*", lines = [], comps = [], fComp = "", frozenB = {}, sigs = {};
+  var ALL = "*", lines = [], comps = [], fComp = "", frozenB = {}, sigs = {}, nats = {}, NK = 12; // NK: the Nation column's sort key
   // Signature heroes (public), from players.json, shown as the box score's small icons right of Role (commissioner, 2026-12-27).
   var sigLoad = fetch("players.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-    .then(function (d) { ((d && d.players) || []).forEach(function (p) { if (p.heroes && p.heroes.length) sigs[p.name] = p.heroes; }); return window.HeroIcons ? window.HeroIcons.ready : null; });
+    .then(function (d) { ((d && d.players) || []).forEach(function (p) { if (p.heroes && p.heroes.length) sigs[p.name] = p.heroes; if (p.nation) nats[p.name] = { n: p.nation, f: p.flag || "" }; }); return window.HeroIcons ? window.HeroIcons.ready : null; });
+  // Nationality (commissioner, 2026-12-27): flag emoji + nation, from players.json.
+  function natCell(n) { var x = nats[n]; return '<td class="nat">' + (x ? (x.f ? '<span aria-hidden="true">' + x.f + "</span> " : "") + esc(x.n) : '<span class="muted">–</span>') + "</td>"; }
   function sigCell(n) { var h = sigs[n] || []; return '<td class="sig">' + (h.length && window.HeroIcons ? h.map(window.HeroIcons.html).join("") : '<span class="muted">–</span>') + "</td>"; }
   function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function compOf(label) { return String(label || "").split(" · ")[0]; }
@@ -126,7 +128,7 @@
     if (per === "tot") return Math.round(v).toLocaleString();
     return j < 3 ? v.toFixed(1) : Math.round(v).toLocaleString();
   }
-  function sortVal(p, k) { return k === RK ? (p.rating === null ? -1 : p.rating) : k === 0 ? p.n.toLowerCase() : k === 1 ? p.team : k === 2 ? p.role : k === 3 ? p.maps : k === 4 ? p.w / Math.max(1, p.gp) : val(p, k - 5); }
+  function sortVal(p, k) { return k === NK ? (nats[p.n] ? nats[p.n].n : "~") : k === RK ? (p.rating === null ? -1 : p.rating) : k === 0 ? p.n.toLowerCase() : k === 1 ? p.team : k === 2 ? p.role : k === 3 ? p.maps : k === 4 ? p.w / Math.max(1, p.gp) : val(p, k - 5); }
 
   // A rating cell: the number, bold when it's a great map (1.15 and up), dimmed when it's a rough one (under 0.90).
   function rcell(r, tag) {
@@ -154,7 +156,7 @@
     lines.forEach(function (l) { if (fComp === ALL || l.c === fComp) teams[l.r[1]] = teams[l.r[1]] || brandOf(l); });
     var list = players.filter(function (p) { return (!fTeam || p.team === fTeam) && (!fRole || p.role === fRole); });
     list.sort(function (a, b) { var x = sortVal(a, sortK), y = sortVal(b, sortK); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || a.n.localeCompare(b.n); });
-    var heads = [["Player", 0], ["Team", 1], ["Role", 2], ["Maps", 3], ["Match", 4, "Matches won–lost"], ["Rating", RK, "Average map rating: 1.00 is an average map for the role"]].concat(COLS.map(function (c, j) { return [c[0], 5 + j, c[1]]; }));
+    var heads = [["Player", 0], ["Team", 1], ["Role", 2], ["Nation", NK], ["Maps", 3], ["Match", 4, "Matches won–lost"], ["Rating", RK, "Average map rating: 1.00 is an average map for the role"]].concat(COLS.map(function (c, j) { return [c[0], 5 + j, c[1]]; }));
     var h = "<h2>" + (window.ArchivePage ? "Player stats" : "Stats") + "</h2><p class=\"muted\">" + esc(label) + ". Rolled numbers from simulated matches; finished matches only. Select a player for their match-by-match record and chemistry.</p>" +
       '<p class="muted small rtnote"><b>Rating</b>: how a player did on each map against others in their role, from the stats per 10 minutes. 1.00 is average, 1.15 and up great, under 0.90 rough. Winning the map adds 0.05; losing takes 0.05 off.</p>' +
       '<div class="ctrls"><div class="seg" role="group" aria-label="Show">' + [["map", "Per map"], ["10", "Per 10 min"], ["tot", "Totals"]].map(function (b) {
@@ -172,7 +174,7 @@
     list.forEach(function (p) {
       var b = brandOf(p), t = team(p.team, b);
       h += '<tr class="' + (window.Brand.isFollowed(p.team) ? "followed" : "") + '"><th scope="row" class="pl"><button type="button" class="plink" data-p="' + esc(p.n) + '" aria-haspopup="dialog">' + esc(p.n) + "</button></th>" +
-        "<td>" + (b.mark(p.team) ? b.mark(p.team) + " " : "") + esc(t.id) + '</td><td><span aria-hidden="true">' + ICON[p.role] + "</span> " + esc(p.role) + "</td>" + sigCell(p.n) + "<td>" + p.maps + "</td><td>" + p.w + "–" + (p.gp - p.w) + "</td>" + rcell(p.rating) +
+        "<td>" + (b.mark(p.team) ? b.mark(p.team) + " " : "") + esc(t.id) + '</td><td><span aria-hidden="true">' + ICON[p.role] + "</span> " + esc(p.role) + "</td>" + natCell(p.n) + sigCell(p.n) + "<td>" + p.maps + "</td><td>" + p.w + "–" + (p.gp - p.w) + "</td>" + rcell(p.rating) +
         [0, 1, 2, 3, 4, 5].map(function (j) { return "<td>" + fmt(val(p, j), j) + "</td>"; }).join("") + "</tr>";
     });
     view.innerHTML = h + "</tbody></table></div>";
@@ -183,7 +185,7 @@
     if (!b) return;
     var sel = null;
     if (b.dataset.per) { per = b.dataset.per; sel = 'button[data-per="' + per + '"]'; }
-    else if (b.dataset.sort) { var k = +b.dataset.sort; if (sortK === k) sortDir = -sortDir; else { sortK = k; sortDir = k <= 2 ? 1 : -1; } sel = 'button[data-sort="' + k + '"]'; }
+    else if (b.dataset.sort) { var k = +b.dataset.sort; if (sortK === k) sortDir = -sortDir; else { sortK = k; sortDir = k <= 2 || k === NK ? 1 : -1; } sel = 'button[data-sort="' + k + '"]'; }
     else return;
     draw(); var nb = sel && view.querySelector(sel); if (nb) nb.focus();
   });
