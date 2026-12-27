@@ -50,3 +50,7 @@ html:has(dialog.pcard[open]) { overflow: hidden; }
 .pcard .pcrt b { font-size: 1.6rem; margin-right: 4px; }
 .pcard p.small { font-size: .85rem; margin: 4px 0 0; }
 .pcard .pcsig { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 6px 0 0; }
+/* Signed to OWL from a managed team (commissioner 2026-12-27): the team chip keeps its colour of the day as a left stripe. */
+.pcard .signed-from { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.pcard .sfteam { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px 1px 6px; border-left: 4px solid var(--sf, var(--line)); border-radius: 4px; background: var(--card-alt, rgba(127,127,127,.12)); font-weight: 700; }
+.pcard .sfteam img { width: 20px; height: 20px; object-fit: contain; }

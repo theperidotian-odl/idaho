@@ -21,6 +21,9 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .plist li:first-child { border-top: 0; }
 .plist .role, .plist .flag, .plist .owl { white-space: nowrap; line-height: 1; }
 .plist .pname { font-weight: 700; overflow-wrap: anywhere; }
+.plist .pcell { min-width: 0; }
+.plist .asub { margin-left: 4px; font-weight: 800; }
+.rhead .mstars { white-space: nowrap; letter-spacing: 1px; }
 .rcard .empty { margin: 0; padding: 10px 14px; }
 
 /* Map line-ups: who starts on each map this competition, and the bench (names only). */
@@ -39,7 +42,7 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .plist .elig.no { font-weight: 800; color: #c62828; }
 :root[data-theme="dark"] .plist .elig.no { color: #ff7b72; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plist .elig.no { color: #ff7b72; } }
-.plist .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.plist .vh, .rhead .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html.cb .rhead .lcell { margin-left: 0; }
 
 /* Team buttons under the region tabs: logo + code, jump to the team's card (followed team first, starred). */

@@ -18,6 +18,8 @@ import { SITE_URL, ANNOUNCE_FILE, groupDayPost, loadAnnounce, postTeam, queueRes
 import { parseCalendar, simAt } from "./calendar.js";
 import { freezeIfDue } from "./draw.js";
 import { SEASON1_PLAN } from "./contenders.js";
+import { driveLogoSaver, findSignings, loadSignings, saveSignings, SIGNINGS_FILE } from "./signings.js";
+import { teamsFromSheet } from "./teams.js";
 
 async function main(): Promise<void> {
   const now = Date.now();
@@ -51,6 +53,15 @@ async function main(): Promise<void> {
     if (recorded) console.log(`Match history: ${recorded} matches added.`);
     if (noId.length) console.log(`::warning::Match history: no single Players tab ID for ${[...new Set(noId)].join(", ")}; kept by name.`);
   } catch (e) { console.log(`::warning::Match history: ${e instanceof Error ? e.message : String(e)}`); }
+  // OWL signings from managed teams (src/signings.ts): the manager's stars and the player's "signed from" mark.
+  let signed = false;
+  try {
+    const before = existsSync(SIGNINGS_FILE) ? readFileSync(SIGNINGS_FILE, "utf8") : "";
+    const { next, added } = await findSignings(loadSignings(), league.players, (await teamsFromSheet(sheet)).teams, new Date(now), driveLogoSaver(key, new Date(now), (s) => console.log(`::warning::${s}`)));
+    for (const x of added) console.log(`OWL signing: ${x.name} from ${x.from.name} (manager ${x.manager}) to ${x.toName}.`);
+    saveSignings(next);
+    signed = readFileSync(SIGNINGS_FILE, "utf8") !== before;
+  } catch (e) { console.log(`::warning::OWL signings: ${e instanceof Error ? e.message : String(e)}`); }
   const hints = new Map((await sheet.getValues("Teams!A2:H1000").catch(() => [] as string[][])).map((r) => [(r[0] ?? "").trim(), (r[7] ?? "").trim()]));
   const cal = parseCalendar(await sheet.getValues("Calendar!A1:Z3000").catch(() => [] as string[][])).rows;
   const byId = new Map(teams.map((t) => [t.id, t]));
@@ -73,7 +84,7 @@ async function main(): Promise<void> {
     if (d) a = queueStandings(a, d);
   }
   saveAnnounce(ANNOUNCE_FILE, a);
-  const changed = !!drawn || locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
+  const changed = !!drawn || signed || locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
   console.log(`${ended.length} official matches have ended; ${a.pending.length} match posts and ${a.pendingDays.length} standings posts waiting.`);
   const out = process.env.GITHUB_OUTPUT;
   if (out) appendFileSync(out, `changed=${changed}\nlive=${process.env.LIVE_TEST === "on"}\n`);

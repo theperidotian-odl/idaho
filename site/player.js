@@ -14,7 +14,8 @@ window.PlayerCard = { extra: null };
   function load() {
     if (!data) data = Promise.all([get("players.json"), window.HeroIcons ? window.HeroIcons.ready : null, get("chemistry.json").catch(function () { return { ids: {}, names: {}, pairs: [] }; }), window.Brand.ready,
       get("trophies.json").catch(function () { return { teams: {}, players: {} }; }),
-      get("data/stats.json").catch(function () { return { players: [] }; })]).then(function (r) {
+      get("data/stats.json").catch(function () { return { players: [] }; }),
+      get("signings.json").catch(function () { return { players: {} }; })]).then(function (r) {
       var byId = {}, byName = {}, ties = {};
       r[0].players.forEach(function (p) { byId[p.id] = p; byName[p.name] = p; });
       r.splice(1, 1); r[1].pairs.forEach(function (x) {
@@ -24,7 +25,7 @@ window.PlayerCard = { extra: null };
       var rated = {};
       (r[4].players || []).forEach(function (p) { (p.r || []).forEach(function (x) { (rated[p.n] = rated[p.n] || []).push([x[0], x[12] || []]); }); });
       Object.keys(rated).forEach(function (n) { rated[n] = rated[n].sort(function (a, b) { return b[0] - a[0]; }).reduce(function (l, x) { return l.concat(x[1].slice().reverse()); }, []); });
-      return { rated: rated, players: r[0].players, emoji: r[0].roleEmoji, byId: byId, byName: byName, ties: ties, ids: r[1].ids, names: r[1].names, trophies: r[3].players || {} };
+      return { rated: rated, players: r[0].players, emoji: r[0].roleEmoji, byId: byId, byName: byName, ties: ties, ids: r[1].ids, names: r[1].names, trophies: r[3].players || {}, signed: r[5].players || {} };
     });
     data.catch(function () { data = null; }); // try again on the next click
     return data;
@@ -93,6 +94,16 @@ window.PlayerCard = { extra: null };
     var t = d.trophies[p.id] || [];
     return t.length ? '<section><h3>Trophies</h3><ul class="trophies">' + t.map(function (x) { return '<li><span aria-hidden="true">🏆</span> ' + esc(x.title) + "</li>"; }).join("") + "</ul></section>" : "";
   }
+  /** Signed to OWL from a managed team (src/signings.ts, commissioner 2026-12-27): the manager and the team as it was branded
+   *  that day, with its logo of the day (or its emoji). */
+  function signedFrom(d, p) {
+    var list = d.signed[p.id] || [];
+    return list.map(function (x) {
+      var f = x.from, logo = f.logo ? '<img src="signlogos/' + encodeURIComponent(f.logo) + '" alt="" aria-hidden="true">' : f.emoji ? '<span aria-hidden="true">' + esc(f.emoji) + "</span>" : "";
+      var chip = '<span class="sfteam"' + (f.primary ? ' style="--sf:' + esc(f.primary) + '"' : "") + ">" + logo + esc(f.name) + "</span>";
+      return '<p class="signed-from"><span aria-hidden="true">💫</span> Signed to OWL from <b>' + esc(x.manager) + "</b> · " + chip + "</p>";
+    }).join("");
+  }
   /** The player's map rating (commissioner, 2026-12-27): their average, and their last few maps, newest first. */
   function rating(d, p) {
     var R = window.Rating; if (!R) return "";
@@ -114,7 +125,7 @@ window.PlayerCard = { extra: null };
     if (p.nation) facts.push('<span><span aria-hidden="true">' + esc(p.flag) + "</span> " + esc(p.nation) + "</span>");
     if (a !== null) facts.push("<span>Age " + a + "</span>");
     facts.push("<span>" + (p.club ? window.Brand.label(p.club) : "No team") + "</span>");
-    return '<h2 id="pch" tabindex="-1">' + (p.club ? window.Brand.jn(p.club, p.name) : "") + esc(p.name) + '</h2><p class="pcfacts">' + facts.join("") + "</p>" + sig(p) + rating(d, p) + trophies(d, p) + teams(p) + chem(d, p) + (window.PlayerCard.extra ? window.PlayerCard.extra(p.name) : "");
+    return '<h2 id="pch" tabindex="-1">' + (p.club ? window.Brand.jn(p.club, p.name) : "") + esc(p.name) + '</h2><p class="pcfacts">' + facts.join("") + "</p>" + signedFrom(d, p) + sig(p) + rating(d, p) + trophies(d, p) + teams(p) + chem(d, p) + (window.PlayerCard.extra ? window.PlayerCard.extra(p.name) : "");
   }
   function show(focus) {
     var close = '<button type="button" class="pcx" data-close="1" aria-label="Close">✕</button>', want = name;

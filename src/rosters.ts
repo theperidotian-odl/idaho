@@ -6,7 +6,7 @@ import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom, type SheetsApi } from "./sheet/api.js";
 
-export interface RosterPlayer { name: string; role: string; nation: string; flag: string; club: string; olympics: string; birthday: string }
+export interface RosterPlayer { name: string; role: string; nation: string; flag: string; club: string; olympics: string; birthday: string; sub?: boolean }
 
 export const ROLE_EMOJI: Record<string, string> = { Tank: "🛡️", Damage: "⚔️", Support: "💉" };
 
@@ -30,18 +30,20 @@ export function flagFor(nation: string): string {
   return code ? String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : "";
 }
 
-/** Reads Players!A1:Z by header. Only players on a club team or an Olympics team are kept. */
+/** Reads Players!A1:BZ by header. Only players on a club team or an Olympics team are kept. */
 export async function rostersFromSheet(sheet: SheetsApi): Promise<{ players: RosterPlayer[]; warnings: string[] }> {
-  const [head = [], ...rows] = await sheet.getValues("Players!A1:Z2000");
+  const [head = [], ...rows] = await sheet.getValues("Players!A1:BZ2000");
   const col = (h: string) => head.findIndex((x) => x.trim() === h);
-  const c = { name: col("Name"), role: col("Role"), nation: col("Nation"), club: col("Club team"), olympics: col("Olympics team"), birthday: col("Birthday") };
-  const missing = Object.entries(c).filter(([k, i]) => i < 0 && k !== "birthday").map(([k]) => k);
+  const c = { name: col("Name"), role: col("Role"), nation: col("Nation"), club: col("Club team"), olympics: col("Olympics team"), birthday: col("Birthday"), sub: col("Auto sub") };
+  const missing = Object.entries(c).filter(([k, i]) => i < 0 && k !== "birthday" && k !== "sub").map(([k]) => k);
   if (missing.length) throw new Error(`The Players tab is missing columns: ${missing.join(", ")}`);
   const players: RosterPlayer[] = [], warnings: string[] = [], noFlag = new Set<string>();
   for (const r of rows) {
     const get = (i: number) => (r[i] ?? "").trim();
     const p = { name: get(c.name), role: get(c.role), nation: get(c.nation), flag: "", club: get(c.club), olympics: get(c.olympics), birthday: /^\d{4}-\d{2}-\d{2}$/.test(get(c.birthday)) ? get(c.birthday) : "" };
     if (!p.name || (!p.club && !p.olympics)) continue;
+    // An auto-sub on a managed team (src/autosub.ts): marked Ⓢ on Team Rosters.
+    if (c.sub >= 0 && p.club && get(c.sub)) (p as RosterPlayer).sub = true;
     p.flag = flagFor(p.nation);
     if (p.nation && !p.flag) noFlag.add(p.nation);
     players.push(p);

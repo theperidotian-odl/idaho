@@ -84,7 +84,18 @@ export async function freezeIfDue(key: string, sheet: SheetsApi, league: League,
   const { teamsFromSheet } = await import("./teams.js");
   const { archivedGroups } = await import("./archive.js");
   try {
-    const d = freezeDraw(key, await groupsFromSheet(sheet), (await teamsFromSheet(sheet)).teams, league, new Date(now), await archivedGroups(sheet));
+    const teams = (await teamsFromSheet(sheet)).teams;
+    // Auto-subs for managed teams short of a role after an OWL signing (src/autosub.ts), just before the rosters freeze.
+    const { applySubs } = await import("./autosub.js");
+    const { loadSignings } = await import("./signings.js");
+    // A problem here never holds back the draw: it is only a warning.
+    try {
+      const subs = await applySubs(sheet, teams, loadSignings(), Math.random);
+      for (const w of subs.warnings) console.log(`::warning::${w}`);
+      for (const x of subs.changes) console.log(x.club ? `Auto-sub: ${x.name} plays for ${x.team} (${x.why}).` : `Auto-sub: ${x.name} leaves ${x.team} (${x.why}).`);
+      if (subs.changes.length) league = await (await import("./engine/data.js")).loadLeague(sheet);
+    } catch (e) { console.log(`::warning::Auto-subs skipped: ${e instanceof Error ? e.message : String(e)}`); }
+    const d = freezeDraw(key, await groupsFromSheet(sheet), teams, league, new Date(now), await archivedGroups(sheet));
     mkdirSync(join(dir, key), { recursive: true });
     writeFileSync(drawFile(key, dir), JSON.stringify(d, null, 1) + "\n");
     return d;

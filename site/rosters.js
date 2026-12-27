@@ -13,7 +13,7 @@
   ];
   var REGIONS = window.Brand.REGIONS;
   var ROLE_ORDER = { Damage: 0, Tank: 1, Support: 2 };
-  var teams = [], players = [], roleEmoji = {}, lineups = {}, trophies = {};
+  var teams = [], players = [], roleEmoji = {}, lineups = {}, trophies = {}, signed = {};
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
 
@@ -37,7 +37,15 @@
   }
   /** Who runs the team, from the Teams tab's Manager column. "NPC" means nobody manages it, as on the Blalorant site. OWL teams
    *  never have a manager, so their header leaves the line out. */
-  function managerLine(t) { return t.competition === "OWL" ? "" : '<span class="mgr">Manager: ' + esc(t.manager || "NPC") + "</span>"; }
+  function managerLine(t) { return t.competition === "OWL" ? "" : '<span class="mgr">Manager: ' + esc(t.manager || "NPC") + (t.manager ? starsOf(t.manager) : "") + "</span>"; }
+  /** The manager's stars for players signed to OWL from their teams (src/signings.ts, commissioner 2026-12-27): 💫 each, three
+   *  make a ⭐, then 🌟, 🌠 and 🌌. They follow the manager, not the team. */
+  function starsOf(m) {
+    var x = signed[m];
+    if (!x || !x.n) return "";
+    var words = x.n + (x.n === 1 ? " player" : " players") + " signed to the Overwatch League";
+    return ' <span class="mstars" title="' + esc(words) + '"><span aria-hidden="true">' + esc(x.stars) + '</span><span class="vh">' + esc(words) + "</span></span>";
+  }
   /** An OWL franchise's operating partner (Teams tab "Operating partner" + "Partner logo"), with a square kept for its logo. */
   function partnerRow(t) {
     var u = t.partnerLogo ? window.Brand.logoUrl(t.partnerLogo) : "";
@@ -62,7 +70,9 @@
       return '<li><span class="role" title="' + esc(p.role) + '"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + '</span><span class="vh">' + esc(p.role) + "</span></span>" +
         '<span class="flag" title="' + esc(p.nation) + '"><span aria-hidden="true">' + esc(p.flag) + '</span><span class="vh">' + esc(p.nation) + "</span></span>" +
         // Jersey numbers on club teams only: the Olympics never use them (commissioner, 2026-12-26).
-        '<button type="button" class="pname plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + (key === "club" ? window.Brand.jn(t.id, p.name) : "") + esc(p.name) + "</button>" +
+        '<span class="pcell"><button type="button" class="pname plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + (key === "club" ? window.Brand.jn(t.id, p.name) : "") + esc(p.name) + "</button>" +
+        // An auto-sub, filling in after an OWL signing (src/autosub.ts, commissioner 2026-12-27).
+        (p.sub && key === "club" ? '<span class="asub" title="Auto-sub"><span aria-hidden="true">Ⓢ</span><span class="vh">Auto-sub</span></span>' : "") + "</span>" +
         ageCells(p) + "</li>";
     }).join("") + "</ul>" : '<p class="muted empty">No players yet.</p>';
     return '<li class="rcard' + (f ? " followed-card" : "") + '" id="' + (idPrefix || "team-") + slug(t.id) + '">' +
@@ -178,7 +188,8 @@
     document.querySelector("button[" + attr + '="' + picked + '"]').focus({ preventScroll: true });
   });
   function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }); }
-  Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json"), getJson("trophies.json")]).then(function (res) {
+  Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json"), getJson("trophies.json"), getJson("signings.json")]).then(function (res) {
+    signed = (res[4] && res[4].managers) || {};
     trophies = (res[3] && res[3].teams) || {};
     lineups = (res[2] && res[2].competitions) || {};
     teams = res[0].teams || [];
