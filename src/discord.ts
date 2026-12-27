@@ -13,6 +13,7 @@
 //   corner:    the winner's logo; the edge in the winner's colour
 //   footer:    the sim date
 // No player stats, no "on time bank" or other win context, no group record (commissioner).
+import { Rating, matchRatings } from "./rating.js";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { LiveMatch } from "./live.js";
@@ -47,6 +48,8 @@ export interface ResultPost {
   mvp: string;
   /** The MVP's jersey number when the match ended, if they had one (commissioner, 2026-12-26: "⭐ MVP: 🐴 #13 Ludwig"). */
   mvpNum?: number;
+  /** The MVP's map rating over the series (site/rating.js, commissioner 2026-12-27: "⭐ MVP: 🐴 Ludwig · 1.34 rating"). */
+  mvpRating?: number;
   /** The sim moment the match ended, as ms read as UTC (see calendar.ts), if the calendar had one. */
   sim?: number;
 }
@@ -96,10 +99,11 @@ export function mvpOf(m: LiveMatch, weights: Record<Role, RoleWeights>): string 
 export function resultPost(o: { id: string; competition: string; region: string; stage: string; day: number; match: LiveMatch;
   t1: PostTeam; t2: PostTeam; weights: Record<Role, RoleWeights>; sim?: number | null; jersey?: (team: string, player: string) => number | undefined }): ResultPost {
   const m = o.match, mvp = mvpOf(m, o.weights), num = o.jersey?.((m.w === 1 ? o.t1 : o.t2).id, mvp);
+  const rated = Rating.avg(matchRatings(m)[(m.w - 1) as 0 | 1].get(mvp) ?? []);
   return {
     id: o.id, endMs: m.e, competition: o.competition, region: o.region, stage: o.stage, day: o.day, t1: o.t1, t2: o.t2,
     maps: m.m.map((x) => ({ mode: x.mode, map: x.map, w: x.w, sc: x.sc, ...(x.tb ? { tb: true } : {}) })),
-    w: m.w, mvp, ...(num !== undefined ? { mvpNum: num } : {}), ...(o.sim != null ? { sim: o.sim } : {}),
+    w: m.w, mvp, ...(num !== undefined ? { mvpNum: num } : {}), ...(rated !== null ? { mvpRating: rated } : {}), ...(o.sim != null ? { sim: o.sim } : {}),
   };
 }
 
@@ -207,7 +211,7 @@ export function matchEmbed(p: ResultPost, siteUrl = SITE_URL, logos: Map<string,
   const w = p.w === 1 ? p.t1 : p.t2;
   const name = (t: PostTeam) => [t.emoji, t.name].filter(Boolean).join(" ");
   const title = `${name(p.t1)} ${p.maps.filter((x) => x.w === 1).length}–${p.maps.filter((x) => x.w === 2).length} ${[p.t2.name, p.t2.emoji].filter(Boolean).join(" ")}`;
-  const description = [emojiLineScore(p), "", ...mapLines(p), "", `⭐ **MVP:** ${[w.emoji, p.mvpNum !== undefined ? `#${p.mvpNum}` : "", p.mvp].filter(Boolean).join(" ")}`].join("\n");
+  const description = [emojiLineScore(p), "", ...mapLines(p), "", `⭐ **MVP:** ${[w.emoji, p.mvpNum !== undefined ? `#${p.mvpNum}` : "", p.mvp].filter(Boolean).join(" ")}${p.mvpRating !== undefined ? ` · ${Rating.fmt(p.mvpRating)} rating` : ""}`].join("\n");
   const color = hex(w.colour);
   return {
     author: { name: clip(topLine(p), 256) },

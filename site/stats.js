@@ -12,7 +12,8 @@
   var COLS = [["E", "Eliminations"], ["A", "Assists"], ["D", "Deaths"], ["DMG", "Damage"], ["H", "Healing"], ["MIT", "Mitigated"]];
   var B = window.Brand, view = document.getElementById(window.ArchivePage ? "astats" : "view"); // the Archive page shows this table too
   var NOW = (function () { var m = /[?&]now=(\d+)/.exec(location.search); return m ? +m[1] : 0; })(); // for screenshots: ?now=<ms>
-  var players = [], label = "", per = "map", sortK = 5, sortDir = -1, fTeam = "", fRole = "";
+  var RT = window.Rating, RK = 11; // the Rating column's sort key (commissioner, 2026-12-27: sorted by it at first)
+  var players = [], label = "", per = "map", sortK = RK, sortDir = -1, fTeam = "", fRole = "";
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
   function decode(text) {
@@ -28,11 +29,11 @@
   function addMatch(m, byKey) {
     var ids = [m.t1.id, m.t2.id], acc = {};
     m.m.forEach(function (x) {
-      var min = (x.e - x.s) / 60000;
+      var min = (x.e - x.s) / 60000, rated = RT.ofMap(x);
       [x.l1, x.l2].forEach(function (names, s) {
         names.forEach(function (n, i) {
-          var k = s + "|" + n, a = acc[k] || (acc[k] = { s: s, n: n, role: ROLE[i], maps: 0, min: 0, v: [0, 0, 0, 0, 0, 0] });
-          a.maps++; a.min += min;
+          var k = s + "|" + n, a = acc[k] || (acc[k] = { s: s, n: n, role: ROLE[i], maps: 0, min: 0, v: [0, 0, 0, 0, 0, 0], rt: [] });
+          a.maps++; a.min += min; a.rt.push(rated[s][i]);
           (x.f || []).forEach(function (f) { for (var j = 0; j < 6; j++) a.v[j] += f[2 + (s * 6 + i) * 6 + j]; });
         });
       });
@@ -40,7 +41,7 @@
     Object.keys(acc).forEach(function (k) {
       var a = acc[k], tm = ids[a.s], key = tm + "|" + a.n;
       var p = byKey[key] || (byKey[key] = { n: a.n, role: a.role, r: [] });
-      p.r.push([m.s, tm, ids[1 - a.s], a.maps, Math.round(a.min * 10) / 10].concat(a.v.map(Math.round), [m.w === a.s + 1 ? 1 : 0]));
+      p.r.push([m.s, tm, ids[1 - a.s], a.maps, Math.round(a.min * 10) / 10].concat(a.v.map(Math.round), [m.w === a.s + 1 ? 1 : 0, a.rt]));
     });
   }
 
@@ -61,10 +62,10 @@
         addMatch(m, byKey);
       });
       players = Object.keys(byKey).map(function (k) {
-        var p = byKey[k], tot = [0, 0, 0, 0, 0, 0], maps = 0, min = 0, w = 0;
-        p.r.forEach(function (r) { maps += r[3]; min += r[4]; w += r[11]; for (var j = 0; j < 6; j++) tot[j] += r[5 + j]; });
+        var p = byKey[k], tot = [0, 0, 0, 0, 0, 0], maps = 0, min = 0, w = 0, rt = [];
+        p.r.forEach(function (r) { maps += r[3]; min += r[4]; w += r[11]; rt = rt.concat(r[12] || []); for (var j = 0; j < 6; j++) tot[j] += r[5 + j]; });
         p.r.sort(function (a, b) { return b[0] - a[0]; });
-        return { key: k, n: p.n, team: k.slice(0, k.indexOf("|")), role: p.role, r: p.r, maps: maps, min: min, gp: p.r.length, w: w, tot: tot };
+        return { key: k, n: p.n, team: k.slice(0, k.indexOf("|")), role: p.role, r: p.r, maps: maps, min: min, gp: p.r.length, w: w, tot: tot, rating: RT.avg(rt) };
       });
     });
   }
@@ -74,15 +75,20 @@
     if (per === "tot") return Math.round(v).toLocaleString();
     return j < 3 ? v.toFixed(1) : Math.round(v).toLocaleString();
   }
-  function sortVal(p, k) { return k === 0 ? p.n.toLowerCase() : k === 1 ? p.team : k === 2 ? p.role : k === 3 ? p.maps : k === 4 ? p.w / Math.max(1, p.gp) : val(p, k - 5); }
+  function sortVal(p, k) { return k === RK ? (p.rating === null ? -1 : p.rating) : k === 0 ? p.n.toLowerCase() : k === 1 ? p.team : k === 2 ? p.role : k === 3 ? p.maps : k === 4 ? p.w / Math.max(1, p.gp) : val(p, k - 5); }
 
+  // A rating cell: the number, bold when it's a great map (1.15 and up), dimmed when it's a rough one (under 0.90).
+  function rcell(r, tag) {
+    tag = tag || "td";
+    return "<" + tag + ' class="rt' + (r === null ? "" : r >= 1.15 ? " hi" : r < 0.9 ? " lo" : "") + '">' + RT.fmt(r) + "</" + tag + ">";
+  }
   function detail(p) {
-    var h = '<h4>' + B.label(team(p.team).name) + '</h4><div class="tw" tabindex="0" role="region" aria-label="' + esc(p.n) + ' match by match"><table class="mt"><thead><tr><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Result</th><th scope="col">Maps</th><th scope="col">Min</th>' +
+    var h = '<h4>' + B.label(team(p.team).name) + '</h4><div class="tw" tabindex="0" role="region" aria-label="' + esc(p.n) + ' match by match"><table class="mt"><thead><tr><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Result</th><th scope="col">Maps</th><th scope="col">Min</th><th scope="col"><abbr title="Average map rating, 1.00 = average for the role">Rating</abbr></th><th scope="col">By map</th>' +
       COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>";
     p.r.forEach(function (r) {
       var o = team(r[2]);
       h += "<tr><td>" + esc(window.Times.day(r[0]) + " · " + window.Times.clock(r[0])) + "</td><td>" + (B.mark(r[2]) ? B.mark(r[2]) + " " : "") + esc(o.id) +
-        '</td><td><span class="wl ' + (r[11] ? "w" : "l") + '">' + (r[11] ? "W" : "L") + "</span></td><td>" + r[3] + "</td><td>" + Math.round(r[4]) + "</td>" +
+        '</td><td><span class="wl ' + (r[11] ? "w" : "l") + '">' + (r[11] ? "W" : "L") + "</span></td><td>" + r[3] + "</td><td>" + Math.round(r[4]) + "</td>" + rcell(RT.avg(r[12] || [])) + '<td class="bymap">' + (r[12] || []).map(function (x, i) { return '<span title="Map ' + (i + 1) + '">' + RT.fmt(x) + "</span>"; }).join(" · ") + "</td>" +
         [5, 6, 7, 8, 9, 10].map(function (j) { return "<td>" + r[j].toLocaleString() + "</td>"; }).join("") + "</tr>";
     });
     return h + "</tbody></table></div>";
@@ -92,8 +98,9 @@
     var teams = {}; players.forEach(function (p) { teams[p.team] = 1; });
     var list = players.filter(function (p) { return (!fTeam || p.team === fTeam) && (!fRole || p.role === fRole); });
     list.sort(function (a, b) { var x = sortVal(a, sortK), y = sortVal(b, sortK); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || a.n.localeCompare(b.n); });
-    var heads = [["Player", 0], ["Team", 1], ["Role", 2], ["Maps", 3], ["Match", 4, "Matches won–lost"]].concat(COLS.map(function (c, j) { return [c[0], 5 + j, c[1]]; }));
+    var heads = [["Player", 0], ["Team", 1], ["Role", 2], ["Maps", 3], ["Match", 4, "Matches won–lost"], ["Rating", RK, "Average map rating: 1.00 is an average map for the role"]].concat(COLS.map(function (c, j) { return [c[0], 5 + j, c[1]]; }));
     var h = "<h2>" + (window.ArchivePage ? "Player stats" : "Stats") + "</h2><p class=\"muted\">" + esc(label) + ". Rolled numbers from simulated matches; finished matches only. Select a player for their match-by-match record and chemistry.</p>" +
+      '<p class="muted small rtnote"><b>Rating</b>: how a player did on each map against others in their role, from the stats per 10 minutes. 1.00 is average, 1.15 and up great, under 0.90 rough. Winning the map adds 0.05; losing takes 0.05 off.</p>' +
       '<div class="ctrls"><div class="seg" role="group" aria-label="Show">' + [["map", "Per map"], ["10", "Per 10 min"], ["tot", "Totals"]].map(function (b) {
         return '<button type="button" data-per="' + b[0] + '" aria-pressed="' + String(per === b[0]) + '">' + b[1] + "</button>";
       }).join("") + "</div>" +
@@ -107,7 +114,7 @@
     list.forEach(function (p) {
       var t = team(p.team);
       h += '<tr class="' + (B.isFollowed(p.team) ? "followed" : "") + '"><th scope="row" class="pl"><button type="button" class="plink" data-p="' + esc(p.n) + '" aria-haspopup="dialog">' + esc(p.n) + "</button></th>" +
-        "<td>" + (B.mark(p.team) ? B.mark(p.team) + " " : "") + esc(t.id) + '</td><td><span aria-hidden="true">' + ICON[p.role] + "</span> " + esc(p.role) + "</td><td>" + p.maps + "</td><td>" + p.w + "–" + (p.gp - p.w) + "</td>" +
+        "<td>" + (B.mark(p.team) ? B.mark(p.team) + " " : "") + esc(t.id) + '</td><td><span aria-hidden="true">' + ICON[p.role] + "</span> " + esc(p.role) + "</td><td>" + p.maps + "</td><td>" + p.w + "–" + (p.gp - p.w) + "</td>" + rcell(p.rating) +
         [0, 1, 2, 3, 4, 5].map(function (j) { return "<td>" + fmt(val(p, j), j) + "</td>"; }).join("") + "</tr>";
     });
     view.innerHTML = h + "</tbody></table></div>";
@@ -130,6 +137,14 @@
   window.PlayerCard.extra = function (name) {
     var mine = players.filter(function (p) { return p.n === name; });
     return mine.length ? "<section><h3>Match by match</h3>" + mine.map(detail).join("") + "</section>" : "";
+  };
+  // ...and the newest map ratings (this page also counts the matches in data/live.dat), newest map first.
+  window.PlayerCard.ratings = function (name) {
+    var l = [];
+    players.forEach(function (p) { if (p.n === name) p.r.forEach(function (r) { l.push([r[0], r[12] || []]); }); });
+    if (!l.length) return null;
+    l.sort(function (a, b) { return b[0] - a[0]; });
+    return l.reduce(function (o, x) { return o.concat(x[1].slice().reverse()); }, []);
   };
   window.addEventListener("prefs", draw);
   if (window.ArchivePage) window.ArchivePage.stats = function (b) { B = b; return load().then(draw); };

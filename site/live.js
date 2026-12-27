@@ -558,6 +558,17 @@
       });
     }
     (shownMap ? [shownMap] : played).forEach(function (y) { addRows(y, mapStats(y, t)); });
+    // Map rating (commissioner, 2026-12-27; site/rating.js): shown once a map has ended; Match = the average of the ended maps.
+    var RT = window.Rating, rts = [{}, {}];
+    if (RT) (shownMap ? [shownMap] : played).forEach(function (y) {
+      if (y.e > t) return;
+      var r = RT.ofMap(y);
+      [y.l1, y.l2].forEach(function (names, s) { names.forEach(function (n, i) { (rts[s][n] = rts[s][n] || []).push(r[s][i]); }); });
+    });
+    function rcell(s, n) {
+      var r = rts[s][n] ? RT.avg(rts[s][n]) : null;
+      return '<td class="rt' + (r === null ? "" : r >= 1.15 ? " hi" : r < 0.9 ? " lo" : "") + '">' + (RT ? RT.fmt(r) : "–") + "</td>";
+    }
     if (shownMap && shownMap.e > t) (shownMap.k || []).forEach(function (d) {
       var d2 = shownMap.s + d[2] * 1000, d3 = shownMap.s + d[3] * 1000; if (d2 <= t && t < d3) { var r = rows[d[0] - 1].filter(function (q) { return q.n === shownMap["l" + d[0]][d[1]]; })[0]; if (r) r.dead = Math.ceil((d3 - t) / 1000); }
     });
@@ -567,12 +578,12 @@
       return '<button type="button" data-sb="' + esc(key) + '" data-mode="' + b[0] + '" aria-pressed="' + String(mode === b[0]) + '">' + esc(b[1]) + "</button>";
     }).join("") + "</div>";
     [m.t1, m.t2].forEach(function (side, s) {
-      h += '<table class="sbtab"><caption>' + tname(side) + '</caption><colgroup><col class="c-pl"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-b"><col class="c-b"><col class="c-b"></colgroup><thead><tr><th scope="col" class="pl">Player</th>' +
-        COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + "</tr></thead><tbody>" +
+      h += '<table class="sbtab"><caption>' + tname(side) + '</caption><colgroup><col class="c-pl"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-b"><col class="c-b"><col class="c-b"><col class="c-r"></colgroup><thead><tr><th scope="col" class="pl">Player</th>' +
+        COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + '<th scope="col"><abbr title="Map rating, 1.00 = average for the role; shown when the map ends">RTG</abbr></th></tr></thead><tbody>' +
         rows[s].map(function (r) {
           return '<tr' + (r.dead !== null ? ' class="dead"' : "") + '><th scope="row" class="pl' + (r.n.length > 9 ? " long" : "") + '"><span class="role" title="' + r.role[1] + '" aria-hidden="true">' + r.role[0] + "</span> " + (r.h ? hero(r.h) + " " : "") +
             (r.dead !== null ? '<span class="skull" role="img" aria-label="dead, back in ' + r.dead + ' seconds">💀</span> <s>' + jn(side, r.n) + pbtn(r.n) + '</s> <span class="rsp">' + r.dead + "</span>" : jn(side, r.n) + pbtn(r.n)) + "</th>" +
-            r.v.map(function (v, k) { return "<td>" + fmt(v, k) + "</td>"; }).join("") + "</tr>";
+            r.v.map(function (v, k) { return "<td>" + fmt(v, k) + "</td>"; }).join("") + rcell(s, r.n) + "</tr>";
         }).join("") + "</tbody></table>";
     });
     return h + "</div>";

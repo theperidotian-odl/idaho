@@ -13,13 +13,18 @@ window.PlayerCard = { extra: null };
   function get(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
   function load() {
     if (!data) data = Promise.all([get("players.json"), get("chemistry.json").catch(function () { return { ids: {}, names: {}, pairs: [] }; }), window.Brand.ready,
-      get("trophies.json").catch(function () { return { teams: {}, players: {} }; })]).then(function (r) {
+      get("trophies.json").catch(function () { return { teams: {}, players: {} }; }),
+      get("data/stats.json").catch(function () { return { players: [] }; })]).then(function (r) {
       var byId = {}, byName = {}, ties = {};
       r[0].players.forEach(function (p) { byId[p.id] = p; byName[p.name] = p; });
       r[1].pairs.forEach(function (x) {
         [[x[0], x[1]], [x[1], x[0]]].forEach(function (y) { (ties[y[0]] = ties[y[0]] || []).push({ id: y[1], c: x[2], n: x[3], w: x[4], l: x[5] }); });
       });
-      return { players: r[0].players, emoji: r[0].roleEmoji, byId: byId, byName: byName, ties: ties, ids: r[1].ids, names: r[1].names, trophies: r[3].players || {} };
+      // Map ratings (site/rating.js) from the Stats page's data, newest map first. A page with fresher numbers (Stats) gives its own.
+      var rated = {};
+      (r[4].players || []).forEach(function (p) { (p.r || []).forEach(function (x) { (rated[p.n] = rated[p.n] || []).push([x[0], x[12] || []]); }); });
+      Object.keys(rated).forEach(function (n) { rated[n] = rated[n].sort(function (a, b) { return b[0] - a[0]; }).reduce(function (l, x) { return l.concat(x[1].slice().reverse()); }, []); });
+      return { rated: rated, players: r[0].players, emoji: r[0].roleEmoji, byId: byId, byName: byName, ties: ties, ids: r[1].ids, names: r[1].names, trophies: r[3].players || {} };
     });
     data.catch(function () { data = null; }); // try again on the next click
     return data;
@@ -88,13 +93,22 @@ window.PlayerCard = { extra: null };
     var t = d.trophies[p.id] || [];
     return t.length ? '<section><h3>Trophies</h3><ul class="trophies">' + t.map(function (x) { return '<li><span aria-hidden="true">🏆</span> ' + esc(x.title) + "</li>"; }).join("") + "</ul></section>" : "";
   }
+  /** The player's map rating (commissioner, 2026-12-27): their average, and their last few maps, newest first. */
+  function rating(d, p) {
+    var R = window.Rating; if (!R) return "";
+    var list = (window.PlayerCard.ratings ? window.PlayerCard.ratings(p.name) : null) || d.rated[p.name] || [];
+    if (!list.length) return "";
+    var a = R.avg(list), cls = function (r) { return "rt" + (r >= 1.15 ? " hi" : r < 0.9 ? " lo" : ""); };
+    return '<section><h3>Map rating</h3><p class="pcrt"><b class="' + cls(a) + '">' + R.fmt(a) + '</b> <span class="muted">average over ' + list.length + " official map" + (list.length === 1 ? "" : "s") + ". 1.00 is an average map for the role.</span></p>" +
+      '<p class="small">Last maps: ' + list.slice(0, 5).map(function (r) { return '<span class="' + cls(r) + '">' + R.fmt(r) + "</span>"; }).join(" · ") + "</p></section>";
+  }
   function body(d) {
     var p = find(d, name), a = age(p), facts = [];
     if (p.role) facts.push('<span><span aria-hidden="true">' + esc(d.emoji[p.role] || "") + "</span> " + esc(p.role) + "</span>");
     if (p.nation) facts.push('<span><span aria-hidden="true">' + esc(p.flag) + "</span> " + esc(p.nation) + "</span>");
     if (a !== null) facts.push("<span>Age " + a + "</span>");
     facts.push("<span>" + (p.club ? window.Brand.label(p.club) : "No team") + "</span>");
-    return '<h2 id="pch" tabindex="-1">' + (p.club ? window.Brand.jn(p.club, p.name) : "") + esc(p.name) + '</h2><p class="pcfacts">' + facts.join("") + "</p>" + trophies(d, p) + teams(p) + chem(d, p) + (window.PlayerCard.extra ? window.PlayerCard.extra(p.name) : "");
+    return '<h2 id="pch" tabindex="-1">' + (p.club ? window.Brand.jn(p.club, p.name) : "") + esc(p.name) + '</h2><p class="pcfacts">' + facts.join("") + "</p>" + rating(d, p) + trophies(d, p) + teams(p) + chem(d, p) + (window.PlayerCard.extra ? window.PlayerCard.extra(p.name) : "");
   }
   function show(focus) {
     var close = '<button type="button" class="pcx" data-close="1" aria-label="Close">✕</button>', want = name;

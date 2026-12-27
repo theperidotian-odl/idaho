@@ -175,3 +175,8 @@ h1.idaho.short b { font-size: 1em; letter-spacing: .03em; }
 .pagehead { width: calc(100% - 32px); max-width: 1168px; margin: 18px auto 0; font-size: 1.15rem; }
 /* Jersey numbers (commissioner, 2026-12-26): "#13" before a player's name, in the name's own colour, a little lighter in weight. */
 .jn { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+/* Player map rating (site/rating.js): bold for a great map (1.15+), muted for a rough one (under 0.90); the number says it too. */
+.rt { font-variant-numeric: tabular-nums; }
+.rt.hi { font-weight: 800; }
+.rt.lo { color: var(--muted); }
+.bymap { color: var(--muted); font-size: .85em; }

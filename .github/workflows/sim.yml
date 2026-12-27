@@ -38,7 +38,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/trophies.ts", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/trophies.ts", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/rating.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
