@@ -19,12 +19,16 @@ import { matchRatings } from "./rating.js";
 
 const ROLE = ["Damage", "Damage", "Tank", "Tank", "Support", "Support"];
 /** One player's line from one match: [start ms, team, opponent, maps played, minutes, E, A, D, damage, healing, mitigated, won 1/0,
- * map ratings in map order (site/rating.js; 1.00 = an average map for the role)]. */
-export type Rec = [number, string, string, number, number, number, number, number, number, number, number, number, number[]];
+ * map ratings in map order (site/rating.js; 1.00 = an average map for the role), competition ("Contenders Season 0"),
+ * match key ("CON-AMER-F": the match page is live.html?match=AMER-F)]. */
+export type Rec = [number, string, string, number, number, number, number, number, number, number, number, number, number[], string, string];
 export interface StatsPlayer { n: string; role: string; r: Rec[] }
 /** Every finished map, for the live page's head-to-head: [map end ms, team 1, team 2, mode, map, winner 0/1/2]. */
 export type MapRec = [number, string, string, string, string, number];
 export interface StatsData { v: 1; built: number; until: number; label: string; players: StatsPlayer[]; maps: MapRec[] }
+
+/** The competition a match belongs to: the first part of its label ("Contenders Season 0 · AMER · Group A"). */
+export const competitionOf = (m: Pick<LiveMatch, "label">): string => m.label.split(" · ")[0]!;
 
 /** Each player's totals in one finished match (the same sums the live scoreboard shows at the end). */
 export function recordsOf(m: LiveMatch, byName: Map<string, StatsPlayer>): void {
@@ -44,7 +48,7 @@ export function recordsOf(m: LiveMatch, byName: Map<string, StatsPlayer>): void 
     const n = k.slice(k.indexOf("|") + 1), team = ids[a.team]!;
     const key = `${team}|${n}`;
     const p = byName.get(key) ?? { n, role: a.role, r: [] };
-    p.r.push([m.s, team, ids[1 - a.team]!, a.maps, Math.round(a.min * 10) / 10, ...a.v.map((v) => Math.round(v)), m.w === a.team + 1 ? 1 : 0, rated[a.team as 0 | 1].get(n) ?? []] as Rec);
+    p.r.push([m.s, team, ids[1 - a.team]!, a.maps, Math.round(a.min * 10) / 10, ...a.v.map((v) => Math.round(v)), m.w === a.team + 1 ? 1 : 0, rated[a.team as 0 | 1].get(n) ?? [], competitionOf(m), m.k] as Rec);
     byName.set(key, p);
   }
 }
