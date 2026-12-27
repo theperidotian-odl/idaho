@@ -96,11 +96,17 @@ window.PlayerCard = { extra: null };
   }
   /** Signed to OWL from a managed team (src/signings.ts, commissioner 2026-12-27): the manager and the team as it was branded
    *  that day, with its logo of the day (or its emoji). */
+  /** Black or white text, whichever reads better on the team colour (WCAG AA). */
+  function ink(hex) {
+    var c = [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    var L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    return (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? "#111111" : "#ffffff";
+  }
   function signedFrom(d, p) {
     var list = d.signed[p.id] || [];
     return list.map(function (x) {
       var f = x.from, logo = f.logo ? '<img src="signlogos/' + encodeURIComponent(f.logo) + '" alt="" aria-hidden="true">' : f.emoji ? '<span aria-hidden="true">' + esc(f.emoji) + "</span>" : "";
-      var chip = '<span class="sfteam"' + (f.primary ? ' style="--sf:' + esc(f.primary) + '"' : "") + ">" + logo + esc(f.name) + "</span>";
+      var chip = '<span class="sfteam"' + (f.primary ? ' style="background:' + esc(f.primary) + ";color:" + ink(f.primary) + ";border-color:" + esc(f.secondary || f.primary) + '"' : "") + ">" + logo + esc(f.name) + "</span>";
       return '<p class="signed-from"><span aria-hidden="true">💫</span> Signed to OWL from <b>' + esc(x.manager) + "</b> · " + chip + "</p>";
     }).join("");
   }
