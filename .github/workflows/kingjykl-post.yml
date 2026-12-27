@@ -1,0 +1,27 @@
+name: KingJykl post
+
+# Posts the text in kingjykl/post.txt to the KingJykl Discord webhook (rumors only; Ghostman keeps reports) when that file changes on this
+# branch. Mentions are switched off. It records nothing.
+on:
+  push:
+    branches: [claude/project-thread-kn7w1x]
+    paths: [kingjykl/post.txt]
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Post to KingJykl
+        env:
+          HOOK: ${{ secrets.DISCORD_KINGJYKL_WEBHOOK_URL }}
+        run: |
+          test -n "$HOOK" || { echo "DISCORD_KINGJYKL_WEBHOOK_URL is not set"; exit 1; }
+          jq -n --rawfile c kingjykl/post.txt '{content: $c, allowed_mentions: {parse: []}}' > body.json
+          code=$(curl -s -o resp.txt -w '%{http_code}' -H 'Content-Type: application/json' -X POST --data @body.json "$HOOK")
+          echo "Discord answered $code"
+          test "$code" -ge 200 -a "$code" -lt 300
