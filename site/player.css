@@ -43,3 +43,5 @@ html:has(dialog.pcard[open]) { overflow: hidden; }
   .web { height: 330px; }
   .web .node { font-size: .82rem; padding: 4px 9px; }
 }
+.pcard ul.trophies { list-style: none; margin: 0; padding: 0; font-weight: 700; }
+.pcard ul.trophies li { padding: 2px 0; }

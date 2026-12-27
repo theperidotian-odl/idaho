@@ -69,3 +69,7 @@ html.cb .rhead .lcell { margin-left: 0; }
 .partner .ptext { display: flex; flex-direction: column; line-height: 1.25; }
 .partner .plabel { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
 .partner .pval { font-weight: 700; }
+/* Trophies: one 🏆 per Grand Final won, between the header and the players. */
+.rcard .trophies { padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.rcard .trophies .plabel { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.rcard .trophies ul { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-weight: 700; }

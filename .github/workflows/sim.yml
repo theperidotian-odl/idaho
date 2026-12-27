@@ -38,7 +38,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/trophies.ts", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
@@ -118,6 +118,8 @@ jobs:
           npm run -s jerseys -- _site/jerseys.json || echo "::warning::Could not read the jersey numbers; the site shows players without numbers"
           # Player chemistry, for the pop-up behind every player's name (from data/history.json).
           npm run -s chemistry -- _site/chemistry.json || echo "::warning::Could not work out the chemistry; the player pop-up shows none"
+          # Trophies: every Grand Final won, for team cards on Team Rosters and the player pop-up (from data/history.json).
+          npm run -s trophies -- _site/trophies.json || echo "::warning::Could not work out the trophies; none are shown"
           # Where the My Team page signs managers in (Settings tab, Manager app URL). With no address the My Team button stays hidden.
           npm run -s managers -- _site/site.json || echo "::warning::Could not read the Settings tab; manager sign-in is off"
           # The Meta Heroes bar on the Live Games page (Hero meta tab: heroes per slot, no numbers).

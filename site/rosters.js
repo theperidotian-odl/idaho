@@ -13,7 +13,7 @@
   ];
   var REGIONS = window.Brand.REGIONS;
   var ROLE_ORDER = { Damage: 0, Tank: 1, Support: 2 };
-  var teams = [], players = [], roleEmoji = {}, lineups = {};
+  var teams = [], players = [], roleEmoji = {}, lineups = {}, trophies = {};
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
 
@@ -42,6 +42,13 @@
       '<span class="ptext"><span class="plabel">Operating partner</span><span class="pval' + (t.partner ? "" : " muted") + '">' + esc(t.partner || "To be announced") + "</span></span></div>";
   }
   /** `idPrefix` keeps the two copies of a managed team apart. */
+  /** The team's Grand Final wins (src/trophies.ts), one 🏆 each; no row when there are none (commissioner 2026-12-26). */
+  function trophyRow(t) {
+    var list = trophies[t.id] || [];
+    return list.length ? '<div class="trophies"><span class="plabel">Trophies</span><ul>' + list.map(function (x) {
+      return '<li><span aria-hidden="true">🏆</span> ' + esc(x.title) + "</li>";
+    }).join("") + "</ul></div>" : "";
+  }
   function card(t, key, idPrefix, withPartner) {
     var f = window.Brand.isFollowed(t.id);
     var list = players.filter(function (p) { return p[key] === t.name; }).sort(function (a, b) {
@@ -57,7 +64,7 @@
       '<h4 class="rhead" style="' + window.Brand.cardStyle(t.id) + '">' + (f ? '<span class="star-follow" aria-label="Your team"></span>' : "") +
       // The logo sits in its own white or black cell (commissioner 2026-12-16); no player count.
       (window.Brand.hasLogo(t.id) ? '<span class="lcell" style="background:' + (window.Brand.logoBg(t.id) || "#ffffff") + '">' + window.Brand.mark(t.id) + "</span>" +
-        '<span class="tinfo"><span class="tname">' + esc(t.name) + "</span>" : '<span class="tinfo">' + window.Brand.label(t.name)) + ' <span class="tcode">' + esc(t.id) + "</span>" + managerLine(t) + "</span></h4>" + (withPartner ? partnerRow(t) : "") + rows + mapLineups(t) + "</li>";
+        '<span class="tinfo"><span class="tname">' + esc(t.name) + "</span>" : '<span class="tinfo">' + window.Brand.label(t.name)) + ' <span class="tcode">' + esc(t.id) + "</span>" + managerLine(t) + "</span></h4>" + (withPartner ? partnerRow(t) : "") + trophyRow(t) + rows + mapLineups(t) + "</li>";
   }
   // Who starts on each map this competition (from testing at the start of the competition; names only), and the bench.
   // A player who isn't in the team's usual six (the most common starter in that slot) is marked, so a bench player who
@@ -166,7 +173,8 @@
     document.querySelector("button[" + attr + '="' + picked + '"]').focus({ preventScroll: true });
   });
   function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }); }
-  Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json")]).then(function (res) {
+  Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json"), getJson("trophies.json")]).then(function (res) {
+    trophies = (res[3] && res[3].teams) || {};
     lineups = (res[2] && res[2].competitions) || {};
     teams = res[0].teams || [];
     players = res[1].players || [];
