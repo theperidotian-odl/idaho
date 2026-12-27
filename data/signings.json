@@ -1,0 +1,2591 @@
+{
+ "v": 1,
+ "started": "2026-12-27T13:35:18.120Z",
+ "seen": {
+  "P0001": {
+   "club": "",
+   "manager": ""
+  },
+  "P0002": {
+   "club": "",
+   "manager": ""
+  },
+  "P0003": {
+   "club": "",
+   "manager": ""
+  },
+  "P0004": {
+   "club": "Wings Gaming",
+   "manager": ""
+  },
+  "P0005": {
+   "club": "JD Gaming",
+   "manager": ""
+  },
+  "P0006": {
+   "club": "JD Gaming",
+   "manager": ""
+  },
+  "P0007": {
+   "club": "",
+   "manager": ""
+  },
+  "P0008": {
+   "club": "JD Gaming",
+   "manager": ""
+  },
+  "P0009": {
+   "club": "",
+   "manager": ""
+  },
+  "P0010": {
+   "club": "",
+   "manager": ""
+  },
+  "P0011": {
+   "club": "",
+   "manager": ""
+  },
+  "P0012": {
+   "club": "",
+   "manager": ""
+  },
+  "P0013": {
+   "club": "",
+   "manager": ""
+  },
+  "P0014": {
+   "club": "",
+   "manager": ""
+  },
+  "P0015": {
+   "club": "",
+   "manager": ""
+  },
+  "P0016": {
+   "club": "Ex Oblivione",
+   "manager": ""
+  },
+  "P0017": {
+   "club": "Sheer Cold",
+   "manager": ""
+  },
+  "P0018": {
+   "club": "",
+   "manager": ""
+  },
+  "P0019": {
+   "club": "Team Liquid",
+   "manager": ""
+  },
+  "P0020": {
+   "club": "Team Liquid",
+   "manager": ""
+  },
+  "P0021": {
+   "club": "Team Liquid",
+   "manager": ""
+  },
+  "P0022": {
+   "club": "",
+   "manager": ""
+  },
+  "P0023": {
+   "club": "",
+   "manager": ""
+  },
+  "P0024": {
+   "club": "",
+   "manager": ""
+  },
+  "P0025": {
+   "club": "",
+   "manager": ""
+  },
+  "P0026": {
+   "club": "",
+   "manager": ""
+  },
+  "P0027": {
+   "club": "iBuyPower",
+   "manager": "Dezignzz"
+  },
+  "P0028": {
+   "club": "",
+   "manager": ""
+  },
+  "P0029": {
+   "club": "iBuyPower",
+   "manager": "Dezignzz"
+  },
+  "P0030": {
+   "club": "",
+   "manager": ""
+  },
+  "P0031": {
+   "club": "",
+   "manager": ""
+  },
+  "P0032": {
+   "club": "Odyssey",
+   "manager": ""
+  },
+  "P0033": {
+   "club": "iBuyPower",
+   "manager": "Dezignzz"
+  },
+  "P0034": {
+   "club": "",
+   "manager": ""
+  },
+  "P0035": {
+   "club": "",
+   "manager": ""
+  },
+  "P0036": {
+   "club": "",
+   "manager": ""
+  },
+  "P0037": {
+   "club": "",
+   "manager": ""
+  },
+  "P0038": {
+   "club": "",
+   "manager": ""
+  },
+  "P0039": {
+   "club": "Second Wind",
+   "manager": ""
+  },
+  "P0040": {
+   "club": "",
+   "manager": ""
+  },
+  "P0041": {
+   "club": "",
+   "manager": ""
+  },
+  "P0042": {
+   "club": "",
+   "manager": ""
+  },
+  "P0043": {
+   "club": "",
+   "manager": ""
+  },
+  "P0044": {
+   "club": "",
+   "manager": ""
+  },
+  "P0045": {
+   "club": "",
+   "manager": ""
+  },
+  "P0046": {
+   "club": "",
+   "manager": ""
+  },
+  "P0047": {
+   "club": "",
+   "manager": ""
+  },
+  "P0048": {
+   "club": "",
+   "manager": ""
+  },
+  "P0049": {
+   "club": "",
+   "manager": ""
+  },
+  "P0050": {
+   "club": "Varrel",
+   "manager": ""
+  },
+  "P0051": {
+   "club": "Varrel",
+   "manager": ""
+  },
+  "P0052": {
+   "club": "LGD Gaming",
+   "manager": ""
+  },
+  "P0053": {
+   "club": "",
+   "manager": ""
+  },
+  "P0054": {
+   "club": "LGD Gaming",
+   "manager": ""
+  },
+  "P0055": {
+   "club": "",
+   "manager": ""
+  },
+  "P0056": {
+   "club": "LGD Gaming",
+   "manager": ""
+  },
+  "P0057": {
+   "club": "Rhodes",
+   "manager": ""
+  },
+  "P0058": {
+   "club": "JD Gaming",
+   "manager": ""
+  },
+  "P0059": {
+   "club": "LGD Gaming",
+   "manager": ""
+  },
+  "P0060": {
+   "club": "Talon Esports",
+   "manager": ""
+  },
+  "P0061": {
+   "club": "Talon Esports",
+   "manager": ""
+  },
+  "P0062": {
+   "club": "Rhodes",
+   "manager": ""
+  },
+  "P0063": {
+   "club": "CYCLOPS",
+   "manager": ""
+  },
+  "P0064": {
+   "club": "JD Gaming",
+   "manager": ""
+  },
+  "P0065": {
+   "club": "Wings Gaming",
+   "manager": ""
+  },
+  "P0066": {
+   "club": "Talon Esports",
+   "manager": ""
+  },
+  "P0067": {
+   "club": "",
+   "manager": ""
+  },
+  "P0068": {
+   "club": "LGD Gaming",
+   "manager": ""
+  },
+  "P0069": {
+   "club": "Varrel",
+   "manager": ""
+  },
+  "P0070": {
+   "club": "",
+   "manager": ""
+  },
+  "P0071": {
+   "club": "Talon Esports",
+   "manager": ""
+  },
+  "P0072": {
+   "club": "LGD Gaming",
+   "manager": ""
+  },
+  "P0073": {
+   "club": "",
+   "manager": ""
+  },
+  "P0074": {
+   "club": "GAM Esports",
+   "manager": ""
+  },
+  "P0075": {
+   "club": "",
+   "manager": ""
+  },
+  "P0076": {
+   "club": "GAM Esports",
+   "manager": ""
+  },
+  "P0077": {
+   "club": "Wings Gaming",
+   "manager": ""
+  },
+  "P0078": {
+   "club": "JD Gaming",
+   "manager": ""
+  },
+  "P0079": {
+   "club": "GAM Esports",
+   "manager": ""
+  },
+  "P0080": {
+   "club": "Rhodes",
+   "manager": ""
+  },
+  "P0081": {
+   "club": "GAM Esports",
+   "manager": ""
+  },
+  "P0082": {
+   "club": "Varrel",
+   "manager": ""
+  },
+  "P0083": {
+   "club": "Rhodes",
+   "manager": ""
+  },
+  "P0084": {
+   "club": "",
+   "manager": ""
+  },
+  "P0085": {
+   "club": "",
+   "manager": ""
+  },
+  "P0086": {
+   "club": "",
+   "manager": ""
+  },
+  "P0087": {
+   "club": "",
+   "manager": ""
+  },
+  "P0088": {
+   "club": "",
+   "manager": ""
+  },
+  "P0089": {
+   "club": "",
+   "manager": ""
+  },
+  "P0090": {
+   "club": "",
+   "manager": ""
+  },
+  "P0091": {
+   "club": "",
+   "manager": ""
+  },
+  "P0092": {
+   "club": "",
+   "manager": ""
+  },
+  "P0093": {
+   "club": "Wings Gaming",
+   "manager": ""
+  },
+  "P0094": {
+   "club": "",
+   "manager": ""
+  },
+  "P0095": {
+   "club": "Talon Esports",
+   "manager": ""
+  },
+  "P0096": {
+   "club": "Varrel",
+   "manager": ""
+  },
+  "P0097": {
+   "club": "",
+   "manager": ""
+  },
+  "P0098": {
+   "club": "",
+   "manager": ""
+  },
+  "P0099": {
+   "club": "",
+   "manager": ""
+  },
+  "P0100": {
+   "club": "LYON",
+   "manager": ""
+  },
+  "P0101": {
+   "club": "",
+   "manager": ""
+  },
+  "P0102": {
+   "club": "",
+   "manager": ""
+  },
+  "P0103": {
+   "club": "",
+   "manager": ""
+  },
+  "P0104": {
+   "club": "Bazooka Puppies",
+   "manager": ""
+  },
+  "P0105": {
+   "club": "",
+   "manager": ""
+  },
+  "P0106": {
+   "club": "New Kings",
+   "manager": ""
+  },
+  "P0107": {
+   "club": "",
+   "manager": ""
+  },
+  "P0108": {
+   "club": "Ex Oblivione",
+   "manager": ""
+  },
+  "P0109": {
+   "club": "Bazooka Puppies",
+   "manager": ""
+  },
+  "P0110": {
+   "club": "",
+   "manager": ""
+  },
+  "P0111": {
+   "club": "",
+   "manager": ""
+  },
+  "P0112": {
+   "club": "",
+   "manager": ""
+  },
+  "P0113": {
+   "club": "",
+   "manager": ""
+  },
+  "P0114": {
+   "club": "",
+   "manager": ""
+  },
+  "P0115": {
+   "club": "",
+   "manager": ""
+  },
+  "P0116": {
+   "club": "Team Vitality",
+   "manager": "Stee"
+  },
+  "P0117": {
+   "club": "Team Vitality",
+   "manager": "Stee"
+  },
+  "P0118": {
+   "club": "Team Gigantti",
+   "manager": ""
+  },
+  "P0119": {
+   "club": "Team Gigantti",
+   "manager": ""
+  },
+  "P0120": {
+   "club": "Team Gigantti",
+   "manager": ""
+  },
+  "P0121": {
+   "club": "",
+   "manager": ""
+  },
+  "P0122": {
+   "club": "",
+   "manager": ""
+  },
+  "P0123": {
+   "club": "Team Vitality",
+   "manager": "Stee"
+  },
+  "P0124": {
+   "club": "Team Gigantti",
+   "manager": ""
+  },
+  "P0125": {
+   "club": "Team Gigantti",
+   "manager": ""
+  },
+  "P0126": {
+   "club": "",
+   "manager": ""
+  },
+  "P0127": {
+   "club": "",
+   "manager": ""
+  },
+  "P0128": {
+   "club": "",
+   "manager": ""
+  },
+  "P0129": {
+   "club": "",
+   "manager": ""
+  },
+  "P0130": {
+   "club": "",
+   "manager": ""
+  },
+  "P0131": {
+   "club": "",
+   "manager": ""
+  },
+  "P0132": {
+   "club": "Sheer Cold",
+   "manager": ""
+  },
+  "P0133": {
+   "club": "Ex Oblivione",
+   "manager": ""
+  },
+  "P0134": {
+   "club": "Mandatory",
+   "manager": ""
+  },
+  "P0135": {
+   "club": "",
+   "manager": ""
+  },
+  "P0136": {
+   "club": "Mandatory",
+   "manager": ""
+  },
+  "P0137": {
+   "club": "FC Barça Esports",
+   "manager": ""
+  },
+  "P0138": {
+   "club": "FC Barça Esports",
+   "manager": ""
+  },
+  "P0139": {
+   "club": "Mandatory",
+   "manager": ""
+  },
+  "P0140": {
+   "club": "",
+   "manager": ""
+  },
+  "P0141": {
+   "club": "New Kings",
+   "manager": ""
+  },
+  "P0142": {
+   "club": "Mandatory",
+   "manager": ""
+  },
+  "P0143": {
+   "club": "Mandatory",
+   "manager": ""
+  },
+  "P0144": {
+   "club": "Sheer Cold",
+   "manager": ""
+  },
+  "P0145": {
+   "club": "",
+   "manager": ""
+  },
+  "P0146": {
+   "club": "",
+   "manager": ""
+  },
+  "P0147": {
+   "club": "",
+   "manager": ""
+  },
+  "P0148": {
+   "club": "",
+   "manager": ""
+  },
+  "P0149": {
+   "club": "Bazooka Puppies",
+   "manager": ""
+  },
+  "P0150": {
+   "club": "",
+   "manager": ""
+  },
+  "P0151": {
+   "club": "",
+   "manager": ""
+  },
+  "P0152": {
+   "club": "",
+   "manager": ""
+  },
+  "P0153": {
+   "club": "",
+   "manager": ""
+  },
+  "P0154": {
+   "club": "",
+   "manager": ""
+  },
+  "P0155": {
+   "club": "",
+   "manager": ""
+  },
+  "P0156": {
+   "club": "",
+   "manager": ""
+  },
+  "P0157": {
+   "club": "Wings Gaming",
+   "manager": ""
+  },
+  "P0158": {
+   "club": "",
+   "manager": ""
+  },
+  "P0159": {
+   "club": "",
+   "manager": ""
+  },
+  "P0160": {
+   "club": "",
+   "manager": ""
+  },
+  "P0161": {
+   "club": "",
+   "manager": ""
+  },
+  "P0162": {
+   "club": "Team Vitality",
+   "manager": "Stee"
+  },
+  "P0163": {
+   "club": "",
+   "manager": ""
+  },
+  "P0164": {
+   "club": "",
+   "manager": ""
+  },
+  "P0165": {
+   "club": "",
+   "manager": ""
+  },
+  "P0166": {
+   "club": "",
+   "manager": ""
+  },
+  "P0167": {
+   "club": "",
+   "manager": ""
+  },
+  "P0168": {
+   "club": "Mandatory",
+   "manager": ""
+  },
+  "P0169": {
+   "club": "",
+   "manager": ""
+  },
+  "P0170": {
+   "club": "",
+   "manager": ""
+  },
+  "P0171": {
+   "club": "",
+   "manager": ""
+  },
+  "P0172": {
+   "club": "Wings Gaming",
+   "manager": ""
+  },
+  "P0173": {
+   "club": "Varrel",
+   "manager": ""
+  },
+  "P0174": {
+   "club": "CYCLOPS",
+   "manager": ""
+  },
+  "P0175": {
+   "club": "",
+   "manager": ""
+  },
+  "P0176": {
+   "club": "CYCLOPS",
+   "manager": ""
+  },
+  "P0177": {
+   "club": "",
+   "manager": ""
+  },
+  "P0178": {
+   "club": "CYCLOPS",
+   "manager": ""
+  },
+  "P0179": {
+   "club": "",
+   "manager": ""
+  },
+  "P0180": {
+   "club": "CYCLOPS",
+   "manager": ""
+  },
+  "P0181": {
+   "club": "",
+   "manager": ""
+  },
+  "P0182": {
+   "club": "",
+   "manager": ""
+  },
+  "P0183": {
+   "club": "",
+   "manager": ""
+  },
+  "P0184": {
+   "club": "",
+   "manager": ""
+  },
+  "P0185": {
+   "club": "",
+   "manager": ""
+  },
+  "P0186": {
+   "club": "",
+   "manager": ""
+  },
+  "P0187": {
+   "club": "",
+   "manager": ""
+  },
+  "P0188": {
+   "club": "",
+   "manager": ""
+  },
+  "P0189": {
+   "club": "",
+   "manager": ""
+  },
+  "P0190": {
+   "club": "",
+   "manager": ""
+  },
+  "P0191": {
+   "club": "",
+   "manager": ""
+  },
+  "P0192": {
+   "club": "",
+   "manager": ""
+  },
+  "P0193": {
+   "club": "",
+   "manager": ""
+  },
+  "P0194": {
+   "club": "",
+   "manager": ""
+  },
+  "P0195": {
+   "club": "",
+   "manager": ""
+  },
+  "P0196": {
+   "club": "",
+   "manager": ""
+  },
+  "P0197": {
+   "club": "",
+   "manager": ""
+  },
+  "P0198": {
+   "club": "",
+   "manager": ""
+  },
+  "P0199": {
+   "club": "",
+   "manager": ""
+  },
+  "P0200": {
+   "club": "",
+   "manager": ""
+  },
+  "P0201": {
+   "club": "",
+   "manager": ""
+  },
+  "P0202": {
+   "club": "",
+   "manager": ""
+  },
+  "P0203": {
+   "club": "Meta Athena",
+   "manager": ""
+  },
+  "P0204": {
+   "club": "",
+   "manager": ""
+  },
+  "P0205": {
+   "club": "",
+   "manager": ""
+  },
+  "P0206": {
+   "club": "",
+   "manager": ""
+  },
+  "P0207": {
+   "club": "",
+   "manager": ""
+  },
+  "P0208": {
+   "club": "HanWha Life",
+   "manager": ""
+  },
+  "P0209": {
+   "club": "Damwon Gaming",
+   "manager": "Stormson"
+  },
+  "P0210": {
+   "club": "",
+   "manager": ""
+  },
+  "P0211": {
+   "club": "",
+   "manager": ""
+  },
+  "P0212": {
+   "club": "",
+   "manager": ""
+  },
+  "P0213": {
+   "club": "",
+   "manager": ""
+  },
+  "P0214": {
+   "club": "",
+   "manager": ""
+  },
+  "P0215": {
+   "club": "",
+   "manager": ""
+  },
+  "P0216": {
+   "club": "",
+   "manager": ""
+  },
+  "P0217": {
+   "club": "",
+   "manager": ""
+  },
+  "P0218": {
+   "club": "",
+   "manager": ""
+  },
+  "P0219": {
+   "club": "",
+   "manager": ""
+  },
+  "P0220": {
+   "club": "",
+   "manager": ""
+  },
+  "P0221": {
+   "club": "HanWha Life",
+   "manager": ""
+  },
+  "P0222": {
+   "club": "Cloud9",
+   "manager": ""
+  },
+  "P0223": {
+   "club": "",
+   "manager": ""
+  },
+  "P0224": {
+   "club": "FEARX",
+   "manager": ""
+  },
+  "P0225": {
+   "club": "",
+   "manager": ""
+  },
+  "P0226": {
+   "club": "Cloud9",
+   "manager": ""
+  },
+  "P0227": {
+   "club": "",
+   "manager": ""
+  },
+  "P0228": {
+   "club": "",
+   "manager": ""
+  },
+  "P0229": {
+   "club": "",
+   "manager": ""
+  },
+  "P0230": {
+   "club": "",
+   "manager": ""
+  },
+  "P0231": {
+   "club": "",
+   "manager": ""
+  },
+  "P0232": {
+   "club": "",
+   "manager": ""
+  },
+  "P0233": {
+   "club": "",
+   "manager": ""
+  },
+  "P0234": {
+   "club": "",
+   "manager": ""
+  },
+  "P0235": {
+   "club": "",
+   "manager": ""
+  },
+  "P0236": {
+   "club": "",
+   "manager": ""
+  },
+  "P0237": {
+   "club": "",
+   "manager": ""
+  },
+  "P0238": {
+   "club": "",
+   "manager": ""
+  },
+  "P0239": {
+   "club": "Meta Athena",
+   "manager": ""
+  },
+  "P0240": {
+   "club": "",
+   "manager": ""
+  },
+  "P0241": {
+   "club": "",
+   "manager": ""
+  },
+  "P0242": {
+   "club": "Cloud9",
+   "manager": ""
+  },
+  "P0243": {
+   "club": "",
+   "manager": ""
+  },
+  "P0244": {
+   "club": "",
+   "manager": ""
+  },
+  "P0245": {
+   "club": "",
+   "manager": ""
+  },
+  "P0246": {
+   "club": "",
+   "manager": ""
+  },
+  "P0247": {
+   "club": "",
+   "manager": ""
+  },
+  "P0248": {
+   "club": "",
+   "manager": ""
+  },
+  "P0249": {
+   "club": "",
+   "manager": ""
+  },
+  "P0250": {
+   "club": "",
+   "manager": ""
+  },
+  "P0251": {
+   "club": "X6 Gaming",
+   "manager": ""
+  },
+  "P0252": {
+   "club": "",
+   "manager": ""
+  },
+  "P0253": {
+   "club": "FEARX",
+   "manager": ""
+  },
+  "P0254": {
+   "club": "",
+   "manager": ""
+  },
+  "P0255": {
+   "club": "",
+   "manager": ""
+  },
+  "P0256": {
+   "club": "Flash Lux",
+   "manager": "Fimmy"
+  },
+  "P0257": {
+   "club": "",
+   "manager": ""
+  },
+  "P0258": {
+   "club": "",
+   "manager": ""
+  },
+  "P0259": {
+   "club": "",
+   "manager": ""
+  },
+  "P0260": {
+   "club": "Flash Lux",
+   "manager": "Fimmy"
+  },
+  "P0261": {
+   "club": "",
+   "manager": ""
+  },
+  "P0262": {
+   "club": "",
+   "manager": ""
+  },
+  "P0263": {
+   "club": "FEARX",
+   "manager": ""
+  },
+  "P0264": {
+   "club": "",
+   "manager": ""
+  },
+  "P0265": {
+   "club": "",
+   "manager": ""
+  },
+  "P0266": {
+   "club": "",
+   "manager": ""
+  },
+  "P0267": {
+   "club": "",
+   "manager": ""
+  },
+  "P0268": {
+   "club": "",
+   "manager": ""
+  },
+  "P0269": {
+   "club": "",
+   "manager": ""
+  },
+  "P0270": {
+   "club": "X6 Gaming",
+   "manager": ""
+  },
+  "P0271": {
+   "club": "",
+   "manager": ""
+  },
+  "P0272": {
+   "club": "X6 Gaming",
+   "manager": ""
+  },
+  "P0273": {
+   "club": "",
+   "manager": ""
+  },
+  "P0274": {
+   "club": "",
+   "manager": ""
+  },
+  "P0275": {
+   "club": "",
+   "manager": ""
+  },
+  "P0276": {
+   "club": "",
+   "manager": ""
+  },
+  "P0277": {
+   "club": "",
+   "manager": ""
+  },
+  "P0278": {
+   "club": "FEARX",
+   "manager": ""
+  },
+  "P0279": {
+   "club": "",
+   "manager": ""
+  },
+  "P0280": {
+   "club": "",
+   "manager": ""
+  },
+  "P0281": {
+   "club": "",
+   "manager": ""
+  },
+  "P0282": {
+   "club": "FEARX",
+   "manager": ""
+  },
+  "P0283": {
+   "club": "",
+   "manager": ""
+  },
+  "P0284": {
+   "club": "",
+   "manager": ""
+  },
+  "P0285": {
+   "club": "Element Mystic",
+   "manager": ""
+  },
+  "P0286": {
+   "club": "HanWha Life",
+   "manager": ""
+  },
+  "P0287": {
+   "club": "",
+   "manager": ""
+  },
+  "P0288": {
+   "club": "",
+   "manager": ""
+  },
+  "P0289": {
+   "club": "",
+   "manager": ""
+  },
+  "P0290": {
+   "club": "",
+   "manager": ""
+  },
+  "P0291": {
+   "club": "",
+   "manager": ""
+  },
+  "P0292": {
+   "club": "HanWha Life",
+   "manager": ""
+  },
+  "P0293": {
+   "club": "",
+   "manager": ""
+  },
+  "P0294": {
+   "club": "",
+   "manager": ""
+  },
+  "P0295": {
+   "club": "",
+   "manager": ""
+  },
+  "P0296": {
+   "club": "",
+   "manager": ""
+  },
+  "P0297": {
+   "club": "",
+   "manager": ""
+  },
+  "P0298": {
+   "club": "",
+   "manager": ""
+  },
+  "P0299": {
+   "club": "",
+   "manager": ""
+  },
+  "P0300": {
+   "club": "",
+   "manager": ""
+  },
+  "P0301": {
+   "club": "",
+   "manager": ""
+  },
+  "P0302": {
+   "club": "",
+   "manager": ""
+  },
+  "P0303": {
+   "club": "",
+   "manager": ""
+  },
+  "P0304": {
+   "club": "",
+   "manager": ""
+  },
+  "P0305": {
+   "club": "",
+   "manager": ""
+  },
+  "P0306": {
+   "club": "",
+   "manager": ""
+  },
+  "P0307": {
+   "club": "",
+   "manager": ""
+  },
+  "P0308": {
+   "club": "",
+   "manager": ""
+  },
+  "P0309": {
+   "club": "Meta Athena",
+   "manager": ""
+  },
+  "P0310": {
+   "club": "",
+   "manager": ""
+  },
+  "P0311": {
+   "club": "",
+   "manager": ""
+  },
+  "P0312": {
+   "club": "",
+   "manager": ""
+  },
+  "P0313": {
+   "club": "",
+   "manager": ""
+  },
+  "P0314": {
+   "club": "",
+   "manager": ""
+  },
+  "P0315": {
+   "club": "",
+   "manager": ""
+  },
+  "P0316": {
+   "club": "",
+   "manager": ""
+  },
+  "P0317": {
+   "club": "",
+   "manager": ""
+  },
+  "P0318": {
+   "club": "",
+   "manager": ""
+  },
+  "P0319": {
+   "club": "",
+   "manager": ""
+  },
+  "P0320": {
+   "club": "",
+   "manager": ""
+  },
+  "P0321": {
+   "club": "",
+   "manager": ""
+  },
+  "P0322": {
+   "club": "",
+   "manager": ""
+  },
+  "P0323": {
+   "club": "",
+   "manager": ""
+  },
+  "P0324": {
+   "club": "",
+   "manager": ""
+  },
+  "P0325": {
+   "club": "HanWha Life",
+   "manager": ""
+  },
+  "P0326": {
+   "club": "",
+   "manager": ""
+  },
+  "P0327": {
+   "club": "",
+   "manager": ""
+  },
+  "P0328": {
+   "club": "",
+   "manager": ""
+  },
+  "P0329": {
+   "club": "",
+   "manager": ""
+  },
+  "P0330": {
+   "club": "",
+   "manager": ""
+  },
+  "P0331": {
+   "club": "",
+   "manager": ""
+  },
+  "P0332": {
+   "club": "Damwon Gaming",
+   "manager": "Stormson"
+  },
+  "P0333": {
+   "club": "",
+   "manager": ""
+  },
+  "P0334": {
+   "club": "Cloud9",
+   "manager": ""
+  },
+  "P0335": {
+   "club": "",
+   "manager": ""
+  },
+  "P0336": {
+   "club": "Damwon Gaming",
+   "manager": "Stormson"
+  },
+  "P0337": {
+   "club": "",
+   "manager": ""
+  },
+  "P0338": {
+   "club": "",
+   "manager": ""
+  },
+  "P0339": {
+   "club": "Meta Athena",
+   "manager": ""
+  },
+  "P0340": {
+   "club": "",
+   "manager": ""
+  },
+  "P0341": {
+   "club": "X6 Gaming",
+   "manager": ""
+  },
+  "P0342": {
+   "club": "",
+   "manager": ""
+  },
+  "P0343": {
+   "club": "",
+   "manager": ""
+  },
+  "P0344": {
+   "club": "",
+   "manager": ""
+  },
+  "P0345": {
+   "club": "",
+   "manager": ""
+  },
+  "P0346": {
+   "club": "",
+   "manager": ""
+  },
+  "P0347": {
+   "club": "",
+   "manager": ""
+  },
+  "P0348": {
+   "club": "",
+   "manager": ""
+  },
+  "P0349": {
+   "club": "",
+   "manager": ""
+  },
+  "P0350": {
+   "club": "",
+   "manager": ""
+  },
+  "P0351": {
+   "club": "FEARX",
+   "manager": ""
+  },
+  "P0352": {
+   "club": "",
+   "manager": ""
+  },
+  "P0353": {
+   "club": "Flash Lux",
+   "manager": "Fimmy"
+  },
+  "P0354": {
+   "club": "",
+   "manager": ""
+  },
+  "P0355": {
+   "club": "Flash Lux",
+   "manager": "Fimmy"
+  },
+  "P0356": {
+   "club": "",
+   "manager": ""
+  },
+  "P0357": {
+   "club": "Element Mystic",
+   "manager": ""
+  },
+  "P0358": {
+   "club": "",
+   "manager": ""
+  },
+  "P0359": {
+   "club": "Element Mystic",
+   "manager": ""
+  },
+  "P0360": {
+   "club": "",
+   "manager": ""
+  },
+  "P0361": {
+   "club": "Meta Athena",
+   "manager": ""
+  },
+  "P0362": {
+   "club": "Flash Lux",
+   "manager": "Fimmy"
+  },
+  "P0363": {
+   "club": "",
+   "manager": ""
+  },
+  "P0364": {
+   "club": "Element Mystic",
+   "manager": ""
+  },
+  "P0365": {
+   "club": "",
+   "manager": ""
+  },
+  "P0366": {
+   "club": "",
+   "manager": ""
+  },
+  "P0367": {
+   "club": "",
+   "manager": ""
+  },
+  "P0368": {
+   "club": "Cloud9",
+   "manager": ""
+  },
+  "P0369": {
+   "club": "",
+   "manager": ""
+  },
+  "P0370": {
+   "club": "Meta Athena",
+   "manager": ""
+  },
+  "P0371": {
+   "club": "",
+   "manager": ""
+  },
+  "P0372": {
+   "club": "X6 Gaming",
+   "manager": ""
+  },
+  "P0373": {
+   "club": "",
+   "manager": ""
+  },
+  "P0374": {
+   "club": "",
+   "manager": ""
+  },
+  "P0376": {
+   "club": "",
+   "manager": ""
+  },
+  "P0377": {
+   "club": "X6 Gaming",
+   "manager": ""
+  },
+  "P0378": {
+   "club": "",
+   "manager": ""
+  },
+  "P0379": {
+   "club": "Damwon Gaming",
+   "manager": "Stormson"
+  },
+  "P0380": {
+   "club": "Damwon Gaming",
+   "manager": "Stormson"
+  },
+  "P0381": {
+   "club": "",
+   "manager": ""
+  },
+  "P0382": {
+   "club": "",
+   "manager": ""
+  },
+  "P0383": {
+   "club": "",
+   "manager": ""
+  },
+  "P0384": {
+   "club": "",
+   "manager": ""
+  },
+  "P0385": {
+   "club": "",
+   "manager": ""
+  },
+  "P0386": {
+   "club": "",
+   "manager": ""
+  },
+  "P0387": {
+   "club": "",
+   "manager": ""
+  },
+  "P0388": {
+   "club": "Cloud9",
+   "manager": ""
+  },
+  "P0389": {
+   "club": "",
+   "manager": ""
+  },
+  "P0390": {
+   "club": "",
+   "manager": ""
+  },
+  "P0391": {
+   "club": "",
+   "manager": ""
+  },
+  "P0392": {
+   "club": "",
+   "manager": ""
+  },
+  "P0393": {
+   "club": "",
+   "manager": ""
+  },
+  "P0394": {
+   "club": "Damwon Gaming",
+   "manager": "Stormson"
+  },
+  "P0395": {
+   "club": "",
+   "manager": ""
+  },
+  "P0396": {
+   "club": "",
+   "manager": ""
+  },
+  "P0397": {
+   "club": "",
+   "manager": ""
+  },
+  "P0398": {
+   "club": "",
+   "manager": ""
+  },
+  "P0399": {
+   "club": "",
+   "manager": ""
+  },
+  "P0400": {
+   "club": "Flash Lux",
+   "manager": "Fimmy"
+  },
+  "P0401": {
+   "club": "",
+   "manager": ""
+  },
+  "P0402": {
+   "club": "",
+   "manager": ""
+  },
+  "P0403": {
+   "club": "",
+   "manager": ""
+  },
+  "P0404": {
+   "club": "",
+   "manager": ""
+  },
+  "P0406": {
+   "club": "",
+   "manager": ""
+  },
+  "P0407": {
+   "club": "",
+   "manager": ""
+  },
+  "P0408": {
+   "club": "",
+   "manager": ""
+  },
+  "P0409": {
+   "club": "",
+   "manager": ""
+  },
+  "P0410": {
+   "club": "",
+   "manager": ""
+  },
+  "P0411": {
+   "club": "",
+   "manager": ""
+  },
+  "P0412": {
+   "club": "",
+   "manager": ""
+  },
+  "P0413": {
+   "club": "",
+   "manager": ""
+  },
+  "P0414": {
+   "club": "",
+   "manager": ""
+  },
+  "P0415": {
+   "club": "",
+   "manager": ""
+  },
+  "P0416": {
+   "club": "",
+   "manager": ""
+  },
+  "P0417": {
+   "club": "",
+   "manager": ""
+  },
+  "P0418": {
+   "club": "",
+   "manager": ""
+  },
+  "P0419": {
+   "club": "",
+   "manager": ""
+  },
+  "P0420": {
+   "club": "",
+   "manager": ""
+  },
+  "P0421": {
+   "club": "",
+   "manager": ""
+  },
+  "P0422": {
+   "club": "",
+   "manager": ""
+  },
+  "P0423": {
+   "club": "",
+   "manager": ""
+  },
+  "P0424": {
+   "club": "",
+   "manager": ""
+  },
+  "P0425": {
+   "club": "",
+   "manager": ""
+  },
+  "P0426": {
+   "club": "",
+   "manager": ""
+  },
+  "P0427": {
+   "club": "",
+   "manager": ""
+  },
+  "P0428": {
+   "club": "",
+   "manager": ""
+  },
+  "P0429": {
+   "club": "",
+   "manager": ""
+  },
+  "P0430": {
+   "club": "",
+   "manager": ""
+  },
+  "P0431": {
+   "club": "",
+   "manager": ""
+  },
+  "P0432": {
+   "club": "",
+   "manager": ""
+  },
+  "P0433": {
+   "club": "",
+   "manager": ""
+  },
+  "P0434": {
+   "club": "",
+   "manager": ""
+  },
+  "P0435": {
+   "club": "",
+   "manager": ""
+  },
+  "P0436": {
+   "club": "",
+   "manager": ""
+  },
+  "P0437": {
+   "club": "",
+   "manager": ""
+  },
+  "P0438": {
+   "club": "",
+   "manager": ""
+  },
+  "P0439": {
+   "club": "",
+   "manager": ""
+  },
+  "P0440": {
+   "club": "",
+   "manager": ""
+  },
+  "P0441": {
+   "club": "",
+   "manager": ""
+  },
+  "P0442": {
+   "club": "",
+   "manager": ""
+  },
+  "P0443": {
+   "club": "",
+   "manager": ""
+  },
+  "P0444": {
+   "club": "",
+   "manager": ""
+  },
+  "P0445": {
+   "club": "",
+   "manager": ""
+  },
+  "P0446": {
+   "club": "",
+   "manager": ""
+  },
+  "P0447": {
+   "club": "",
+   "manager": ""
+  },
+  "P0448": {
+   "club": "",
+   "manager": ""
+  },
+  "P0449": {
+   "club": "LYON",
+   "manager": ""
+  },
+  "P0450": {
+   "club": "",
+   "manager": ""
+  },
+  "P0451": {
+   "club": "Bazooka Puppies",
+   "manager": ""
+  },
+  "P0452": {
+   "club": "",
+   "manager": ""
+  },
+  "P0453": {
+   "club": "Rhodes",
+   "manager": ""
+  },
+  "P0454": {
+   "club": "",
+   "manager": ""
+  },
+  "P0455": {
+   "club": "",
+   "manager": ""
+  },
+  "P0456": {
+   "club": "",
+   "manager": ""
+  },
+  "P0457": {
+   "club": "",
+   "manager": ""
+  },
+  "P0458": {
+   "club": "Team Vitality",
+   "manager": "Stee"
+  },
+  "P0459": {
+   "club": "",
+   "manager": ""
+  },
+  "P0460": {
+   "club": "",
+   "manager": ""
+  },
+  "P0461": {
+   "club": "",
+   "manager": ""
+  },
+  "P0462": {
+   "club": "",
+   "manager": ""
+  },
+  "P0463": {
+   "club": "",
+   "manager": ""
+  },
+  "P0464": {
+   "club": "",
+   "manager": ""
+  },
+  "P0465": {
+   "club": "",
+   "manager": ""
+  },
+  "P0466": {
+   "club": "",
+   "manager": ""
+  },
+  "P0467": {
+   "club": "",
+   "manager": ""
+  },
+  "P0468": {
+   "club": "",
+   "manager": ""
+  },
+  "P0469": {
+   "club": "",
+   "manager": ""
+  },
+  "P0470": {
+   "club": "",
+   "manager": ""
+  },
+  "P0471": {
+   "club": "",
+   "manager": ""
+  },
+  "P0472": {
+   "club": "Sheer Cold",
+   "manager": ""
+  },
+  "P0473": {
+   "club": "",
+   "manager": ""
+  },
+  "P0474": {
+   "club": "",
+   "manager": ""
+  },
+  "P0475": {
+   "club": "",
+   "manager": ""
+  },
+  "P0476": {
+   "club": "",
+   "manager": ""
+  },
+  "P0477": {
+   "club": "",
+   "manager": ""
+  },
+  "P0478": {
+   "club": "",
+   "manager": ""
+  },
+  "P0479": {
+   "club": "",
+   "manager": ""
+  },
+  "P0480": {
+   "club": "",
+   "manager": ""
+  },
+  "P0481": {
+   "club": "LYON",
+   "manager": ""
+  },
+  "P0482": {
+   "club": "LYON",
+   "manager": ""
+  },
+  "P0483": {
+   "club": "",
+   "manager": ""
+  },
+  "P0484": {
+   "club": "",
+   "manager": ""
+  },
+  "P0485": {
+   "club": "",
+   "manager": ""
+  },
+  "P0486": {
+   "club": "Bazooka Puppies",
+   "manager": ""
+  },
+  "P0487": {
+   "club": "New Kings",
+   "manager": ""
+  },
+  "P0488": {
+   "club": "Team Vitality",
+   "manager": "Stee"
+  },
+  "P0489": {
+   "club": "",
+   "manager": ""
+  },
+  "P0490": {
+   "club": "",
+   "manager": ""
+  },
+  "P0491": {
+   "club": "",
+   "manager": ""
+  },
+  "P0492": {
+   "club": "",
+   "manager": ""
+  },
+  "P0493": {
+   "club": "",
+   "manager": ""
+  },
+  "P0494": {
+   "club": "",
+   "manager": ""
+  },
+  "P0495": {
+   "club": "",
+   "manager": ""
+  },
+  "P0496": {
+   "club": "",
+   "manager": ""
+  },
+  "P0497": {
+   "club": "GAM Esports",
+   "manager": ""
+  },
+  "P0498": {
+   "club": "",
+   "manager": ""
+  },
+  "P0499": {
+   "club": "",
+   "manager": ""
+  },
+  "P0500": {
+   "club": "",
+   "manager": ""
+  },
+  "P0501": {
+   "club": "FC Barça Esports",
+   "manager": ""
+  },
+  "P0502": {
+   "club": "",
+   "manager": ""
+  },
+  "P0503": {
+   "club": "FC Barça Esports",
+   "manager": ""
+  },
+  "P0504": {
+   "club": "FC Barça Esports",
+   "manager": ""
+  },
+  "P0505": {
+   "club": "",
+   "manager": ""
+  },
+  "P0506": {
+   "club": "",
+   "manager": ""
+  },
+  "P0507": {
+   "club": "",
+   "manager": ""
+  },
+  "P0508": {
+   "club": "",
+   "manager": ""
+  },
+  "P0509": {
+   "club": "FC Barça Esports",
+   "manager": ""
+  },
+  "P0510": {
+   "club": "",
+   "manager": ""
+  },
+  "P0511": {
+   "club": "Ex Oblivione",
+   "manager": ""
+  },
+  "P0512": {
+   "club": "New Kings",
+   "manager": ""
+  },
+  "P0513": {
+   "club": "Bazooka Puppies",
+   "manager": ""
+  },
+  "P0514": {
+   "club": "",
+   "manager": ""
+  },
+  "P0515": {
+   "club": "",
+   "manager": ""
+  },
+  "P0516": {
+   "club": "Team Gigantti",
+   "manager": ""
+  },
+  "P0517": {
+   "club": "",
+   "manager": ""
+  },
+  "P0518": {
+   "club": "",
+   "manager": ""
+  },
+  "P0519": {
+   "club": "",
+   "manager": ""
+  },
+  "P0520": {
+   "club": "",
+   "manager": ""
+  },
+  "P0521": {
+   "club": "",
+   "manager": ""
+  },
+  "P0522": {
+   "club": "",
+   "manager": ""
+  },
+  "P0523": {
+   "club": "",
+   "manager": ""
+  },
+  "P0524": {
+   "club": "",
+   "manager": ""
+  },
+  "P0525": {
+   "club": "Rhodes",
+   "manager": ""
+  },
+  "P0526": {
+   "club": "Talon Esports",
+   "manager": ""
+  },
+  "P0527": {
+   "club": "",
+   "manager": ""
+  },
+  "P0528": {
+   "club": "",
+   "manager": ""
+  },
+  "P0529": {
+   "club": "",
+   "manager": ""
+  },
+  "P0530": {
+   "club": "",
+   "manager": ""
+  },
+  "P0531": {
+   "club": "",
+   "manager": ""
+  },
+  "P0532": {
+   "club": "CYCLOPS",
+   "manager": ""
+  },
+  "P0533": {
+   "club": "",
+   "manager": ""
+  },
+  "P0534": {
+   "club": "",
+   "manager": ""
+  },
+  "P0535": {
+   "club": "",
+   "manager": ""
+  },
+  "P0536": {
+   "club": "",
+   "manager": ""
+  },
+  "P0537": {
+   "club": "",
+   "manager": ""
+  },
+  "P0538": {
+   "club": "",
+   "manager": ""
+  },
+  "P0539": {
+   "club": "",
+   "manager": ""
+  },
+  "P0540": {
+   "club": "",
+   "manager": ""
+  },
+  "P0541": {
+   "club": "Ex Oblivione",
+   "manager": ""
+  },
+  "P0542": {
+   "club": "",
+   "manager": ""
+  },
+  "P0543": {
+   "club": "",
+   "manager": ""
+  },
+  "P0544": {
+   "club": "New Kings",
+   "manager": ""
+  },
+  "P0545": {
+   "club": "New Kings",
+   "manager": ""
+  },
+  "P0546": {
+   "club": "Ex Oblivione",
+   "manager": ""
+  },
+  "P0547": {
+   "club": "",
+   "manager": ""
+  },
+  "P0548": {
+   "club": "",
+   "manager": ""
+  },
+  "P0549": {
+   "club": "",
+   "manager": ""
+  },
+  "P0550": {
+   "club": "Sheer Cold",
+   "manager": ""
+  },
+  "P0551": {
+   "club": "",
+   "manager": ""
+  },
+  "P0552": {
+   "club": "Sheer Cold",
+   "manager": ""
+  },
+  "P0553": {
+   "club": "",
+   "manager": ""
+  },
+  "P0554": {
+   "club": "",
+   "manager": ""
+  },
+  "P0555": {
+   "club": "",
+   "manager": ""
+  },
+  "P0556": {
+   "club": "",
+   "manager": ""
+  },
+  "P0557": {
+   "club": "",
+   "manager": ""
+  },
+  "P0558": {
+   "club": "",
+   "manager": ""
+  },
+  "P0559": {
+   "club": "",
+   "manager": ""
+  },
+  "P0560": {
+   "club": "",
+   "manager": ""
+  },
+  "P0561": {
+   "club": "",
+   "manager": ""
+  },
+  "P0562": {
+   "club": "",
+   "manager": ""
+  },
+  "P0563": {
+   "club": "",
+   "manager": ""
+  },
+  "P0564": {
+   "club": "",
+   "manager": ""
+  },
+  "P0565": {
+   "club": "",
+   "manager": ""
+  },
+  "P0566": {
+   "club": "American Tornado",
+   "manager": ""
+  },
+  "P0567": {
+   "club": "",
+   "manager": ""
+  },
+  "P0568": {
+   "club": "",
+   "manager": ""
+  },
+  "P0569": {
+   "club": "Second Wind",
+   "manager": ""
+  },
+  "P0570": {
+   "club": "",
+   "manager": ""
+  },
+  "P0571": {
+   "club": "Second Wind",
+   "manager": ""
+  },
+  "P0572": {
+   "club": "",
+   "manager": ""
+  },
+  "P0573": {
+   "club": "iBuyPower",
+   "manager": "Dezignzz"
+  },
+  "P0574": {
+   "club": "Second Wind",
+   "manager": ""
+  },
+  "P0575": {
+   "club": "",
+   "manager": ""
+  },
+  "P0576": {
+   "club": "",
+   "manager": ""
+  },
+  "P0577": {
+   "club": "",
+   "manager": ""
+  },
+  "P0578": {
+   "club": "American Tornado",
+   "manager": ""
+  },
+  "P0579": {
+   "club": "",
+   "manager": ""
+  },
+  "P0580": {
+   "club": "",
+   "manager": ""
+  },
+  "P0581": {
+   "club": "",
+   "manager": ""
+  },
+  "P0582": {
+   "club": "",
+   "manager": ""
+  },
+  "P0583": {
+   "club": "",
+   "manager": ""
+  },
+  "P0584": {
+   "club": "",
+   "manager": ""
+  },
+  "P0585": {
+   "club": "",
+   "manager": ""
+  },
+  "P0586": {
+   "club": "",
+   "manager": ""
+  },
+  "P0587": {
+   "club": "American Tornado",
+   "manager": ""
+  },
+  "P0588": {
+   "club": "",
+   "manager": ""
+  },
+  "P0589": {
+   "club": "",
+   "manager": ""
+  },
+  "P0590": {
+   "club": "",
+   "manager": ""
+  },
+  "P0591": {
+   "club": "",
+   "manager": ""
+  },
+  "P0592": {
+   "club": "",
+   "manager": ""
+  },
+  "P0593": {
+   "club": "Second Wind",
+   "manager": ""
+  },
+  "P0594": {
+   "club": "American Tornado",
+   "manager": ""
+  },
+  "P0595": {
+   "club": "",
+   "manager": ""
+  },
+  "P0596": {
+   "club": "",
+   "manager": ""
+  },
+  "P0597": {
+   "club": "",
+   "manager": ""
+  },
+  "P0598": {
+   "club": "",
+   "manager": ""
+  },
+  "P0599": {
+   "club": "",
+   "manager": ""
+  },
+  "P0600": {
+   "club": "",
+   "manager": ""
+  },
+  "P0601": {
+   "club": "",
+   "manager": ""
+  },
+  "P0602": {
+   "club": "Team Liquid",
+   "manager": ""
+  },
+  "P0603": {
+   "club": "",
+   "manager": ""
+  },
+  "P0604": {
+   "club": "FlyQuest",
+   "manager": ""
+  },
+  "P0605": {
+   "club": "",
+   "manager": ""
+  },
+  "P0606": {
+   "club": "",
+   "manager": ""
+  },
+  "P0607": {
+   "club": "",
+   "manager": ""
+  },
+  "P0608": {
+   "club": "Swole Patrol",
+   "manager": ""
+  },
+  "P0609": {
+   "club": "",
+   "manager": ""
+  },
+  "P0610": {
+   "club": "iBuyPower",
+   "manager": "Dezignzz"
+  },
+  "P0611": {
+   "club": "FlyQuest",
+   "manager": ""
+  },
+  "P0612": {
+   "club": "Odyssey",
+   "manager": ""
+  },
+  "P0613": {
+   "club": "Odyssey",
+   "manager": ""
+  },
+  "P0614": {
+   "club": "",
+   "manager": ""
+  },
+  "P0615": {
+   "club": "",
+   "manager": ""
+  },
+  "P0616": {
+   "club": "",
+   "manager": ""
+  },
+  "P0617": {
+   "club": "Swole Patrol",
+   "manager": ""
+  },
+  "P0618": {
+   "club": "Team Liquid",
+   "manager": ""
+  },
+  "P0619": {
+   "club": "iBuyPower",
+   "manager": "Dezignzz"
+  },
+  "P0620": {
+   "club": "Team Liquid",
+   "manager": ""
+  },
+  "P0621": {
+   "club": "FlyQuest",
+   "manager": ""
+  },
+  "P0622": {
+   "club": "",
+   "manager": ""
+  },
+  "P0623": {
+   "club": "FlyQuest",
+   "manager": ""
+  },
+  "P0624": {
+   "club": "",
+   "manager": ""
+  },
+  "P0625": {
+   "club": "",
+   "manager": ""
+  },
+  "P0626": {
+   "club": "",
+   "manager": ""
+  },
+  "P0627": {
+   "club": "Swole Patrol",
+   "manager": ""
+  },
+  "P0628": {
+   "club": "",
+   "manager": ""
+  },
+  "P0629": {
+   "club": "Odyssey",
+   "manager": ""
+  },
+  "P0630": {
+   "club": "",
+   "manager": ""
+  },
+  "P0631": {
+   "club": "",
+   "manager": ""
+  },
+  "P0632": {
+   "club": "Swole Patrol",
+   "manager": ""
+  },
+  "P0633": {
+   "club": "",
+   "manager": ""
+  },
+  "P0634": {
+   "club": "LYON",
+   "manager": ""
+  },
+  "P0635": {
+   "club": "Swole Patrol",
+   "manager": ""
+  },
+  "P0636": {
+   "club": "Odyssey",
+   "manager": ""
+  },
+  "P0637": {
+   "club": "",
+   "manager": ""
+  },
+  "P0638": {
+   "club": "LYON",
+   "manager": ""
+  },
+  "P0639": {
+   "club": "Second Wind",
+   "manager": ""
+  },
+  "P0640": {
+   "club": "Odyssey",
+   "manager": ""
+  },
+  "P0641": {
+   "club": "",
+   "manager": ""
+  },
+  "P0642": {
+   "club": "",
+   "manager": ""
+  },
+  "P0643": {
+   "club": "FlyQuest",
+   "manager": ""
+  },
+  "P0644": {
+   "club": "FlyQuest",
+   "manager": ""
+  },
+  "P0645": {
+   "club": "",
+   "manager": ""
+  },
+  "P0646": {
+   "club": "",
+   "manager": ""
+  },
+  "P0647": {
+   "club": "GAM Esports",
+   "manager": ""
+  },
+  "P0648": {
+   "club": "",
+   "manager": ""
+  }
+ },
+ "signings": []
+}
