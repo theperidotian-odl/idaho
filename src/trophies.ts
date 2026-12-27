@@ -8,8 +8,9 @@ import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { loadHistory, type History } from "./history.js";
 
-/** One title: "Contenders Season 0 · AMER" (competition and season, then the region when there is one). */
-export interface Trophy { title: string; date: string }
+/** One title: "Contenders Season 0 · AMER" (competition and season, then the region when there is one), and the winning
+ *  team's code today (after RENAMED), so the pill behind it can wear that team's primary colour (commissioner 2026-12-27). */
+export interface Trophy { title: string; date: string; team: string }
 export interface Trophies { teams: Record<string, Trophy[]>; players: Record<string, Trophy[]> }
 
 /** Old team code -> new code, for a team that changed brand and keeps its trophies (add a line when the commissioner says so). */
@@ -24,7 +25,7 @@ export function trophiesFrom(h: History, renamed: Record<string, string> = RENAM
   for (const m of [...h.matches].sort((a, b) => a.start - b.start)) {
     if (!FINAL.test(m.label)) continue;
     const side = m.w === 1 ? 0 : 1, team = m.teams[side];
-    const t: Trophy = { title: m.label.replace(FINAL, ""), date: new Date(m.start).toISOString().slice(0, 10) };
+    const t: Trophy = { title: m.label.replace(FINAL, ""), date: new Date(m.start).toISOString().slice(0, 10), team: code(team.id) };
     add(out.teams, code(team.id), t);
     // Everyone who played at least one map of the Grand Final for the winners.
     const played = new Set(m.maps.flatMap((x) => (side === 0 ? x.l1 : x.l2)));

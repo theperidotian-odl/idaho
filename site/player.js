@@ -91,7 +91,7 @@ window.PlayerCard = { extra: null };
   /** The Grand Finals this player won (src/trophies.ts), one 🏆 each; no section when there are none (commissioner 2026-12-26). */
   function trophies(d, p) {
     var t = d.trophies[p.id] || [];
-    return t.length ? '<section><h3>Trophies</h3><ul class="trophies">' + t.map(function (x) { return '<li><span aria-hidden="true">🏆</span> ' + esc(x.title) + "</li>"; }).join("") + "</ul></section>" : "";
+    return t.length ? '<section><h3>Trophies</h3><ul class="trophies">' + t.map(function (x) { return '<li><span class="tpill" style="' + window.Brand.pillStyle(x.team) + '"><span aria-hidden="true">🏆</span> ' + esc(x.title) + "</span></li>"; }).join("") + "</ul></section>" : "";
   }
   /** The player's map rating (commissioner, 2026-12-27): their average, and their last few maps, newest first. */
   function rating(d, p) {
