@@ -15,19 +15,11 @@ on:
   #   - cron: "2-57/5 0-1 * * 2-5"
   # Approved match days outside Monday-Thursday get their own dated cron lines here (none yet).
   # The hourly exhibition (USA vs Korea, see LIVE_TEST below): rebuild the live page's data every 6 hours (it covers 24 hours).
+  # Every 5 minutes, all day and every day (commissioner 2026-12-27), so sheet edits reach the site within about 5 minutes.
+  # This covers every match window too (the job itself decides what is due), so no dated lines are needed. Note: anything
+  # written to the sheet goes public on the next run, hidden changes included.
   schedule:
-    - cron: "41 */6 * * *"
-    # Official Contenders matches, 12/18-12/23 (commissioner 2026-12-18): rebuild every 5 minutes (commissioner 2026-12-18; GitHub's shortest) from 7 AM to 7 PM Eastern so
-    # finished matches reach the schedule, standings and Stats page soon after they end.
-    - cron: "2-57/5 12-23 18-23 12 *"
-    # Contenders Season 1, Mon 12/28-Wed 12/30 (commissioner 2026-12-24): matches from 6 AM to about 7 PM Eastern
-    # (10:50 UTC, for the locks 10 minutes before the first match, to 00:55 UTC the next morning).
-    - cron: "2-57/5 10-23 28-30 12 *"
-    - cron: "2-57/5 0 29-31 12 *"
-    # Sunday 12/27 (commissioner 2026-12-24): the commissioner draws Contenders Season 1's groups at 3 PM Eastern; from
-    # 3:30 PM the job saves the draw and freezes the rosters (src/draw.ts), and publishes the new schedule. No matches.
-    - cron: "32-57/5 20 27 12 *"
-    - cron: "2-57/5 21-23 27 12 *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       announce_baseline:
@@ -61,7 +53,9 @@ jobs:
       - id: clock
         run: |
           hour=$(TZ=America/New_York date +%-H)
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$hour" -ge 5 ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "Before 5am Eastern: nothing to do yet"; fi
+          # All day now (commissioner 2026-12-27: rebuild every 5 minutes, every day); the hour is only logged.
+          echo "New York hour: $hour"
+          if true; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "Before 5am Eastern: nothing to do yet"; fi
 
   sim:
     needs: gate
