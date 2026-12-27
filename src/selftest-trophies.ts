@@ -11,7 +11,8 @@ const h: History = { v: 1, matches: [
     maps: [{ w: 2, l1: six, l2: six }, { w: 2, l1: six, l2: [6, 1, 2, 3, 4, 5] }] },
 ] };
 const t = trophiesFrom(h);
-assert.deepEqual(t.teams, { AT: [{ title: "Contenders Season 0 · AMER", date: "2026-12-23" }] }, "only the Grand Final winner gets a trophy");
+assert.deepEqual(t.teams, { AT: [{ title: "Contenders Season 0 · AMER", date: "2026-12-23", team: "AT" }] }, "only the Grand Final winner gets a trophy");
 assert.deepEqual(Object.keys(t.players).sort(), ["a1", "a2", "a3", "a4", "a5", "a6", "a7"], "every winner who played a map, the sub too; no loser");
 assert.deepEqual(Object.keys(trophiesFrom(h, { AT: "NEW" }).teams), ["NEW"], "a renamed team keeps its trophies");
+assert.equal(trophiesFrom(h, { AT: "NEW" }).players.a1![0]!.team, "NEW", "a player's trophy wears the renamed team's colours");
 console.log("trophies OK");

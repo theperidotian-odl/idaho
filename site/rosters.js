@@ -57,7 +57,7 @@
   function trophyRow(t) {
     var list = trophies[t.id] || [];
     return list.length ? '<div class="trophies"><span class="plabel">Trophies</span><ul>' + list.map(function (x) {
-      return '<li><span aria-hidden="true">🏆</span> ' + esc(x.title) + "</li>";
+      return '<li><span class="tpill" style="' + window.Brand.pillStyle(x.team) + '"><span aria-hidden="true">🏆</span> ' + esc(x.title) + "</span></li>";
     }).join("") + "</ul></div>" : "";
   }
   function card(t, key, idPrefix, withPartner) {

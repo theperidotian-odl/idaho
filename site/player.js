@@ -92,7 +92,7 @@ window.PlayerCard = { extra: null };
   /** The Grand Finals this player won (src/trophies.ts), one 🏆 each; no section when there are none (commissioner 2026-12-26). */
   function trophies(d, p) {
     var t = d.trophies[p.id] || [];
-    return t.length ? '<section><h3>Trophies</h3><ul class="trophies">' + t.map(function (x) { return '<li><span aria-hidden="true">🏆</span> ' + esc(x.title) + "</li>"; }).join("") + "</ul></section>" : "";
+    return t.length ? '<section><h3>Trophies</h3><ul class="trophies">' + t.map(function (x) { return '<li><span class="tpill" style="' + window.Brand.pillStyle(x.team) + '"><span aria-hidden="true">🏆</span> ' + esc(x.title) + "</span></li>"; }).join("") + "</ul></section>" : "";
   }
   /** Signed to OWL from a managed team (src/signings.ts, commissioner 2026-12-27): the manager and the team as it was branded
    *  that day, with its logo of the day (or its emoji). */
@@ -106,7 +106,7 @@ window.PlayerCard = { extra: null };
     var list = d.signed[p.id] || [];
     return list.map(function (x) {
       var f = x.from, logo = f.logo ? '<img src="signlogos/' + encodeURIComponent(f.logo) + '" alt="" aria-hidden="true">' : f.emoji ? '<span aria-hidden="true">' + esc(f.emoji) + "</span>" : "";
-      var chip = '<span class="sfteam"' + (f.primary ? ' style="background:' + esc(f.primary) + ";color:" + ink(f.primary) + ";border-color:" + esc(f.secondary || f.primary) + '"' : "") + ">" + logo + esc(f.name) + "</span>";
+      var chip = '<span class="tpill sfteam"' + (f.primary ? ' style="background:' + esc(f.primary) + ";color:" + ink(f.primary) + '"' : "") + ">" + logo + esc(f.name) + "</span>";
       return '<p class="signed-from"><span aria-hidden="true">💫</span> Signed to OWL from <b>' + esc(x.manager) + "</b> · " + chip + "</p>";
     }).join("");
   }

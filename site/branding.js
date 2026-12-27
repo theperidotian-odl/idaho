@@ -274,6 +274,8 @@
      *  In colorblind mode the card stays on the page colours and the team's colours become a stripe at its left edge. */
     cardStyle: function (id) { return cardStyle(byId[id]); },
     textOn: textOn,
+    /** A trophy pill in the team's primary colour with readable text (commissioner 2026-12-27); page colours if the team has none. */
+    pillStyle: function (id) { var t = byId[id]; return t && t.primary ? "background:" + t.primary + ";color:" + textOn(t.primary) + ";" : ""; },
     /** The team the viewer follows on this device ("" for none). */
     followed: function () { return window.Prefs ? window.Prefs.followed() : ""; },
     /** True when the game, row or team involves the followed team. Takes team ids or names. */
