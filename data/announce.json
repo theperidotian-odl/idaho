@@ -66,71 +66,9 @@
   "AMER-F": "2026-12-23T16:31:35.157Z",
   "S1-PAC-A-1-1": "2026-12-28T11:31:20.906Z",
   "S1-PAC-A-1-2": "2026-12-28T11:46:52.763Z",
-  "S1-PAC-B-1-2": "2026-12-28T12:26:36.986Z"
+  "S1-PAC-B-1-2": "2026-12-28T12:26:36.986Z",
+  "S1-PAC-B-1-1": "2026-12-28T12:51:34.261Z"
  },
- "pending": [
-  {
-   "id": "S1-PAC-B-1-1",
-   "endMs": 1798462175000,
-   "competition": "Contenders Season 1",
-   "region": "Pacific",
-   "stage": "Group B",
-   "day": 1,
-   "t1": {
-    "id": "VL",
-    "name": "Varrel",
-    "emoji": "🦉",
-    "colour": "#B8A787"
-   },
-   "t2": {
-    "id": "CAG",
-    "name": "CYCLOPS",
-    "emoji": "👁️",
-    "colour": "#0099FF"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 2,
-     "sc": [
-      2,
-      3
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Hollywood",
-     "w": 1,
-     "sc": [
-      3,
-      2
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Watchpoint: Gibraltar",
-     "w": 2,
-     "sc": [
-      2,
-      3
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Gaisen",
-   "mvpRating": 1.81,
-   "sim": 1503128975000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
