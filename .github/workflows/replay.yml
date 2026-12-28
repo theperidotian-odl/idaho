@@ -1,0 +1,22 @@
+name: Replay check (one-off)
+# Replays two finished matches with the league seed to compare hero data; prints map results only, writes nothing.
+on:
+  push:
+    branches: ["claude/project-thread-nqshrz"]
+    paths: ["src/replay.ts", ".github/workflows/replay.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx tsx src/replay.ts
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}
