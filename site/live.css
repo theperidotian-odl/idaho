@@ -349,6 +349,8 @@ html.boxopen { overflow: hidden; }
 .ownm .full { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .ownm .code { display: none; }
 .ownm a.tlink { display: flex; min-width: 0; }
+.owname > a.tlink { display: flex; align-self: stretch; }
+.owname > a.tlink:hover, .owname > a.tlink:focus-visible { text-decoration: none; filter: brightness(1.15); }
 .owt.won .ownm .full::after, .owt.won .ownm .code::after { display: inline-block; }
 .owrec { font-size: .62em; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .owt .owc { font-size: 1.45rem; }
