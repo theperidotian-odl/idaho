@@ -578,3 +578,9 @@ html.boxopen { overflow: hidden; }
   .sbtab th, .sbtab td { font-size: .74rem; padding: 3px 2px; }
   .sbtab .pl .role { display: none; }
 }
+/* Box score: a name too long for its cell is cut with "…" after the letters that fit, so part of it always shows (commissioner,
+   2026-12-28). The icons and the jersey number keep their size; only the name gives way. */
+.sbtab .pl .plw { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
+.sbtab .pl .plw > *, .sbtab .pl .plw > s > * { flex: none; }
+.sbtab .pl .plw > s { display: flex; align-items: center; gap: 0; min-width: 0; flex: 0 1 auto; }
+.sbtab .pl .plw .plink { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-bottom: 4px; margin-bottom: -4px; }

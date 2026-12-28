@@ -581,8 +581,8 @@
       h += '<table class="sbtab"><caption>' + tname(side) + '</caption><colgroup><col class="c-pl"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-b"><col class="c-b"><col class="c-b"><col class="c-r"></colgroup><thead><tr><th scope="col" class="pl">Player</th>' +
         COLS.map(function (c) { return '<th scope="col"><abbr title="' + c[1] + '">' + c[0] + "</abbr></th>"; }).join("") + '<th scope="col"><abbr title="Map rating, 1.00 = average for the role; shown when the map ends">RTG</abbr></th></tr></thead><tbody>' +
         rows[s].map(function (r) {
-          return '<tr' + (r.dead !== null ? ' class="dead"' : "") + '><th scope="row" class="pl' + (r.n.length > 9 ? " long" : "") + '"><span class="role" title="' + r.role[1] + '" aria-hidden="true">' + r.role[0] + "</span> " + (r.h ? hero(r.h) + " " : "") +
-            (r.dead !== null ? '<span class="skull" role="img" aria-label="dead, back in ' + r.dead + ' seconds">💀</span> <s>' + jn(side, r.n) + pbtn(r.n) + '</s> <span class="rsp">' + r.dead + "</span>" : jn(side, r.n) + pbtn(r.n)) + "</th>" +
+          return '<tr' + (r.dead !== null ? ' class="dead"' : "") + '><th scope="row" class="pl' + (r.n.length > 9 ? " long" : "") + '"><span class="plw"><span class="role" title="' + r.role[1] + '" aria-hidden="true">' + r.role[0] + "</span> " + (r.h ? hero(r.h) + " " : "") +
+            (r.dead !== null ? '<span class="skull" role="img" aria-label="dead, back in ' + r.dead + ' seconds">💀</span> <s>' + jn(side, r.n) + pbtn(r.n) + '</s> <span class="rsp">' + r.dead + "</span>" : jn(side, r.n) + pbtn(r.n)) + "</span></th>" +
             r.v.map(function (v, k) { return "<td>" + fmt(v, k) + "</td>"; }).join("") + rcell(s, r.n) + "</tr>";
         }).join("") + "</tbody></table>";
     });
