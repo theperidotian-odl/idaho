@@ -10,11 +10,15 @@ import type { StatsData } from "./stats.js";
 const dir = "data/results", byRole: Record<string, number[]> = { Damage: [], Tank: [], Support: [] }, won: number[] = [], lost: number[] = [];
 for (const f of readdirSync(dir).filter((x) => x.endsWith(".json.gz"))) {
   const m = JSON.parse(gunzipSync(readFileSync(`${dir}/${f}`)).toString("utf8")) as LiveMatch;
+  // The fixed averages come from Season 0, so only its maps (files without a season prefix such as "S1-") must average 1.00.
+  // Later seasons are rated against the same baseline and may drift from 1.00 if the game gets faster or slower.
+  const s0 = !/^S\d+-/.test(f);
   for (const x of m.m) {
     const r = Rating.ofMap(x);
     for (let s = 0; s < 2; s++) for (let i = 0; i < 6; i++) {
       const v = r[s]![i]!;
       assert.ok(v >= 0 && v < 3, `rating ${v} in range`);
+      if (!s0) continue;
       byRole[["Damage", "Damage", "Tank", "Tank", "Support", "Support"][i]!]!.push(v);
       if (x.w) (x.w === s + 1 ? won : lost).push(v);
     }
