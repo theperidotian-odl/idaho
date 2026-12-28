@@ -78,6 +78,69 @@
   "S1-AMER-B-1-2": "2026-12-28T16:42:46.227Z",
   "S1-EMEA-A-1-1": "2026-12-28T17:33:29.699Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-EMEA-A-1-2",
+   "endMs": 1798480748000,
+   "competition": "Contenders Season 1",
+   "region": "EMEA",
+   "stage": "Group A",
+   "day": 1,
+   "t1": {
+    "id": "BAR",
+    "name": "FC Barça Esports",
+    "emoji": "⚽",
+    "colour": "#C49027"
+   },
+   "t2": {
+    "id": "VIT",
+    "name": "Team Vitality",
+    "emoji": "🐝",
+    "colour": "#FFC72C"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Hanamura",
+     "w": 0,
+     "sc": [
+      3,
+      3
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "King's Row",
+     "w": 1,
+     "sc": [
+      3,
+      0
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Route 66",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "FunnyAstro",
+   "mvpRating": 1.68,
+   "sim": 1503147548000
+  }
+ ],
  "pendingDays": []
 }
