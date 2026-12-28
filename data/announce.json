@@ -86,6 +86,60 @@
   "S1-KR-B-1-1": "2026-12-28T21:09:35.781Z",
   "day|Contenders|2026-12-28": "2026-12-28T21:24:03.589Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-KR-A-2-2",
+   "endMs": 1798493884000,
+   "competition": "Contenders Season 1",
+   "region": "Korea",
+   "stage": "Group A",
+   "day": 1,
+   "t1": {
+    "id": "FL",
+    "name": "Flash Lux",
+    "emoji": "🔵",
+    "colour": "#241F59"
+   },
+   "t2": {
+    "id": "EM",
+    "name": "Element Mystic",
+    "emoji": "✨",
+    "colour": "#FFC53D"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Lijiang Tower",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Horizon Lunar Colony",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "King's Row",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "SADO",
+   "mvpRating": 1.27,
+   "sim": 1503160684000
+  }
+ ],
  "pendingDays": []
 }
