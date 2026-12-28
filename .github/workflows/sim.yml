@@ -41,7 +41,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/trophies.ts", "src/teampages.ts", "src/signings.ts", "src/autosub.ts", "data/signings/**", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/rating.ts", "src/engine/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/rostergaps.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/trophies.ts", "src/teampages.ts", "src/signings.ts", "src/autosub.ts", "data/signings/**", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/rating.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
@@ -120,6 +120,8 @@ jobs:
           npm run -s rosters -- _site/rosters.json || echo "::warning::Could not read the Players tab; the rosters page shows no players"
           # The player directory (every player: name, role, nation, region, birthday, club, signature heroes, first season they can play).
           npm run -s players -- _site/players.json || echo "::warning::Could not read the Players tab; the Players page shows no players"
+          # Roster gaps: rostered players with blank Hero 1-3 or Sub-role, written to Settings F3 for the commissioner.
+          npm run -s rostergaps || echo "::warning::Could not check the rosters for blank Hero 1-3 or Sub-role"
           # Jersey numbers: fills a number for each OWL player who has none, flags repeats in the Number check column.
           npm run -s jerseys -- _site/jerseys.json || echo "::warning::Could not read the jersey numbers; the site shows players without numbers"
           # Player chemistry, for the pop-up behind every player's name (from data/history.json).

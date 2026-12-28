@@ -1,14 +1,13 @@
-name: Replay check (one-off)
-# Replays two finished matches with the league seed to compare hero data; prints map results only, writes nothing.
+name: Roster gaps preview (branch only)
+# Prints what the roster gap check would fill and flag, writing nothing to the sheet.
 on:
   push:
     branches: ["claude/project-thread-nqshrz"]
-    paths: ["src/replay.ts", ".github/workflows/replay.yml"]
-  workflow_dispatch:
+    paths: ["src/rostergaps.ts", ".github/workflows/rostergaps-preview.yml"]
 permissions:
   contents: read
 jobs:
-  replay:
+  preview:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -16,7 +15,8 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npx tsx src/replay.ts
+      - run: npm run -s rostergaps
         env:
+          DRY_RUN: "1"
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           COMMAND_CENTER_SHEET_ID: ${{ secrets.COMMAND_CENTER_SHEET_ID }}
