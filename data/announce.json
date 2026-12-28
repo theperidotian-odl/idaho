@@ -65,6 +65,60 @@
   "EMEA-F": "2026-12-23T16:12:31.981Z",
   "AMER-F": "2026-12-23T16:31:35.157Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-PAC-A-1-1",
+   "endMs": 1798457376000,
+   "competition": "Contenders Season 1",
+   "region": "Pacific",
+   "stage": "Group A",
+   "day": 1,
+   "t1": {
+    "id": "WG",
+    "name": "Wings Gaming",
+    "emoji": "🪽",
+    "colour": "#A7A7A7"
+   },
+   "t2": {
+    "id": "TLN",
+    "name": "Talon Esports",
+    "emoji": "🦅",
+    "colour": "#E4002B"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Hanamura",
+     "w": 2,
+     "sc": [
+      2,
+      3
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Numbani",
+     "w": 2,
+     "sc": [
+      0,
+      1
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "ga9A",
+   "mvpRating": 1.32,
+   "sim": 1503124176000
+  }
+ ],
  "pendingDays": []
 }
