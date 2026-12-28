@@ -82,6 +82,12 @@
     });
     return txt;
   }
+  /** A team's name on the scoreboard opens its profile page (commissioner 2026-12-28). National teams and OWL placeholders have no page yet. */
+  function profileLink(id, html) {
+    var t = B.byId(id);
+    if (!t || t.competition === "Olympics" || /^OWL\d+$/.test(t.id)) return html;
+    return B.teamLink(id, html);
+  }
   function tname(side) { return B.label(teamOf(side).name); }
 
   // What is known at time `t`: maps started, the events so far, the map score.
@@ -183,7 +189,7 @@
       h += '<div class="owr owt' + (lead === side ? " lead" : "") + (st.done && m.w === side ? " won" : "") + '" role="row">' +
         // Logo square: solid black for the home team, solid white for the away team (commissioner 2026-12-21).
         '<div class="owname" role="rowheader"><span class="owlogo' + (side === 1 ? " home" : "") + '" style="background:' + (side === 1 ? "#000" : "#fff") + '">' + (B.mark(tm.id) || "") + "</span>" +
-        '<span class="ownm"><span class="full">' + esc(team.name) + '</span><span class="code">' + esc(tm.id) + "</span>" + (rec ? ' <span class="owrec">(' + rec + ")</span>" : "") + "</span></div>" +
+        '<span class="ownm">' + profileLink(tm.id, '<span class="full">' + esc(team.name) + '</span><span class="code">' + esc(tm.id) + "</span>") + (rec ? ' <span class="owrec">(' + rec + ")</span>" : "") + "</span></div>" +
         cols.map(function (c) {
           var v = c.s ? c.s[side - 1] : c.now ? "•" : "–";
           return '<div class="owc' + (c.now ? " now" : "") + (c.w === side ? " mwin" : c.w ? " mlose" : "") + (c.mode === "Push" && c.s ? " mtr" : "") + '" role="cell"' + (c.mode === "Push" && c.s ? ' title="' + v + ' meters pushed"' : "") + ">" + v + "</div>";
