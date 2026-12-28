@@ -81,62 +81,9 @@
   "S1-EMEA-B-1-1": "2026-12-28T18:33:10.959Z",
   "S1-EMEA-B-1-2": "2026-12-28T18:38:49.817Z",
   "S1-KR-A-1-2": "2026-12-28T19:38:28.525Z",
-  "S1-KR-A-1-1": "2026-12-28T20:06:49.749Z"
+  "S1-KR-A-1-1": "2026-12-28T20:06:49.749Z",
+  "S1-KR-B-1-2": "2026-12-28T20:49:09.711Z"
  },
- "pending": [
-  {
-   "id": "S1-KR-B-1-2",
-   "endMs": 1798490746000,
-   "competition": "Contenders Season 1",
-   "region": "Korea",
-   "stage": "Group B",
-   "day": 1,
-   "t1": {
-    "id": "MA",
-    "name": "Meta Athena",
-    "emoji": "🏇",
-    "colour": "#D36F49"
-   },
-   "t2": {
-    "id": "X6",
-    "name": "X6 Gaming",
-    "emoji": "❌",
-    "colour": "#530741"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 1,
-     "sc": [
-      4,
-      3
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Numbani",
-     "w": 1,
-     "sc": [
-      3,
-      2
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "Fury",
-   "mvpRating": 1.45,
-   "sim": 1503157546000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
