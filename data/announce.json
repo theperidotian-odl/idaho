@@ -67,6 +67,60 @@
   "S1-PAC-A-1-1": "2026-12-28T11:31:20.906Z",
   "S1-PAC-A-1-2": "2026-12-28T11:46:52.763Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-PAC-B-1-2",
+   "endMs": 1798460612000,
+   "competition": "Contenders Season 1",
+   "region": "Pacific",
+   "stage": "Group B",
+   "day": 1,
+   "t1": {
+    "id": "RHD",
+    "name": "Rhodes",
+    "emoji": "🛞",
+    "colour": "#5E6265"
+   },
+   "t2": {
+    "id": "LGD",
+    "name": "LGD Gaming",
+    "emoji": "🌶️",
+    "colour": "#E7141A"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Horizon Lunar Colony",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Paraíso",
+     "w": 2,
+     "sc": [
+      0,
+      1
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "JIQIREN",
+   "mvpRating": 1.55,
+   "sim": 1503127412000
+  }
+ ],
  "pendingDays": []
 }
