@@ -15,30 +15,25 @@
   // bg: page, panel: cards and tables, stripe/hover: table rows, line: borders, muted: secondary text,
   // accent/accentInk: table headers, buttons, active tabs; head/headInk: the page header band; follow: a followed team's rows;
   // chip/chipInk: the Your team and Colorblind buttons, a deeper shade of the header so they stand out from the page pills.
-  var PALETTES = {
-    light: {
-      dawn:      { bg: "#fbeef3", panel: "#ffffff", stripe: "#fdf6f9", hover: "#f7e1ea", line: "#ebd3dd", muted: "#5e5560", accent: "#9c2257", accentInk: "#ffffff", head: "#f6bfd5", headInk: "#2a0f1c", follow: "#fde2ec", focus: "#9c2257", chip: "#ee9dbd", chipInk: "#2a0f1c" },
-      morning:   { bg: "#fbf5d9", panel: "#ffffff", stripe: "#fdfaeb", hover: "#f4ebc0", line: "#e6dcae", muted: "#5b5745", accent: "#6e5400", accentInk: "#ffffff", head: "#f7d94f", headInk: "#2b2300", follow: "#fbeea6", focus: "#6e5400", chip: "#eec52a", chipInk: "#2b2300" },
-      midday:    { bg: "#e9f4fc", panel: "#ffffff", stripe: "#f4f9fd", hover: "#d8eaf7", line: "#cbdfee", muted: "#4f5d69", accent: "#1b5c8c", accentInk: "#ffffff", head: "#9dd3f5", headInk: "#0b2638", follow: "#d2ebfb", focus: "#1b5c8c", chip: "#6dbbeb", chipInk: "#0b2638" },
-      afternoon: { bg: "#fcefe2", panel: "#ffffff", stripe: "#fef7f0", hover: "#f7dfc8", line: "#edd3bb", muted: "#5f5348", accent: "#9a4300", accentInk: "#ffffff", head: "#fbb574", headInk: "#2e1400", follow: "#fde0c4", focus: "#9a4300", chip: "#f6964a", chipInk: "#2e1400" },
-      night:     { bg: "#f0ecf8", panel: "#ffffff", stripe: "#f8f6fc", hover: "#e4dcf3", line: "#d9d0ec", muted: "#575168", accent: "#56379a", accentInk: "#ffffff", head: "#cbb6f0", headInk: "#1d1238", follow: "#e6dcfa", focus: "#56379a", chip: "#b39be6", chipInk: "#1d1238" },
-    },
-    dark: {
-      dawn:      { bg: "#1c1317", panel: "#261a20", stripe: "#2b1e25", hover: "#33232c", line: "#45303b", muted: "#c0a9b4", accent: "#f4a6c6", accentInk: "#2a0f1c", head: "#5a2340", headInk: "#fde8f0", follow: "#4a2236", focus: "#f4a6c6", chip: "#7a2d55", chipInk: "#fde8f0" },
-      morning:   { bg: "#1a1810", panel: "#232017", stripe: "#29261b", hover: "#312d20", line: "#433d2a", muted: "#bdb594", accent: "#f2d56b", accentInk: "#2b2300", head: "#4b3d08", headInk: "#fff6cf", follow: "#3d3510", focus: "#f2d56b", chip: "#66530c", chipInk: "#fff6cf" },
-      midday:    { bg: "#10181f", panel: "#17222b", stripe: "#1b2832", hover: "#21303b", line: "#2e4150", muted: "#a2b6c5", accent: "#8ccbf2", accentInk: "#0b2638", head: "#123e5c", headInk: "#e3f3fd", follow: "#143650", focus: "#8ccbf2", chip: "#1a5579", chipInk: "#e3f3fd" },
-      afternoon: { bg: "#1d150f", panel: "#271d15", stripe: "#2d221a", hover: "#36291f", line: "#4a382a", muted: "#c7ad96", accent: "#f7ad6e", accentInk: "#2e1400", head: "#5a2d0b", headInk: "#feeadb", follow: "#4a2a12", focus: "#f7ad6e", chip: "#7a3e10", chipInk: "#feeadb" },
-      night:     { bg: "#16121e", panel: "#1f1a2a", stripe: "#251f32", hover: "#2c253b", line: "#3c3350", muted: "#b3a8c9", accent: "#bba4ee", accentInk: "#1d1238", head: "#3a2468", headInk: "#efe8fd", follow: "#33255a", focus: "#bba4ee", chip: "#4f3289", chipInk: "#efe8fd" },
-    },
+  // One colour scheme all day (commissioner, 2026-12-28): the old Overwatch League logo's orange and black. Light mode has an
+  // orange header with black accents; dark mode has black surfaces with orange accents. Text on orange is always black (white
+  // on this orange is only 3.1:1). Every time-of-day block uses the same palette, so the old fades do nothing.
+  var OWL = {
+    light: { bg: "#faf6f2", panel: "#ffffff", stripe: "#fcf9f6", hover: "#fbe9dc", line: "#e6ddd5", muted: "#5a534d", accent: "#111111", accentInk: "#ffffff", head: "#f06a1a", headInk: "#000000", follow: "#fde3d2", focus: "#000000", chip: "#f06a1a", chipInk: "#000000" },
+    dark:  { bg: "#121212", panel: "#1c1c1c", stripe: "#202020", hover: "#2a2a2a", line: "#3a3a3a", muted: "#b3aca6", accent: "#f06a1a", accentInk: "#000000", head: "#000000", headInk: "#ffffff", follow: "#3a2210", focus: "#f06a1a", chip: "#f06a1a", chipInk: "#000000" }
   };
+  var PALETTES = { light: {}, dark: {} };
+  ["dawn", "morning", "midday", "afternoon", "night"].forEach(function (b) { PALETTES.light[b] = OWL.light; PALETTES.dark[b] = OWL.dark; });
   var INK = { light: "#1c1f23", dark: "#e8eaed" };
   // Status colors shared by every page (League Bible, 2026-12-24): win and loss text, live text (ATTACKING, OVERTIME) and the
   // "● LIVE" pill (white on red, the same red in light and dark). Each text color passes 4.5:1 on every surface of all ten
   // palettes and their fades (tools/contrast.mjs). Colorblind mode turns the live red orange.
+  // LIVE is black (commissioner, 2026-12-28), so it doesn't blend into the orange; in dark mode it flips to white so it still
+  // shows on the black surfaces. Colorblind mode keeps the same: black and white read the same for everyone.
   var STATUS = {
-    light: { win: "#17692a", loss: "#a3201b", liveText: "#a3201b", live: "#b8141f", liveInk: "#ffffff" },
-    dark:  { win: "#7ee2a8", loss: "#ff9a9a", liveText: "#ffb0aa", live: "#b8141f", liveInk: "#ffffff" },
-    cb: { light: { liveText: "#8a3c00", live: "#a84300" }, dark: { liveText: "#ffb27a", live: "#a84300" } }
+    light: { win: "#17692a", loss: "#a3201b", liveText: "#000000", live: "#000000", liveInk: "#ffffff" },
+    dark:  { win: "#7ee2a8", loss: "#ff9a9a", liveText: "#ffffff", live: "#ffffff", liveInk: "#000000" },
+    cb: { light: {}, dark: {} }
   };
   var ORDER = ["night", "dawn", "morning", "midday", "afternoon"];
   var LABEL = { dawn: "Dawn", morning: "Morning", midday: "Midday", afternoon: "Afternoon", night: "Night" };
