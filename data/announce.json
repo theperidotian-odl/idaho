@@ -74,6 +74,78 @@
   "S1-PAC-B-2-2": "2026-12-28T14:42:03.875Z",
   "S1-AMER-A-1-2": "2026-12-28T15:42:33.925Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-AMER-A-1-1",
+   "endMs": 1798473033000,
+   "competition": "Contenders Season 1",
+   "region": "AMER",
+   "stage": "Group A",
+   "day": 1,
+   "t1": {
+    "id": "FLY",
+    "name": "FlyQuest",
+    "emoji": "🌿",
+    "colour": "#0A8A4A"
+   },
+   "t2": {
+    "id": "SWL",
+    "name": "Swole Patrol",
+    "emoji": "💪",
+    "colour": "#8A6552"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 2,
+     "sc": [
+      3,
+      4
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Numbani",
+     "w": 1,
+     "sc": [
+      3,
+      2
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Shambali Monastery",
+     "w": 2,
+     "sc": [
+      0,
+      1
+     ]
+    },
+    {
+     "mode": "Control",
+     "map": "Oasis",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "ShRedLock",
+   "mvpRating": 1.25,
+   "sim": 1503139833000
+  }
+ ],
  "pendingDays": []
 }
