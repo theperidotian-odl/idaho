@@ -71,62 +71,9 @@
   "S1-PAC-A-2-2": "2026-12-28T13:42:25.815Z",
   "S1-PAC-A-2-1": "2026-12-28T13:52:05.761Z",
   "S1-PAC-B-2-1": "2026-12-28T14:37:10.342Z",
-  "S1-PAC-B-2-2": "2026-12-28T14:42:03.875Z"
+  "S1-PAC-B-2-2": "2026-12-28T14:42:03.875Z",
+  "S1-AMER-A-1-2": "2026-12-28T15:42:33.925Z"
  },
- "pending": [
-  {
-   "id": "S1-AMER-A-1-2",
-   "endMs": 1798472190000,
-   "competition": "Contenders Season 1",
-   "region": "AMER",
-   "stage": "Group A",
-   "day": 1,
-   "t1": {
-    "id": "IBP",
-    "name": "iBuyPower",
-    "emoji": "🖥️",
-    "colour": "#B41323"
-   },
-   "t2": {
-    "id": "P1",
-    "name": "Phoenix1",
-    "emoji": "🐦‍🔥",
-    "colour": "#FF6600"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Blizzard World",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "Gator",
-   "mvpRating": 1.52,
-   "sim": 1503138990000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
