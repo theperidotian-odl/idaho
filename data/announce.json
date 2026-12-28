@@ -78,71 +78,9 @@
   "S1-AMER-B-1-2": "2026-12-28T16:42:46.227Z",
   "S1-EMEA-A-1-1": "2026-12-28T17:33:29.699Z",
   "S1-EMEA-A-1-2": "2026-12-28T18:03:19.254Z",
-  "S1-EMEA-B-1-1": "2026-12-28T18:33:10.959Z"
+  "S1-EMEA-B-1-1": "2026-12-28T18:33:10.959Z",
+  "S1-EMEA-B-1-2": "2026-12-28T18:38:49.817Z"
  },
- "pending": [
-  {
-   "id": "S1-EMEA-B-1-2",
-   "endMs": 1798482729000,
-   "competition": "Contenders Season 1",
-   "region": "EMEA",
-   "stage": "Group B",
-   "day": 1,
-   "t1": {
-    "id": "EXO",
-    "name": "Ex Oblivione",
-    "emoji": "🌌",
-    "colour": "#303169"
-   },
-   "t2": {
-    "id": "VP",
-    "name": "Virtus.pro",
-    "emoji": "🐻",
-    "colour": "#FE5000"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Ilios",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Neon Junction",
-     "w": 2,
-     "sc": [
-      0,
-      1
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Dorado",
-     "w": 2,
-     "sc": [
-      0,
-      1
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Reinforce",
-   "mvpRating": 1.5,
-   "sim": 1503149529000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
