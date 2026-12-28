@@ -15,7 +15,6 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 .ptable tbody tr:nth-child(even) th { background: var(--stripe); }
 .ptable tbody tr:hover th { background: var(--hover); }
 .ptable .heroes { white-space: normal; min-width: 12em; }
-.ptable .from { display: block; font-size: .8rem; color: var(--muted); }
 .ptable .none { color: var(--muted); }
 .ptable .evname { display: none; }
 
@@ -54,7 +53,7 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
   .ptable { width: 100%; min-width: 0; }
   .ptable tbody th, .ptable tbody td, .ptable thead th { white-space: normal; }
   .ptable thead th { vertical-align: bottom; }
-  .ptable .role, .ptable .ev, .ptable .from { white-space: nowrap; }
+  .ptable .role, .ptable .ev { white-space: nowrap; }
   .ptable .heroes { min-width: 0; }
 }
 /* Upright tablets: smaller type and tighter cells too. */
@@ -63,3 +62,4 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
   .ptable tbody th, .ptable tbody td { padding: 6px 5px; }
   .ptable thead th button { padding: 8px 5px; }
 }
+.ptable .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
