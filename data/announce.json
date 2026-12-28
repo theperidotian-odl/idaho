@@ -79,62 +79,9 @@
   "S1-EMEA-A-1-1": "2026-12-28T17:33:29.699Z",
   "S1-EMEA-A-1-2": "2026-12-28T18:03:19.254Z",
   "S1-EMEA-B-1-1": "2026-12-28T18:33:10.959Z",
-  "S1-EMEA-B-1-2": "2026-12-28T18:38:49.817Z"
+  "S1-EMEA-B-1-2": "2026-12-28T18:38:49.817Z",
+  "S1-KR-A-1-2": "2026-12-28T19:38:28.525Z"
  },
- "pending": [
-  {
-   "id": "S1-KR-A-1-2",
-   "endMs": 1798486440000,
-   "competition": "Contenders Season 1",
-   "region": "Korea",
-   "stage": "Group A",
-   "day": 1,
-   "t1": {
-    "id": "EM",
-    "name": "Element Mystic",
-    "emoji": "✨",
-    "colour": "#FFC53D"
-   },
-   "t2": {
-    "id": "BFX",
-    "name": "FEARX",
-    "emoji": "🦊",
-    "colour": "#FBE400"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Volskaya Industries",
-     "w": 2,
-     "sc": [
-      0,
-      1
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Blizzard World",
-     "w": 2,
-     "sc": [
-      2,
-      3
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Rapel",
-   "mvpRating": 1.57,
-   "sim": 1503153240000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
