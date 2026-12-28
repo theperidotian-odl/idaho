@@ -77,6 +77,60 @@
   "S1-AMER-B-1-1": "2026-12-28T16:42:46.227Z",
   "S1-AMER-B-1-2": "2026-12-28T16:42:46.227Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-EMEA-A-1-1",
+   "endMs": 1798478861000,
+   "competition": "Contenders Season 1",
+   "region": "EMEA",
+   "stage": "Group A",
+   "day": 1,
+   "t1": {
+    "id": "SK",
+    "name": "SK Gaming",
+    "emoji": "🛡️",
+    "colour": "#78F5FA"
+   },
+   "t2": {
+    "id": "MDT",
+    "name": "Mandatory",
+    "emoji": "🔨",
+    "colour": "#E31E37"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Hanamura",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Numbani",
+     "w": 1,
+     "sc": [
+      3,
+      0
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "sharyk",
+   "mvpRating": 1.62,
+   "sim": 1503145661000
+  }
+ ],
  "pendingDays": []
 }
