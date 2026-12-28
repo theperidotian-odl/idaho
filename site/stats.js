@@ -29,7 +29,7 @@
   function addMatch(m, byKey) {
     var ids = [m.t1.id, m.t2.id], acc = {};
     m.m.forEach(function (x) {
-      var min = (x.e - x.s) / 60000, rated = RT.ofMap(x);
+      var min = (x.e - x.s) / 60000, rated = RT.ofMap(x, compOf(m.label));
       [x.l1, x.l2].forEach(function (names, s) {
         names.forEach(function (n, i) {
           var k = s + "|" + n, a = acc[k] || (acc[k] = { s: s, n: n, role: ROLE[i], maps: 0, min: 0, v: [0, 0, 0, 0, 0, 0], rt: [] });

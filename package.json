@@ -17,6 +17,7 @@
     "schedule": "tsx src/schedule.ts",
     "livetest": "tsx src/livetest.ts",
     "stats": "tsx src/stats.ts",
+    "ratingbase": "tsx src/rating.ts",
     "lineups": "tsx src/lineups.ts",
     "calendar": "tsx src/calendar.ts",
     "meta": "tsx src/meta.ts",

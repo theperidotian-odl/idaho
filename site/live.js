@@ -562,7 +562,7 @@
     var RT = window.Rating, rts = [{}, {}];
     if (RT) (shownMap ? [shownMap] : played).forEach(function (y) {
       if (y.e > t) return;
-      var r = RT.ofMap(y);
+      var r = RT.ofMap(y, String(m.label || "").split(" · ")[0]);
       [y.l1, y.l2].forEach(function (names, s) { names.forEach(function (n, i) { (rts[s][n] = rts[s][n] || []).push(r[s][i]); }); });
     });
     function rcell(s, n) {

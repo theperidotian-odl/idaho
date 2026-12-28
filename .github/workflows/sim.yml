@@ -113,6 +113,7 @@ jobs:
         if: always() && (steps.job.outputs.changed == 'true' || steps.job.outputs.live == 'true' || github.event_name == 'push')
         run: |
           cp -r site/. _site/
+          npm run -s ratingbase -- _site/rating.js || echo "::warning::Could not work out the competitions' rating averages; ratings use Season 0's"
           # The team list comes from the Command Center's Teams tab. If the sheet can't be read, the site keeps site/branding.json.
           npm run -s teams -- _site/branding.json || echo "::warning::Could not read the Teams tab; the site keeps its previous team list"
           # Team rosters (name, role, nation, club and Olympics team only) from the Players tab.
