@@ -56,7 +56,7 @@
       '<td class="nation"><span aria-hidden="true">' + esc(p.flag) + "</span>&nbsp;" + esc(p.nation) + "</td>" +
       '<td class="region">' + esc(window.Brand.region(p.region)) + "</td>" +
       '<td class="age"' + (p.birthday ? ' title="Born ' + esc(day(p.birthday)) + '"' : "") + ">" + (a === null ? none : a) + "</td>" +
-      '<td class="team">' + (p.club ? window.Brand.label(p.club) : '<span class="none">No team</span>') + "</td>" +
+      '<td class="team">' + (p.club ? window.Brand.teamLink(p.club, window.Brand.label(p.club)) : '<span class="none">No team</span>') + "</td>" +
       '<td class="heroes">' + (p.heroes.length ? esc(p.heroes.join(", ")) : none) + "</td>" +
       '<td class="season">' + (p.season ? esc(p.season) + (p.from ? '<span class="from">from ' + esc(day(p.from)) + "</span>" : "") : none) + "</td>" + old(p, "contenders", "Contenders Season 1") + old(p, "olympics", "Olympics") + "</tr>";
   }

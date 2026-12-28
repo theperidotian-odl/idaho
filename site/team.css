@@ -1,0 +1,97 @@
+/* Team profiles (team.html) */
+.back { margin: 14px 0 8px; }
+.back a, a.tlink { color: inherit; }
+a.tlink { text-decoration: none; font-weight: 700; }
+a.tlink:hover .tn-long, a.tlink:hover .tn-short, a.tlink:focus-visible .tn-long { text-decoration: underline; }
+.tn-short { display: none; }
+#team h3 { font-size: 1.08rem; margin: 26px 0 6px; }
+#team h4 { font-size: .95rem; margin: 12px 0 6px; }
+.small { font-size: .82rem; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The name bar, as on Team Rosters but bigger. */
+.rhead.thead { border-radius: 12px; overflow: hidden; font-size: 1.25rem; padding: 14px 18px; margin: 4px 0 12px; }
+.rhead.thead .lcell { margin: -14px 6px -14px -18px; min-width: 4.2em; }
+.rhead.thead .lcell img.tlogo { width: 2.6em; height: 2.6em; }
+.rhead.thead .tname { font-weight: 800; }
+.rhead.thead .mgr { font-size: .8rem; margin-top: 2px; }
+html.cb .rhead.thead .lcell { margin-left: 0; }
+
+/* Record tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin: 8px 0; }
+.tiles.small { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.tile { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
+.tile .tl { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.tile .tv { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tiles.small .tv { font-size: 1.15rem; }
+.tile .ts { font-size: .8rem; color: var(--muted); }
+.trow { margin: 10px 0; }
+.trow .plabel { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.trow ul.trophies { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tsec { margin-top: 8px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); -webkit-overflow-scrolling: touch; }
+table.ttab { width: 100%; }
+table.ttab thead th { padding: 8px 10px; font-weight: 700; position: static; }
+table.ttab th[scope="row"] { font-weight: 400; text-align: left; }
+ol.toprt, ol.pairs { margin: 0; padding-left: 1.6em; }
+ol.toprt li, ol.pairs li { padding: 5px 0; }
+ol.toprt .rt { font-weight: 800; font-variant-numeric: tabular-nums; }
+ol.pairs .cv { display: inline-block; min-width: 2.4em; text-align: center; font-weight: 800; border-radius: 999px; padding: 1px 8px; background: var(--accent); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+button.plink { all: unset; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+button.plink:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Competitions */
+.ccard { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 10px 14px; margin: 10px 0; }
+.ccard header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ccard h4 { margin: 0; font-size: 1rem; }
+.fin { font-weight: 800; font-size: .85rem; border-radius: 999px; padding: 3px 10px; border: 1px solid var(--line); }
+.fin.gold { background: #f2c94c; color: #1c1f23; border-color: #c9a227; }
+.fin.silver { background: #d9dde2; color: #1c1f23; border-color: #b3b9c0; }
+.fin.live { border-style: dashed; }
+.mlist { list-style: none; margin: 8px 0 0; padding: 0; }
+.mrow { display: grid; grid-template-columns: 11em 5em minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.mrow .mres { font-weight: 800; font-variant-numeric: tabular-nums; }
+.mrow .mres abbr { text-decoration: none; display: inline-block; width: 1.5em; text-align: center; border-radius: 4px; color: #fff; }
+.mrow .mres.w abbr { background: #1b7f3b; }
+.mrow .mres.l abbr { background: #b3261e; }
+.mrow .cam { text-decoration: none; font-size: 1.1rem; }
+.mrow .mopp img.tlogo { width: 1.2em; height: 1.2em; vertical-align: -3px; }
+.mmaps { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.mchip { font-size: .78rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
+.mchip.w { border-color: #1b7f3b; box-shadow: inset 3px 0 0 #1b7f3b; }
+.mchip.l { opacity: .8; }
+.mchip .mn { margin-left: 3px; }
+
+/* Player timeline: one bar per competition played, joined across competitions in a row. */
+table.tline td { padding: 6px 0; text-align: center; min-width: 7.5em; }
+table.tline thead th { text-align: center; }
+table.tline thead th.l, table.tline td.l { text-align: left; }
+table.tline th.first, table.tline td.l { padding: 6px 10px; }
+table.tline th.first { position: sticky; left: 0; z-index: 1; white-space: nowrap; }
+table.tline tbody th.first { background: var(--panel); }
+table.tline tbody tr:nth-child(even) th.first { background: var(--stripe); }
+table.tline tr.past th.first .plink { font-weight: 600; }
+.bar { display: block; margin: 0 6px; padding: 3px 6px; border-radius: 999px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.bar.jl { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.bar.jr { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.bar.ros { border: 2px dashed; background: transparent; color: var(--ink); font-weight: 700; padding: 1px 6px; }
+.now { white-space: nowrap; font-size: .85rem; }
+.now.here { font-weight: 800; }
+.now img.tlogo { width: 1.1em; height: 1.1em; vertical-align: -2px; }
+
+/* The list of teams */
+.tlist { list-style: none; padding: 0; margin: 6px 0 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+.tlist .jbtn { text-decoration: none; letter-spacing: 0; }
+
+:root[data-theme="dark"] .mrow .mres.w abbr { background: #2e9e57; color: #0d1117; }
+:root[data-theme="dark"] .mrow .mres.l abbr { background: #ff7b72; color: #0d1117; }
+@media (max-width: 700px) {
+  .two { grid-template-columns: 1fr; }
+  .mrow { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .mrow .mwhen { grid-column: 1 / -1; font-size: .82rem; }
+  .tn-long { display: none; }
+  .tn-short { display: inline; }
+  .rhead.thead { font-size: 1.05rem; }
+}

@@ -189,3 +189,8 @@ h1.idaho.short b { font-size: 1em; letter-spacing: .03em; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hpill { background: #33373c; color: #e6e8eb; border-color: #5b6168; } }
 .sig { white-space: nowrap; }
 .sig .hicon, .sig .hpill { margin-right: 3px; }
+
+/* A team's name as a link to its profile (team.html, commissioner 2026-12-28): it keeps the look around it, underlined on hover. */
+a.tlink { color: inherit; text-decoration: none; }
+a.tlink:hover, a.tlink:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+a.tlink:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }

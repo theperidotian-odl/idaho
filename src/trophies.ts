@@ -16,7 +16,8 @@ export interface Trophies { teams: Record<string, Trophy[]>; players: Record<str
 /** Old team code -> new code, for a team that changed brand and keeps its trophies (add a line when the commissioner says so). */
 export const RENAMED: Record<string, string> = {};
 
-const FINAL = / · Grand Final$/;
+// Season 0 wrote "Grand Final", later seasons "Grand final" (the bible's spelling, 2026-12-24): both count.
+const FINAL = / · Grand final$/i;
 
 export function trophiesFrom(h: History, renamed: Record<string, string> = RENAMED): Trophies {
   const out: Trophies = { teams: {}, players: {} };

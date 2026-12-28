@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // A team's name bar, as on Team Rosters: the logo in its own white or black cell, on the team's colours.
   function head(t, tag) {
     return "<" + tag + ' class="rhead" style="' + B.cardStyle(t.id) + '">' + (B.isFollowed(t.id) ? '<span class="star-follow" aria-label="Your team"></span>' : "") +
-      '<span class="lcell" style="background:' + (B.logoBg(t.id) || "#ffffff") + '">' + B.mark(t.id) + '</span><span class="tname">' + esc(t.name) + '</span> <span class="tcode">' + esc(t.id) + "</span></" + tag + ">";
+      '<span class="lcell" style="background:' + (B.logoBg(t.id) || "#ffffff") + '">' + B.mark(t.id) + '</span>' + B.teamLink(t.id, '<span class="tname">' + esc(t.name) + "</span>") + ' <span class="tcode">' + esc(t.id) + "</span></" + tag + ">";
   }
   function roster(t) {
     return '<li class="rcard' + (B.isFollowed(t.id) ? " followed-card" : "") + '">' + head(t, "h5") + '<ul class="plist">' + a.rosters[t.id].map(function (p) {

@@ -79,7 +79,7 @@
       '<h4 class="rhead" style="' + window.Brand.cardStyle(t.id) + '">' + (f ? '<span class="star-follow" aria-label="Your team"></span>' : "") +
       // The logo sits in its own white or black cell (commissioner 2026-12-16); no player count.
       (window.Brand.hasLogo(t.id) ? '<span class="lcell" style="background:' + (window.Brand.logoBg(t.id) || "#ffffff") + '">' + window.Brand.mark(t.id) + "</span>" +
-        '<span class="tinfo"><span class="tname">' + esc(t.name) + "</span>" : '<span class="tinfo">' + window.Brand.label(t.name)) + ' <span class="tcode">' + esc(t.id) + "</span>" + managerLine(t) + "</span></h4>" + (withPartner ? partnerRow(t) : "") + trophyRow(t) + rows + mapLineups(t) + "</li>";
+        '<span class="tinfo">' + window.Brand.teamLink(t.id, '<span class="tname">' + esc(t.name) + "</span>") : '<span class="tinfo">' + window.Brand.teamLink(t.id, window.Brand.label(t.name))) + ' <span class="tcode">' + esc(t.id) + "</span>" + managerLine(t) + "</span></h4>" + (withPartner ? partnerRow(t) : "") + trophyRow(t) + rows + mapLineups(t) + "</li>";
   }
   // Who starts on each map this competition (from testing at the start of the competition; names only), and the bench.
   // A player who isn't in the team's usual six (the most common starter in that slot) is marked, so a bench player who

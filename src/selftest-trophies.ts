@@ -16,3 +16,7 @@ assert.deepEqual(Object.keys(t.players).sort(), ["a1", "a2", "a3", "a4", "a5", "
 assert.deepEqual(Object.keys(trophiesFrom(h, { AT: "NEW" }).teams), ["NEW"], "a renamed team keeps its trophies");
 assert.equal(trophiesFrom(h, { AT: "NEW" }).players.a1![0]!.team, "NEW", "a player's trophy wears the renamed team's colours");
 console.log("trophies OK");
+// Later seasons write "Grand final" (the bible's spelling): it still counts.
+const later = trophiesFrom({ v: 1, matches: [{ ...h.matches[1]!, label: "Contenders Season 1 · AMER · Grand final" }] });
+assert.deepEqual(later.teams.AT?.map((x) => x.title), ["Contenders Season 1 · AMER"], "a Grand final spelled the new way gets a trophy");
+console.log("trophies (new spelling) OK");

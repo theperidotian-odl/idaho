@@ -119,7 +119,7 @@
     if (!id) return '<div class="side ' + cls + ' tbd">' + (s === 1 ? '<span class="tri">' + esc(shortFrom(from)) + "</span>" + sc : sc + '<span class="tri">' + esc(shortFrom(from)) + "</span>") + "</div>";
     var t = team(id), em = B.mark(id, "em");
     var tint = win ? ' style="--tint:' + (t.primary && t.primary !== "#5F6368" ? esc(t.primary) : "var(--accent)") + '"' : "";
-    var name = '<span class="tri" title="' + esc(t.name) + '">' + esc(t.id) + "</span>";
+    var name = B.teamLink(id, '<span class="tri" title="' + esc(t.name) + '">' + esc(t.id) + "</span>");
     return '<div class="side ' + cls + (win ? " won" : "") + (B.isFollowed(id) ? " followed" : "") + '"' + tint + ">" + (s === 1 ? name + em + sc : sc + em + name) + "</div>";
   }
   function midCell(m, now) {
@@ -166,7 +166,7 @@
         (r.coinFlip ? '<span class="coin" title="Placed by coin flip" aria-label="placed by coin flip">*</span>' : "") + "</td>" +
         '<td class="chgc">' + (qualify ? change(r, i) : '<span class="chg same" aria-label="No change">–</span>') + "</td>" +
         '<td class="tn"><div class="tcell">' + (B.isFollowed(r.team) ? '<span class="star-follow" aria-label="Your team"></span>' : "") + '<span class="tm">' + B.mark(r.team, "glogo") + "</span>" +
-        '<span class="full">' + esc(t.name) + '</span><span class="code" aria-hidden="true">' + esc(t.code || t.id) + "</span>" +
+        B.teamLink(r.team, '<span class="full">' + esc(t.name) + '</span><span class="code" aria-hidden="true">' + esc(t.code || t.id) + "</span>") +
         (r.clinch ? ' <span class="lock ' + (r.clinch === "Q" ? "q" : "e") + '" title="' + lock + '" aria-label="' + lock + '">' + r.clinch + "</span>" : "") + "</div></td>" +
         '<td class="mw">' + r.wins + "–" + r.losses + "</td><td>" + r.mapsWon + "–" + r.mapsLost + "</td><td>" + (r.diff > 0 ? "+" : r.diff < 0 ? "−" : "") + Math.abs(r.diff) + "</td></tr>";
     });
@@ -176,7 +176,7 @@
     var id = side === 1 ? m.team1 : m.team2, from = side === 1 ? m.from1 : m.from2;
     var w = m.result ? (side === 1 ? m.result.wins1 : m.result.wins2) : null, win = won(m, side), lost = m.result && !win;
     if (!id) return '<div class="bteam tbd"><span class="bn">' + esc(from || "TBD") + "</span></div>";
-    return '<div class="bteam' + (win ? " won" : lost ? " lost" : "") + (B.isFollowed(id) ? " followed" : "") + '"><span class="bn">' + B.label(team(id).name) + "</span>" + (w !== null ? '<span class="bw">' + w + "</span>" : "") + "</div>";
+    return '<div class="bteam' + (win ? " won" : lost ? " lost" : "") + (B.isFollowed(id) ? " followed" : "") + '"><span class="bn">' + B.teamLink(id, B.label(team(id).name)) + "</span>" + (w !== null ? '<span class="bw">' + w + "</span>" : "") + "</div>";
   }
   function bmatch(m) {
     return '<div class="bmatch"><div class="bwhen">' + esc(stageText(m.stage)) + " · " + esc(dayText(m.date)) + ", " + esc(timeText(m.date, m.hour)) + (window.ArchivePage && m.result ? midCell(m, Date.now()) : "") + "</div>" + bteam(m, 1) + bteam(m, 2) + "</div>";

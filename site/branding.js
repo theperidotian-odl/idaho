@@ -260,6 +260,12 @@
       var m = mark(t);
       return (m ? m + " " : "") + code + esc(name);
     },
+    /** `html` (a team's name, logo...) as a link to the team's profile page (team.html#CODE, commissioner 2026-12-28).
+     *  Takes a team code or name; anything that is not a team comes back as it is. */
+    teamLink: function (team, html) {
+      var t = this.byId(team) || this.byName(team);
+      return t ? '<a class="tlink" href="team.html#' + encodeURIComponent(t.id) + '">' + html + "</a>" : html;
+    },
     /** The team's logo, or its emoji when it has no logo yet (decorative HTML, "" if neither). Takes a team id. */
     mark: function (id, cls) { return mark(byId[id], cls); },
     /** The address of the team's logo image ("" when it has none). */

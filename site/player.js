@@ -86,7 +86,7 @@ window.PlayerCard = { extra: null };
   }
   function teams(p) {
     return "<section><h3>Teams played for</h3>" + (!(p.played && p.played.length) ? '<p class="muted">No official matches yet.</p>' : '<ul class="tpf">' + p.played.map(function (t) {
-      return "<li><b>" + window.Brand.label(t.team) + '</b><span class="muted">' + esc(t.competition) + "</span><span>Matches " + t.won + "–" + t.lost + "</span><span>Maps " + t.mapsWon + "–" + t.mapsLost + (t.mapsDrawn ? ", " + t.mapsDrawn + " drawn" : "") + "</span></li>";
+      return "<li><b>" + window.Brand.teamLink(t.team, window.Brand.label(t.team)) + '</b><span class="muted">' + esc(t.competition) + "</span><span>Matches " + t.won + "–" + t.lost + "</span><span>Maps " + t.mapsWon + "–" + t.mapsLost + (t.mapsDrawn ? ", " + t.mapsDrawn + " drawn" : "") + "</span></li>";
     }).join("") + "</ul>") + "</section>";
   }
   /** The Grand Finals this player won (src/trophies.ts), one 🏆 each; no section when there are none (commissioner 2026-12-26). */
@@ -130,7 +130,7 @@ window.PlayerCard = { extra: null };
     if (p.role) facts.push('<span><span aria-hidden="true">' + esc(d.emoji[p.role] || "") + "</span> " + esc(p.role) + "</span>");
     if (p.nation) facts.push('<span><span aria-hidden="true">' + esc(p.flag) + "</span> " + esc(p.nation) + "</span>");
     if (a !== null) facts.push("<span>Age " + a + "</span>");
-    facts.push("<span>" + (p.club ? window.Brand.label(p.club) : "No team") + "</span>");
+    facts.push("<span>" + (p.club ? window.Brand.teamLink(p.club, window.Brand.label(p.club)) : "No team") + "</span>");
     return '<h2 id="pch" tabindex="-1">' + (p.club ? window.Brand.jn(p.club, p.name) : "") + esc(p.name) + '</h2><p class="pcfacts">' + facts.join("") + "</p>" + signedFrom(d, p) + sig(p) + rating(d, p) + trophies(d, p) + teams(p) + chem(d, p) + (window.PlayerCard.extra ? window.PlayerCard.extra(p.name) : "");
   }
   function show(focus) {
