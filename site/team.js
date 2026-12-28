@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.title = "Teams · InterDimensional Association of Historic Overwatch - Δ Delta Dimension Δ";
     var groups = [["Overwatch League", function (t) { return t.active && t.competition === "OWL"; }]];
     B.REGIONS.forEach(function (r) { groups.push(["Contenders · " + B.region(r), function (t) { return t.active && t.competition === "Contenders" && t.region === r; }]); });
-    groups.push(["Teams that no longer play", function (t) { return !t.active; }]);
+    groups.push(["Inactive teams", function (t) { return !t.active; }]);
     box.innerHTML = "<h2>Teams</h2><p class=\"muted\">Pick a team for its records, results and player timeline.</p>" + groups.map(function (g) {
       // OWL franchises in the Teams tab's order (the order they were awarded, as on Team Rosters); the rest A to Z.
       var ts = data.teams.filter(g[1]);
@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (t.competition !== "OWL" && t.active) sub.push("Manager: " + esc(t.manager || "NPC"));
     if (t.partner) sub.push("Operating partner: " + esc(t.partner));
     if (t.formerly.length) sub.push("Formerly " + t.formerly.map(esc).join(", "));
-    if (!t.active) sub.push("No longer playing");
+    if (!t.active) sub.push("Inactive");
     return '<h2 class="rhead thead" style="' + cardStyle(t) + '">' + (B.isFollowed(t.id) ? '<span class="star-follow" aria-label="Your team"></span>' : "") +
       '<span class="lcell" style="background:' + (B.logoBg(t.id) || "#ffffff") + '">' + mark(t.id) + '</span><span class="tinfo"><span class="tname">' + esc(t.name) + '</span> <span class="tcode">' + esc(t.id) + '</span><span class="mgr">' + sub.join(" · ") + "</span></span></h2>";
   }
