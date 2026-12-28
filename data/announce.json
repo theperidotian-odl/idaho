@@ -77,62 +77,9 @@
   "S1-AMER-B-1-1": "2026-12-28T16:42:46.227Z",
   "S1-AMER-B-1-2": "2026-12-28T16:42:46.227Z",
   "S1-EMEA-A-1-1": "2026-12-28T17:33:29.699Z",
-  "S1-EMEA-A-1-2": "2026-12-28T18:03:19.254Z"
+  "S1-EMEA-A-1-2": "2026-12-28T18:03:19.254Z",
+  "S1-EMEA-B-1-1": "2026-12-28T18:33:10.959Z"
  },
- "pending": [
-  {
-   "id": "S1-EMEA-B-1-1",
-   "endMs": 1798482625000,
-   "competition": "Contenders Season 1",
-   "region": "EMEA",
-   "stage": "Group B",
-   "day": 1,
-   "t1": {
-    "id": "GIG",
-    "name": "Team Gigantti",
-    "emoji": "▶️",
-    "colour": "#47C659"
-   },
-   "t2": {
-    "id": "SC",
-    "name": "Sheer Cold",
-    "emoji": "❄️",
-    "colour": "#24BEC1"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Blizzard World",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "aKm",
-   "mvpRating": 1.42,
-   "sim": 1503149425000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
