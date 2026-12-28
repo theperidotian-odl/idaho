@@ -1,17 +1,14 @@
-👻 [REPORT] Contenders Season 1 groups are set. Rosters are frozen as of the draw. Top two in each group reach the semifinals (A1 v B2, B1 v A2).
+👻 [REPORT] Contenders Season 1 schedule, Monday, Dec 28 (Eastern time, first to 3 maps)
 
-**AMER**
-Group A: FlyQuest, iBuyPower, Phoenix1, Swole Patrol
-Group B: Team Liquid, Odyssey, American Tornado, LYON
-
-**EMEA**
-Group A: SK Gaming, FC Barça Esports, Team Vitality, Mandatory
-Group B: Team Gigantti, Ex Oblivione, Virtus.pro, Sheer Cold
-
-**Korea**
-Group A: Damwon Gaming, Element Mystic, FEARX, Flash Lux
-Group B: Cloud9, Meta Athena, X6 Gaming, HanWha Life
-
-**Pacific**
-Group A: Wings Gaming, GAM Esports, JD Gaming, Talon Esports
-Group B: Varrel, Rhodes, LGD Gaming, CYCLOPS
+**6 AM** Pacific Group A, round 1: Wings Gaming vs Talon Esports · GAM Esports vs JD Gaming
+**7 AM** Pacific Group B, round 1: Varrel vs CYCLOPS · Rhodes vs LGD Gaming
+**8 AM** Pacific Group A, round 2: JD Gaming vs Wings Gaming · Talon Esports vs GAM Esports
+**9 AM** Pacific Group B, round 2: LGD Gaming vs Varrel · CYCLOPS vs Rhodes
+**10 AM** AMER Group A, round 1: FlyQuest vs Swole Patrol · iBuyPower vs Phoenix1
+**11 AM** AMER Group B, round 1: Team Liquid vs LYON · Odyssey vs American Tornado
+**12 PM** EMEA Group A, round 1: SK Gaming vs Mandatory · FC Barça Esports vs Team Vitality
+**1 PM** EMEA Group B, round 1: Team Gigantti vs Sheer Cold · Ex Oblivione vs Virtus.pro
+**2 PM** Korea Group A, round 1: Damwon Gaming vs Flash Lux · Element Mystic vs FEARX
+**3 PM** Korea Group B, round 1: Cloud9 vs HanWha Life · Meta Athena vs X6 Gaming
+**4 PM** Korea Group A, round 2: FEARX vs Damwon Gaming · Flash Lux vs Element Mystic
+**5 PM** Korea Group B, round 2: X6 Gaming vs Cloud9 · HanWha Life vs Meta Athena
