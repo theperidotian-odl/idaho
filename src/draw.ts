@@ -48,7 +48,15 @@ export function freezeDraw(key: string, groups: Season["groups"], teams: BrandTe
   for (const { code, name } of REGIONS) {
     const g = groups[code];
     if (!g || g.A.length !== 4 || g.B.length !== 4) throw new Error(`The Groups tab needs 4 teams in Group A and 4 in Group B for ${name}.`);
-    for (const t of [...g.A, ...g.B]) { if (seen.has(t)) throw new Error(`${t} is drawn twice.`); seen.add(t); }
+    for (const t of [...g.A, ...g.B]) {
+      if (seen.has(t)) throw new Error(`${t} is drawn twice.`);
+      seen.add(t);
+      // Only teams that are Contenders teams of this region on the Teams tab now (a stale draw names teams that have left).
+      const team = teams.find((x) => x.id === t);
+      if (!team || team.competition !== "Contenders" || ![code, name, code === "PAC" ? "Asia" : code].includes(team.region)) throw new Error(`${t} in ${name} is not one of the region's Contenders teams on the Teams tab.`);
+      const six = league.players.filter((p) => p.clubTeam === team.name).length;
+      if (six < 6) throw new Error(`${team.name} has ${six} players on the Players tab; a team needs at least 6.`);
+    }
     out[code] = { A: g.A.map((c) => ({ code: c, name: nameOf.get(c) ?? c })), B: g.B.map((c) => ({ code: c, name: nameOf.get(c) ?? c })) };
   }
   const same = (x: Season["groups"], y: Season["groups"]) => REGIONS.every(({ code }) => ["A", "B"].every((n) => [...x[code]![n as "A"]].sort().join() === [...(y[code]?.[n as "A"] ?? [])].sort().join()));

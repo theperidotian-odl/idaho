@@ -97,6 +97,7 @@ const teams = REGIONS.flatMap(({ code }) => Array.from({ length: 8 }, (_, i) => 
 const swapped = Object.fromEntries(Object.entries(groups).map(([r, g]) => [r, { A: [g.B[0]!, ...g.A.slice(1)], B: [g.A[0]!, ...g.B.slice(1)] }]));
 assert.throws(() => freezeDraw("contenders-s1", groups, teams, league, new Date(FREEZE_AT), groups), /previous season/, "Season 0's draw is never taken");
 assert.throws(() => freezeDraw("contenders-s1", { ...swapped, KR: { A: swapped.KR!.A.slice(1), B: swapped.KR!.B } }, teams, league, new Date(FREEZE_AT), groups), /4 teams in Group A/);
+assert.throws(() => freezeDraw("contenders-s1", swapped, teams.filter((t) => t.id !== "KR0"), league, new Date(FREEZE_AT), groups), /not one of the region's Contenders teams/, "a team that left is never drawn");
 const d = freezeDraw("contenders-s1", swapped, teams, league, new Date(FREEZE_AT), groups);
 assert.equal(Object.keys(d.rosters!).length, 32);
 assert.ok(Object.values(d.rosters!).every((ps) => ps.length === 6));
