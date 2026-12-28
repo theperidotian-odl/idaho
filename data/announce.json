@@ -82,80 +82,9 @@
   "S1-EMEA-B-1-2": "2026-12-28T18:38:49.817Z",
   "S1-KR-A-1-2": "2026-12-28T19:38:28.525Z",
   "S1-KR-A-1-1": "2026-12-28T20:06:49.749Z",
-  "S1-KR-B-1-2": "2026-12-28T20:49:09.711Z"
+  "S1-KR-B-1-2": "2026-12-28T20:49:09.711Z",
+  "S1-KR-B-1-1": "2026-12-28T21:09:35.781Z"
  },
- "pending": [
-  {
-   "id": "S1-KR-B-1-1",
-   "endMs": 1798492059000,
-   "competition": "Contenders Season 1",
-   "region": "Korea",
-   "stage": "Group B",
-   "day": 1,
-   "t1": {
-    "id": "C9",
-    "name": "Cloud9",
-    "emoji": "☁️",
-    "colour": "#00AEEF"
-   },
-   "t2": {
-    "id": "HLE",
-    "name": "HanWha Life",
-    "emoji": "⚕️",
-    "colour": "#F37321"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Horizon Lunar Colony",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Blizzard World",
-     "w": 1,
-     "sc": [
-      4,
-      3
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Circuit Royal",
-     "w": 1,
-     "sc": [
-      3,
-      0
-     ]
-    },
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "GodsB",
-   "mvpRating": 1.36,
-   "sim": 1503158859000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
