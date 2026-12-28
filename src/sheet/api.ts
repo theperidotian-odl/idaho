@@ -85,7 +85,8 @@ export class GoogleSheetsApi implements SheetsApi {
         ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
       });
       if (res.ok) return (await res.json()) as T;
-      if ((res.status === 429 || res.status >= 500) && attempt < 4) { await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt)); continue; }
+      // Google's read quota is per minute, so the waits (2, 4, 8, 16, 30 s) add up to just over a minute before giving up.
+      if ((res.status === 429 || res.status >= 500) && attempt < 6) { await new Promise((r) => setTimeout(r, 1000 * Math.min(30, 2 ** attempt))); continue; }
       const text = await res.text();
       const hint = res.status === 403 || res.status === 404 ? " Check that the sheet is shared with the service account's email address as Editor, and that the sheet ID is right." : "";
       throw new Error(`Google Sheets answered ${res.status} for ${init.method ?? "GET"} ${path.split("?")[0]}: ${/^\s*<(!doctype|html)/i.test(text) ? "(a web page, not data)" : text.slice(0, 300)}${hint || (res.status === 400 ? " The sheet ID is probably wrong, or the file is not a Google Sheet (an uploaded Excel file does not work: use File, Save as Google Sheets)." : "")}`);

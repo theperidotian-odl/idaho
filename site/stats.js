@@ -41,7 +41,7 @@
     Object.keys(acc).forEach(function (k) {
       var a = acc[k], tm = ids[a.s], key = tm + "|" + a.n;
       var p = byKey[key] || (byKey[key] = { n: a.n, role: a.role, r: [] });
-      p.r.push([m.s, tm, ids[1 - a.s], a.maps, Math.round(a.min * 10) / 10].concat(a.v.map(Math.round), [m.w === a.s + 1 ? 1 : 0, a.rt]));
+      p.r.push([m.s, tm, ids[1 - a.s], a.maps, Math.round(a.min * 10) / 10].concat(a.v.map(Math.round), [m.w === a.s + 1 ? 1 : 0, a.rt, compOf(m.label), m.k]));
     });
   }
 
