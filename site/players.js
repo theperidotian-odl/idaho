@@ -13,6 +13,8 @@
   function plain(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
   // A player who turns 18 on July 1 or later in their first season gets a * (joins halfway through; Peridot 2026-12-28).
   function late(from) { return !!from && from.slice(5) >= "07-01"; }
+  // Just the year: "OWL 2019" shows as "2019" (Peridot 2026-12-28).
+  function yr(season) { return season.replace(/^\D+/, ""); }
   function day(iso) { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" }); }
 
   /** Whole years on the simulation date, or null when either date is unknown. */
@@ -60,7 +62,7 @@
       '<td class="age"' + (p.birthday ? ' title="Born ' + esc(day(p.birthday)) + '"' : "") + ">" + (a === null ? none : a) + "</td>" +
       '<td class="team">' + (p.club ? window.Brand.teamLink(p.club, window.Brand.label(p.club)) : '<span class="none">No team</span>') + "</td>" +
       '<td class="heroes">' + (p.heroes.length ? esc(p.heroes.join(", ")) : none) + "</td>" +
-      '<td class="season"' + (p.from ? ' title="Turns 18 on ' + esc(day(p.from)) + '"' : "") + ">" + (p.season ? esc(p.season) + (late(p.from) ? '<span aria-hidden="true">*</span><span class="vh"> (from mid-season)</span>' : "") : none) + "</td>" + old(p, "contenders", "Contenders Season 1") + old(p, "olympics", "Olympics") + "</tr>";
+      '<td class="season"' + (p.from ? ' title="Turns 18 on ' + esc(day(p.from)) + '"' : "") + ">" + (p.season ? esc(yr(p.season)) + (late(p.from) ? '<span aria-hidden="true">*</span><span class="vh"> (from mid-season)</span>' : "") : none) + "</td>" + old(p, "contenders", "Contenders Season 1") + old(p, "olympics", "Olympics") + "</tr>";
   }
 
   /** Redraws the rows, the count and the sort marks. The filter bar stays as it is, so typing never loses its place. */
@@ -90,7 +92,7 @@
     dir.innerHTML = '<div class="pfilters"><button type="button" class="free" role="switch" aria-checked="false">Eligible free agents</button>' +
       '<label class="search">Search <input type="search" id="pq" placeholder="Player name" autocomplete="off"></label>' +
       select("prole", "Role", "All roles", ROLES.map(same)) + select("pregion", "Region", "All regions", REGIONS.map(function (r) { return [r, window.Brand.region(r)]; })) +
-      select("pseason", "First eligible season", "All seasons", seasons.map(same)) +
+      select("pseason", "First eligible season", "All seasons", seasons.map(function (x) { return [x, yr(x)]; })) +
       select("pevent", "Old enough for", "Show everyone", COLS.slice(-2)) + select("psort", "Sort by", "", COLS, "sortsel") + "</div>" +
       '<p class="count" role="status"></p><div class="wrap" tabindex="0" role="region" aria-label="Player directory"><table class="ptable"><thead><tr>' +
       COLS.map(function (c) { return '<th scope="col" data-col="' + c[0] + '"><button type="button">' + c[1] + "</button></th>"; }).join("") +
