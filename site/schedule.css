@@ -161,7 +161,9 @@ main h2 { font-size: 1.15rem; margin: 26px 0 8px; scroll-margin-top: 12px; }
 .mday .side.followed .tri { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .mday .cam { display: flex; align-items: center; justify-content: center; text-decoration: none; border-left: 1px solid var(--line); border-right: 1px solid var(--line); font-size: .9rem; }
 .mday .cam.none { color: var(--muted); }
-.mday a.cam.live { color: var(--live-ink); background: var(--live); font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+.mday a.cam.live { flex-direction: column; gap: 2px; line-height: 1; color: var(--live-ink); background: var(--live); font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+/* Dot centred above the word, so the badge stays balanced in the narrow middle column (commissioner 2026-12-28). */
+.mday a.cam.live .ldot { font-size: .8rem; }
 .mday a.cam:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .gcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .gres { margin-top: 0; }
