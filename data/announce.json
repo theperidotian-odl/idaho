@@ -82,6 +82,78 @@
   "S1-EMEA-B-1-2": "2026-12-28T18:38:49.817Z",
   "S1-KR-A-1-2": "2026-12-28T19:38:28.525Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-KR-A-1-1",
+   "endMs": 1798488230000,
+   "competition": "Contenders Season 1",
+   "region": "Korea",
+   "stage": "Group A",
+   "day": 1,
+   "t1": {
+    "id": "DWG",
+    "name": "Damwon Gaming",
+    "emoji": "🚗",
+    "colour": "#3D8D99"
+   },
+   "t2": {
+    "id": "FL",
+    "name": "Flash Lux",
+    "emoji": "🔵",
+    "colour": "#241F59"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Temple of Anubis",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Midtown",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Dorado",
+     "w": 2,
+     "sc": [
+      2,
+      3
+     ]
+    },
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "CH0R0NG",
+   "mvpRating": 1.15,
+   "sim": 1503155030000
+  }
+ ],
  "pendingDays": []
 }
