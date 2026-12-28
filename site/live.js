@@ -82,7 +82,16 @@
     });
     return txt;
   }
-  function tname(side) { return B.label(teamOf(side).name); }
+  /** Team names and logos on live cards open the team's profile page in a new tab, so the live card stays open
+   *  (commissioner 2026-12-28). National teams and OWL placeholders have no page yet. `quiet` = a second link to the
+   *  same page (the logo square), kept out of the Tab order and hidden from screen readers. */
+  function profileLink(id, html, quiet) {
+    var t = B.byId(id);
+    if (!t || t.competition === "Olympics" || /^OWL\d+$/.test(t.id)) return html;
+    return '<a class="tlink" href="team.html#' + encodeURIComponent(t.id) + '" target="_blank" rel="noopener"' +
+      (quiet ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + html + (quiet ? "" : '<span class="vh"> (team profile, opens in a new tab)</span>') + "</a>";
+  }
+  function tname(side) { return profileLink(side.id, B.label(teamOf(side).name)); }
 
   // What is known at time `t`: maps started, the events so far, the map score.
   function state(m, t) {
@@ -182,8 +191,8 @@
       var rec = record(m, tm.id, st.done), tot = side === 1 ? st.s1 : st.s2;
       h += '<div class="owr owt' + (lead === side ? " lead" : "") + (st.done && m.w === side ? " won" : "") + '" role="row">' +
         // Logo square: solid black for the home team, solid white for the away team (commissioner 2026-12-21).
-        '<div class="owname" role="rowheader"><span class="owlogo' + (side === 1 ? " home" : "") + '" style="background:' + (side === 1 ? "#000" : "#fff") + '">' + (B.mark(tm.id) || "") + "</span>" +
-        '<span class="ownm"><span class="full">' + esc(team.name) + '</span><span class="code">' + esc(tm.id) + "</span>" + (rec ? ' <span class="owrec">(' + rec + ")</span>" : "") + "</span></div>" +
+        '<div class="owname" role="rowheader">' + profileLink(tm.id, '<span class="owlogo' + (side === 1 ? " home" : "") + '" style="background:' + (side === 1 ? "#000" : "#fff") + '">' + (B.mark(tm.id) || "") + "</span>", true) +
+        '<span class="ownm">' + profileLink(tm.id, '<span class="full">' + esc(team.name) + '</span><span class="code">' + esc(tm.id) + "</span>") + (rec ? ' <span class="owrec">(' + rec + ")</span>" : "") + "</span></div>" +
         cols.map(function (c) {
           var v = c.s ? c.s[side - 1] : c.now ? "•" : "–";
           return '<div class="owc' + (c.now ? " now" : "") + (c.w === side ? " mwin" : c.w ? " mlose" : "") + (c.mode === "Push" && c.s ? " mtr" : "") + '" role="cell"' + (c.mode === "Push" && c.s ? ' title="' + v + ' meters pushed"' : "") + ">" + v + "</div>";
@@ -806,7 +815,7 @@
     if (e.key === "Escape" && focusK !== null) setFocus(null);
     // Keep Tab inside the open pop-out.
     if (e.key === "Tab" && boxK !== null) {
-      var f = view.querySelectorAll(".boxdlg button"); if (!f.length) return;
+      var f = view.querySelectorAll(".boxdlg button, .boxdlg a[href]:not([tabindex])"); if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
