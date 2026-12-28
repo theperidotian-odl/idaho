@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ARCHIVE_DIR, SEASON0, archivedGroups, archivedMatches, buildArchives, loadArchive, replaySeason, seasonStats } from "./archive.js";
-import { publicContenders } from "./contenders.js";
+import { ARCHIVE_DIR, SEASON0, archivedGroups, archivedMatches, buildArchives, keepOnSite, loadArchive, replaySeason, seasonStats } from "./archive.js";
+import { SEASON1_PLAN, publicContenders } from "./contenders.js";
+import { loadDraw } from "./draw.js";
 import { revealedSeason } from "./official.js";
 import { makeRng } from "./rng.js";
 import { MemorySheets } from "./sheet/memory.js";
@@ -41,7 +42,13 @@ mkdirSync(join(site, "data"));
 writeFileSync(join(site, "data", "schedule.json"), JSON.stringify({ competitions: [{ id: "Contenders", matches: [] }, { id: "OWL", matches: [] }] }));
 writeFileSync(join(site, "data", "stats.json"), "{}");
 assert.deepEqual(buildArchives(site), [SEASON0]);
-const read = (f: string) => JSON.parse(readFileSync(join(site, f), "utf8")), sc = read("data/schedule.json").competitions;
+const read = (f: string) => JSON.parse(readFileSync(join(site, f), "utf8"));
+// Once the next season is drawn, Season 0 is on the Archive only and the Schedule and Stats pages are left to it.
+if (loadDraw(SEASON1_PLAN.key)) {
+  assert.deepEqual(read("data/schedule.json").competitions[0].matches, []); assert.deepEqual(read("data/stats.json"), {});
+  keepOnSite(site, a, stats); // what the pages showed before the draw
+}
+const sc = read("data/schedule.json").competitions;
 assert.deepEqual(sc.map((c: { id: string }) => c.id), ["Contenders", "OWL"]);
 assert.deepEqual(sc[0].matches, a.competition.matches); assert.deepEqual(sc[0].regions, a.competition.regions); assert.deepEqual(sc[0].teams, a.teams);
 assert.deepEqual(read("data/stats.json").players, stats.players);

@@ -16,8 +16,10 @@ assert.deepEqual([chem([20, 20], [20, 20]), chem([20, 20], [20, 20], [20, 20])],
 const apart = chemistry(record([20, 20]), 1500 * DAY, S)[0]!;
 assert.equal(apart.points, 96); assert.equal(apart.pair.matches, 40);
 
-const real = chemistry(loadHistory(), Date.UTC(2026, 11, 24));
+// Contenders Season 0 as it stood on Dec 24 (the history keeps growing with later competitions, which have their own tests).
+const DEC24 = Date.UTC(2026, 11, 24), all = loadHistory(), s0: History = { ...all, matches: all.matches.filter((m) => m.start < DEC24) };
+const real = chemistry(s0, DEC24);
 assert.equal(real.length, 480); assert.ok(real.every((c) => c.points > 0 && c.chemistry < 100));
-const d = chemistryData(loadHistory(), Date.UTC(2026, 11, 24));
+const d = chemistryData(s0, DEC24);
 assert.equal(Object.keys(d.names).length, 192); assert.ok(d.pairs.every(([a, b]) => d.names[a] && d.names[b]));
 console.log("Chemistry OK");
