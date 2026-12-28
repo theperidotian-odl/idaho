@@ -10,7 +10,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { jerseysFromSheet, type Jerseys } from "./jerseys.js";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom } from "./sheet/api.js";
 import { loadLeague } from "./engine/data.js";
-import { coinOf, officialFromSheet, regionName, seasonName, slotStart } from "./official.js";
+import { coinOf, officialFromSheet, REPLAYS, regionName, seasonName, slotStart } from "./official.js";
 import { LOCK_LEAD, publishedMatch, saveLocks } from "./locks.js";
 import { addToHistory, loadHistory, saveHistory } from "./history.js";
 import { unscramble, type LiveMatch } from "./live.js";
@@ -35,7 +35,8 @@ async function main(): Promise<void> {
     const seen = new Map<string, LiveMatch>();
     for (const m of s.matches) if (slotStart(m.date, m.hour) - LOCK_LEAD <= now && !have.has(m.id)) {
       const p = await publishedMatch(m.id, SITE_URL, unscramble);
-      if (p) seen.set(m.id, p);
+      // A replayed match: never take the old copy the website may still show (its start is the old slot).
+      if (p && (!REPLAYS[m.id] || p.s === slotStart(m.date, m.hour))) seen.set(m.id, p);
     }
     if (seen.size) console.log(`Locking ${seen.size} matches as the website shows them.`);
     return seen;
