@@ -69,6 +69,60 @@
   "S1-PAC-B-1-2": "2026-12-28T12:26:36.986Z",
   "S1-PAC-B-1-1": "2026-12-28T12:51:34.261Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-PAC-A-2-2",
+   "endMs": 1798465038000,
+   "competition": "Contenders Season 1",
+   "region": "Pacific",
+   "stage": "Group A",
+   "day": 1,
+   "t1": {
+    "id": "TLN",
+    "name": "Talon Esports",
+    "emoji": "🦅",
+    "colour": "#E4002B"
+   },
+   "t2": {
+    "id": "GAM",
+    "name": "GAM Esports",
+    "emoji": "🐂",
+    "colour": "#FEBD08"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Lijiang Tower",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 1,
+     "sc": [
+      1,
+      0
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Paraíso",
+     "w": 1,
+     "sc": [
+      3,
+      2
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "ga9A",
+   "mvpRating": 1.2,
+   "sim": 1503131838000
+  }
+ ],
  "pendingDays": []
 }
