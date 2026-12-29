@@ -96,71 +96,9 @@
   "S1-AMER-A-2-2": "2026-12-29T13:38:08.420Z",
   "S1-AMER-A-2-1": "2026-12-29T14:11:42.307Z",
   "S1-AMER-B-2-1": "2026-12-29T14:31:47.189Z",
-  "S1-AMER-B-2-2": "2026-12-29T15:06:30.249Z"
+  "S1-AMER-B-2-2": "2026-12-29T15:06:30.249Z",
+  "S1-AMER-A-3-2": "2026-12-29T16:01:56.620Z"
  },
- "pending": [
-  {
-   "id": "S1-AMER-A-3-2",
-   "endMs": 1798559917000,
-   "competition": "Contenders Season 1",
-   "region": "AMER",
-   "stage": "Group A",
-   "day": 2,
-   "t1": {
-    "id": "P1",
-    "name": "Phoenix1",
-    "emoji": "🐦‍🔥",
-    "colour": "#FF6600"
-   },
-   "t2": {
-    "id": "SWL",
-    "name": "Swole Patrol",
-    "emoji": "💪",
-    "colour": "#8A6552"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Ilios",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 0,
-     "sc": [
-      3,
-      3
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Paraíso",
-     "w": 1,
-     "sc": [
-      3,
-      2
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Junkertown",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "beasthalo",
-   "mvpRating": 1.36,
-   "sim": 1504781917000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
