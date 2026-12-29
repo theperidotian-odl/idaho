@@ -89,62 +89,9 @@
   "S1-KR-B-2-2": "2026-12-28T22:39:38.263Z",
   "S1-KR-B-2-1": "2026-12-28T22:49:34.162Z",
   "S1-KR-A-1-1": "2026-12-28T23:44:35.544Z",
-  "S1-PAC-A-3-2": "2026-12-29T11:45:38.840Z"
+  "S1-PAC-A-3-2": "2026-12-29T11:45:38.840Z",
+  "S1-PAC-A-3-1": "2026-12-29T11:50:29.222Z"
  },
- "pending": [
-  {
-   "id": "S1-PAC-A-3-1",
-   "endMs": 1798544637000,
-   "competition": "Contenders Season 1",
-   "region": "Pacific",
-   "stage": "Group A",
-   "day": 2,
-   "t1": {
-    "id": "WG",
-    "name": "Wings Gaming",
-    "emoji": "🪽",
-    "colour": "#A7A7A7"
-   },
-   "t2": {
-    "id": "GAM",
-    "name": "GAM Esports",
-    "emoji": "🐂",
-    "colour": "#FEBD08"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "King's Row",
-     "w": 2,
-     "sc": [
-      2,
-      3
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Mewtwo",
-   "mvpRating": 1.21,
-   "sim": 1504766637000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
