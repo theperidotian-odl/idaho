@@ -105,6 +105,69 @@
   "S1-EMEA-A-2-1": "2026-12-29T17:42:29.079Z",
   "S1-EMEA-B-2-1": "2026-12-29T18:33:28.859Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-EMEA-B-2-2",
+   "endMs": 1798571146000,
+   "competition": "Contenders Season 1",
+   "region": "EMEA",
+   "stage": "Group B",
+   "day": 2,
+   "t1": {
+    "id": "SC",
+    "name": "Sheer Cold",
+    "emoji": "❄️",
+    "colour": "#24BEC1"
+   },
+   "t2": {
+    "id": "EXO",
+    "name": "Ex Oblivione",
+    "emoji": "🌌",
+    "colour": "#303169"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 2,
+     "sc": [
+      3,
+      4
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Neon Junction",
+     "w": 2,
+     "sc": [
+      3,
+      4
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Watchpoint: Gibraltar",
+     "w": 2,
+     "sc": [
+      3,
+      4
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "BenBest",
+   "mvpRating": 1.15,
+   "sim": 1504793146000
+  }
+ ],
  "pendingDays": []
 }
