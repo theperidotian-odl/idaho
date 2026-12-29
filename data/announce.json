@@ -110,62 +110,9 @@
   "S1-EMEA-B-3-2": "2026-12-29T20:37:27.681Z",
   "S1-EMEA-B-3-1": "2026-12-29T20:43:04.549Z",
   "day|Contenders|2026-12-29": "2026-12-29T21:23:26.684Z",
-  "S1-KR-A-3-1": "2026-12-29T21:43:01.159Z"
+  "S1-KR-A-3-1": "2026-12-29T21:43:01.159Z",
+  "S1-KR-A-3-2": "2026-12-29T21:54:14.101Z"
  },
- "pending": [
-  {
-   "id": "S1-KR-A-3-2",
-   "endMs": 1798581031000,
-   "competition": "Contenders Season 1",
-   "region": "Korea",
-   "stage": "Group A",
-   "day": 2,
-   "t1": {
-    "id": "BFX",
-    "name": "FEARX",
-    "emoji": "🦊",
-    "colour": "#FBE400"
-   },
-   "t2": {
-    "id": "FL",
-    "name": "Flash Lux",
-    "emoji": "🔵",
-    "colour": "#241F59"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 1,
-     "sc": [
-      4,
-      3
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Neon Junction",
-     "w": 1,
-     "sc": [
-      6,
-      4
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "Nenne",
-   "mvpRating": 1.39,
-   "sim": 1504803031000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
