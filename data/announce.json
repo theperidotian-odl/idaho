@@ -98,62 +98,9 @@
   "S1-AMER-B-2-1": "2026-12-29T14:31:47.189Z",
   "S1-AMER-B-2-2": "2026-12-29T15:06:30.249Z",
   "S1-AMER-A-3-2": "2026-12-29T16:01:56.620Z",
-  "S1-AMER-A-3-1": "2026-12-29T16:07:03.232Z"
+  "S1-AMER-A-3-1": "2026-12-29T16:07:03.232Z",
+  "S1-AMER-B-3-1": "2026-12-29T16:36:35.288Z"
  },
- "pending": [
-  {
-   "id": "S1-AMER-B-3-1",
-   "endMs": 1798561920000,
-   "competition": "Contenders Season 1",
-   "region": "AMER",
-   "stage": "Group B",
-   "day": 2,
-   "t1": {
-    "id": "TL",
-    "name": "Team Liquid",
-    "emoji": "🐴",
-    "colour": "#3BB0D4"
-   },
-   "t2": {
-    "id": "ODY",
-    "name": "Odyssey",
-    "emoji": "🔱",
-    "colour": "#E81828"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Hollywood",
-     "w": 1,
-     "sc": [
-      3,
-      0
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "babybay",
-   "mvpRating": 1.59,
-   "sim": 1504783920000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
