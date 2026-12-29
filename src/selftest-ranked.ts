@@ -2,7 +2,7 @@
 // until OWL Season 3, days are played once, a reset puts everyone back to the start SR, and ranked leaves out the Sig Heroes bonus.
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
-import { dueDays, emptyRanked, playDay, playRegion, queueRegion, RANKED_FROM, RANKED_HOUR, START_SR, owlSeasonFrom } from "./ranked.js";
+import { dueDays as dueAll, emptyRanked, playDay, playRegion, queueRegion, RANKED_FROM, RANKED_HOUR, START_SR, owlSeasonFrom } from "./ranked.js";
 import { slotStart } from "./official.js";
 
 const PH = ["ID", "Name", "Role", "Region", "Club team", "Olympics team", "Max Elims", "Max Assists", "Max Deaths", "Max Damage", "Max Healing", "Max Mitigated", "Hero 1"];
@@ -28,6 +28,10 @@ const seoul = league.players.find((p) => p.clubTeam === "OWL Seoul")!;
 assert.equal(queueRegion(seoul, owl, 0), "AMER");
 assert.equal(queueRegion(seoul, owl, 2), "AMER");
 assert.equal(queueRegion(seoul, owl, 3), "KR");
+assert.equal(queueRegion({ region: "EMEA", clubTeam: "", nation: "Mexico" }, owl, 0), "AMER", "Mexico queues in AMER");
+assert.equal(queueRegion({ region: "EMEA", clubTeam: "", nation: "Cambodia" }, owl, 0), "PAC");
+// A batch of 30 rounds on 12/29, once.
+assert.equal(dueAll(emptyRanked(), [], slotStart("2026-12-29", 12)).filter((d) => d.startsWith("2026-12-29.")).length, 30);
 assert.equal(owlSeasonFrom([["current_owl_season", ""]]), 0);
 assert.equal(owlSeasonFrom([["x"], ["current_owl_season", "2"]]), 2);
 
@@ -52,6 +56,7 @@ const f2 = playDay(f, "2026-12-30", league, "secret", owl, 0);
 for (const [id, e] of Object.entries(f2.players)) assert.equal(e.prev, f.players[id]?.sr ?? START_SR);
 assert.ok(Object.values(f2.players).some((e) => e.sr !== e.prev));
 
+const dueDays = (...a: Parameters<typeof dueAll>) => dueAll(...a).filter((d) => d.length === 10);
 // Due days: from RANKED_FROM, at 5 AM Eastern, each only once.
 assert.equal(RANKED_HOUR, 5);
 // The first two rounds (12/28 and 12/29) are played together on 12/29; later days wait for 5 AM.

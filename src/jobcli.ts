@@ -20,7 +20,7 @@ import { freezeIfDue } from "./draw.js";
 import { SEASON1_PLAN } from "./contenders.js";
 import { driveLogoSaver, findSignings, loadSignings, saveSignings, SIGNINGS_FILE } from "./signings.js";
 import { teamsFromSheet } from "./teams.js";
-import { dueDays, loadRanked, owlSeasonFrom, playDay, RANKED_FILE, saveRanked } from "./ranked.js";
+import { dueDays, loadRanked, owlSeasonFrom, playDay, RANKED_FILE, saveRanked, START_SR } from "./ranked.js";
 
 async function main(): Promise<void> {
   const now = Date.now();
@@ -72,7 +72,10 @@ async function main(): Promise<void> {
     if (days.length) {
       const owlTeams = new Set(teams.filter((t) => t.competition === "OWL").map((t) => t.name));
       const owlSeason = owlSeasonFrom(await sheet.getValues("Settings!A1:B200").catch(() => [] as string[][]));
+      const before = r.players;
       for (const d of days) r = playDay(r, d, league, secret, owlTeams, owlSeason);
+      // The arrows show the change since the last update, however many rounds it played.
+      for (const [id, e] of Object.entries(r.players)) e.prev = before[id]?.sr ?? START_SR;
       saveRanked(r);
       ranked = true;
       console.log(`Ranked: played ${days.join(", ")}.`);

@@ -29,6 +29,9 @@ export const RANKED_FROM = "2026-12-28";
 export const EARLY = ["2026-12-29"];
 /** Match days that are not in the current competition's dates: the OWL franchise scrims (Dec 31 - Jan 2). */
 export const EXTRA_DAYS = ["2026-12-31", "2027-01-01", "2027-01-02"];
+/** Extra rounds played at once on a day (commissioner 2026-12-29 midday: "run 30 ranked games"), as rounds "<date>.01" to
+ * "<date>.NN", each with its own teams, map and form. They count like any day's round. */
+export const BATCHES: Record<string, number> = { "2026-12-29": 30 };
 /** OWL players queue in AMER until this OWL season. */
 export const OWL_OWN_REGION_FROM = 3;
 export const RANKED_REGIONS = ["AMER", "EMEA", "KR", "PAC"];
@@ -55,16 +58,21 @@ export function loadRanked(path = RANKED_FILE): RankedFile {
 }
 export function saveRanked(f: RankedFile, path = RANKED_FILE): void { writeFileSync(path, JSON.stringify(f, null, 1) + "\n"); }
 
+/** Nations whose region the commissioner moved (2026-12-29: Mexico is AMER, not EMEA; Cambodia is Pacific), whatever the Players tab's Region says. */
+export const NATION_REGION: Record<string, string> = { Mexico: "AMER", Cambodia: "PAC" };
 /** The region a player queues in: OWL players in AMER until OWL Season 3, everyone else their own region. "" = none. */
-export function queueRegion(p: Pick<Player, "region" | "clubTeam">, owlTeams: Set<string>, owlSeason: number): string {
+export function queueRegion(p: Pick<Player, "region" | "clubTeam" | "nation">, owlTeams: Set<string>, owlSeason: number): string {
   if (owlTeams.has(p.clubTeam) && owlSeason < OWL_OWN_REGION_FROM) return "AMER";
-  return RANKED_REGIONS.includes(p.region) ? p.region : "";
+  const region = NATION_REGION[p.nation] ?? p.region;
+  return RANKED_REGIONS.includes(region) ? region : "";
 }
 
 /** The match days whose 5 AM games are due by `now` and not played yet, oldest first. */
 export function dueDays(f: RankedFile, matchDays: string[], now: number): string[] {
   const done = new Set(f.days);
-  return [...new Set([...matchDays, ...EXTRA_DAYS])].filter((d) => d >= RANKED_FROM && !done.has(d) && (slotStart(d, RANKED_HOUR) <= now || (EARLY.includes(d) && d <= easternDate(now)))).sort();
+  const days = [...new Set([...matchDays, ...EXTRA_DAYS])].filter((d) => d >= RANKED_FROM && (slotStart(d, RANKED_HOUR) <= now || (EARLY.includes(d) && d <= easternDate(now))));
+  const batch = Object.entries(BATCHES).filter(([d]) => d <= easternDate(now)).flatMap(([d, n]) => Array.from({ length: n }, (_, i) => `${d}.${String(i + 1).padStart(2, "0")}`));
+  return [...days, ...batch].filter((d) => !done.has(d)).sort();
 }
 
 /** The Eastern calendar date of a moment, YYYY-MM-DD. */
@@ -83,7 +91,7 @@ export function playRegion(region: string, date: string, pool: Player[], league:
   const by = (r: Role) => shuffle(pool.filter((p) => p.role === r), rng);
   const tanks = by("Tank"), dps = by("Damage"), sups = by("Support");
   const games = Math.min(Math.floor(tanks.length / 4), Math.floor(dps.length / 4), Math.floor(sups.length / 4));
-  const start = slotStart(date, RANKED_HOUR);
+  const start = slotStart(date.slice(0, 10), RANKED_HOUR);
   const lg: League = { ...league, ...rulesAt(start), noSigBonus: true };
   const maps = league.maps.filter((m) => m.inPool && MODE_ORDER.includes(m.mode));
   const forms = formsForDay(secret, date, makeRng);
@@ -100,7 +108,7 @@ export function playRegion(region: string, date: string, pool: Player[], league:
 }
 
 /** Plays a day for every region and returns the file with the new SR. `prev` becomes each player's SR before this day. */
-export function playDay(f: RankedFile, date: string, league: League, secret: string, owlTeams: Set<string>, owlSeason: number, now = slotStart(date, RANKED_HOUR)): RankedFile {
+export function playDay(f: RankedFile, date: string, league: League, secret: string, owlTeams: Set<string>, owlSeason: number, now = slotStart(date.slice(0, 10), RANKED_HOUR)): RankedFile {
   const players: Record<string, RankedEntry> = {};
   for (const [id, e] of Object.entries(f.players)) players[id] = { sr: e.sr, prev: e.sr };
   for (const region of RANKED_REGIONS) {
