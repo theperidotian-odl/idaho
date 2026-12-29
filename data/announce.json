@@ -107,62 +107,9 @@
   "S1-EMEA-B-2-2": "2026-12-29T19:12:25.307Z",
   "S1-EMEA-A-3-2": "2026-12-29T19:43:39.193Z",
   "S1-EMEA-A-3-1": "2026-12-29T19:43:39.193Z",
-  "S1-EMEA-B-3-2": "2026-12-29T20:37:27.681Z"
+  "S1-EMEA-B-3-2": "2026-12-29T20:37:27.681Z",
+  "S1-EMEA-B-3-1": "2026-12-29T20:43:04.549Z"
  },
- "pending": [
-  {
-   "id": "S1-EMEA-B-3-1",
-   "endMs": 1798576715000,
-   "competition": "Contenders Season 1",
-   "region": "EMEA",
-   "stage": "Group B",
-   "day": 2,
-   "t1": {
-    "id": "GIG",
-    "name": "Team Gigantti",
-    "emoji": "▶️",
-    "colour": "#47C659"
-   },
-   "t2": {
-    "id": "EXO",
-    "name": "Ex Oblivione",
-    "emoji": "🌌",
-    "colour": "#303169"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Horizon Lunar Colony",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "King's Row",
-     "w": 2,
-     "sc": [
-      2,
-      3
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "BenBest",
-   "mvpRating": 1.22,
-   "sim": 1504798715000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
