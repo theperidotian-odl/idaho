@@ -96,6 +96,60 @@
   "S1-AMER-A-2-2": "2026-12-29T13:38:08.420Z",
   "S1-AMER-A-2-1": "2026-12-29T14:11:42.307Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-AMER-B-2-1",
+   "endMs": 1798554530000,
+   "competition": "Contenders Season 1",
+   "region": "AMER",
+   "stage": "Group B",
+   "day": 2,
+   "t1": {
+    "id": "AT",
+    "name": "American Tornado",
+    "emoji": "🌪️",
+    "colour": "#CC1F24"
+   },
+   "t2": {
+    "id": "TL",
+    "name": "Team Liquid",
+    "emoji": "🐴",
+    "colour": "#3BB0D4"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Oasis",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 2,
+     "sc": [
+      2,
+      3
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "King's Row",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "babybay",
+   "mvpRating": 1.44,
+   "sim": 1504776530000
+  }
+ ],
  "pendingDays": []
 }
