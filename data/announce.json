@@ -111,6 +111,60 @@
   "S1-EMEA-B-3-1": "2026-12-29T20:43:04.549Z",
   "day|Contenders|2026-12-29": "2026-12-29T21:23:26.684Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-KR-A-3-1",
+   "endMs": 1798580456000,
+   "competition": "Contenders Season 1",
+   "region": "Korea",
+   "stage": "Group A",
+   "day": 2,
+   "t1": {
+    "id": "DWG",
+    "name": "Damwon Gaming",
+    "emoji": "🚗",
+    "colour": "#3D8D99"
+   },
+   "t2": {
+    "id": "EM",
+    "name": "Element Mystic",
+    "emoji": "✨",
+    "colour": "#FFC53D"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Temple of Anubis",
+     "w": 1,
+     "sc": [
+      3,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Blizzard World",
+     "w": 1,
+     "sc": [
+      3,
+      0
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "Twilight",
+   "mvpRating": 1.57,
+   "sim": 1504802456000
+  }
+ ],
  "pendingDays": []
 }
