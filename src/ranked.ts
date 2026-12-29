@@ -1,4 +1,4 @@
-// Ranked (commissioner, 2026-12-29). On every match day at 5 PM Eastern, each region's players queue for one hidden game of
+// Ranked (commissioner, 2026-12-29). On every match day at 5 AM Eastern (commissioner 2026-12-29; was 5 PM), each region's players queue for one hidden game of
 // ranked. Teams are random (role lock: 2 tank, 2 damage, 2 support a side); players left over sit that day out, picked at
 // random. A win adds a random 15-40 SR, a loss takes a random 15-40 away (each player rolls their own, so SR follows no
 // performance number); a drawn map changes nothing. Everyone starts at 2500. Ranked games play without the Sig Heroes bonus.
@@ -17,13 +17,13 @@ import { rulesAt, slotStart } from "./official.js";
 export const RANKED_FILE = "data/ranked.json";
 export const START_SR = 2500;
 /** The Eastern hour the day's games are played. */
-export const RANKED_HOUR = 17;
+export const RANKED_HOUR = 5;
 /** SR won or lost per game, a random whole number in this range. */
 export const SR_STEP: [number, number] = [15, 40];
 /** Raise by one to reset everyone to START_SR (only when the commissioner says so). Days already played are not replayed. */
 export const RANKED_RESET = 1;
 /** The first day ranked is played. The commissioner (2026-12-29 morning) asked for the first two rounds at once: Monday 12/28
- * and today, 12/29, played as soon as ranked goes live (EARLY), not at 5 PM. */
+ * and today, 12/29, played as soon as ranked went live (EARLY). */
 export const RANKED_FROM = "2026-12-28";
 export const EARLY = ["2026-12-29"];
 /** Match days that are not in the current competition's dates: the OWL franchise scrims (Dec 31 - Jan 2). */
@@ -60,7 +60,7 @@ export function queueRegion(p: Pick<Player, "region" | "clubTeam">, owlTeams: Se
   return RANKED_REGIONS.includes(p.region) ? p.region : "";
 }
 
-/** The match days whose 5 PM games are due by `now` and not played yet, oldest first. */
+/** The match days whose 5 AM games are due by `now` and not played yet, oldest first. */
 export function dueDays(f: RankedFile, matchDays: string[], now: number): string[] {
   const done = new Set(f.days);
   return [...new Set([...matchDays, ...EXTRA_DAYS])].filter((d) => d >= RANKED_FROM && !done.has(d) && (slotStart(d, RANKED_HOUR) <= now || (EARLY.includes(d) && d <= easternDate(now)))).sort();

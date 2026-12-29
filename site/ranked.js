@@ -1,4 +1,4 @@
-// Stats > Ranked (commissioner, 2026-12-29): each region's ranked leaderboard. Every match day at 5 PM Eastern, each region's
+// Stats > Ranked (commissioner, 2026-12-29): each region's ranked leaderboard. Every match day at 5 AM Eastern, each region's
 // players queue for one hidden ranked game (src/ranked.ts); the SR it leaves is all that is shown. Everyone is listed, highest
 // SR first; ties share a rank. OWL players queue in AMER until OWL Season 3. Data: data/ranked.json (SR by player ID) joined to
 // players.json (name, role, region, team, first eligible season).
@@ -38,9 +38,9 @@
     var rows = list.filter(function (x) { return x.q === region && (!role || x.p.role === role); });
     rows.sort(function (a, b) { return b.sr - a.sr || a.p.name.localeCompare(b.p.name, undefined, { sensitivity: "base" }); });
     var last = data.days.length ? data.days[data.days.length - 1] : "";
-    var h = '<p class="muted">Every match day at 5 PM Eastern, each region\'s players queue for one ranked game. A win or a loss moves a player\'s SR; everyone started at ' + START + '. Ranked games are not shown and count for nothing else.' +
+    var h = '<p class="muted">Every match day at 5 AM Eastern, each region\'s players queue for one ranked game. A win or a loss moves a player\'s SR; everyone started at ' + START + '. Ranked games are not shown and count for nothing else.' +
       (data.owlAmer !== false ? " Overwatch League players queue in AMER until OWL Season " + OWN_FROM + "." : "") + "</p>" +
-      '<p class="muted small">' + (last ? "Last updated after the games on " + esc(day(last)) + ". Arrows show the change from that day." : "No ranked games yet: the first are at 5 PM Eastern on the next match day.") + "</p>" +
+      '<p class="muted small">' + (last ? "Last updated after the games on " + esc(day(last)) + ". Arrows show the change from that day." : "No ranked games yet: the first are at 5 AM Eastern on the next match day.") + "</p>" +
       '<div class="tabs" role="group" aria-label="Region">' + B.REGIONS.map(function (r) {
         return '<button type="button" data-region="' + r + '" aria-pressed="' + String(r === region) + '">' + esc(B.region(r)) + "</button>";
       }).join("") + "</div>" +

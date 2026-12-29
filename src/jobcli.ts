@@ -64,7 +64,7 @@ async function main(): Promise<void> {
     saveSignings(next);
     signed = readFileSync(SIGNINGS_FILE, "utf8") !== before;
   } catch (e) { console.log(`::warning::OWL signings: ${e instanceof Error ? e.message : String(e)}`); }
-  // Ranked (src/ranked.ts): each match day's hidden 5 PM games, for the SR leaderboard. Never holds back anything else.
+  // Ranked (src/ranked.ts): each match day's hidden 5 AM games, for the SR leaderboard. Never holds back anything else.
   let ranked = false;
   try {
     let r = loadRanked();

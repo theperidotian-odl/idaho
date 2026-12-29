@@ -52,11 +52,12 @@ const f2 = playDay(f, "2026-12-30", league, "secret", owl, 0);
 for (const [id, e] of Object.entries(f2.players)) assert.equal(e.prev, f.players[id]?.sr ?? START_SR);
 assert.ok(Object.values(f2.players).some((e) => e.sr !== e.prev));
 
-// Due days: from RANKED_FROM, at 5 PM Eastern, each only once.
-assert.equal(RANKED_HOUR, 17);
-// The first two rounds (12/28 and 12/29) are played together on the morning of 12/29; later days wait for 5 PM.
+// Due days: from RANKED_FROM, at 5 AM Eastern, each only once.
+assert.equal(RANKED_HOUR, 5);
+// The first two rounds (12/28 and 12/29) are played together on 12/29; later days wait for 5 AM.
 assert.deepEqual(dueDays(emptyRanked(), ["2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30"], slotStart("2026-12-29", 7)), ["2026-12-28", "2026-12-29"]);
-assert.deepEqual(dueDays(emptyRanked(), ["2026-12-28", "2026-12-29", "2026-12-30"], slotStart("2026-12-30", 17) - 1), ["2026-12-28", "2026-12-29"]);
+assert.deepEqual(dueDays(emptyRanked(), ["2026-12-28", "2026-12-29", "2026-12-30"], slotStart("2026-12-30", 5) - 1), ["2026-12-28", "2026-12-29"]);
+assert.deepEqual(dueDays(emptyRanked(), ["2026-12-28", "2026-12-29", "2026-12-30"], slotStart("2026-12-30", 5)), ["2026-12-28", "2026-12-29", "2026-12-30"]);
 assert.ok(RANKED_FROM === "2026-12-28");
 assert.deepEqual(dueDays(f, ["2026-12-29", "2026-12-30"], slotStart("2027-01-01", 18)), ["2026-12-30", "2026-12-31", "2027-01-01"]);
 
