@@ -92,62 +92,9 @@
   "S1-PAC-A-3-2": "2026-12-29T11:45:38.840Z",
   "S1-PAC-A-3-1": "2026-12-29T11:50:29.222Z",
   "S1-PAC-B-3-1": "2026-12-29T13:00:44.804Z",
-  "S1-PAC-B-3-2": "2026-12-29T13:10:28.478Z"
+  "S1-PAC-B-3-2": "2026-12-29T13:10:28.478Z",
+  "S1-AMER-A-2-2": "2026-12-29T13:38:08.420Z"
  },
- "pending": [
-  {
-   "id": "S1-AMER-A-2-2",
-   "endMs": 1798551343000,
-   "competition": "Contenders Season 1",
-   "region": "AMER",
-   "stage": "Group A",
-   "day": 2,
-   "t1": {
-    "id": "SWL",
-    "name": "Swole Patrol",
-    "emoji": "💪",
-    "colour": "#8A6552"
-   },
-   "t2": {
-    "id": "IBP",
-    "name": "iBuyPower",
-    "emoji": "🖥️",
-    "colour": "#B41323"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "King's Row",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Gator",
-   "mvpRating": 1.26,
-   "sim": 1504773343000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
