@@ -1,5 +1,6 @@
 // Ranked (commissioner, 2026-12-29). On every match day at 5 AM Eastern (commissioner 2026-12-29; was 5 PM), each region's players queue for one hidden game of
-// ranked. Teams are random (role lock: 2 tank, 2 damage, 2 support a side); players left over sit that day out, picked at
+// ranked. Only players 13 or older on the sim date play (commissioner 2026-12-29; no birthday = not played). Each game is one real map
+// played by the match engine at once (commissioner 2026-12-29: real map structure, just not in real time). Teams are random (role lock: 2 tank, 2 damage, 2 support a side); players left over sit that day out, picked at
 // random. A win adds a random 15-40 SR, a loss takes a random 15-40 away (each player rolls their own, so SR follows no
 // performance number); a drawn map changes nothing. Everyone starts at 4500 (2500 until the commissioner raised it by 2000 on 2026-12-29). Ranked games play without the Sig Heroes bonus.
 // Nothing from the games is kept or shown: no stats, no results, only each player's SR (and their SR before the last day,
@@ -85,14 +86,24 @@ function shuffle<T>(xs: T[], rng: Rng): T[] {
 }
 const step = (rng: Rng) => SR_STEP[0] + Math.floor(rng() * (SR_STEP[1] - SR_STEP[0] + 1));
 
-/** One region's games for a day: who played and what happened to their SR (+n, -n or 0). Hidden: nothing else is kept. */
+/** Old enough for ranked: 13 or older at `sim` (ms). False with no birthday; everyone counts when there is no sim date. */
+export function oldEnough(p: Pick<Player, "birthday">, sim: number | null): boolean {
+  if (sim === null) return true;
+  const b = p.birthday ?? "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(b)) return false;
+  const now = new Date(sim).toISOString().slice(0, 10);
+  const age = +now.slice(0, 4) - +b.slice(0, 4) - (now.slice(5) < b.slice(5) ? 1 : 0);
+  return age >= MIN_AGE;
+}
+export const MIN_AGE = 13;
+
+/** One region's games for a round: who played and what happened to their SR (+n, -n or 0 for a drawn map). Hidden: nothing else is kept. */
 export function playRegion(region: string, date: string, pool: Player[], league: League, secret: string, reset = RANKED_RESET): Map<string, number> {
   const rng = makeRng(`${secret}|ranked|${reset}|${date}|${region}`);
   const by = (r: Role) => shuffle(pool.filter((p) => p.role === r), rng);
   const tanks = by("Tank"), dps = by("Damage"), sups = by("Support");
   const games = Math.min(Math.floor(tanks.length / 4), Math.floor(dps.length / 4), Math.floor(sups.length / 4));
-  const start = slotStart(date.slice(0, 10), RANKED_HOUR);
-  const lg: League = { ...league, ...rulesAt(start), noSigBonus: true };
+  const lg: League = { ...league, ...rulesAt(slotStart(date.slice(0, 10), RANKED_HOUR)), noSigBonus: true };
   const maps = league.maps.filter((m) => m.inPool && MODE_ORDER.includes(m.mode));
   const forms = formsForDay(secret, date, makeRng);
   const out = new Map<string, number>();
@@ -108,11 +119,11 @@ export function playRegion(region: string, date: string, pool: Player[], league:
 }
 
 /** Plays a day for every region and returns the file with the new SR. `prev` becomes each player's SR before this day. */
-export function playDay(f: RankedFile, date: string, league: League, secret: string, owlTeams: Set<string>, owlSeason: number, now = slotStart(date.slice(0, 10), RANKED_HOUR)): RankedFile {
+export function playDay(f: RankedFile, date: string, league: League, secret: string, owlTeams: Set<string>, owlSeason: number, now = slotStart(date.slice(0, 10), RANKED_HOUR), sim: number | null = null): RankedFile {
   const players: Record<string, RankedEntry> = {};
   for (const [id, e] of Object.entries(f.players)) players[id] = { sr: e.sr, prev: e.sr };
   for (const region of RANKED_REGIONS) {
-    const pool = league.players.filter((p) => p.id && queueRegion(p, owlTeams, owlSeason) === region);
+    const pool = league.players.filter((p) => p.id && queueRegion(p, owlTeams, owlSeason) === region && oldEnough(p, sim));
     for (const [id, delta] of playRegion(region, date, pool, league, secret, f.reset)) {
       const was = players[id]?.sr ?? START_SR;
       players[id] = { sr: Math.max(0, was + delta), prev: was };

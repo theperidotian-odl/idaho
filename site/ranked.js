@@ -16,15 +16,23 @@
     var late = p.from && p.from.slice(5) >= "07-01";
     return esc(p.season.replace(/^\D+/, "")) + (late ? '<span aria-hidden="true">*</span><span class="vh"> (from mid-season)</span>' : "");
   }
+  // Only players 13 or older on the sim date play ranked and are listed (commissioner, 2026-12-29); oldEnough in src/ranked.ts.
+  function oldEnough(p, sim) {
+    if (sim === null || sim === undefined) return true;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.birthday || "")) return false;
+    var now = new Date(sim).toISOString().slice(0, 10);
+    return +now.slice(0, 4) - +p.birthday.slice(0, 4) - (now.slice(5) < p.birthday.slice(5) ? 1 : 0) >= 13;
+  }
   function isOwl(club) { var t = club && B.byName(club); return !!(t && t.competition === "OWL"); }
   var NATION_REGION = { Mexico: "AMER", Cambodia: "PAC" }; // NATION_REGION in src/ranked.ts
   function queue(p, owlAmer) { return owlAmer && isOwl(p.club) ? "AMER" : NATION_REGION[p.nation] || p.region; }
 
   function load() {
-    return Promise.all([getJson("players.json"), getJson("data/ranked.json"), B.ready]).then(function (res) {
+    return Promise.all([getJson("players.json"), getJson("data/ranked.json"), B.ready, window.SimClock ? window.SimClock.ready : null]).then(function (res) {
       var ps = (res[0] && res[0].players) || [], r = res[1] || { days: [], players: {}, owlAmer: true };
       data = r;
-      list = ps.filter(function (p) { return p.id && ROLES.indexOf(p.role) >= 0; }).map(function (p) {
+      var sim = window.SimClock ? window.SimClock.at(Date.now()) : null;
+      list = ps.filter(function (p) { return p.id && ROLES.indexOf(p.role) >= 0 && oldEnough(p, sim); }).map(function (p) {
         var e = r.players[p.id], sr = e ? e.sr : START, prev = e ? e.prev : START;
         return { p: p, q: queue(p, r.owlAmer !== false), sr: sr, d: sr - prev };
       });
@@ -39,7 +47,7 @@
     var rows = list.filter(function (x) { return x.q === region && (!role || x.p.role === role); });
     rows.sort(function (a, b) { return b.sr - a.sr || a.p.name.localeCompare(b.p.name, undefined, { sensitivity: "base" }); });
     var last = data.days.length ? data.days[data.days.length - 1].slice(0, 10) : "";
-    var h = '<p class="muted">Every match day at 5 AM Eastern, each region\'s players queue for one ranked game. A win or a loss moves a player\'s SR; everyone started at ' + START + '. Ranked games are not shown and count for nothing else.' +
+    var h = '<p class="muted">Every match day at 5 AM Eastern, each region\'s players queue for one ranked game. A win or a loss moves a player\'s SR; everyone started at ' + START + '. Only players 13 or older play. Ranked games are not shown and count for nothing else.' +
       (data.owlAmer !== false ? " Overwatch League players queue in AMER until OWL Season " + OWN_FROM + "." : "") + "</p>" +
       '<p class="muted small">' + (last ? "Last updated after the games on " + esc(day(last)) + ". Arrows show the change since the update before." : "No ranked games yet: the first are at 5 AM Eastern on the next match day.") + "</p>" +
       '<div class="tabs" role="group" aria-label="Region">' + B.REGIONS.map(function (r) {

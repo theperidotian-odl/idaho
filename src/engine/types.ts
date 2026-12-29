@@ -17,6 +17,8 @@ export interface Player {
    * the player can put up (Drift, Degradation, Ceiling and the 200 cap already in it); the stat lines are scaled to it when
    * the league is read. `floor`: the Floor column as a share of the max (Floor 50 = 0.25). Both absent on older sheets. */
   roleMax?: number; floor?: number;
+  /** Players tab Birthday (YYYY-MM-DD), "" when blank. Used by ranked (13 and older only). */
+  birthday?: string;
 }
 
 /** Role weights tab: elims, assists and deaths are multiplied; damage, healing and mitigated are divided. */

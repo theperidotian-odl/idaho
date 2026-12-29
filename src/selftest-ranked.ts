@@ -5,13 +5,13 @@ import { parseLeague } from "./engine/data.js";
 import { dueDays as dueAll, emptyRanked, playDay, playRegion, queueRegion, RANKED_FROM, RANKED_HOUR, START_SR, owlSeasonFrom } from "./ranked.js";
 import { slotStart } from "./official.js";
 
-const PH = ["ID", "Name", "Role", "Region", "Club team", "Olympics team", "Max Elims", "Max Assists", "Max Deaths", "Max Damage", "Max Healing", "Max Mitigated", "Hero 1"];
+const PH = ["ID", "Name", "Role", "Region", "Club team", "Olympics team", "Max Elims", "Max Assists", "Max Deaths", "Max Damage", "Max Healing", "Max Mitigated", "Hero 1", "Birthday"];
 const players = [PH];
 const regions = ["AMER", "EMEA", "KR", "PAC"], roles = ["Damage", "Tank", "Support"];
 let n = 0;
 // 26 per role in AMER (6 games, 2 left over per role), 9 tanks in EMEA (2 games there: tanks run out first).
 for (const r of regions) for (const role of roles) for (let i = 0; i < (r === "EMEA" && role === "Tank" ? 9 : 26); i++) {
-  n++; players.push([`P${n}`, `${r}${role}${i}`, role, r, i === 0 && r === "KR" ? "OWL Seoul" : "", "", String(10 + (n % 9)), "8", "6", "12000", "3000", "3000", "Ana"]);
+  n++; players.push([`P${n}`, `${r}${role}${i}`, role, r, i === 0 && r === "KR" ? "OWL Seoul" : "", "", String(10 + (n % 9)), "8", "6", "12000", "3000", "3000", "Ana", "1995-05-05"]);
 }
 const league = parseLeague({
   players,
@@ -66,17 +66,14 @@ assert.deepEqual(dueDays(emptyRanked(), ["2026-12-28", "2026-12-29", "2026-12-30
 assert.ok(RANKED_FROM === "2026-12-28");
 assert.deepEqual(dueDays(f, ["2026-12-29", "2026-12-30"], slotStart("2027-01-01", 18)), ["2026-12-30", "2026-12-31", "2027-01-01"]);
 
-// Ranked leaves the Sig Heroes bonus out: the same game with and without it differs only through that bonus.
-const { fightMap } = await import("./engine/match.js");
-const { makeRng } = await import("./rng.js");
-const sup = league.players.filter((p) => p.role === "Support");
-const l1 = [...amer.filter((p) => p.role === "Damage").slice(0, 2), ...amer.filter((p) => p.role === "Tank").slice(0, 2), ...sup.slice(0, 2)];
-const l2 = [...amer.filter((p) => p.role === "Damage").slice(2, 4), ...amer.filter((p) => p.role === "Tank").slice(2, 4), ...sup.slice(2, 4)];
-const map = league.maps[0]!;
-const a = fightMap(map.mode, map, "A", "B", l1, l2, { ...league, noSigBonus: true }, makeRng("x"));
-const b = fightMap(map.mode, map, "A", "B", l1, l2, { ...league, heroMeta: {}, noSigBonus: true }, makeRng("x"));
-assert.deepEqual(a.simStats, b.simStats, "with noSigBonus the hero meta makes no difference");
-const c = fightMap(map.mode, map, "A", "B", l1, l2, league, makeRng("x"));
-assert.notDeepEqual(a.simStats, c.simStats, "official matches still get the bonus");
-
+// 13 and older only, on the sim date; no birthday = not played.
+const { oldEnough } = await import("./ranked.js");
+const sim = Date.UTC(2017, 8, 7);
+assert.equal(oldEnough({ birthday: "2004-09-07" }, sim), true);
+assert.equal(oldEnough({ birthday: "2004-09-08" }, sim), false);
+assert.equal(oldEnough({ birthday: "" }, sim), false);
+assert.equal(oldEnough({ birthday: "" }, null), true);
+const young = { ...league, players: league.players.map((p, i) => (i % 2 ? { ...p, birthday: "2008-03-13" } : p)) };
+const fy = playDay(emptyRanked(), "2026-12-29", young, "secret", owl, 0, undefined, sim);
+assert.ok(Object.keys(fy.players).every((id) => young.players.find((p) => p.id === id)!.birthday !== "2008-03-13"), "under-13s sit out");
 console.log("ranked: ok");

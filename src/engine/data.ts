@@ -67,6 +67,7 @@ export function parseLeague(t: { players: string[][]; weights: string[][]; heroM
         ...("Median Elims" in r ? { med: { elims: n("Median Elims"), assists: n("Median Assists"), deaths: n("Median Deaths"), damage: n("Median Damage"), healing: n("Median Healing"), mitigated: n("Median Mitigated") } } : {}),
         heroes: [r["Hero 1"] ?? "", r["Hero 2"] ?? "", r["Hero 3"] ?? ""].filter(Boolean),
         subRoleOverride: r["Sub-role override"] ?? "",
+        birthday: /^\d{4}-\d{2}-\d{2}$/.test(r["Birthday"] ?? "") ? r["Birthday"]! : "",
         ...((r["Role Max"] ?? "") !== "" ? { roleMax: n("Role Max") } : {}),
         ...((r["Floor"] ?? "") !== "" ? { floor: Math.max(0, Math.min(1, n("Floor") / 200)) } : {}),
       };

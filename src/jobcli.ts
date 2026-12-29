@@ -20,7 +20,7 @@ import { freezeIfDue } from "./draw.js";
 import { SEASON1_PLAN } from "./contenders.js";
 import { driveLogoSaver, findSignings, loadSignings, saveSignings, SIGNINGS_FILE } from "./signings.js";
 import { teamsFromSheet } from "./teams.js";
-import { dueDays, loadRanked, owlSeasonFrom, playDay, RANKED_FILE, saveRanked, START_SR } from "./ranked.js";
+import { dueDays, loadRanked, owlSeasonFrom, playDay, RANKED_FILE, saveRanked, START_SR, RANKED_HOUR } from "./ranked.js";
 
 async function main(): Promise<void> {
   const now = Date.now();
@@ -73,7 +73,8 @@ async function main(): Promise<void> {
       const owlTeams = new Set(teams.filter((t) => t.competition === "OWL").map((t) => t.name));
       const owlSeason = owlSeasonFrom(await sheet.getValues("Settings!A1:B200").catch(() => [] as string[][]));
       const before = r.players;
-      for (const d of days) r = playDay(r, d, league, secret, owlTeams, owlSeason);
+      const calRows = parseCalendar(await sheet.getValues("Calendar!A1:Z3000").catch(() => [] as string[][])).rows;
+      for (const d of days) { const at = slotStart(d.slice(0, 10), RANKED_HOUR); r = playDay(r, d, league, secret, owlTeams, owlSeason, at, simAt(calRows, at)); }
       // The arrows show the change since the last update, however many rounds it played.
       for (const [id, e] of Object.entries(r.players)) e.prev = before[id]?.sr ?? START_SR;
       saveRanked(r);
