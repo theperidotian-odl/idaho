@@ -99,6 +99,78 @@
   "S1-AMER-B-2-2": "2026-12-29T15:06:30.249Z",
   "S1-AMER-A-3-2": "2026-12-29T16:01:56.620Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-AMER-A-3-1",
+   "endMs": 1798560244000,
+   "competition": "Contenders Season 1",
+   "region": "AMER",
+   "stage": "Group A",
+   "day": 2,
+   "t1": {
+    "id": "FLY",
+    "name": "FlyQuest",
+    "emoji": "🌿",
+    "colour": "#0A8A4A"
+   },
+   "t2": {
+    "id": "IBP",
+    "name": "iBuyPower",
+    "emoji": "🖥️",
+    "colour": "#B41323"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Lijiang Tower",
+     "w": 2,
+     "sc": [
+      0,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Eichenwalde",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Shambali Monastery",
+     "w": 1,
+     "sc": [
+      3,
+      1
+     ]
+    },
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "SPACE",
+   "mvpRating": 1.19,
+   "sim": 1504782244000
+  }
+ ],
  "pendingDays": []
 }
