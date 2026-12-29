@@ -30,8 +30,12 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   function roster(t) {
     return '<li class="rcard' + (B.isFollowed(t.id) ? " followed-card" : "") + '">' + head(t, "h5") + '<ul class="plist">' + a.rosters[t.id].map(function (p) {
-      return '<li><span class="role"><span aria-hidden="true">' + ROLE[p.role] + "</span> " + esc(p.role) + '</span><button type="button" class="pname plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + esc(p.name) + '</button><span class="nation"><span aria-hidden="true">' + esc(p.flag) + "</span> " + esc(p.nation) + "</span>" +
-        (p.age === null ? "" : '<span class="age">Age ' + p.age + "</span>") + "</li>";
+      // The same line as Team Rosters: role emoji, flag, name, age (words as tooltips + for screen readers). The age is the
+      // frozen one from when the competition ended, so there is no OWL-eligibility mark here.
+      return '<li><span class="role" title="' + esc(p.role) + '"><span aria-hidden="true">' + ROLE[p.role] + '</span><span class="vh">' + esc(p.role) + "</span></span>" +
+        '<span class="flag" title="' + esc(p.nation) + '"><span aria-hidden="true">' + esc(p.flag) + '</span><span class="vh">' + esc(p.nation) + "</span></span>" +
+        '<span class="pcell"><button type="button" class="pname plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + esc(p.name) + "</button></span>" +
+        (p.age === null ? '<span class="age"></span>' : '<span class="age" title="Age ' + p.age + '"><span class="vh">Age </span>' + p.age + "</span>") + "</li>";
     }).join("") + "</ul></li>";
   }
   function region(r) {

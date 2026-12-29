@@ -17,3 +17,5 @@
 .bwhen a.cam { text-decoration: none; float: right; padding: 0 4px; }
 .bwhen a.cam:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .astats h2 { font-size: 1.15rem; margin-top: 12px; }
+/* Archive roster lines: Team Rosters' line without the 🦉 / eligibility columns (the ages are frozen). */
+.areg .plist li { grid-template-columns: auto auto minmax(0, 1fr) 2.6ch; }
