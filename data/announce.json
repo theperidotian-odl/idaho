@@ -93,80 +93,9 @@
   "S1-PAC-A-3-1": "2026-12-29T11:50:29.222Z",
   "S1-PAC-B-3-1": "2026-12-29T13:00:44.804Z",
   "S1-PAC-B-3-2": "2026-12-29T13:10:28.478Z",
-  "S1-AMER-A-2-2": "2026-12-29T13:38:08.420Z"
+  "S1-AMER-A-2-2": "2026-12-29T13:38:08.420Z",
+  "S1-AMER-A-2-1": "2026-12-29T14:11:42.307Z"
  },
- "pending": [
-  {
-   "id": "S1-AMER-A-2-1",
-   "endMs": 1798553084000,
-   "competition": "Contenders Season 1",
-   "region": "AMER",
-   "stage": "Group A",
-   "day": 2,
-   "t1": {
-    "id": "P1",
-    "name": "Phoenix1",
-    "emoji": "🐦‍🔥",
-    "colour": "#FF6600"
-   },
-   "t2": {
-    "id": "FLY",
-    "name": "FlyQuest",
-    "emoji": "🌿",
-    "colour": "#0A8A4A"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 0,
-     "sc": [
-      3,
-      3
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Numbani",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Watchpoint: Gibraltar",
-     "w": 1,
-     "sc": [
-      3,
-      2
-     ]
-    },
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "SPACE",
-   "mvpRating": 1.29,
-   "sim": 1504775084000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
