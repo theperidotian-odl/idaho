@@ -26,6 +26,14 @@ export const SEED_ROLL = "r2";
  * 2026-12-20 (commissioner): fights come sooner on the last point of Assault and the last leg of Escort/Hybrid, from
  * Monday 12/21 midnight Eastern (the semifinals). 2026-12-21 (commissioner): from the same moment, both teams clearing an
  * attack map goes to Overwatch 1 time bank rounds (League.timeBank) instead of more time banked winning on the spot. */
+/** Matches played again (commissioner): the new Eastern date and hour, and a word added to the seed so it gets a new roll.
+ * Its old locked file and history entry are removed by hand when it is added here.
+ * 2026-12-28: DAMWON vs Flash Lux (Group A, 2 PM) replayed at 6 PM with a new seed, because Choihyobin and shu had played
+ * without their signature heroes and sub-roles. */
+export const REPLAYS: Record<string, { date: string; hour: number; roll: string }> = {
+  "S1-KR-A-1-1": { date: "2026-12-28", hour: 18, roll: "replay-2026-12-28" },
+};
+export const withReplays = <T extends { matches: Match[] }>(s: T): T => ({ ...s, matches: s.matches.map((m) => { const r = REPLAYS[m.id]; return r ? { ...m, date: r.date, hour: r.hour } : m; }) });
 export const RULES_FROM = Date.UTC(2026, 11, 21, 5);
 export const LAST_POINT_PACE = 0.6;
 /** The wait between two attacks (sides swap, time bank rounds): 30 s instead of 60 (commissioner
@@ -93,7 +101,7 @@ export function playSeason(season: Season, league: League, secret: string, names
       if (!m.team1 || !m.team2) continue;
       const n1 = names.get(m.team1) ?? m.team1, n2 = names.get(m.team2) ?? m.team2, start = startOf(m);
       const rules = { ...lg, ...rulesAt(start) };
-      const seed = `${secret}|contenders|${SEED_ROLL}|${m.id}|${m.team1}|${m.team2}`;
+      const seed = `${secret}|contenders|${SEED_ROLL}|${m.id}|${m.team1}|${m.team2}` + (REPLAYS[m.id] ? `|${REPLAYS[m.id]!.roll}` : "");
       try {
         const r = playMatch(n1, n2, rules, makeRng(seed), "fights", formsForDay(secret, easternDay(start), makeRng), seed);
         m.result = { wins1: r.wins1, wins2: r.wins2 };
@@ -153,7 +161,7 @@ export async function currentSeason(sheet: import("./sheet/api.js").SheetsApi): 
   const s1 = loadDraw(SEASON1_PLAN.key);
   if (s1) {
     const { teamsFromSheet } = await import("./teams.js");
-    return { ...seasonFromGroups(drawnGroups(s1, (await teamsFromSheet(sheet)).teams), SEASON1_PLAN.dates, SEASON1_PLAN), draw: s1 };
+    return { ...withReplays(seasonFromGroups(drawnGroups(s1, (await teamsFromSheet(sheet)).teams), SEASON1_PLAN.dates, SEASON1_PLAN)), draw: s1 };
   }
   // Once Season 0 is archived its draw comes from the archive, not from the Groups tab (src/archive.ts).
   return seasonFromGroups(await archivedGroups(sheet) ?? await groupsFromSheet(sheet), EVENT_DATES);

@@ -41,7 +41,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/trophies.ts", "src/teampages.ts", "src/signings.ts", "src/autosub.ts", "data/signings/**", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/rating.ts", "src/engine/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/rostergaps.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/trophies.ts", "src/teampages.ts", "src/signings.ts", "src/autosub.ts", "data/signings/**", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/ranked.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/rating.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
@@ -113,12 +113,15 @@ jobs:
         if: always() && (steps.job.outputs.changed == 'true' || steps.job.outputs.live == 'true' || github.event_name == 'push')
         run: |
           cp -r site/. _site/
+          npm run -s ratingbase -- _site/rating.js || echo "::warning::Could not work out the competitions' rating averages; ratings use Season 0's"
           # The team list comes from the Command Center's Teams tab. If the sheet can't be read, the site keeps site/branding.json.
           npm run -s teams -- _site/branding.json || echo "::warning::Could not read the Teams tab; the site keeps its previous team list"
           # Team rosters (name, role, nation, club and Olympics team only) from the Players tab.
           npm run -s rosters -- _site/rosters.json || echo "::warning::Could not read the Players tab; the rosters page shows no players"
           # The player directory (every player: name, role, nation, region, birthday, club, signature heroes, first season they can play).
           npm run -s players -- _site/players.json || echo "::warning::Could not read the Players tab; the Players page shows no players"
+          # Roster gaps: rostered players with blank Hero 1-3 or Sub-role, written to Settings F3 for the commissioner.
+          npm run -s rostergaps || echo "::warning::Could not check the rosters for blank Hero 1-3 or Sub-role"
           # Jersey numbers: fills a number for each OWL player who has none, flags repeats in the Number check column.
           npm run -s jerseys -- _site/jerseys.json || echo "::warning::Could not read the jersey numbers; the site shows players without numbers"
           # Player chemistry, for the pop-up behind every player's name (from data/history.json).
@@ -149,6 +152,8 @@ jobs:
           # Team profiles (team.html): records, results, stats, head to head and player timeline, from data/history.json, the
           # finished matches in data/results, the Archive and the files above (so it runs after them).
           npm run -s teampages -- _site || echo "::warning::Could not build the team profiles; team pages show none"
+          # Ranked SR (data/ranked.json, played by the match job) for Stats > Ranked.
+          if [ -f data/ranked.json ]; then mkdir -p _site/data && cp data/ranked.json _site/data/ranked.json; fi
           # The saved play-by-play of finished games (committed in data/plays), for the game pages the standings grid links to.
           if [ -d data/plays ]; then mkdir -p _site/data && cp -r data/plays _site/data/; fi
       - uses: actions/upload-pages-artifact@v3

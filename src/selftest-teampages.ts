@@ -38,4 +38,5 @@ const row = (id: string, p: string) => by(id).timeline.rows.find((r) => r.id ===
 assert.equal(row("AT", "a1").now, "here"); assert.equal(row("AT", "a2").now, "NEW"); assert.equal(row("NEW", "o1").now, "fa");
 assert.deepEqual(row("AT", "a1").maps, [7], "maps played in each competition");
 assert.equal(by("AT").comps[1]?.matches[0]?.id ?? by("AT").comps[0]!.matches[1]!.id, "AMER-F", "match ids for the 🎥 page");
+assert.equal(by("AT").ratings, null, "no player ratings without saved results, and no unplayed roster rows for an archived competition");
 console.log("team pages OK");

@@ -83,11 +83,24 @@ document.addEventListener("DOMContentLoaded", function () {
     var per = ["Elims", "Assists", "Deaths", "Damage", "Healing", "Mitigated"];
     return '<section class="tsec"><h3>Team stats</h3>' + pills + '<p class="muted small">' + s.maps + " maps, " + s.minutes + " minutes played" + (t.stats.length > 1 ? "" : " in " + esc(s.name)) + ". Team totals per 10 minutes.</p>" +
       '<div class="tiles small">' + per.map(function (p, i) { return '<div class="tile"><span class="tl">' + p + '</span><span class="tv">' + num(s.per10[i]) + "</span></div>"; }).join("") + "</div>" +
-      '<div class="two"><div><h4>Maps by mode</h4><div class="tw" tabindex="0" role="region" aria-label="Maps by mode"><table class="ttab"><thead><tr><th scope="col" class="l">Mode</th><th scope="col">Won</th><th scope="col">Lost</th><th scope="col">Drawn</th><th scope="col">Win %</th></tr></thead><tbody>' +
-      s.modes.map(function (m) { return '<tr><td class="l"><span aria-hidden="true">' + (MODE[m[0]] || "") + "</span> " + esc(m[0]) + "</td><td>" + m[1] + "</td><td>" + m[2] + "</td><td>" + m[3] + "</td><td>" + pct(m[1], m[2] + m[3]) + "</td></tr>"; }).join("") + "</tbody></table></div></div>" +
-      '<div><h4>Best map ratings</h4><ol class="toprt">' + s.top.map(function (p) {
-        return '<li><span aria-hidden="true">' + ROLE[p[1]] + '</span><span class="vh">' + esc(p[1]) + '</span> <button type="button" class="plink" data-p="' + esc(p[0]) + '" aria-haspopup="dialog">' + esc(p[0]) + '</button> <span class="rt">' + p[3].toFixed(2) + '</span> <span class="muted small">' + p[2] + " maps</span></li>";
-      }).join("") + '</ol><p class="muted small">1.00 is an average map for the role.</p></div></div></section>';
+      '<h4>Maps by mode</h4><div class="tw narrow" tabindex="0" role="region" aria-label="Maps by mode"><table class="ttab"><thead><tr><th scope="col" class="l">Mode</th><th scope="col">Won</th><th scope="col">Lost</th><th scope="col">Drawn</th><th scope="col">Win %</th></tr></thead><tbody>' +
+      s.modes.map(function (m) { return '<tr><td class="l"><span aria-hidden="true">' + (MODE[m[0]] || "") + "</span> " + esc(m[0]) + "</td><td>" + m[1] + "</td><td>" + m[2] + "</td><td>" + m[3] + "</td><td>" + pct(m[1], m[2] + m[3]) + "</td></tr>"; }).join("") + "</tbody></table></div></section>";
+  }
+  /** Player ratings (commissioner, 2026-12-28): every player in the team's latest competition, grouped by role, best first. */
+  function ratings(t) {
+    var R = t.ratings;
+    if (!R || !R.rows.length) return "";
+    var role = "", body = R.rows.map(function (r) {
+      var grp = r.role !== role ? '<tr class="rgrp"><th scope="rowgroup" colspan="7" class="l"><span aria-hidden="true">' + (ROLE[r.role] || "") + "</span> " + esc(r.role) + "</th></tr>" : "";
+      role = r.role;
+      var none = '<span aria-hidden="true">–</span><span class="vh">No maps yet</span>';
+      return grp + '<tr><th scope="row" class="l"><span aria-hidden="true">' + esc(r.flag) + '</span> <button type="button" class="plink" data-p="' + esc(r.name) + '" aria-haspopup="dialog">' + esc(r.name) + "</button></th>" +
+        '<td class="rt">' + (r.rating === null ? none : r.rating.toFixed(2)) + "</td><td>" + r.maps + "</td>" +
+        r.per10.map(function (v) { return "<td>" + (r.maps ? num(v) : none) + "</td>"; }).join("") + "</tr>";
+    }).join("");
+    return '<section class="tsec"><h3>Player ratings</h3><p class="muted small">' + esc(R.comp) + (R.current ? "" : ", the team’s latest competition") + ". Average map rating (1.00 is an average map for the role) and stats per 10 minutes.</p>" +
+      '<div class="tw" tabindex="0" role="region" aria-label="Player ratings"><table class="ttab prt"><thead><tr><th scope="col" class="l">Player</th><th scope="col">Rating</th><th scope="col">Maps</th><th scope="col"><abbr title="Eliminations per 10 minutes">Elims</abbr></th><th scope="col"><abbr title="Deaths per 10 minutes">Deaths</abbr></th><th scope="col"><abbr title="Damage per 10 minutes">Damage</abbr></th><th scope="col"><abbr title="Healing per 10 minutes">Healing</abbr></th></tr></thead><tbody>' +
+      body + "</tbody></table></div></section>";
   }
   function chemistry(t) {
     var here = t.timeline.rows.filter(function (r) { return r.now === "here" && r.id; }).map(function (r) { return r.id; });
@@ -165,7 +178,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var id = decodeURIComponent(location.hash.slice(1)), t = id ? profile(id) || profile((B.byId(id) || {}).id) : null;
     if (!t) { list(); if (id) box.insertAdjacentHTML("afterbegin", '<p class="error">There is no team called “' + esc(id) + "”.</p>"); return; }
     document.title = t.name + " · InterDimensional Association of Historic Overwatch - Δ Delta Dimension Δ";
-    box.innerHTML = '<p class="back"><a href="team.html">← All teams</a></p>' + head(t) + summary(t) + stats(t) + chemistry(t) + comps(t) + h2h(t) + timeline(t);
+    box.innerHTML = '<p class="back"><a href="team.html">← All teams</a></p>' + head(t) + summary(t) + ratings(t) + stats(t) + chemistry(t) + comps(t) + h2h(t) + timeline(t);
   }
   box.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-stats]");

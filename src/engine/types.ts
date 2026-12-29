@@ -53,4 +53,6 @@ export interface League {
   /** Seconds between two attacks on an attack map (sides swap, or a time bank round is set up). Missing = 60, as before
    * 2026-12-23. It only moves the clock: no dice are involved, so it can't change a result. */
   swapGap?: number;
+  /** Ranked games (commissioner 2026-12-29): no Sig Heroes bonus or penalty. Missing = the bonus applies, as in every match. */
+  noSigBonus?: boolean;
 }

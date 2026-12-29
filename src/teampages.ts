@@ -56,6 +56,9 @@ export interface TimelineRow {
   /** Where they are now: "here" (on the roster), a team code, "fa" (no team), or "" when unknown. */
   now: string;
 }
+/** One player's line in the team's latest competition: maps played (0 = on the roster, no map yet), average map rating
+ * (null with no maps), and elims, deaths, damage and healing per 10 minutes. */
+export interface PlayerRating { id: string; name: string; role: string; flag: string; maps: number; rating: number | null; per10: [number, number, number, number] }
 export interface TeamProfile extends BrandTeam {
   /** True when the team is still on the Teams tab; false for a team that folded (its look comes from the Archive). */
   active: boolean; logo: string; formerly: string[];
@@ -64,6 +67,8 @@ export interface TeamProfile extends BrandTeam {
   h2h: { opp: string; m: [number, number]; maps: [number, number, number] }[];
   stats: TeamStats[];
   timeline: { cols: string[]; rows: TimelineRow[] };
+  /** Player ratings (commissioner, 2026-12-28): the team's latest competition only, grouped Tank, Damage, Support, best first. */
+  ratings: { comp: string; current: boolean; rows: PlayerRating[] } | null;
 }
 export interface TeamPages { v: 1; built: number; teams: TeamProfile[]; names: Record<string, { name: string; archive: string }> }
 
@@ -136,7 +141,7 @@ export function teamPages(inp: Inputs): TeamPages {
     const formerly = [...new Set(mine.flatMap((m) => m.teams.filter((t) => code(t.id) === id && t.name !== base.name).map((t) => t.name)))];
     const p: TeamProfile = {
       ...base, id, active: !!live, logo: live ? "" : old ? `archive/${old.archive}/logos/${encodeURIComponent(old.team.id)}.png` : "", formerly,
-      rec: { m: [0, 0], maps: [0, 0, 0] }, comps: [], h2h: [], stats: [], timeline: { cols: [], rows: [] },
+      rec: { m: [0, 0], maps: [0, 0, 0] }, comps: [], h2h: [], stats: [], timeline: { cols: [], rows: [] }, ratings: null,
     };
     const h2h = new Map<string, TeamProfile["h2h"][number]>();
     const byComp = new Map<string, TeamMatch[]>();
@@ -223,6 +228,28 @@ export function teamPages(inp: Inputs): TeamPages {
       cols,
       rows: [...rows.values()].sort((a, b) => (a.now === "here" ? 0 : 1) - (b.now === "here" ? 0 : 1) || ROLES.indexOf(a.role) - ROLES.indexOf(b.role) || firstCol(a) - firstCol(b) || a.name.localeCompare(b.name)),
     };
+    // Player ratings: everyone who played for the team in its latest competition, and (while that competition is today's)
+    // roster players who have not played a map yet.
+    const last = p.comps[p.comps.length - 1];
+    if (last) {
+      const current = !last.archive && !!live, pr = new Map<string, { role: string; maps: number; min: number; rs: number[]; v: number[] }>();
+      for (const { sp, r } of lines) {
+        if (r[13] !== last.name) continue;
+        const e = pr.get(sp.n) ?? { role: sp.role, maps: 0, min: 0, rs: [], v: [0, 0, 0, 0] };
+        e.maps += r[3]; e.min += r[4]; e.rs.push(...r[12]);
+        e.v[0]! += r[5]; e.v[1]! += r[7]; e.v[2]! += r[8]; e.v[3]! += r[9];
+        pr.set(sp.n, e);
+      }
+      if (current) for (const pl of inp.players) if (pl.club === base.name && !pr.has(pl.name)) pr.set(pl.name, { role: pl.role, maps: 0, min: 0, rs: [], v: [0, 0, 0, 0] });
+      const r1 = (x: number) => Math.round(x * 10) / 10, ORDER = ["Tank", "Damage", "Support"];
+      const rowsR: PlayerRating[] = [...pr.entries()].map(([n, e]) => {
+        const cur = playerByName.get(n);
+        return { id: cur?.id ?? "", name: n, role: e.role, flag: cur?.flag ?? "", maps: e.maps,
+          rating: e.rs.length ? Math.round((e.rs.reduce((a, b) => a + b, 0) / e.rs.length) * 100) / 100 : null,
+          per10: e.v.map((x) => (e.min ? r1((x / e.min) * 10) : 0)) as PlayerRating["per10"] };
+      }).sort((a, b) => ORDER.indexOf(a.role) - ORDER.indexOf(b.role) || (b.rating ?? -1) - (a.rating ?? -1) || b.maps - a.maps || a.name.localeCompare(b.name));
+      if (rowsR.length) p.ratings = { comp: last.name, current, rows: rowsR };
+    }
     teams.push(p);
   }
   // Names for opponents and teams that are only in the Archive now.

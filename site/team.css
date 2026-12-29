@@ -35,9 +35,12 @@ html.cb .rhead.thead .lcell { margin-left: 0; }
 table.ttab { width: 100%; }
 table.ttab thead th { padding: 8px 10px; font-weight: 700; position: static; }
 table.ttab th[scope="row"] { font-weight: 400; text-align: left; }
-ol.toprt, ol.pairs { margin: 0; padding-left: 1.6em; }
-ol.toprt li, ol.pairs li { padding: 5px 0; }
-ol.toprt .rt { font-weight: 800; font-variant-numeric: tabular-nums; }
+ol.pairs { margin: 0; padding-left: 1.6em; }
+ol.pairs li { padding: 5px 0; }
+.tw.narrow { max-width: 520px; }
+table.prt td { font-variant-numeric: tabular-nums; }
+table.prt td.rt { font-weight: 800; }
+table.prt tr.rgrp th { padding-top: 12px; font-weight: 700; border-bottom: 1px solid var(--line, #8884); }
 ol.pairs .cv { display: inline-block; min-width: 2.4em; text-align: center; font-weight: 800; border-radius: 999px; padding: 1px 8px; background: var(--accent); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 button.plink { all: unset; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
 button.plink:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

@@ -6,8 +6,9 @@ main h2 { font-size: 1.15rem; margin: 26px 0 8px; scroll-margin-top: 12px; }
 .note { color: var(--muted); font-size: .85rem; margin-top: 18px; }
 .tag { font-size: .72rem; padding: 0 7px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); margin-left: 4px; }
 
-.gridwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-.sgrid { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 880px; }
+/* Shrink to fit (commissioner 2026-12-28): the grid is as wide as its matches need, not the whole page; it still scrolls sideways if the screen is narrower. */
+.gridwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); width: fit-content; max-width: 100%; }
+.sgrid { border-collapse: separate; border-spacing: 0; width: auto; }
 .sgrid th, .sgrid td { border: 0 solid var(--line); border-width: 0 1px 1px 0; padding: 6px 8px; vertical-align: top; font-size: .84rem; }
 .sgrid thead th { text-align: center; white-space: nowrap; }
 .sgrid thead th { color: var(--accent-ink); padding: 6px 8px; position: static; }
@@ -161,7 +162,9 @@ main h2 { font-size: 1.15rem; margin: 26px 0 8px; scroll-margin-top: 12px; }
 .mday .side.followed .tri { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .mday .cam { display: flex; align-items: center; justify-content: center; text-decoration: none; border-left: 1px solid var(--line); border-right: 1px solid var(--line); font-size: .9rem; }
 .mday .cam.none { color: var(--muted); }
-.mday a.cam.live { color: var(--live-ink); background: var(--live); font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+.mday a.cam.live { flex-direction: column; gap: 2px; line-height: 1; color: var(--live-ink); background: var(--live); font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+/* Dot centred above the word, so the badge stays balanced in the narrow middle column (commissioner 2026-12-28). */
+.mday a.cam.live .ldot { font-size: .8rem; }
 .mday a.cam:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .gcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .gres { margin-top: 0; }
