@@ -38,12 +38,13 @@ h4 .small { font-weight: 400; font-size: .85rem; }
 .tabs.stabs button { font-size: 1rem; min-height: 40px; padding: 7px 16px; }
 .st.rk td.rank { text-align: right; color: var(--muted, inherit); width: 3em; }
 .st.rk td, .st.rk thead th { text-align: left; }
-.st.rk td.rank, .st.rk td.sr, .st.rk td.chg, .st.rk thead th:nth-child(1), .st.rk thead th:nth-child(3), .st.rk thead th:nth-child(4) { text-align: right; }
+.st.rk td.rank, .st.rk td.sr, .st.rk td.chg, .st.rk thead th:nth-child(1), .st.rk thead th:nth-child(4), .st.rk thead th:nth-child(5) { text-align: right; }
 .st.rk .tc { display: none; }
 @media (max-width: 700px) {
   /* Phones: SR and change stay in view; role as its icon, team as logo + code. */
   .st.rk th, .st.rk td { padding: 5px 6px; }
   .st.rk .rn, .st.rk .tn { display: none; }
+  .st.rk .nn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .st.rk .tc { display: inline; }
 }
 .st.rk td.sr { font-weight: 700; }

@@ -47,12 +47,13 @@
       '<div class="ctrls"><label>Role <select id="rrole"><option value="">All roles</option>' + ROLES.map(function (r) { return "<option" + (role === r ? " selected" : "") + ">" + r + "</option>"; }).join("") + "</select></label>" +
       '<span class="muted small" role="status">' + rows.length + " players</span></div>";
     if (!rows.length) { box.innerHTML = h + '<p class="muted">No players queue in ' + esc(B.region(region)) + " yet.</p>"; return; }
-    h += '<div class="tw" tabindex="0" role="region" aria-label="' + esc(B.region(region)) + ' ranked leaderboard"><table class="st rk"><thead><tr><th scope="col">#</th><th scope="col" class="pl">Player</th><th scope="col"><abbr title="Skill rating">SR</abbr></th><th scope="col">Change</th><th scope="col">Role</th><th scope="col">Team</th><th scope="col" title="The first OWL season they are old enough (18) for. * = turns 18 partway through it">First eligible season</th></tr></thead><tbody>';
+    h += '<div class="tw" tabindex="0" role="region" aria-label="' + esc(B.region(region)) + ' ranked leaderboard"><table class="st rk"><thead><tr><th scope="col">#</th><th scope="col" class="pl">Player</th><th scope="col">Country</th><th scope="col"><abbr title="Skill rating">SR</abbr></th><th scope="col">Change</th><th scope="col">Role</th><th scope="col">Team</th><th scope="col" title="The first OWL season they are old enough (18) for. * = turns 18 partway through it">First eligible season</th></tr></thead><tbody>';
     var rank = 0;
     rows.forEach(function (x, i) {
       if (i === 0 || x.sr !== rows[i - 1].sr) rank = i + 1;
       var p = x.p, t = p.club && B.byName(p.club);
       h += '<tr' + (t && B.isFollowed(t.id) ? ' class="followed"' : "") + '><td class="rank">' + rank + '</td><th scope="row" class="pl"><button type="button" class="plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + (p.club ? B.jn(p.club, p.name) : "") + esc(p.name) + "</button></th>" +
+        '<td class="nat"' + (p.nation ? ' title="' + esc(p.nation) + '"' : "") + '>' + (p.nation ? (p.flag ? '<span aria-hidden="true">' + esc(p.flag) + "</span> " : "") + '<span class="nn">' + esc(p.nation) + "</span>" : '<span class="none">–</span>') + "</td>" +
         '<td class="sr">' + x.sr.toLocaleString() + "</td>" + change(x.d) +
         '<td class="role"><span aria-hidden="true">' + ICON[p.role] + '</span> <span class="rn">' + esc(p.role) + "</span></td>" +
         '<td class="team">' + (t ? B.teamLink(t.id, (B.mark(t.id) ? B.mark(t.id) + " " : "") + '<span class="tn">' + esc(t.name) + '</span><span class="tc">' + esc(t.id) + "</span>") : p.club ? esc(p.club) : '<span class="none">No team</span>') + "</td>" +
