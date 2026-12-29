@@ -1,5 +1,5 @@
 // Tests ranked: role-locked random games per region, leftovers sit out, SR moves 15-40 per game, OWL players queue in AMER
-// until OWL Season 3, days are played once, a reset puts everyone back to 2500, and ranked leaves out the Sig Heroes bonus.
+// until OWL Season 3, days are played once, a reset puts everyone back to the start SR, and ranked leaves out the Sig Heroes bonus.
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { dueDays, emptyRanked, playDay, playRegion, queueRegion, RANKED_FROM, RANKED_HOUR, START_SR, owlSeasonFrom } from "./ranked.js";
@@ -43,7 +43,7 @@ assert.ok(ups % 6 === 0 && downs % 6 === 0, "a whole team wins or loses together
 // EMEA: 9 tanks -> 2 games.
 assert.equal(playRegion("EMEA", "2026-12-29", league.players.filter((p) => p.region === "EMEA"), league, "secret").size, 24);
 
-// A day: everyone who played moved, the rest stay at 2500 (no entry), prev is the SR before the day.
+// A day: everyone who played moved, the rest stay at the start SR (no entry), prev is the SR before the day.
 let f = playDay(emptyRanked(), "2026-12-29", league, "secret", owl, 0);
 assert.deepEqual(f.days, ["2026-12-29"]);
 assert.equal(Object.keys(f.players).length, 72 + 24 + 72 + 72);

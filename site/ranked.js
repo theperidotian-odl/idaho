@@ -4,7 +4,7 @@
 // players.json (name, role, region, team, first eligible season).
 (function () {
   "use strict";
-  var B = window.Brand, box = document.getElementById("ranked"), START = 2500, OWN_FROM = 3;
+  var B = window.Brand, box = document.getElementById("ranked"), START = 4500, OWN_FROM = 3;
   var ROLES = ["Damage", "Tank", "Support"], ICON = { Damage: "⚔️", Tank: "🛡️", Support: "💉" };
   var data = null, list = [], region = "AMER", role = "", loaded = null;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }

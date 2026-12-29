@@ -1,7 +1,7 @@
 // Ranked (commissioner, 2026-12-29). On every match day at 5 AM Eastern (commissioner 2026-12-29; was 5 PM), each region's players queue for one hidden game of
 // ranked. Teams are random (role lock: 2 tank, 2 damage, 2 support a side); players left over sit that day out, picked at
 // random. A win adds a random 15-40 SR, a loss takes a random 15-40 away (each player rolls their own, so SR follows no
-// performance number); a drawn map changes nothing. Everyone starts at 2500. Ranked games play without the Sig Heroes bonus.
+// performance number); a drawn map changes nothing. Everyone starts at 4500 (2500 until the commissioner raised it by 2000 on 2026-12-29). Ranked games play without the Sig Heroes bonus.
 // Nothing from the games is kept or shown: no stats, no results, only each player's SR (and their SR before the last day,
 // for the change arrow). The leaderboard (Stats > Ranked) lists everyone.
 // A player's region comes from their nation (the Players tab's Region column); every OWL player queues in AMER until OWL
@@ -15,7 +15,8 @@ import { makeRng, type Rng } from "./rng.js";
 import { rulesAt, slotStart } from "./official.js";
 
 export const RANKED_FILE = "data/ranked.json";
-export const START_SR = 2500;
+/** 4500 since 2026-12-29 (commissioner: raise the SR baseline by 2000; everyone's SR then moved up 2000, gains and losses kept). */
+export const START_SR = 4500;
 /** The Eastern hour the day's games are played. */
 export const RANKED_HOUR = 5;
 /** SR won or lost per game, a random whole number in this range. */
