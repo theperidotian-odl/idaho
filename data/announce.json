@@ -111,62 +111,9 @@
   "S1-EMEA-B-3-1": "2026-12-29T20:43:04.549Z",
   "day|Contenders|2026-12-29": "2026-12-29T21:23:26.684Z",
   "S1-KR-A-3-1": "2026-12-29T21:43:01.159Z",
-  "S1-KR-A-3-2": "2026-12-29T21:54:14.101Z"
+  "S1-KR-A-3-2": "2026-12-29T21:54:14.101Z",
+  "S1-KR-B-3-1": "2026-12-29T22:34:26.095Z"
  },
- "pending": [
-  {
-   "id": "S1-KR-B-3-1",
-   "endMs": 1798583295000,
-   "competition": "Contenders Season 1",
-   "region": "Korea",
-   "stage": "Group B",
-   "day": 2,
-   "t1": {
-    "id": "C9",
-    "name": "Cloud9",
-    "emoji": "☁️",
-    "colour": "#00AEEF"
-   },
-   "t2": {
-    "id": "MA",
-    "name": "Meta Athena",
-    "emoji": "🏇",
-    "colour": "#D36F49"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Ilios",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Volskaya Industries",
-     "w": 2,
-     "sc": [
-      2,
-      3
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "King's Row",
-     "w": 2,
-     "sc": [
-      0,
-      1
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Pine",
-   "mvpRating": 1.35,
-   "sim": 1504805295000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
