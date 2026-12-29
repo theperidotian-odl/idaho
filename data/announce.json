@@ -91,80 +91,9 @@
   "S1-KR-A-1-1": "2026-12-28T23:44:35.544Z",
   "S1-PAC-A-3-2": "2026-12-29T11:45:38.840Z",
   "S1-PAC-A-3-1": "2026-12-29T11:50:29.222Z",
-  "S1-PAC-B-3-1": "2026-12-29T13:00:44.804Z"
+  "S1-PAC-B-3-1": "2026-12-29T13:00:44.804Z",
+  "S1-PAC-B-3-2": "2026-12-29T13:10:28.478Z"
  },
- "pending": [
-  {
-   "id": "S1-PAC-B-3-2",
-   "endMs": 1798549656000,
-   "competition": "Contenders Season 1",
-   "region": "Pacific",
-   "stage": "Group B",
-   "day": 2,
-   "t1": {
-    "id": "LGD",
-    "name": "LGD Gaming",
-    "emoji": "🌶️",
-    "colour": "#E7141A"
-   },
-   "t2": {
-    "id": "CAG",
-    "name": "CYCLOPS",
-    "emoji": "👁️",
-    "colour": "#0099FF"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Ilios",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Hanamura",
-     "w": 1,
-     "sc": [
-      3,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Eichenwalde",
-     "w": 1,
-     "sc": [
-      3,
-      1
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Route 66",
-     "w": 2,
-     "sc": [
-      2,
-      3
-     ]
-    },
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "JIQIREN",
-   "mvpRating": 1.28,
-   "sim": 1504771656000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
