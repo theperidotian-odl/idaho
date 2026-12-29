@@ -157,7 +157,7 @@
     var list = players.filter(function (p) { return (!fTeam || p.team === fTeam) && (!fRole || p.role === fRole); });
     list.sort(function (a, b) { var x = sortVal(a, sortK), y = sortVal(b, sortK); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || a.n.localeCompare(b.n); });
     var heads = [["Player", 0], ["Team", 1], ["Role", 2], ["Nation", NK], ["Maps", 3], ["Match", 4, "Matches won–lost"], ["Rating", RK, "Average map rating: 1.00 is an average map for the role"]].concat(COLS.map(function (c, j) { return [c[0], 5 + j, c[1]]; }));
-    var h = "<h2>" + (window.ArchivePage ? "Player stats" : "Stats") + "</h2><p class=\"muted\">" + esc(label) + ". Rolled numbers from simulated matches; finished matches only. Select a player for their match-by-match record and chemistry.</p>" +
+    var h = (window.ArchivePage ? "<h2>Player stats</h2>" : "") + "<p class=\"muted\">" + esc(label) + ". Rolled numbers from simulated matches; finished matches only. Select a player for their match-by-match record and chemistry.</p>" +
       '<p class="muted small rtnote"><b>Rating</b>: how a player did on each map against others in their role, from the stats per 10 minutes. 1.00 is average, 1.15 and up great, under 0.90 rough. Winning the map adds 0.05; losing takes 0.05 off.</p>' +
       '<div class="ctrls"><div class="seg" role="group" aria-label="Show">' + [["map", "Per map"], ["10", "Per 10 min"], ["tot", "Totals"]].map(function (b) {
         return '<button type="button" data-per="' + b[0] + '" aria-pressed="' + String(per === b[0]) + '">' + b[1] + "</button>";
@@ -216,5 +216,5 @@
   };
   window.addEventListener("prefs", draw);
   if (window.ArchivePage) window.ArchivePage.stats = function (b) { B = b; return load().then(draw); };
-  else load().then(draw).catch(function () { view.innerHTML = '<h2>Stats</h2><p class="muted">The stats could not be loaded.</p>'; });
+  else load().then(draw).catch(function () { view.innerHTML = '<p class="muted">The stats could not be loaded.</p>'; });
 })();

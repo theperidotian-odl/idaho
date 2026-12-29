@@ -20,6 +20,7 @@ import { freezeIfDue } from "./draw.js";
 import { SEASON1_PLAN } from "./contenders.js";
 import { driveLogoSaver, findSignings, loadSignings, saveSignings, SIGNINGS_FILE } from "./signings.js";
 import { teamsFromSheet } from "./teams.js";
+import { dueDays, loadRanked, owlSeasonFrom, playDay, RANKED_FILE, saveRanked } from "./ranked.js";
 
 async function main(): Promise<void> {
   const now = Date.now();
@@ -63,6 +64,20 @@ async function main(): Promise<void> {
     saveSignings(next);
     signed = readFileSync(SIGNINGS_FILE, "utf8") !== before;
   } catch (e) { console.log(`::warning::OWL signings: ${e instanceof Error ? e.message : String(e)}`); }
+  // Ranked (src/ranked.ts): each match day's hidden 5 PM games, for the SR leaderboard. Never holds back anything else.
+  let ranked = false;
+  try {
+    let r = loadRanked();
+    const days = dueDays(r, season.dates, now);
+    if (days.length) {
+      const owlTeams = new Set(teams.filter((t) => t.competition === "OWL").map((t) => t.name));
+      const owlSeason = owlSeasonFrom(await sheet.getValues("Settings!A1:B200").catch(() => [] as string[][]));
+      for (const d of days) r = playDay(r, d, league, secret, owlTeams, owlSeason);
+      saveRanked(r);
+      ranked = true;
+      console.log(`Ranked: played ${days.join(", ")}.`);
+    } else if (!existsSync(RANKED_FILE)) { saveRanked(r); ranked = true; }
+  } catch (e) { console.log(`::warning::Ranked: ${e instanceof Error ? e.message : String(e)}`); }
   const hints = new Map((await sheet.getValues("Teams!A2:H1000").catch(() => [] as string[][])).map((r) => [(r[0] ?? "").trim(), (r[7] ?? "").trim()]));
   const cal = parseCalendar(await sheet.getValues("Calendar!A1:Z3000").catch(() => [] as string[][])).rows;
   const byId = new Map(teams.map((t) => [t.id, t]));
@@ -85,7 +100,7 @@ async function main(): Promise<void> {
     if (d) a = queueStandings(a, d);
   }
   saveAnnounce(ANNOUNCE_FILE, a);
-  const changed = !!drawn || signed || locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
+  const changed = !!drawn || signed || ranked || locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
   console.log(`${ended.length} official matches have ended; ${a.pending.length} match posts and ${a.pendingDays.length} standings posts waiting.`);
   const out = process.env.GITHUB_OUTPUT;
   if (out) appendFileSync(out, `changed=${changed}\nlive=${process.env.LIVE_TEST === "on"}\n`);

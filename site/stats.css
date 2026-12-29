@@ -29,3 +29,26 @@ main h2 { font-size: 1.15rem; margin: 22px 0 6px; }
 h4 .small { font-weight: 400; font-size: .85rem; }
 .st th.sigh, .st td.sig { text-align: left; }
 .st td.nat, .st thead th:nth-child(4) { text-align: left; }
+/* Match stats / Ranked tabs and the ranked leaderboard (2026-12-29). Tabs: the same raised pills as Team Rosters' region tabs. */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 10px; }
+.tabs button { font: inherit; font-weight: 600; padding: 6px 14px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tabs button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tabs.stabs { margin: 6px 0 4px; }
+.tabs.stabs button { font-size: 1rem; min-height: 40px; padding: 7px 16px; }
+.st.rk td.rank { text-align: right; color: var(--muted, inherit); width: 3em; }
+.st.rk td, .st.rk thead th { text-align: left; }
+.st.rk td.rank, .st.rk td.sr, .st.rk td.chg, .st.rk thead th:nth-child(1), .st.rk thead th:nth-child(3), .st.rk thead th:nth-child(4) { text-align: right; }
+.st.rk .tc { display: none; }
+@media (max-width: 700px) {
+  /* Phones: SR and change stay in view; role as its icon, team as logo + code. */
+  .st.rk th, .st.rk td { padding: 5px 6px; }
+  .st.rk .rn, .st.rk .tn { display: none; }
+  .st.rk .tc { display: inline; }
+}
+.st.rk td.sr { font-weight: 700; }
+.st.rk td.chg.up { color: var(--win); }
+.st.rk td.chg.down { color: var(--loss); }
+.st.rk td.season { text-align: center; }
+.st.rk .none { color: var(--muted, inherit); opacity: .8; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
