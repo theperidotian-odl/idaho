@@ -103,6 +103,60 @@
   "S1-AMER-B-3-2": "2026-12-29T16:54:09.095Z",
   "S1-EMEA-A-2-2": "2026-12-29T17:30:00.199Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-EMEA-A-2-1",
+   "endMs": 1798565769000,
+   "competition": "Contenders Season 1",
+   "region": "EMEA",
+   "stage": "Group A",
+   "day": 2,
+   "t1": {
+    "id": "VIT",
+    "name": "Team Vitality",
+    "emoji": "🐝",
+    "colour": "#FFC72C"
+   },
+   "t2": {
+    "id": "SK",
+    "name": "SK Gaming",
+    "emoji": "🛡️",
+    "colour": "#78F5FA"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Temple of Anubis",
+     "w": 2,
+     "sc": [
+      2,
+      3
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Blizzard World",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    }
+   ],
+   "w": 2,
+   "mvp": "sharyk",
+   "mvpRating": 1.34,
+   "sim": 1504787769000
+  }
+ ],
  "pendingDays": []
 }
