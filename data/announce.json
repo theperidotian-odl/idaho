@@ -112,71 +112,9 @@
   "day|Contenders|2026-12-29": "2026-12-29T21:23:26.684Z",
   "S1-KR-A-3-1": "2026-12-29T21:43:01.159Z",
   "S1-KR-A-3-2": "2026-12-29T21:54:14.101Z",
-  "S1-KR-B-3-1": "2026-12-29T22:34:26.095Z"
+  "S1-KR-B-3-1": "2026-12-29T22:34:26.095Z",
+  "S1-KR-B-3-2": "2026-12-29T22:54:01.827Z"
  },
- "pending": [
-  {
-   "id": "S1-KR-B-3-2",
-   "endMs": 1798584646000,
-   "competition": "Contenders Season 1",
-   "region": "Korea",
-   "stage": "Group B",
-   "day": 2,
-   "t1": {
-    "id": "X6",
-    "name": "X6 Gaming",
-    "emoji": "❌",
-    "colour": "#530741"
-   },
-   "t2": {
-    "id": "HLE",
-    "name": "HanWha Life",
-    "emoji": "⚕️",
-    "colour": "#F37321"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Oasis",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Volskaya Industries",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Eichenwalde",
-     "w": 1,
-     "sc": [
-      4,
-      3
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Watchpoint: Gibraltar",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "GodsB",
-   "mvpRating": 1.46,
-   "sim": 1504806646000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
