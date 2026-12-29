@@ -90,80 +90,9 @@
   "S1-KR-B-2-1": "2026-12-28T22:49:34.162Z",
   "S1-KR-A-1-1": "2026-12-28T23:44:35.544Z",
   "S1-PAC-A-3-2": "2026-12-29T11:45:38.840Z",
-  "S1-PAC-A-3-1": "2026-12-29T11:50:29.222Z"
+  "S1-PAC-A-3-1": "2026-12-29T11:50:29.222Z",
+  "S1-PAC-B-3-1": "2026-12-29T13:00:44.804Z"
  },
- "pending": [
-  {
-   "id": "S1-PAC-B-3-1",
-   "endMs": 1798549121000,
-   "competition": "Contenders Season 1",
-   "region": "Pacific",
-   "stage": "Group B",
-   "day": 2,
-   "t1": {
-    "id": "VL",
-    "name": "Varrel",
-    "emoji": "🦉",
-    "colour": "#B8A787"
-   },
-   "t2": {
-    "id": "RHD",
-    "name": "Rhodes",
-    "emoji": "🛞",
-    "colour": "#5E6265"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Nepal",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Numbani",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Shambali Monastery",
-     "w": 1,
-     "sc": [
-      3,
-      0
-     ]
-    },
-    {
-     "mode": "Control",
-     "map": "Ilios",
-     "w": 1,
-     "sc": [
-      2,
-      0
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "Mmonk",
-   "mvpRating": 1.28,
-   "sim": 1504771121000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
