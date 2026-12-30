@@ -81,7 +81,9 @@ export const SEASON1_PLAN: SeasonPlan = {
   playoffWait: 10, order: ["PAC", "AMER", "EMEA", "KR"],
 };
 
-export type Stage = "Group A" | "Group B" | "Semifinal 1" | "Semifinal 2" | "Final";
+export type Stage = "Group A" | "Group B" | "Semifinal 1" | "Semifinal 2" | "Final"
+  // The Olympics (src/olympics.ts).
+  | "Group C" | "Group D" | "Quarterfinal 1" | "Quarterfinal 2" | "Quarterfinal 3" | "Quarterfinal 4" | "Bronze medal match" | "Gold medal match";
 export interface Result { wins1: number; wins2: number }
 export interface Match {
   id: string; region: string; stage: Stage; round: number; day: number; date: string; hour: number;
@@ -94,6 +96,8 @@ export interface Season {
   dates: string[]; groups: Record<string, { A: string[]; B: string[] }>; matches: Match[];
   /** From the season's plan (left out = Season 0). */
   key?: string; name?: string; coinKey?: string; playoffWait?: number; order?: string[];
+  /** The Olympics (src/olympics.ts): one competition of four groups, A-D (team codes); `groups` is then empty. */
+  format?: "olympics"; olyGroups?: Record<"A" | "B" | "C" | "D", string[]>;
 }
 /** The standings coin for a season: the same key always breaks a tie the same way. */
 export function coinKeyOf(season: Pick<Season, "coinKey">): string { return season.coinKey ?? SEASON0_PLAN.coinKey; }

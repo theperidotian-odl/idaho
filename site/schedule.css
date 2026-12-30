@@ -134,6 +134,8 @@ main h2 { font-size: 1.15rem; margin: 26px 0 8px; scroll-margin-top: 12px; }
 .bteam.lost { color: var(--muted); }
 .bteam.followed { box-shadow: inset 3px 0 0 var(--accent); }
 @media (max-width: 700px) { .bcols { grid-template-columns: 1fr; } }
+.bcols.oly { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .bcols.oly { grid-template-columns: 1fr; } }
 
 /* Results by day: one card per day, side by side, a band per start time (the Blaseball day cards) */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; align-items: start; }

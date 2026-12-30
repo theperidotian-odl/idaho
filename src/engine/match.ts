@@ -63,10 +63,14 @@ export function pickMaps(league: League, rng: Rng): { maps: MapInfo[]; tiebreak:
   const k5 = (k1 + 1) % control.length;
   const used = new Set([k1, k5]);
   const kt = control.findIndex((_, i) => !used.has(i));
-  return {
-    maps: [control[k1]!, pick(assault), pick(hybrid), pick(escort), control[k5]!],
-    tiebreak: control[kt >= 0 ? kt : k1]!,
-  };
+  const maps = [control[k1]!, pick(assault), pick(hybrid), pick(escort), control[k5]!];
+  // Best of 7 (League.firstTo 4): maps 6 and 7 carry on the order (Assault, then Hybrid), each a map not played yet in the
+  // match. Drawn after everything above, so a best-of-5 match picks exactly the maps it always did.
+  if ((league.firstTo ?? 3) > 3) {
+    const other = (pool: MapInfo[], than: MapInfo) => { const rest = pool.filter((m) => m !== than); return rest.length ? rest[(randBetween(rng, 1, 4) - 1) % rest.length]! : than; };
+    maps.push(other(assault, maps[1]!), other(hybrid, maps[2]!));
+  }
+  return { maps, tiebreak: control[kt >= 0 ? kt : k1]! };
 }
 
 const sumStrength = (ps: Player[], league: League) => ps.reduce((s, p) => s + realScore(p, league.weights), 0);
@@ -308,8 +312,9 @@ export function playMatch(team1: string, team2: string, league: League, rng: Rng
     out.push(r);
     void i;
   };
-  for (let i = 0; i < plan.length && w1 < 3 && w2 < 3; i++) play(i, plan[i]!, false);
-  // 2-2 (or any level score) after all five maps: one tiebreak Control map. If that is somehow level too, keep playing Control.
+  const need = league.firstTo ?? 3;
+  for (let i = 0; i < plan.length && w1 < need && w2 < need; i++) play(i, plan[i]!, false);
+  // 2-2 (or any level score) after all the maps (five, or seven): one tiebreak Control map. If that is somehow level too, keep playing Control.
   while (w1 === w2) play(out.length, setup(tiebreak), true);
   return { team1, team2, maps: out, wins1: w1, wins2: w2, winner: w1 > w2 ? 1 : 2 };
 }

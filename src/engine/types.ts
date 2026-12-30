@@ -64,4 +64,6 @@ export interface League {
   fightOn?: boolean;
   /** Ranked games (commissioner 2026-12-29): no Sig Heroes bonus or penalty. Missing = the bonus applies, as in every match. */
   noSigBonus?: boolean;
+  /** Maps to win the match (commissioner 2026-12-30: the Olympics medal matches are best of 7, first to 4). Missing = 3. */
+  firstTo?: number;
 }

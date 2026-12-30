@@ -6,7 +6,8 @@
   var view = document.getElementById("view");
   // ARCH: the archive the competition on show is kept in ("" when it isn't); its teams and logos are then the archived ones.
   var B = window.Brand, ARCH = "", ET = "America/New_York";
-  var data = null, tab = "Contenders", pick = {}; // pick: the day picked on phones, per competition (not saved)
+  var data = null, tab = "Contenders", pick = {}, NEXT = "semifinal"; // NEXT: the round the top two of a group reach
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); } // pick: the day picked on phones, per competition (not saved)
   var NOW = (function () { var m = /[?&]now=(\d+)/.exec(location.search); return m ? +m[1] : 0; })(); // for screenshots: ?now=<ms>
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
@@ -31,11 +32,11 @@
   function isMine(m) { return !!(m.team1 && B.isFollowed(m.team1)) || !!(m.team2 && B.isFollowed(m.team2)); }
 
   // One team in a grid cell: emoji + code, bold if it won.
-  function shortFrom(from) { return String(from || "TBD").replace(/^Winner of (Semifinal \d)$/, "$1 winner"); }
+  function shortFrom(from) { return String(from || "TBD").replace(/^Winner of ((Semi|Quarter)final \d)$/, "$1 winner").replace(/^Loser of (Semifinal \d)$/, "$1 loser"); }
   // A stage's name on the page: the data's "Final" is the region's Grand final, as on the live card and in Discord.
   function stageText(s) { return s === "Final" ? "Grand final" : s; }
   // The stage of a whole match day, from one of its matches.
-  function dayStage(m) { return !m ? "" : m.stage.indexOf("Group") === 0 ? "Groups" : m.stage.indexOf("Semi") === 0 ? "Semifinals" : "Grand final day"; }
+  function dayStage(m) { return !m ? "" : m.stage.indexOf("Group") === 0 ? "Groups" : m.stage.indexOf("Quarter") === 0 ? "Quarterfinals" : m.stage.indexOf("Semi") === 0 ? "Semifinals" : / medal match$/.test(m.stage) ? "Medal matches" : "Grand final day"; }
   // One team in a grid cell, with its emoji on the side facing "vs": "HLE ⚕️ vs ☁️ C9". Bold if it won.
   function use(c) { ARCH = c && c.archive || ""; B = ARCH ? window.Brand.frozen(ARCH, c.teams) : window.Brand; }
   function chip(id, from, win, side) {
@@ -49,7 +50,9 @@
   // What one start time holds: region and stage, then its matches. Shared by the grid and the phone day view.
   function cellInner(c, ms) {
     var reg = ms[0].region, one = ms.every(function (m) { return m.stage === ms[0].stage; });
-    return '<div class="rg">' + esc(regionName(c, reg)) + (one ? ' <span class="gp">· ' + esc(stageText(ms[0].stage)) + "</span>" : "") + "</div>" + ms.map(function (m) {
+    // The Olympics has no regions: the stage is the cell's heading.
+    var head = c.format === "olympics" ? (one ? esc(stageText(ms[0].stage)) : "") : esc(regionName(c, reg)) + (one ? ' <span class="gp">· ' + esc(stageText(ms[0].stage)) + "</span>" : "");
+    return '<div class="rg">' + head + "</div>" + ms.map(function (m) {
       return '<div class="m' + (one ? " nost" : "") + (isMine(m) ? " followed" : "") + '">' + (one ? "" : '<span class="st">' + esc(stageText(m.stage)) + "</span>") + chip(m.team1, m.from1, won(m, 1), 1) + score(m) + chip(m.team2, m.from2, won(m, 2), 2) + "</div>";
     }).join("");
   }
@@ -139,7 +142,7 @@
       var body = hide ? "" : '<div class="mbody">' + hours.map(function (hr) {
         var inHr = ms.filter(function (m) { return m.hour === hr; });
         var grp = " · " + (inHr.length > 1 && inHr[0].stage.indexOf("Semi") === 0 ? "Semifinals" : stageText(inHr[0].stage));
-        return '<div class="slot">' + esc(timeText(d, hr)) + " · " + esc(regionName(c, inHr[0].region)) + esc(grp) + "</div>" +
+        return '<div class="slot">' + esc(timeText(d, hr)) + (c.format === "olympics" ? "" : " · " + esc(regionName(c, inHr[0].region))) + esc(grp) + "</div>" +
           inHr.map(function (m) { return '<div class="match' + (isMine(m) ? " mine" : "") + '">' + side(m, 1) + midCell(m, now) + side(m, 2) + "</div>"; }).join("");
       }).join("") + "</div>";
       return '<section class="mday' + (hide ? " off" : "") + '" aria-label="Day ' + (i + 1) + ", " + esc(dayText(d)) + '"><header><span><b>Day ' + (i + 1) + '</b><span class="date">' + esc(dayText(d)) + " · " + esc(stage) + "</span></span>" +
@@ -158,11 +161,11 @@
     var h = '<div class="gtable"><h4>' + esc(g.name) + '</h4><table><thead><tr><th class="pos" scope="col">#</th><th class="chgc" scope="col"><span class="vh">Change</span></th>' +
       '<th class="tn" scope="col">Team</th><th scope="col"><abbr title="Matches won–lost">Match</abbr></th><th scope="col"><abbr title="Maps won–lost">Maps</abbr></th><th scope="col"><abbr title="Map difference">MD</abbr></th></tr></thead><tbody>';
     g.standings.forEach(function (r, i) {
-      var t = team(r.team), zone = qualify ? (i < qualify ? "in" : "out") : "", lock = r.clinch === "Q" ? "Locked into the semifinals" : r.clinch === "E" ? "Knocked out" : "";
+      var t = team(r.team), zone = qualify ? (i < qualify ? "in" : "out") : "", lock = r.clinch === "Q" ? "Locked into the " + NEXT + "s" : r.clinch === "E" ? "Knocked out" : "";
       h += '<tr class="' + zone + (B.isFollowed(r.team) ? " followed" : "") + '">' +
-        '<td class="pos"><span class="rank" title="' + (zone === "in" ? "Semifinal place" : zone === "out" ? "Outside the semifinal places" : "") + '">' + (i + 1) +
+        '<td class="pos"><span class="rank" title="' + (zone === "in" ? cap(NEXT) + " place" : zone === "out" ? "Outside the " + NEXT + " places" : "") + '">' + (i + 1) +
         (zone ? '<span class="zmark" aria-hidden="true">' + (zone === "in" ? "✓" : "✗") + "</span>" : "") + "</span>" +
-        (zone ? '<span class="vh">' + (zone === "in" ? ", semifinal place" : ", outside the semifinal places") + "</span>" : "") +
+        (zone ? '<span class="vh">' + (zone === "in" ? ", " + NEXT + " place" : ", outside the " + NEXT + " places") + "</span>" : "") +
         (r.coinFlip ? '<span class="coin" title="Placed by coin flip" aria-label="placed by coin flip">*</span>' : "") + "</td>" +
         '<td class="chgc">' + (qualify ? change(r, i) : '<span class="chg same" aria-label="No change">–</span>') + "</td>" +
         '<td class="tn"><div class="tcell">' + (B.isFollowed(r.team) ? '<span class="star-follow" aria-label="Your team"></span>' : "") + '<span class="tm">' + B.mark(r.team, "glogo") + "</span>" +
@@ -202,6 +205,10 @@
   }
   function playoffs(c, r) {
     var ms = c.matches.filter(function (m) { return m.region === r.code; });
+    if (c.format === "olympics") {
+      var col = function (title, re) { return '<div class="bcol"><h4>' + title + '</h4><div class="bstack">' + ms.filter(function (m) { return re.test(m.stage); }).map(bmatch).join("") + "</div></div>"; };
+      return '<section class="region" id="playoffs-' + esc(r.code) + '" aria-label="Knockouts"><div class="bcols oly">' + col("Quarterfinals", /^Quarter/) + col("Semifinals", /^Semi/) + col("Medal matches", /medal match$/) + "</div></section>";
+    }
     var semis = ms.filter(function (m) { return m.stage.indexOf("Semi") === 0; }), fin = ms.filter(function (m) { return m.stage === "Final"; });
     return '<section class="region" id="playoffs-' + esc(r.code) + '" aria-labelledby="ph-' + esc(r.code) + '"><h3 id="ph-' + esc(r.code) + '">' + esc(r.name) + "</h3>" +
       '<div class="bcols"><div class="bcol"><h4>Semifinals</h4><div class="bstack">' + semis.map(bmatch).join("") + '</div></div><div class="bcol"><h4>Grand final</h4><div class="bstack">' + fin.map(bmatch).join("") + "</div></div></div></section>";
@@ -213,6 +220,7 @@
     if (!comps.some(function (c) { return c.id === tab; }) && comps.length) tab = comps[0].id;
     var c = comps.filter(function (x) { return x.id === tab; })[0];
     use(c);
+    NEXT = c && c.format === "olympics" ? "quarterfinal" : "semifinal";
     var h = '<h2>Schedule</h2><div class="tabs" role="group" aria-label="Competition">' + comps.map(function (x) {
       return '<button type="button" data-tab="' + esc(x.id) + '" aria-pressed="' + (x.id === tab) + '">' + esc(x.name) + "</button>";
     }).join("") + "</div>";
@@ -226,7 +234,7 @@
     }
     // Only under a schedule: an empty tab has no times, standings or ties to explain.
     if (c && c.matches && c.matches.length) h += '<p class="note">' + esc(window.Times.note) +
-      " Team 1 is on the left: the higher seed, or the home team in the groups. The top two in each group (green, ✓) reach the semifinals; the bottom two (red, ✗) go out. Q = semifinal place locked in, E = knocked out. Arrows show the change since the previous match day. Ties: match wins, then map difference, then head-to-head, then a coin flip (*).</p>";
+      " Team 1 is on the left: the higher seed, or the home team in the groups. The top two in each group (green, ✓) reach the " + NEXT + "s; the bottom two (red, ✗) go out. Q = " + NEXT + " place locked in, E = knocked out. Arrows show the change since the previous match day. Ties: match wins, then map difference, then head-to-head, then a coin flip (*).</p>";
     var old = view.querySelector(".gridwrap"), at = old && old.dataset.tab === tab ? old.scrollLeft : null;
     view.innerHTML = h;
     // When the grid is wider than the screen (a tablet), open it on today; after that it stays where the viewer scrolled it.

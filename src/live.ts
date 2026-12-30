@@ -48,7 +48,9 @@ export interface LiveMap {
   /** Deaths: [team, player 0-5, died s, back s, killer, assists, walk back s (Push and Flashpoint only)] (seconds from the map's start); the page strikes the name through with a skull until they are back. */
   k?: number[][];
 }
-export interface LiveMatch { k: string; t1: { id: string; n: string }; t2: { id: string; n: string }; s: number; e: number; m: LiveMap[]; w: 1 | 2; label: string }
+export interface LiveMatch { k: string; t1: { id: string; n: string }; t2: { id: string; n: string }; s: number; e: number; m: LiveMap[]; w: 1 | 2; label: string;
+  /** Maps to win, when not 3 (the Olympics medal matches: 4). */
+  ft?: number }
 
 /** The break between maps (the live page counts it down). */
 export const BREAK = 60; // commissioner 2026-12-10: 1 minute, down from 3

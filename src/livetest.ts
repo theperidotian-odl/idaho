@@ -96,7 +96,7 @@ async function main(): Promise<void> {
   const now = Date.now(), first = Math.floor(now / HOUR) * HOUR - LIVE_BACK * HOUR;
   const exh = exhibitions(league, secret, now, LIVE_BACK, 24, field);
   // The official Contenders matches (from 2026-12-18), in the same window.
-  const { season, played } = await officialFromSheet(sheet, league, secret);
+  const { season, played, olympics } = await officialFromSheet(sheet, league, secret);
   const off = liveWindow(played, now, first, now + 24 * HOUR, season.order);
   const matches = [...exh, ...off].sort((a, b) => a.s - b.s || (a.k < b.k ? -1 : 1));
   mkdirSync(dirname(out), { recursive: true });
@@ -112,8 +112,14 @@ async function main(): Promise<void> {
   const et = (ms: number) => new Date(ms).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" });
   // THE LOGS ARE PUBLIC: never print anything that hints at a result (number of maps, end time, scores, winners).
   for (const m of off) console.log(`  ${et(m.s)} ET · ${m.label} · ${m.t1.id} vs ${m.t2.id} · ready`);
-  console.log(`Season check: ${played.length} of ${season.matches.length} Contenders matches can be played.`);
-  if (played.length < season.matches.length) console.log(`::warning::Only ${played.length} of ${season.matches.length} Contenders matches can be played; see the warnings above.`);
+  const con = played.length - (olympics?.played.length ?? 0);
+  console.log(`Season check: ${con} of ${season.matches.length} Contenders matches can be played.`);
+  if (con < season.matches.length) console.log(`::warning::Only ${con} of ${season.matches.length} Contenders matches can be played; see the warnings above.`);
+  if (olympics) {
+    const n = olympics.played.length, all = olympics.season.matches.length;
+    console.log(`Olympics check: ${n} of ${all} Olympics matches can be played.`);
+    if (n < all) console.log(`::warning::Only ${n} of ${all} Olympics matches can be played; see the warnings above.`);
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

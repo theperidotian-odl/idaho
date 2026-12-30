@@ -52,6 +52,8 @@ export interface ResultPost {
   mvpRating?: number;
   /** The sim moment the match ended, as ms read as UTC (see calendar.ts), if the calendar had one. */
   sim?: number;
+  /** Maps to win, when not 3 (Olympics medal matches: 4), so the line score has 7 columns. */
+  ft?: number;
 }
 
 export interface StandingsLine { id: string; name: string; emoji: string; w: number; l: number; diff: number }
@@ -103,7 +105,7 @@ export function resultPost(o: { id: string; competition: string; region: string;
   return {
     id: o.id, endMs: m.e, competition: o.competition, region: o.region, stage: o.stage, day: o.day, t1: o.t1, t2: o.t2,
     maps: m.m.map((x) => ({ mode: x.mode, map: x.map, w: x.w, sc: x.sc, ...(x.tb ? { tb: true } : {}) })),
-    w: m.w, mvp, ...(num !== undefined ? { mvpNum: num } : {}), ...(rated !== null ? { mvpRating: rated } : {}), ...(o.sim != null ? { sim: o.sim } : {}),
+    w: m.w, mvp, ...(m.ft ? { ft: m.ft } : {}), ...(num !== undefined ? { mvpNum: num } : {}), ...(rated !== null ? { mvpRating: rated } : {}), ...(o.sim != null ? { sim: o.sim } : {}),
   };
 }
 
@@ -162,7 +164,10 @@ const keycaps = (n: number): string => [...String(n)].map((d) => KEYCAP[Number(d
 /** "Final" is shown as "Grand final" with 🏆 (the only stage with an emoji); "Semifinal 1" as "Semifinal". */
 export function stageLabel(stage: string): string {
   if (stage === "Final" || stage === "Grand final") return "🏆 Grand final";
-  if (/^Semifinal/.test(stage)) return "Semifinal";
+  if (/^(Semifinal|Quarterfinal)/.test(stage)) return stage.replace(/ \d$/, "");
+  // The Olympics' medal matches (2026-12-30): 🥇 and 🥉, as only a Grand final has 🏆.
+  if (stage === "Gold medal match") return "🥇 Gold medal match";
+  if (stage === "Bronze medal match") return "🥉 Bronze medal match";
   return stage;
 }
 
@@ -174,7 +179,7 @@ export function topLine(p: ResultPost): string {
 
 /** The map line score: a header of map numbers, then a row per team (✅ won, ❌ lost, ➖ drawn, 💤 not played) and maps won. */
 export function emojiLineScore(p: ResultPost): string {
-  const n = Math.max(5, p.maps.length);
+  const n = Math.max((p.ft ?? 3) * 2 - 1, p.maps.length);
   const won = (s: 1 | 2) => p.maps.filter((x) => x.w === s).length;
   const row = (s: 1 | 2, t: PostTeam) => {
     const cells = Array.from({ length: n }, (_, i) => { const x = p.maps[i]; return !x ? "💤" : x.w === 0 ? "➖" : x.w === s ? "✅" : "❌"; }).join("");
@@ -334,4 +339,24 @@ export function groupDayPost(season: Season, results: Map<string, { wins1: numbe
     groups.push({ title: `${rname} Group ${g}`, rows });
   }
   return groups.length ? { id: `day|Contenders|${date}`, dueMs: due, competition: season.name ?? "Contenders Season 0", day: day + 1, groups } : null;
+}
+
+/** The Olympics standings at 4:20 PM on a group day: every group with a result by then, "Group A" to "Group D". */
+export function olympicsDayPost(season: Season, results: Map<string, { wins1: number; wins2: number; endMs: number }>, date: string,
+  teams: Map<string, { name: string; emoji: string }>, coin: (key: string) => Rng): StandingsPost | null {
+  const day = season.dates.indexOf(date), groups0 = season.olyGroups;
+  if (day < 0 || !groups0 || !season.matches.some((m) => m.date === date && /^Group /.test(m.stage))) return null;
+  const due = standingsDue(date);
+  const counted = (m: Match): Match => { const r = results.get(m.id); return r && r.endMs <= due ? { ...m, result: { wins1: r.wins1, wins2: r.wins2 } } : { ...m, result: undefined }; };
+  const groups: StandingsPost["groups"] = [];
+  for (const g of ["A", "B", "C", "D"] as const) {
+    const played = season.matches.filter((m) => m.stage === `Group ${g}` && m.date <= date).map(counted);
+    if (!played.some((m) => m.result)) continue;
+    const rows = groupStandings(groups0[g], played, coin(`OLY|${g}`)).map((r) => {
+      const t = teams.get(r.team);
+      return { id: r.team, name: t?.name ?? r.team, emoji: t?.emoji ?? "", w: r.wins, l: r.losses, diff: r.diff };
+    });
+    groups.push({ title: `Group ${g}`, rows });
+  }
+  return groups.length ? { id: `day|Olympics|${date}`, dueMs: due, competition: season.name ?? "Olympics", day: day + 1, groups } : null;
 }

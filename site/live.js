@@ -166,8 +166,9 @@
   }
   var mapTip = {}; // match key -> the map column tapped (its name shows under the scoreboard)
   function scoreboard(m, st, t, k) {
-    var live = !st.done, MODES = ["Control", "Assault", "Hybrid", "Escort", "Control"];
-    var n = st.done ? st.maps.length : Math.max(st.maps.length, 5), cols = [];
+    // A best of 7 (m.ft 4: the Olympics medal matches) shows 7 columns; maps 6 and 7 are Assault and Hybrid.
+    var live = !st.done, MODES = ["Control", "Assault", "Hybrid", "Escort", "Control", "Assault", "Hybrid"];
+    var n = st.done ? st.maps.length : Math.max(st.maps.length, (m.ft || 3) * 2 - 1), cols = [];
     for (var i = 0; i < n; i++) {
       var x = m.m[i] && m.m[i].s <= t ? m.m[i] : null;
       if (!x) { cols.push({ n: i + 1, mode: MODES[i] || "Control", map: "", s: null, w: 0, now: false }); continue; }

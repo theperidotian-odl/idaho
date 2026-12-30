@@ -13,6 +13,7 @@ import { coinKeyOf, fillPlayoffs, REGIONS, SEASON0_PLAN, type Match, type Season
 import { liveMatch, withWinnersPoints, type LiveMatch } from "./live.js";
 import { makeRng } from "./rng.js";
 import { loadLocks } from "./locks.js";
+import { fillOlympics, firstToOf, OLY, OLYMPICS_COMP, olympicsStageText, olympicsWait, olympicsWaitsOn, startsEarly } from "./olympics.js";
 
 export const OFFICIAL_COMP = "Contenders";
 /** The name people see (site + Discord; commissioner 2026-12-21). OFFICIAL_COMP stays as is: the engine keys line-ups on it. */
@@ -47,7 +48,7 @@ export const PARTIAL_CAPS_FROM = Date.UTC(2026, 11, 24, 5);
  * the last player) and fewer regroups (League.fightOn: only with 2 or fewer standing). The moment the Olympics' first match
  * starts; null until the Olympics schedule is set, so nothing before it (Contenders, Ranked, scrims) changes.
  * WHOEVER BUILDS THE OLYMPICS SCHEDULE: set this to its first match's start. */
-export const OLYMPICS_RULES_FROM: number | null = null;
+export const OLYMPICS_RULES_FROM: number | null = Date.UTC(2027, 0, 7, 11); // Thu 1/7 6 AM Eastern, the first Olympics match
 /** The engine rules in force for a match starting at `start`. Every competition should play by these. */
 export function rulesAt(start: number): Pick<League, "lastPointPace" | "timeBank" | "swapGap" | "partialCaps" | "lastStand" | "fightOn"> {
   return { ...(start >= RULES_FROM ? { lastPointPace: LAST_POINT_PACE, timeBank: true } : {}), ...(start >= SWAP_FROM ? { swapGap: SWAP_GAP } : {}), ...(start >= PARTIAL_CAPS_FROM ? { partialCaps: true } : {}), ...(OLYMPICS_RULES_FROM !== null && start >= OLYMPICS_RULES_FROM ? { lastStand: true, fightOn: true } : {}) };
@@ -68,7 +69,10 @@ export interface OfficialMatch { match: Match; live: LiveMatch; start: number }
 export const coinOf = (season: Pick<Season, "coinKey">) => (k: string) => makeRng(`${coinKeyOf(season)}|coin|${k}`);
 
 export function regionName(code: string): string { return REGIONS.find((r) => r.code === code)?.name ?? code; }
-export function officialLabel(m: Match, name = OFFICIAL_NAME): string { return `${name} · ${regionName(m.region)} · ${m.stage === "Final" ? "Grand final" : /^Semifinal/.test(m.stage) ? "Semifinal" : m.stage}`; }
+export function officialLabel(m: Match, name = OFFICIAL_NAME): string {
+  if (m.region === OLY) return `${name} · ${olympicsStageText(m.stage)}`; // "Olympics · Group A", "Olympics · Quarterfinal"
+  return `${name} · ${regionName(m.region)} · ${m.stage === "Final" ? "Grand final" : /^Semifinal/.test(m.stage) ? "Semifinal" : m.stage}`;
+}
 
 /** Plays the whole season in order (groups, then semifinals, then finals as their teams become known). `names` maps team code
  * to the name used in the Line-ups tab. A match a team cannot field six for is skipped (with a warning).
@@ -76,22 +80,28 @@ export function officialLabel(m: Match, name = OFFICIAL_NAME): string { return `
 export function playSeason(season: Season, league: League, secret: string, names: Map<string, string>, warn: (s: string) => void = () => {}, locks: Map<string, LiveMatch> = new Map()): OfficialMatch[] {
   const out: OfficialMatch[] = [];
   let ms = season.matches.map((m) => ({ ...m }));
-  const lg = { ...league, competition: OFFICIAL_COMP };
+  const oly = season.format === "olympics";
+  const lg = { ...league, competition: oly ? OLYMPICS_COMP : OFFICIAL_COMP };
   const coin = coinOf(season), name = seasonName(season), label = (m: Match) => officialLabel(m, name);
+  const fill = (ms: Match[]) => (oly ? fillOlympics : fillPlayoffs)({ ...season, matches: ms }, coin);
   // When a playoff match's deciding matches run past its slot, it waits until they are over (season.playoffWait minutes after).
   const startOf = (m: Match): number => {
     const slot = slotStart(m.date, m.hour);
     if (season.playoffWait === undefined) return slot;
     const ends = waitsOn(m, ms, season.order).map((f) => out.find((p) => p.match.id === f.id)?.live.e ?? 0);
-    return ends.length ? Math.max(slot, Math.max(...ends) + season.playoffWait * 60_000) : slot;
+    const wait = (oly ? olympicsWait(m) : season.playoffWait) * 60_000;
+    if (!ends.length) return slot;
+    // The gold medal match starts 5 minutes after the bronze match, even before its own hour (commissioner 2026-12-30).
+    return oly && startsEarly(m) ? Math.max(...ends) + wait : Math.max(slot, Math.max(...ends) + wait);
   };
   // A locked match keeps its teams by name; a team whose code changed since is shown under its new one (logos, standings).
   const codeOf = new Map([...names].map(([id, n]) => [n, id]));
   const team = (t: LiveMatch["t1"]) => ({ id: codeOf.get(t.n) ?? t.id, n: t.n });
   // Regions played one after another go one at a time (a region's first match can wait for the previous region's final).
-  for (const pass of season.order ? season.order.map((c) => new Set([c])) : [null]) for (let round = 1; round <= 5; round++) {
+  const lastRound = Math.max(...season.matches.map((m) => m.round));
+  for (const pass of season.order ? season.order.map((c) => new Set([c])) : [null]) for (let round = 1; round <= lastRound; round++) {
     // Fill in the playoff teams from the results so far (groups done -> semis, semis done -> final).
-    ms = fillPlayoffs({ ...season, matches: ms }, coin);
+    ms = fill(ms);
     for (const m of ms) {
       if (m.round !== round || m.result || (pass && !pass.has(m.region))) continue;
       const saved = locks.get(m.id);
@@ -105,12 +115,13 @@ export function playSeason(season: Season, league: League, secret: string, names
       }
       if (!m.team1 || !m.team2) continue;
       const n1 = names.get(m.team1) ?? m.team1, n2 = names.get(m.team2) ?? m.team2, start = startOf(m);
-      const rules = { ...lg, ...rulesAt(start) };
-      const seed = `${secret}|contenders|${SEED_ROLL}|${m.id}|${m.team1}|${m.team2}` + (REPLAYS[m.id] ? `|${REPLAYS[m.id]!.roll}` : "");
+      const ft = oly ? firstToOf(m) : 3;
+      const rules = { ...lg, ...rulesAt(start), ...(ft !== 3 ? { firstTo: ft } : {}) };
+      const seed = `${secret}|${oly ? "olympics" : "contenders"}|${SEED_ROLL}|${m.id}|${m.team1}|${m.team2}` + (REPLAYS[m.id] ? `|${REPLAYS[m.id]!.roll}` : "");
       try {
         const r = playMatch(n1, n2, rules, makeRng(seed), "fights", formsForDay(secret, easternDay(start), makeRng), seed);
         m.result = { wins1: r.wins1, wins2: r.wins2 };
-        out.push({ match: { ...m }, live: liveMatch(`CON-${m.id}`, r, [m.team1, m.team2], league, start, label(m)), start });
+        out.push({ match: { ...m }, live: { ...liveMatch(`CON-${m.id}`, r, [m.team1, m.team2], league, start, label(m)), ...(ft !== 3 ? { ft } : {}) }, start });
       } catch (e) {
         warn(`Could not play ${m.id} (${m.team1} vs ${m.team2}): ${e instanceof Error ? e.message : String(e)}`);
       }
@@ -129,6 +140,7 @@ function feeders(m: Match, all: Match[]): Match[] {
 /** The matches that must end before `m` may start: its feeders and, when regions play one after another, for a semifinal
  * the previous region's Grand final on the same day (so a long final never overlaps the next region's playoffs). */
 export function waitsOn(m: Match, all: Match[], order?: string[]): Match[] {
+  if (m.region === OLY) return olympicsWaitsOn(m, all.filter((x) => x.region === OLY));
   const i = order ? order.indexOf(m.region) : -1;
   const prev = i > 0 && /^Semifinal/.test(m.stage) ? all.filter((x) => x.region === order![i - 1] && x.stage === "Final" && x.date === m.date) : [];
   return [...feeders(m, all), ...prev];
@@ -151,18 +163,22 @@ export function liveWindow(played: OfficialMatch[], now: number, from: number, t
 export interface RoundBreak { label: string; s0: number; a: string[]; w: number }
 
 export function roundBreaks(played: OfficialMatch[], now: number, wait: number | undefined, order?: string[]): RoundBreak[] {
-  if (wait === undefined) return [];
-  const all = played.map((p) => p.match), by = new Map(played.map((p) => [p.match.id, p])), w = wait * 60_000;
+  const all = played.map((p) => p.match), by = new Map(played.map((p) => [p.match.id, p]));
   const shownNow = new Set(liveWindow(played, now, -Infinity, Infinity, order).map((m) => m.k));
   const out = new Map<string, RoundBreak>();
   for (const p of played) {
-    if (!/^Semifinal|^Final$/.test(p.match.stage)) continue;
+    // Contenders: before its semifinals and Grand finals. Olympics: before each knockout match (not the group stage).
+    const oly = p.match.region === OLY;
+    if (oly ? /^Group /.test(p.match.stage) : wait === undefined || !/^Semifinal|^Final$/.test(p.match.stage)) continue;
+    const w = (oly ? olympicsWait(p.match) : wait!) * 60_000;
+    // Only a break on the day itself (the Olympics' knockouts wait on matches days earlier).
+    if (slotStart(p.match.date, p.match.hour) > now + 12 * 3600_000) continue;
     const deps = waitsOn(p.match, all, order).map((f) => by.get(f.id)).filter((x): x is OfficialMatch => !!x);
     const open = deps.filter((d) => d.live.e > now);
     // Waits on nothing still being played: the match itself is on the live page already, with its start.
     if (!open.length || !open.every((d) => shownNow.has(d.live.k))) continue;
     const ended = deps.filter((d) => d.live.e <= now).map((d) => d.live.e + w);
-    const b = { label: p.live.label, s0: Math.max(slotStart(p.match.date, p.match.hour), ...ended), a: open.map((d) => d.live.k).sort(), w };
+    const b = { label: p.live.label, s0: oly && startsEarly(p.match) && ended.length ? Math.max(...ended) : Math.max(slotStart(p.match.date, p.match.hour), ...ended), a: open.map((d) => d.live.k).sort(), w };
     out.set(b.label + "|" + b.a.join(","), b);
   }
   return [...out.values()];
@@ -209,5 +225,18 @@ export async function officialFromSheet(sheet: import("./sheet/api.js").SheetsAp
   const names = new Map(teams.map((t) => [t.id, t.name]));
   let locks = loadLocks(secret, undefined, warn);
   if (extra) locks = new Map([...await extra(season, locks), ...locks]);
-  return { season, teams, played: playSeason(season, league, secret, names, warn, locks) };
+  const played = playSeason(season, league, secret, names, warn, locks);
+  // The Olympics (src/olympics.ts), once its draw is saved: played alongside, with the national teams as saved at its draw.
+  const olympics = await olympicsFrom(teams);
+  if (!olympics) return { season, teams, played, olympics: null };
+  if (extra) locks = new Map([...await extra(olympics, locks), ...locks]);
+  const op = playSeason(olympics, olympics.league(league), secret, names, warn, locks);
+  return { season, teams, played: [...played, ...op], olympics: { season: olympics as Season, played: op } };
+}
+
+/** The Olympics as drawn (data/seasons/olympics/draw.json), or null before its draw. */
+export async function olympicsFrom(teams: { id: string; name: string }[], dir?: string): Promise<(Season & { league: (l: League) => League }) | null> {
+  const { loadOlyDraw, olympicsSeason, olyGroupsOf, withOlympicRosters } = await import("./olympics.js");
+  const d = loadOlyDraw(dir);
+  return d ? { ...olympicsSeason(olyGroupsOf(d, teams)), league: (l: League) => withOlympicRosters(l, d) } : null;
 }

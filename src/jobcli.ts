@@ -14,10 +14,11 @@ import { coinOf, officialFromSheet, REPLAYS, regionName, seasonName, slotStart }
 import { LOCK_LEAD, publishedMatch, saveLocks } from "./locks.js";
 import { addToHistory, loadHistory, saveHistory } from "./history.js";
 import { unscramble, type LiveMatch } from "./live.js";
-import { SITE_URL, ANNOUNCE_FILE, groupDayPost, loadAnnounce, postTeam, queueResult, queueStandings, resultPost, saveAnnounce, standingsDue } from "./discord.js";
+import { SITE_URL, ANNOUNCE_FILE, groupDayPost, olympicsDayPost, loadAnnounce, postTeam, queueResult, queueStandings, resultPost, saveAnnounce, standingsDue } from "./discord.js";
 import { parseCalendar, simAt } from "./calendar.js";
 import { freezeIfDue } from "./draw.js";
 import { SEASON1_PLAN } from "./contenders.js";
+import { freezeOlympicsIfReady, OLY, OLYMPICS_NAME } from "./olympics.js";
 import { driveLogoSaver, findSignings, loadSignings, saveSignings, SIGNINGS_FILE } from "./signings.js";
 import { teamsFromSheet } from "./teams.js";
 import { dueDays, loadRanked, owlSeasonFrom, playDay, RANKED_FILE, saveRanked, START_SR, RANKED_HOUR } from "./ranked.js";
@@ -31,8 +32,11 @@ async function main(): Promise<void> {
   // Contenders Season 1: the draw and the rosters are saved once, from 3:30 PM Eastern on 12/27 (src/draw.ts).
   const drawn = await freezeIfDue(SEASON1_PLAN.key, sheet, league, now, (s) => console.log(`::warning::${s}`));
   if (drawn) console.log(`Saved the ${SEASON1_PLAN.name} draw and rosters.`);
+  // The Olympics: the groups and national teams are saved once all 16 are in the Groups tab (src/olympics.ts).
+  const olyDrawn = await freezeOlympicsIfReady(sheet, league, now, (s) => console.log(`::warning::${s}`));
+  if (olyDrawn) console.log("Saved the Olympics draw and national teams.");
   // Matches that should be locked but have no file yet: take what the website shows, if it has them.
-  const { season, teams, played } = await officialFromSheet(sheet, league, secret, undefined, async (s, have) => {
+  const { season, teams, played, olympics } = await officialFromSheet(sheet, league, secret, undefined, async (s, have) => {
     const seen = new Map<string, LiveMatch>();
     for (const m of s.matches) if (slotStart(m.date, m.hour) - LOCK_LEAD <= now && !have.has(m.id)) {
       const p = await publishedMatch(m.id, SITE_URL, unscramble);
@@ -93,7 +97,7 @@ async function main(): Promise<void> {
   let a = loadAnnounce(ANNOUNCE_FILE);
   const ended = played.filter((p) => p.live.e <= now);
   a = queueResult(a, ended.map((p) => resultPost({
-    id: p.match.id, competition: seasonName(season), region: regionName(p.match.region), stage: p.match.stage, day: p.match.day + 1,
+    id: p.match.id, competition: p.match.region === OLY ? OLYMPICS_NAME : seasonName(season), region: p.match.region === OLY ? "" : regionName(p.match.region), stage: p.match.stage, day: p.match.day + 1,
     match: p.live, t1: pt(p.match.team1!), t2: pt(p.match.team2!), weights: league.weights, sim: simAt(cal, p.live.e), jersey: (team, n) => jerseys[team]?.[n],
   })));
   const results = new Map(ended.map((p) => [p.match.id, { ...p.match.result!, endMs: p.live.e }]));
@@ -103,8 +107,13 @@ async function main(): Promise<void> {
     const d = groupDayPost(season, results, date, names, coinOf(season));
     if (d) a = queueStandings(a, d);
   }
+  if (olympics) for (const date of olympics.season.dates) {
+    if (standingsDue(date) > now) continue;
+    const d = olympicsDayPost(olympics.season, results, date, names, coinOf(olympics.season));
+    if (d) a = queueStandings(a, d);
+  }
   saveAnnounce(ANNOUNCE_FILE, a);
-  const changed = !!drawn || signed || ranked || locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
+  const changed = !!drawn || !!olyDrawn || signed || ranked || locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
   console.log(`${ended.length} official matches have ended; ${a.pending.length} match posts and ${a.pendingDays.length} standings posts waiting.`);
   const out = process.env.GITHUB_OUTPUT;
   if (out) appendFileSync(out, `changed=${changed}\nlive=${process.env.LIVE_TEST === "on"}\n`);

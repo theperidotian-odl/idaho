@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom, type SheetsApi } from "./sheet/api.js";
 import { coinKeyOf, EVENT_DATES, publicContenders, REGIONS, seasonFromGroups, type Season } from "./contenders.js";
 import { makeRng } from "./rng.js";
+import { publicOlympics } from "./olympics.js";
 
 export const ABOUT = "Each region's 8 teams play in two groups of four. The top two from each group reach the semifinals (A1 vs B2, B1 vs A2), then the regional Grand final. All matches are first to 3 maps.";
 
@@ -22,7 +23,7 @@ export async function groupsFromSheet(sheet: SheetsApi): Promise<Season["groups"
   for (const r of rows) {
     const [region = "", group = "", groupCode = "", name = ""] = r.map((c) => c.trim());
     const code = codeByName.get(name) ?? groupCode;
-    if (!code) continue;
+    if (!code || region === "Olympics") continue; // the Olympics' own rows (src/olympics.ts)
     // The tab may still say "Asia", the Pacific region's name until 2026-12-23.
     const reg = REGIONS.find((x) => x.code === region || x.name === region || (x.code === "PAC" && region === "Asia"));
     if (!reg) throw new Error(`Groups tab: "${region}" is not a Contenders region (${REGIONS.map((x) => x.name).join(", ")}).`);
@@ -33,7 +34,7 @@ export async function groupsFromSheet(sheet: SheetsApi): Promise<Season["groups"
 }
 
 /** `groups`: the archived draw, when the season is in the Archive; otherwise the Groups tab is read. */
-export async function scheduleData(sheet: SheetsApi, reveal?: (season: Season) => Season, groups?: Season["groups"] | null, current?: Season) {
+export async function scheduleData(sheet: SheetsApi, reveal?: (season: Season) => Season, groups?: Season["groups"] | null, current?: Season, olympics?: Season | null) {
   const drawn = current ?? seasonFromGroups(groups ?? await groupsFromSheet(sheet), EVENT_DATES);
   // Results of the official matches that have ended (src/official.ts), when the build can play them.
   const season = reveal ? reveal(drawn) : drawn;
@@ -43,7 +44,8 @@ export async function scheduleData(sheet: SheetsApi, reveal?: (season: Season) =
     competitions: [
       { ...contenders, about: ABOUT },
       { id: "OWL", name: "Overwatch League", matches: [] },
-      { id: "Olympics", name: "Olympics", matches: [] },
+      // The Olympics, once drawn (src/olympics.ts); until then an empty tab.
+      olympics ? publicOlympics(reveal ? reveal(olympics) : olympics, (k) => makeRng(`${coinKeyOf(olympics)}|coin|${k}`)) : { id: "Olympics", name: "Olympics", matches: [] },
     ],
   };
 }
@@ -56,8 +58,8 @@ async function main(): Promise<void> {
   const { loadLeague } = await import("./engine/data.js");
   const { officialFromSheet, revealedSeason } = await import("./official.js");
   const secret = createHash("sha256").update(key.private_key).digest("hex"), now = Date.now();
-  const { season: current, played } = await officialFromSheet(sheet, await loadLeague(sheet), secret);
-  const data = await scheduleData(sheet, (season) => revealedSeason(season, played, now), null, current);
+  const { season: current, played, olympics } = await officialFromSheet(sheet, await loadLeague(sheet), secret);
+  const data = await scheduleData(sheet, (season) => revealedSeason(season, played, now), null, current, olympics?.season);
   const shown = data.competitions[0]!.matches.filter((m: { result?: unknown }) => m.result).length;
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(data) + "\n");
