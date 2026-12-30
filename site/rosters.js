@@ -201,7 +201,8 @@
     var list = (invites[t.id] || []).slice().sort(function (a, b) {
       return (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
     });
-    if (!list.length) return "";
+    // Franchises whose list isn't drawn yet, once the first lists are out (commissioner 2026-12-30).
+    if (!list.length) return Object.keys(invites).length ? '<p class="trials-wait">Not trialing yet!</p>' : "";
     return '<details class="trials" open><summary>Trial invites <span class="muted">(' + list.length + ")</span></summary>" +
       '<ul class="plist">' + list.map(function (p) {
         var full = players.filter(function (x) { return x.name === p.name; })[0] || p;

@@ -91,3 +91,4 @@ html.cb .rhead .lcell { margin-left: 0; }
 
 /* A team with no logo yet: its emoji stands in at the logo size (commissioner 2026-12-30). */
 .rhead .temoji { font-size: 2.2em; line-height: 1; display: inline-block; vertical-align: middle; }
+.rcard .trials-wait { margin: 0; padding: 8px 14px; border-top: 1px solid var(--line); font-weight: 700; color: var(--muted); }
