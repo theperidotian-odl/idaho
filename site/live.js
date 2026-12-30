@@ -82,14 +82,14 @@
     });
     return txt;
   }
-  /** Team names and logos on live cards open the team's profile page in a new tab, so the live card stays open
-   *  (commissioner 2026-12-28). National teams and OWL placeholders have no page yet. `quiet` = a second link to the
+  /** Team names and logos on live cards open the team's profile page in the same tab, like every other team link
+   *  (commissioner 2026-12-30; was a new tab from 2026-12-28). National teams and OWL placeholders have no page yet. `quiet` = a second link to the
    *  same page (the logo square), kept out of the Tab order and hidden from screen readers. */
   function profileLink(id, html, quiet) {
     var t = B.byId(id);
     if (!t || t.competition === "Olympics" || /^OWL\d+$/.test(t.id)) return html;
-    return '<a class="tlink" href="team.html#' + encodeURIComponent(t.id) + '" target="_blank" rel="noopener"' +
-      (quiet ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + html + (quiet ? "" : '<span class="vh"> (team profile, opens in a new tab)</span>') + "</a>";
+    return '<a class="tlink" href="team.html#' + encodeURIComponent(t.id) + '"' +
+      (quiet ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + html + (quiet ? "" : '<span class="vh"> (team profile)</span>') + "</a>";
   }
   function tname(side) { return profileLink(side.id, B.label(teamOf(side).name)); }
 
