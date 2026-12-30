@@ -117,71 +117,9 @@
   "S1-PAC-SF2": "2026-12-30T11:39:57.270Z",
   "S1-PAC-SF1": "2026-12-30T11:44:54.216Z",
   "S1-PAC-F": "2026-12-30T12:35:13.271Z",
-  "S1-AMER-SF2": "2026-12-30T13:35:26.173Z"
+  "S1-AMER-SF2": "2026-12-30T13:35:26.173Z",
+  "S1-AMER-SF1": "2026-12-30T13:58:46.018Z"
  },
- "pending": [
-  {
-   "id": "S1-AMER-SF1",
-   "endMs": 1798638963000,
-   "competition": "Contenders Season 1",
-   "region": "AMER",
-   "stage": "Semifinal 1",
-   "day": 3,
-   "t1": {
-    "id": "FLY",
-    "name": "FlyQuest",
-    "emoji": "🌿",
-    "colour": "#0A8A4A"
-   },
-   "t2": {
-    "id": "AT",
-    "name": "American Tornado",
-    "emoji": "🌪️",
-    "colour": "#CC1F24"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 1,
-     "sc": [
-      3,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Hollywood",
-     "w": 2,
-     "sc": [
-      2,
-      3
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Havana",
-     "w": 1,
-     "sc": [
-      3,
-      0
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "SPACE",
-   "mvpRating": 1.39,
-   "sim": 1507452963000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
