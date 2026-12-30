@@ -59,6 +59,9 @@ export interface League {
    * side sits back. The survivors of a lost fight stay on the objective and fight on, and the dead run straight back in.
    * Control: the same when the holders would finish the round before the losers regroup. Missing = the older rules. */
   lastStand?: boolean;
+  /** Regroups only with 2 or fewer players standing (commissioner 2026-12-30): a side that loses a fight with 3+ still up stays
+   * on the objective and fights on (attack maps and Control). Missing = the older rules (attackers always regroup). */
+  fightOn?: boolean;
   /** Ranked games (commissioner 2026-12-29): no Sig Heroes bonus or penalty. Missing = the bonus applies, as in every match. */
   noSigBonus?: boolean;
 }

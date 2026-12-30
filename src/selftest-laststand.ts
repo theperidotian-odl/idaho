@@ -1,5 +1,5 @@
-// Tests League.lastStand on made-up teams (commissioner 2026-12-30): in a map's last fight neither side sits back to
-// regroup. Survivors fight on, attack success stays near the real league's, and the better team still usually wins.
+// Tests League.lastStand + League.fightOn on made-up teams (commissioner 2026-12-30): regroups only with 2 or fewer
+// standing, and in a map's last fight neither side sits back to regroup. Survivors fight on, attack success stays near the real league's, and the better team still usually wins.
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { fightMap } from "./engine/match.js";
@@ -22,7 +22,7 @@ const league = parseLeague({
   lineups: [["Team", "Slot", "Lineup"]],
 });
 const six = (team: string) => league.players.filter((p) => p.clubTeam === team);
-const old = { ...league, lastPointPace: 0.6, timeBank: true, swapGap: 30, partialCaps: true }, now = { ...old, lastStand: true };
+const old = { ...league, lastPointPace: 0.6, timeBank: true, swapGap: 30, partialCaps: true }, now = { ...old, lastStand: true, fightOn: true };
 const play = (lg: typeof league, map: string, a: string, b: string, seed: string) => { const m = league.maps.find((x) => x.name === map)!; return fightMap(m.mode, m, a, b, six(a), six(b), lg, makeRng(seed)); };
 
 
@@ -51,7 +51,7 @@ for (const map of ["Hanamura", "Route 66", "Midtown"]) {
   assert.equal(was.stands, 0, "no last stands under the older rules");
   assert.ok(is.stands > 0, `${map}: last stands happen`);
   assert.ok(is.sat < was.sat, `${map}: fewer attacks end with the attackers sitting back`);
-  assert.ok(is.better > 0.6, `${map}: better team still wins ${pc(is.better)}`);
+  assert.ok(is.better > 0.7, `${map}: better team still wins ${pc(is.better)}`);
   console.log(`${map}: attacks ending while the attackers sat back ${pc(was.sat)} -> ${pc(is.sat)} (the rest: all dead), last-stand fights ${is.stands} in ${N} maps, attacks cleared ${pc(was.cleared)} -> ${pc(is.cleared)}, better team wins ${pc(was.better)} -> ${pc(is.better)}`);
 }
 {

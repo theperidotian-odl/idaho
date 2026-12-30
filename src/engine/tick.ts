@@ -163,7 +163,7 @@ export interface FightResult { winner: Side; elims: [number, number]; lines: [Li
  * Overwatch sharing kill credit (KILL_CREDIT: elims per death in the players' own lines), and a team's healing never
  * exceeds the damage the other team dealt. Scored with each role's weights; the team with the higher total wins and the
  * losers lose more players. */
-export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng, absent?: [boolean[], boolean[]]): FightResult {
+export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, rng: Rng, absent?: [boolean[], boolean[]], numbers = 0): FightResult {
   const draw = (team: FightTeam) => team.lines.map((l, i) => {
     const x = {} as Line;
     for (const k of KEYS) x[k] = statDraw(l.med[k], l.max[k], rng, team.forms[i], l.lo, k === "deaths");
@@ -191,8 +191,12 @@ export function fight(t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWe
   cap(d1, d2); cap(d2, d1);
   const s1 = d1.reduce((s, x, i) => s + fightScore(x, weights[t1.players[i]!.role]), 0);
   const s2 = d2.reduce((s, x, i) => s + fightScore(x, weights[t2.players[i]!.role]), 0);
-  const winner: Side = s1 === s2 ? (rng() < 0.5 ? 1 : 2) : s1 > s2 ? 1 : 2;
-  const margin = Math.abs(s1 - s2) / (Math.abs(s1) + Math.abs(s2) + 1e-9);
+  // `numbers` (League.fightOn): a short-handed side's score shrinks by (players here / 6) to this power, so the side with
+  // more players wins more often, as in the real game (with fights back to back, numbers decide them). 0 = off.
+  const adj = (x: number, here: number) => (numbers ? x * (x > 0 ? Math.pow(here / 6, numbers) : Math.pow(6 / Math.max(1, here), numbers)) : x);
+  const S1 = adj(s1, here1), S2 = adj(s2, here2);
+  const winner: Side = S1 === S2 ? (rng() < 0.5 ? 1 : 2) : S1 > S2 ? 1 : 2;
+  const margin = Math.abs(S1 - S2) / (Math.abs(S1) + Math.abs(S2) + 1e-9);
   // Players lost: the linked kills, rounded by chance; the losers lose at least one, and more than the winners.
   const round = (x: number) => Math.floor(x) + (rng() < x - Math.floor(x) ? 1 : 0);
   const [kw, kl] = winner === 1 ? [k1, k2] : [k2, k1]; // kills by the winners, by the losers
@@ -284,6 +288,11 @@ export const mmss = (s: number) => { const r = Math.max(0, Math.round(s)); retur
 export const GATHER: [number, number] = [8, 16];
 /** League.lastStand: in the last fight of a map, the seconds before the survivors of a lost fight take on the winners again. */
 export const LAST_STAND_GAP: [number, number] = [2, 4];
+/** League.fightOn: seconds the defenders give ground after a second lost fight in a row, before they fight again. */
+export const FALL_BACK: [number, number] = [6, 12];
+/** League.fightOn tuning (2026-12-30, against the real league's attack success: Assault A 88%, both 63%, Hybrid point 90%,
+ * full 46%, Escort 39%): how much numbers count in a fight, and the defenders' walk back to Assault point B (3 s before). */
+export const FIGHT_ON = { numbers: 2, walkB: 6 };
 
 /** pause: seconds the payload waits before it can move on this leg; door: a stop partway along it ([metres, seconds]). */
 interface Phase { kind: "point" | "leg"; name: string; full: number; rate?: [number, number, number]; pause?: number; door?: [number, number] }
@@ -319,7 +328,7 @@ export interface ExtraRound { clock: number; bonus: number[]; xr: number; xf: Si
  * beat (team 2 only): the attack ends the moment it is passed, as in Overwatch.
  */
 export function playAttack(mode: string, info: MapInfo | undefined, side: Side, names: [string, string], att: FightTeam, def: FightTeam,
-  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0, lastPace = 1, extra?: ExtraRound, partial = false, lastStand = false): AttackPlay {
+  weights: Record<Role, RoleWeights>, t0: number, rng: Rng, other: [number, number], beat: Attack | null, compare: (a: Attack, b: Attack) => Side | 0, lastPace = 1, extra?: ExtraRound, partial = false, lastStand = false, fightOn = false): AttackPlay {
   const phases = phasesOf(mode, info), bonus = extra ? extra.bonus : BONUS[mode] ?? [];
   const team = names[side - 1]!, foe = names[2 - side]!;
   const frames: Keyframe[] = [];
@@ -431,11 +440,11 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
     }
     // A fight ends.
     const gone = (s: Side) => onAt[s - 1]!.map((v) => v > fStart);
-    const f = fight(side === 1 ? att : def, side === 1 ? def : att, weights, rng, [gone(1), gone(2)]);
+    const f = fight(side === 1 ? att : def, side === 1 ? def : att, weights, rng, [gone(1), gone(2)], fightOn ? FIGHT_ON.numbers : 0);
     const k = deathTimes(f.lines, fStart, Math.round(t), ot, rng, f.kills);
     const nearSpawn = partial && mode === "Assault" && cur === total - 1;
     k.forEach((d) => {
-      const walk = !nearSpawn ? WALK : d[0] === side ? WALK_B.attackers : WALK_B.defenders;
+      const walk = !nearSpawn ? WALK : d[0] === side ? WALK_B.attackers : (fightOn ? FIGHT_ON.walkB : WALK_B.defenders);
       if (nearSpawn && d.length === 6) (d as number[]).push(walk); // the live page's on-objective counts need it
       onAt[d[0] - 1]![d[1]] = Math.max(onAt[d[0] - 1]![d[1]]!, d[3] + walk);
     });
@@ -455,7 +464,13 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
       if (lastStand) onAt[side - 1] = onAt[side - 1]!.map((v) => (v === Infinity ? t + RESPAWN_OT + WALK : v));
       regime = "window"; sinceFight = 0;
       // Two lost fights in a row break the hold: the second one always concedes a push.
-      if (defLost <= 2 && !heldLast) {
+      // League.fightOn (commissioner 2026-12-30): a side regroups only with 2 or fewer standing; 3+ stay and contest, as often as it takes.
+      if (fightOn && aliveOn(defSide) >= 3 && heldLast) {
+        // League.fightOn, a second lost fight in a row with 3+ still standing: the defenders give ground for a few seconds
+        // (the attackers move it) and take the next fight without waiting for their dead.
+        heldLast = false; contested = false; left = pace(Math.round(between(rng, FALL_BACK[0], FALL_BACK[1])));
+        status = ph.kind === "point" ? `Capturing ${low(ph.name)}` : "Pushing the payload"; aw = ph.kind === "point" ? "K" : "P"; dw = "C";
+      } else if (fightOn ? aliveOn(defSide) >= 3 : defLost <= 2 && !heldLast) {
         heldLast = true;
         // Fight research (2026-12-10): defenders down only 1-2 hold and keep contesting. The next fight comes quickly,
         // before their dead are back, and they fight it short-handed.
@@ -490,7 +505,11 @@ export function playAttack(mode: string, info: MapInfo | undefined, side: Side, 
       // Attackers back off even after losing 1-2, until their last dead player is back (fight research, 2026-12-10).
       regime = "dead"; left = ot ? 0 : pace(Math.max(6, backIn(side) + Math.round(between(rng, GATHER[0], GATHER[1]) * (partial && cur === 0 && ph.kind === "point" ? FIRST_GATHER : 1)))); sinceFight = 0;
       status = "Attackers regrouping"; aw = "R"; dw = "C";
-      if (lastStand && left >= clock) {
+      if (fightOn && aliveOn(side) >= 3) {
+        // League.fightOn (commissioner 2026-12-30): with 3+ still standing the attackers don't back off. They stay on the
+        // objective and take the defenders on again, short-handed, while their dead run back in.
+        regime = "window"; contested = true; left = pace(Math.round(between(rng, 3, 6))); status = "Attackers fight on"; aw = "C";
+      } else if (lastStand && left >= clock) {
         // The last fight of the map (commissioner 2026-12-30): a regroup would outlast the clock, so the attackers don't sit
         // back. The survivors stay on the objective and fight on; the dead run straight back in as they respawn.
         if (aliveOn(side) > 0) { regime = "window"; contested = true; left = Math.round(between(rng, LAST_STAND_GAP[0], LAST_STAND_GAP[1])); status = "Attackers fight on"; aw = "C"; }
@@ -518,7 +537,7 @@ export interface RoundPlay { winner: Side; frames: Keyframe[]; end: number; cp: 
 
 /** One Control round from `t0`: the point unlocks after 30 s; whoever wins a fight takes the point, and the team holding it
  * gains 1% every 1.2 s while nobody contests it. First to 100% wins; at 99% the round goes to overtime while it is contested. */
-export function playRound(n: number, names: [string, string], t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, won: [number, number], t0: number, rng: Rng, partial = false, lastStand = false): RoundPlay {
+export function playRound(n: number, names: [string, string], t1: FightTeam, t2: FightTeam, weights: Record<Role, RoleWeights>, won: [number, number], t0: number, rng: Rng, partial = false, lastStand = false, fightOn = false): RoundPlay {
   const frames: Keyframe[] = [];
   let t = t0, owner: 0 | 1 | 2 = 0, status = "Point unlocks in 30 s", ww: [Act, Act] = ["", ""], q: [Side, number] | null = null;
   // The holders' 1% every 1.2 s, for one second; it stops at 99% (overtime).
@@ -548,10 +567,10 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
       t += 1; holderGains();
       if (!ot && owner !== 0 && cp[owner - 1]! >= 99) { ot = true; status = "Overtime"; snap("Overtime.", true); }
     }
-    const f = fight(t1, t2, weights, rng, absent), w = f.winner, kw = f.elims[w - 1]!, kl = f.elims[2 - w]!;
+    const f = fight(t1, t2, weights, rng, absent, fightOn ? FIGHT_ON.numbers : 0), w = f.winner, kw = f.elims[w - 1]!, kl = f.elims[2 - w]!;
     const line = `${names[w - 1]} win the fight (${kw} elim${kw === 1 ? "" : "s"} to ${kl}).`;
     pend = { s: f.lines, f0, k: deathTimes(f.lines, f0, Math.round(t), ot, rng, f.kills) };
-    if (partial || lastStand) for (const d of pend.k) onAt[d[0] - 1]![d[1]] = d[3] + WALK;
+    if (partial || lastStand || fightOn) for (const d of pend.k) onAt[d[0] - 1]![d[1]] = d[3] + WALK;
     absent = undefined;
     if (kept && kept.side !== w) kept = q = null;
     if (owner !== w) {
@@ -580,11 +599,12 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
     // The holders gain until the losers are back (a fresh fight about every 40 s).
     const gain = Math.round(between(rng, 20, 32)) / 1.2;
     const o = owner - 1, need = 100 - cp[o]!;
-    if (lastStand && gain >= need) {
+    const lose = 2 - owner, s0 = Math.round(t), up = onAt[lose]!.filter((v) => v <= s0).length;
+    if ((lastStand && gain >= need) || (fightOn && up >= 3)) {
       // The last fight of the round (commissioner 2026-12-30): the holders would finish before the losers regroup, so the
       // losers don't sit back. Survivors take them on again at once; if all are dead, the first one back runs straight in.
-      const lose = 2 - owner, s0 = Math.round(t), up = onAt[lose]!.filter((v) => v <= s0).length;
-      const wait = up > 0 ? Math.round(between(rng, LAST_STAND_GAP[0], LAST_STAND_GAP[1])) : Math.max(2, Math.ceil(Math.min(...onAt[lose]!) - s0) + 1);
+      // League.fightOn: losers with 3+ standing never regroup; they take the point on again a few seconds later.
+      const wait = up > 0 ? Math.round(gain >= need ? between(rng, LAST_STAND_GAP[0], LAST_STAND_GAP[1]) : between(rng, 3, 6)) : Math.max(2, Math.ceil(Math.min(...onAt[lose]!) - s0) + 1);
       if (need * 1.2 <= wait) { t += Math.round(need * 1.2); cp[o] = 100; status = "Round won"; ww = ["", ""]; snap(); break; }
       cp[o] = Math.min(99, cp[o]! + wait / 1.2); t += wait;
       const s1 = Math.round(t); absent = [onAt[0]!.map((v) => v > s1), onAt[1]!.map((v) => v > s1)];
