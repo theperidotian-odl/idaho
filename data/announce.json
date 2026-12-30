@@ -115,62 +115,9 @@
   "S1-KR-B-3-1": "2026-12-29T22:34:26.095Z",
   "S1-KR-B-3-2": "2026-12-29T22:54:01.827Z",
   "S1-PAC-SF2": "2026-12-30T11:39:57.270Z",
-  "S1-PAC-SF1": "2026-12-30T11:44:54.216Z"
+  "S1-PAC-SF1": "2026-12-30T11:44:54.216Z",
+  "S1-PAC-F": "2026-12-30T12:35:13.271Z"
  },
- "pending": [
-  {
-   "id": "S1-PAC-F",
-   "endMs": 1798633911000,
-   "competition": "Contenders Season 1",
-   "region": "Pacific",
-   "stage": "Final",
-   "day": 3,
-   "t1": {
-    "id": "JDG",
-    "name": "JD Gaming",
-    "emoji": "🛍️",
-    "colour": "#C8102E"
-   },
-   "t2": {
-    "id": "LGD",
-    "name": "LGD Gaming",
-    "emoji": "🌶️",
-    "colour": "#E7141A"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Temple of Anubis",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Paraíso",
-     "w": 2,
-     "sc": [
-      0,
-      1
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "JIQIREN",
-   "mvpRating": 1.36,
-   "sim": 1507447911000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
