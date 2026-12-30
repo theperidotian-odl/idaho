@@ -17,7 +17,9 @@
     var list = scrims.scrims.filter(function (s) { return s.team === t.id; }).sort(function (a, b) { return b.at - a.at; });
     if (!list.length) return '<p class="muted">No scrims played yet. The first ones start at 6 AM Eastern and show here when they end.</p>';
     return '<ul class="sres">' + list.map(function (s) {
-      var side = function (names, won) { return '<span class="side' + (won ? " won" : "") + '">' + names.map(esc).join(", ") + "</span>"; };
+      // Damage, Tank, Support (the line-up order, two each), A to Z within each role (commissioner 2026-12-30).
+      var byRole = function (names) { return [0, 2, 4].map(function (i) { return names.slice(i, i + 2).sort(function (a, b) { return a.localeCompare(b, undefined, { sensitivity: "base" }); }); }).reduce(function (a, b) { return a.concat(b); }, []); };
+      var side = function (names, won) { return '<span class="side' + (won ? " won" : "") + '">' + byRole(names).map(esc).join(", ") + "</span>"; };
       var w = s.score[0] > s.score[1] ? 1 : s.score[1] > s.score[0] ? 2 : 0;
       return '<li><span class="stime">' + esc(when(s.at)) + '</span><span class="sscore">Side A <b>' + s.score[0] + "–" + s.score[1] + "</b> Side B</span>" +
         '<details><summary>Sides and maps</summary><p><b>Side A' + (w === 1 ? " (won)" : "") + ":</b> " + side(s.a, w === 1) + "</p><p><b>Side B" + (w === 2 ? " (won)" : "") + ":</b> " + side(s.b, w === 2) + "</p>" +
