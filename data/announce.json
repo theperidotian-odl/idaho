@@ -123,6 +123,78 @@
   "S1-EMEA-SF1": "2026-12-30T15:46:12.314Z",
   "S1-EMEA-SF2": "2026-12-30T15:55:47.268Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-EMEA-F",
+   "endMs": 1798651408000,
+   "competition": "Contenders Season 1",
+   "region": "EMEA",
+   "stage": "Final",
+   "day": 3,
+   "t1": {
+    "id": "SK",
+    "name": "SK Gaming",
+    "emoji": "🛡️",
+    "colour": "#78F5FA"
+   },
+   "t2": {
+    "id": "BAR",
+    "name": "FC Barça Esports",
+    "emoji": "⚽",
+    "colour": "#C49027"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Oasis",
+     "w": 2,
+     "sc": [
+      1,
+      2
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Volskaya Industries",
+     "w": 2,
+     "sc": [
+      2,
+      3
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Neon Junction",
+     "w": 1,
+     "sc": [
+      5,
+      4
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Rialto",
+     "w": 1,
+     "sc": [
+      3,
+      2
+     ]
+    },
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "sharyk",
+   "mvpRating": 1.33,
+   "sim": 1507465408000
+  }
+ ],
  "pendingDays": []
 }
