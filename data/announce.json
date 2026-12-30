@@ -120,62 +120,9 @@
   "S1-AMER-SF2": "2026-12-30T13:35:26.173Z",
   "S1-AMER-SF1": "2026-12-30T13:58:46.018Z",
   "S1-AMER-F": "2026-12-30T15:05:55.674Z",
-  "S1-EMEA-SF1": "2026-12-30T15:46:12.314Z"
+  "S1-EMEA-SF1": "2026-12-30T15:46:12.314Z",
+  "S1-EMEA-SF2": "2026-12-30T15:55:47.268Z"
  },
- "pending": [
-  {
-   "id": "S1-EMEA-SF2",
-   "endMs": 1798646039000,
-   "competition": "Contenders Season 1",
-   "region": "EMEA",
-   "stage": "Semifinal 2",
-   "day": 3,
-   "t1": {
-    "id": "VP",
-    "name": "Virtus.pro",
-    "emoji": "🐻",
-    "colour": "#FE5000"
-   },
-   "t2": {
-    "id": "BAR",
-    "name": "FC Barça Esports",
-    "emoji": "⚽",
-    "colour": "#C49027"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Horizon Lunar Colony",
-     "w": 2,
-     "sc": [
-      3,
-      4
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Neon Junction",
-     "w": 2,
-     "sc": [
-      2,
-      3
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "Kai",
-   "mvpRating": 1.42,
-   "sim": 1507460039000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
