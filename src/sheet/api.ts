@@ -12,8 +12,8 @@ export interface SheetsApi {
   clearValues(range: string): Promise<void>;
   /** Titles of the tabs. */
   tabs(): Promise<string[]>;
-  /** Adds an empty tab (hidden or not). */
-  addTab(title: string, hidden: boolean): Promise<void>;
+  /** Adds an empty tab (hidden or not), `columns` wide (6 if not given). */
+  addTab(title: string, hidden: boolean, columns?: number): Promise<void>;
 }
 
 export interface ServiceAccountKey {
@@ -111,7 +111,7 @@ export class GoogleSheetsApi implements SheetsApi {
     return (r.sheets ?? []).map((s) => s.properties.title);
   }
 
-  async addTab(title: string, hidden: boolean): Promise<void> {
-    await this.call(":batchUpdate", { method: "POST", body: { requests: [{ addSheet: { properties: { title, hidden, gridProperties: { rowCount: 400, columnCount: 6 } } } }] } });
+  async addTab(title: string, hidden: boolean, columns = 6): Promise<void> {
+    await this.call(":batchUpdate", { method: "POST", body: { requests: [{ addSheet: { properties: { title, hidden, gridProperties: { rowCount: 400, columnCount: columns } } } }] } });
   }
 }

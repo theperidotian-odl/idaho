@@ -89,7 +89,7 @@ async function main(): Promise<void> {
   } catch (e) { console.log(`::warning::Ranked: ${e instanceof Error ? e.message : String(e)}`); }
   // OWL franchise scrims (src/scrims.ts): each finished hour's internal matches, kept out of results, history and chemistry.
   let scrims = false;
-  try { scrims = runScrims(league, secret, now); } catch (e) { console.log(`::warning::Scrims: ${e instanceof Error ? e.message : String(e)}`); }
+  try { scrims = await runScrims(league, secret, now, sheet); } catch (e) { console.log(`::warning::Scrims: ${e instanceof Error ? e.message : String(e)}`); }
   const hints = new Map((await sheet.getValues("Teams!A2:H1000").catch(() => [] as string[][])).map((r) => [(r[0] ?? "").trim(), (r[7] ?? "").trim()]));
   const cal = parseCalendar(await sheet.getValues("Calendar!A1:Z3000").catch(() => [] as string[][])).rows;
   const byId = new Map(teams.map((t) => [t.id, t]));

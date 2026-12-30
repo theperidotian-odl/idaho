@@ -2,7 +2,7 @@
 // in the same hour, fewest scrims first, each hour played once, and scrims never touch results or history.
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
-import { dueSlots, playSlot, SHOW_AFTER, type ScrimFile } from "./scrims.js";
+import { dueSlots, playSlot, readHidden, writeHidden, SHOW_AFTER, type Hidden, type ScrimFile } from "./scrims.js";
 import { slotStart } from "./official.js";
 
 const PH = ["ID", "Name", "Role", "Region", "Club team", "Olympics team", "Max Elims", "Max Assists", "Max Deaths", "Max Damage", "Max Healing", "Max Mitigated", "Hero 1", "Birthday"];
@@ -43,4 +43,17 @@ for (const role of roles) {
   assert.ok(Math.max(...c) - Math.min(...c) <= 2);
 }
 for (const [team, log] of Object.entries(f.log)) for (const x of Object.values(log)) assert.ok(x.w + x.l <= x.s && x.s <= 2, team);
+// Hidden numbers (maps, map wins, ratings) per team and player, kept in the sheet's hidden tab, never in the public file.
+const h: Hidden = {};
+const g = playSlot(empty, due[0]!, inv, league, "secret", h);
+assert.ok(!JSON.stringify(g).includes("rsum"), "no ratings in the public file");
+const mapsA = g.scrims.find((s) => s.team === "A")!.maps.length;
+for (const n of g.scrims.find((s) => s.team === "A")!.a) assert.equal(h.A![n]!.maps, mapsA);
+let tab: string[][] = [];
+const sheet = { tabs: async () => ["Scrim stats"], addTab: async () => {}, clearValues: async () => { tab = []; },
+  setValues: async (_r: string, v: (string | number)[][]) => { tab = v.map((r) => r.map(String)); }, getValues: async () => tab.slice(1) };
+await writeHidden(sheet, g, h, new Set([due[0]!.key]));
+const back = await readHidden(sheet);
+assert.ok(back.counted.has(due[0]!.key), "counted hours are kept");
+assert.equal(Object.keys(back.hidden.A!).length, Object.keys(h.A!).length);
 console.log("scrims selftest OK");

@@ -10,6 +10,8 @@ import { formsForDay } from "./engine/tick.js";
 import type { League, Player, Role } from "./engine/types.js";
 import { makeRng, type Rng } from "./rng.js";
 import { rulesAt, slotStart } from "./official.js";
+import { Rating } from "./rating.js";
+import type { SheetsApi } from "./sheet/api.js";
 
 export const SCRIM_FILE = "data/owl/scrims.json";
 export const INVITES_FILE = "data/owl/invites.json";
@@ -19,6 +21,10 @@ export const SHOW_AFTER = 45 * 60_000;
 
 export interface ScrimLine { s: number; w: number; l: number }
 export interface Scrim { team: string; at: number; a: string[]; b: string[]; score: [number, number]; maps: { map: string; mode: string; w: 0 | 1 | 2 }[] }
+/** Hidden, for asking prices, cuts and signings (commissioner 2026-12-30): each player's maps and map ratings, per team.
+ *  Never in the public file: it goes to the Command Center's hidden "Scrim stats" tab (writeHidden). */
+export interface HiddenLine { id: string; role: string; maps: number; mw: number; ml: number; rsum: number }
+export type Hidden = Record<string, Record<string, HiddenLine>>;
 export interface ScrimFile { v: 1; played: string[]; log: Record<string, Record<string, ScrimLine>>; scrims: Scrim[] }
 interface Invitee { name: string; role: Role }
 interface InvitesFile { teams: Record<string, Invitee[]> }
@@ -43,7 +49,7 @@ export function dueSlots(f: ScrimFile, now: number): { key: string; day: string;
 
 /** Plays one hour: every team in a random order picks 4 tanks, 4 damage and 4 supports from its invitees who are free this
  *  hour, fewest scrims with that team first (ties at random), then splits them into two random sides. */
-export function playSlot(f: ScrimFile, slot: { key: string; day: string; at: number }, inv: InvitesFile, league: League, secret: string): ScrimFile {
+export function playSlot(f: ScrimFile, slot: { key: string; day: string; at: number }, inv: InvitesFile, league: League, secret: string, hidden: Hidden = {}): ScrimFile {
   const rng = makeRng(`${secret}|scrims|${slot.key}`);
   const byName = new Map(league.players.map((p) => [p.name, p]));
   const lg: League = { ...league, ...rulesAt(slot.at), noSigBonus: true };
@@ -68,6 +74,13 @@ export function playSlot(f: ScrimFile, slot: { key: string; day: string; at: num
       const map = maps[Math.floor(rng() * maps.length)]!;
       const r = fightMap(map.mode, map, "Side A", "Side B", A, B, lg, makeRng(`${secret}|scrims|${slot.key}|${team}|${n}`), forms);
       if (r.winner) score[r.winner - 1]! += 1;
+      const min = (r.dur ?? 600) / 60, h = (hidden[team] ??= {});
+      [A, B].forEach((ps, s) => ps.forEach((p, i) => {
+        const l = r.simStats?.[s]?.[i]?.line, res = r.winner === 0 ? 0 : r.winner === s + 1 ? 1 : -1;
+        const x = (h[p.name] ??= { id: p.id, role: p.role, maps: 0, mw: 0, ml: 0, rsum: 0 });
+        x.maps += 1; if (res > 0) x.mw += 1; else if (res < 0) x.ml += 1;
+        if (l) x.rsum += Rating.rate(p.role, [l.elims, l.assists, l.deaths, l.damage, l.healing, l.mitigated], min, res, "Contenders Season 0");
+      }));
       played.push({ map: map.name, mode: map.mode, w: r.winner });
     }
     const winner = score[0] === score[1] ? 0 : score[0] > score[1] ? 1 : 2;
@@ -81,14 +94,50 @@ export function playSlot(f: ScrimFile, slot: { key: string; day: string; at: num
   return out;
 }
 
-/** The job's step: plays every due hour with the trial lists as they stand. Returns true when the file changed. */
-export function runScrims(league: League, secret: string, now: number): boolean {
+export const HIDDEN_TAB = "Scrim stats";
+const HEAD = ["Team", "ID", "Name", "Role", "Scrims", "Scrim W", "Scrim L", "Maps", "Map W", "Map L", "Avg map rating", "Rating sum", "", "Hours counted"];
+
+/** Reads the hidden tab: the totals so far and the hours already in them. */
+export async function readHidden(sheet: SheetsApi): Promise<{ hidden: Hidden; counted: Set<string> }> {
+  if (!(await sheet.tabs()).includes(HIDDEN_TAB)) await sheet.addTab(HIDDEN_TAB, true, HEAD.length);
+  const rows = await sheet.getValues(`${HIDDEN_TAB}!A2:N2000`);
+  const hidden: Hidden = {}, counted = new Set<string>();
+  for (const r of rows) {
+    if (r[13]) counted.add(r[13]);
+    if (!r[0] || !r[2]) continue;
+    (hidden[r[0]] ??= {})[r[2]] = { id: r[1] ?? "", role: r[3] ?? "", maps: +(r[7] ?? 0), mw: +(r[8] ?? 0), ml: +(r[9] ?? 0), rsum: +(r[11] ?? 0) };
+  }
+  return { hidden, counted };
+}
+/** Writes the hidden tab again: one row per team and player, with the public scrim counts beside the hidden map numbers. */
+export async function writeHidden(sheet: SheetsApi, f: ScrimFile, hidden: Hidden, counted: Set<string>): Promise<void> {
+  const rows: (string | number)[][] = [];
+  for (const team of Object.keys(hidden).sort()) for (const [name, x] of Object.entries(hidden[team]!).sort()) {
+    const s = f.log[team]?.[name] ?? { s: 0, w: 0, l: 0 };
+    rows.push([team, x.id, name, x.role, s.s, s.w, s.l, x.maps, x.mw, x.ml, x.maps ? Math.round((x.rsum / x.maps) * 100) / 100 : "", Math.round(x.rsum * 100) / 100, "", ""]);
+  }
+  const keys = [...counted];
+  for (let i = 0; i < keys.length; i++) { while (rows.length <= i) rows.push(Array(HEAD.length).fill("")); rows[i]![13] = keys[i]!; }
+  await sheet.clearValues(`${HIDDEN_TAB}!A1:N2000`);
+  await sheet.setValues(`${HIDDEN_TAB}!A1`, [HEAD, ...rows]);
+}
+
+/** The job's step: plays every due hour with the trial lists as they stand, adds the hidden numbers to the Command Center's
+ *  "Scrim stats" tab first (an hour already counted there is not added twice), then saves the public file. Returns true when
+ *  the public file changed. */
+export async function runScrims(league: League, secret: string, now: number, sheet: SheetsApi): Promise<boolean> {
   if (!existsSync(INVITES_FILE)) return false;
   let f = loadScrims();
   const due = dueSlots(f, now);
   if (!due.length) return false;
   const inv = JSON.parse(readFileSync(INVITES_FILE, "utf8")) as InvitesFile;
-  for (const s of due) f = playSlot(f, s, inv, league, secret);
+  const { hidden, counted } = await readHidden(sheet);
+  for (const s of due) {
+    const h: Hidden = counted.has(s.key) ? {} : hidden;
+    f = playSlot(f, s, inv, league, secret, h);
+    counted.add(s.key);
+  }
+  await writeHidden(sheet, f, hidden, counted);
   saveScrims(f);
   console.log(`Scrims: played ${due.map((s) => s.key).join(", ")}.`);
   return true;
