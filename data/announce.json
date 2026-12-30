@@ -124,6 +124,60 @@
   "S1-EMEA-SF2": "2026-12-30T15:55:47.268Z",
   "S1-EMEA-F": "2026-12-30T17:26:15.156Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-KR-SF1",
+   "endMs": 1798654537000,
+   "competition": "Contenders Season 1",
+   "region": "Korea",
+   "stage": "Semifinal 1",
+   "day": 3,
+   "t1": {
+    "id": "BFX",
+    "name": "FEARX",
+    "emoji": "🦊",
+    "colour": "#FBE400"
+   },
+   "t2": {
+    "id": "HLE",
+    "name": "HanWha Life",
+    "emoji": "⚕️",
+    "colour": "#F37321"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Temple of Anubis",
+     "w": 1,
+     "sc": [
+      5,
+      4
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Paraíso",
+     "w": 1,
+     "sc": [
+      3,
+      1
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "Rapel",
+   "mvpRating": 1.39,
+   "sim": 1507468537000
+  }
+ ],
  "pendingDays": []
 }
