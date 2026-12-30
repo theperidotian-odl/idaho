@@ -55,20 +55,34 @@ export function playSlot(f: ScrimFile, slot: { key: string; day: string; at: num
   const lg: League = { ...league, ...rulesAt(slot.at), noSigBonus: true };
   const maps = league.maps.filter((m) => m.inPool && MODE_ORDER.includes(m.mode));
   const forms = formsForDay(secret, slot.day, makeRng);
-  const busy = new Set<string>();
   const out: ScrimFile = { ...f, played: [...f.played, slot.key], log: { ...f.log }, scrims: [...f.scrims] };
-  for (const team of shuffle(Object.keys(inv.teams).sort(), rng)) {
+  // Who plays for whom this hour. A player on several lists can only scrim once an hour, so up to 20 random team orders are
+  // tried and the one that lets the most teams play is kept. Each team takes the players it has scrimmed least first, then
+  // the ones on the fewest other lists (so a player only one team invited isn't left out), ties at random.
+  const lists = new Map<string, number>();
+  for (const l of Object.values(inv.teams)) for (const x of l) lists.set(x.name, (lists.get(x.name) ?? 0) + 1);
+  let plan: { team: string; t: Player[]; d: Player[]; s: Player[] }[] = [];
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const busy = new Set<string>(), got: typeof plan = [];
+    for (const team of shuffle(Object.keys(inv.teams).sort(), rng)) {
+      const log = out.log[team] ?? {};
+      const pick = (r: Role): Player[] => {
+        const free = shuffle(inv.teams[team]!.filter((x) => x.role === r && !busy.has(x.name) && byName.has(x.name)), rng);
+        free.sort((a, b) => ((log[a.name]?.s ?? 0) - (log[b.name]?.s ?? 0)) || ((lists.get(a.name) ?? 0) - (lists.get(b.name) ?? 0)));
+        return free.slice(0, 4).map((x) => byName.get(x.name)!);
+      };
+      const t = pick("Tank"), d = pick("Damage"), s = pick("Support");
+      if (t.length < 4 || d.length < 4 || s.length < 4) continue;
+      for (const p of [...t, ...d, ...s]) busy.add(p.name);
+      got.push({ team, t, d, s });
+    }
+    if (got.length > plan.length) plan = got;
+    if (plan.length === Object.keys(inv.teams).length) break;
+  }
+  for (const { team, t, d, s } of plan.sort((a, b) => a.team.localeCompare(b.team))) {
     const log = (out.log[team] = { ...(out.log[team] ?? {}) });
-    const pick = (r: Role): Player[] => {
-      const free = shuffle(inv.teams[team]!.filter((x) => x.role === r && !busy.has(x.name) && byName.has(x.name)), rng);
-      free.sort((a, b) => (log[a.name]?.s ?? 0) - (log[b.name]?.s ?? 0));
-      return free.slice(0, 4).map((x) => byName.get(x.name)!);
-    };
-    const t = pick("Tank"), d = pick("Damage"), s = pick("Support");
-    if (t.length < 4 || d.length < 4 || s.length < 4) continue;
     const [T, D, S] = [shuffle(t, rng), shuffle(d, rng), shuffle(s, rng)];
     const A = [D[0]!, D[1]!, T[0]!, T[1]!, S[0]!, S[1]!], B = [D[2]!, D[3]!, T[2]!, T[3]!, S[2]!, S[3]!];
-    for (const p of [...A, ...B]) busy.add(p.name);
     const score: [number, number] = [0, 0], played: Scrim["maps"] = [];
     for (let n = 0; n < 7 && score[0] < 3 && score[1] < 3; n++) {
       const map = maps[Math.floor(rng() * maps.length)]!;

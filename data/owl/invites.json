@@ -1,0 +1,1196 @@
+{
+ "v": 1,
+ "drawn": "2026-12-30T20:56:33Z",
+ "teams": {
+  "SF": [
+   {
+    "name": "SADO",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-01-15"
+   },
+   {
+    "name": "Rapel",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-03-30"
+   },
+   {
+    "name": "babybay",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1995-06-23"
+   },
+   {
+    "name": "Munchkin",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-03-27"
+   },
+   {
+    "name": "Trill",
+    "role": "Tank",
+    "nation": "Australia",
+    "flag": "🇦🇺",
+    "birthday": "1997-02-16"
+   },
+   {
+    "name": "Dogman",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1998-07-31"
+   },
+   {
+    "name": "Nenne",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1996-10-31"
+   },
+   {
+    "name": "FCTFCTN",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1993-06-29"
+   },
+   {
+    "name": "beasthalo",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "2000-06-19"
+   },
+   {
+    "name": "SPACE",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "2000-03-28"
+   },
+   {
+    "name": "Choihyobin",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1997-09-05"
+   },
+   {
+    "name": "Pine",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1997-08-15"
+   },
+   {
+    "name": "rOar",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1997-02-22"
+   },
+   {
+    "name": "carpe",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-10-14"
+   },
+   {
+    "name": "Corey",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1999-05-11"
+   },
+   {
+    "name": "Twilight",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-02-08"
+   },
+   {
+    "name": "LiNkzr",
+    "role": "Damage",
+    "nation": "Finland",
+    "flag": "🇫🇮",
+    "birthday": "1994-04-09"
+   },
+   {
+    "name": "Mangachu",
+    "role": "Damage",
+    "nation": "Canada",
+    "flag": "🇨🇦",
+    "birthday": "1996-06-10"
+   },
+   {
+    "name": "FEARLESS",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-05-27"
+   },
+   {
+    "name": "Rascal",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-07-23"
+   },
+   {
+    "name": "iDK",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-04-26"
+   },
+   {
+    "name": "Crimzo",
+    "role": "Support",
+    "nation": "Canada",
+    "flag": "🇨🇦",
+    "birthday": "1999-10-03"
+   },
+   {
+    "name": "NUS",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-04-30"
+   },
+   {
+    "name": "neptuNo",
+    "role": "Support",
+    "nation": "Spain",
+    "flag": "🇪🇸",
+    "birthday": "1992-02-12"
+   }
+  ],
+  "LA": [
+   {
+    "name": "Munchkin",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-03-27"
+   },
+   {
+    "name": "SADO",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-01-15"
+   },
+   {
+    "name": "JIQIREN",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1998-06-03"
+   },
+   {
+    "name": "Reinforce",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "birthday": "1995-07-08"
+   },
+   {
+    "name": "sharyk",
+    "role": "Tank",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1997-02-01"
+   },
+   {
+    "name": "FCTFCTN",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1993-06-29"
+   },
+   {
+    "name": "Profit",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-11-19"
+   },
+   {
+    "name": "Miro",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1996-02-26"
+   },
+   {
+    "name": "ivy",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-06-03"
+   },
+   {
+    "name": "LhCloudy",
+    "role": "Tank",
+    "nation": "Finland",
+    "flag": "🇫🇮",
+    "birthday": "1999-05-21"
+   },
+   {
+    "name": "SPACE",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "2000-03-28"
+   },
+   {
+    "name": "SAEBYEOLBE",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1995-12-23"
+   },
+   {
+    "name": "silkthread",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1999-01-09"
+   },
+   {
+    "name": "ChipSa",
+    "role": "Damage",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1997-11-22"
+   },
+   {
+    "name": "ShaDowBurn",
+    "role": "Damage",
+    "nation": "Russia",
+    "flag": "🇷🇺",
+    "birthday": "1997-01-13"
+   },
+   {
+    "name": "sayaplayer",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-07-29"
+   },
+   {
+    "name": "Myunb0ng",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-06-12"
+   },
+   {
+    "name": "ryujehong",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1991-09-05"
+   },
+   {
+    "name": "HyP",
+    "role": "Support",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "birthday": "1996-02-07"
+   },
+   {
+    "name": "Crimzo",
+    "role": "Support",
+    "nation": "Canada",
+    "flag": "🇨🇦",
+    "birthday": "1999-10-03"
+   },
+   {
+    "name": "BEBE",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-02-03"
+   },
+   {
+    "name": "dhaK",
+    "role": "Support",
+    "nation": "Spain",
+    "flag": "🇪🇸",
+    "birthday": "1989-04-29"
+   },
+   {
+    "name": "Rawkus",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1994-06-16"
+   },
+   {
+    "name": "neptuNo",
+    "role": "Support",
+    "nation": "Spain",
+    "flag": "🇪🇸",
+    "birthday": "1992-02-12"
+   }
+  ],
+  "SHD": [
+   {
+    "name": "JIQIREN",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1998-06-03"
+   },
+   {
+    "name": "ga9A",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "2000-04-12"
+   },
+   {
+    "name": "lateyoung",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1999-07-05"
+   },
+   {
+    "name": "JinMu",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1999-05-15"
+   },
+   {
+    "name": "YangXiaoLong",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1997-03-12"
+   },
+   {
+    "name": "Elsa",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "2000-06-21"
+   },
+   {
+    "name": "GARRY",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1994-09-21"
+   },
+   {
+    "name": "Diya",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1999-07-30"
+   },
+   {
+    "name": "Undead",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1995-07-03"
+   },
+   {
+    "name": "ColdesT",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1999-03-13"
+   },
+   {
+    "name": "Kyo",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1998-12-11"
+   },
+   {
+    "name": "Xushu",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1995-01-01"
+   },
+   {
+    "name": "Nenne",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1996-10-31"
+   },
+   {
+    "name": "Bunny",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-05-15"
+   },
+   {
+    "name": "sleepy",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1998-09-16"
+   },
+   {
+    "name": "Cr0ng",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-10-03"
+   },
+   {
+    "name": "GiG",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1998-01-22"
+   },
+   {
+    "name": "Danteh",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1999-03-24"
+   },
+   {
+    "name": "bqb",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-07-03"
+   },
+   {
+    "name": "Fire",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1997-05-29"
+   },
+   {
+    "name": "Fate",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-10-15"
+   },
+   {
+    "name": "Fiveking",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1997-12-08"
+   },
+   {
+    "name": "Freefeel",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1995-07-29"
+   },
+   {
+    "name": "uNKOE",
+    "role": "Support",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "birthday": "1995-12-24"
+   }
+  ],
+  "CHI": [
+   {
+    "name": "Trill",
+    "role": "Tank",
+    "nation": "Australia",
+    "flag": "🇦🇺",
+    "birthday": "1997-02-16"
+   },
+   {
+    "name": "Kai",
+    "role": "Damage",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "2000-06-17"
+   },
+   {
+    "name": "Scyle",
+    "role": "Support",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "birthday": "1999-10-27"
+   },
+   {
+    "name": "JinMu",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1999-05-15"
+   },
+   {
+    "name": "Hooreg",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1996-09-18"
+   },
+   {
+    "name": "frdwnr",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1999-10-11"
+   },
+   {
+    "name": "Elk",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1999-09-23"
+   },
+   {
+    "name": "lateyoung",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1999-07-05"
+   },
+   {
+    "name": "ZUNBA",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1997-10-29"
+   },
+   {
+    "name": "Diya",
+    "role": "Damage",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1999-07-30"
+   },
+   {
+    "name": "BenBest",
+    "role": "Tank",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "birthday": "1995-11-17"
+   },
+   {
+    "name": "sayaplayer",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-07-29"
+   },
+   {
+    "name": "Mistakes",
+    "role": "Damage",
+    "nation": "Russia",
+    "flag": "🇷🇺",
+    "birthday": "1997-03-26"
+   },
+   {
+    "name": "Mano",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1996-04-12"
+   },
+   {
+    "name": "cocco",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "birthday": "1989-10-26"
+   },
+   {
+    "name": "SoOn",
+    "role": "Damage",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "birthday": "1994-02-04"
+   },
+   {
+    "name": "ArHaN",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1995-11-03"
+   },
+   {
+    "name": "ryujehong",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1991-09-05"
+   },
+   {
+    "name": "Muma",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1998-08-17"
+   },
+   {
+    "name": "HaGoPeun",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1994-09-24"
+   },
+   {
+    "name": "solace",
+    "role": "Support",
+    "nation": "Australia",
+    "flag": "🇦🇺",
+    "birthday": "1997-01-04"
+   },
+   {
+    "name": "Paintbrush",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1996-03-19"
+   },
+   {
+    "name": "dhaK",
+    "role": "Support",
+    "nation": "Spain",
+    "flag": "🇪🇸",
+    "birthday": "1989-04-29"
+   },
+   {
+    "name": "Custa",
+    "role": "Support",
+    "nation": "Australia",
+    "flag": "🇦🇺",
+    "birthday": "1993-11-22"
+   }
+  ],
+  "TKY": [
+   {
+    "name": "qki",
+    "role": "Damage",
+    "nation": "Japan",
+    "flag": "🇯🇵",
+    "birthday": "1998-02-20"
+   },
+   {
+    "name": "Nico",
+    "role": "Damage",
+    "nation": "Japan",
+    "flag": "🇯🇵",
+    "birthday": "1999-02-03"
+   },
+   {
+    "name": "Rrmy",
+    "role": "Damage",
+    "nation": "Japan",
+    "flag": "🇯🇵",
+    "birthday": "1996-07-25"
+   },
+   {
+    "name": "Reinforce",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "birthday": "1995-07-08"
+   },
+   {
+    "name": "Coluge",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1999-12-01"
+   },
+   {
+    "name": "beasthalo",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "2000-06-19"
+   },
+   {
+    "name": "Poko",
+    "role": "Tank",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "birthday": "1996-07-21"
+   },
+   {
+    "name": "eqo",
+    "role": "Damage",
+    "nation": "Colombia",
+    "flag": "🇨🇴",
+    "birthday": "1999-05-10"
+   },
+   {
+    "name": "Hooreg",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1996-09-18"
+   },
+   {
+    "name": "rOar",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1997-02-22"
+   },
+   {
+    "name": "aKm",
+    "role": "Damage",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "birthday": "1995-12-11"
+   },
+   {
+    "name": "Mistakes",
+    "role": "Damage",
+    "nation": "Russia",
+    "flag": "🇷🇺",
+    "birthday": "1997-03-26"
+   },
+   {
+    "name": "HaGoPeun",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1994-09-24"
+   },
+   {
+    "name": "Leo",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1996-09-16"
+   },
+   {
+    "name": "Danteh",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1999-03-24"
+   },
+   {
+    "name": "Myunb0ng",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-06-12"
+   },
+   {
+    "name": "Numlocked",
+    "role": "Tank",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1993-01-28"
+   },
+   {
+    "name": "Fusions",
+    "role": "Tank",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1999-03-25"
+   },
+   {
+    "name": "Kyo",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1998-12-11"
+   },
+   {
+    "name": "Kruise",
+    "role": "Support",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1996-08-06"
+   },
+   {
+    "name": "Altering",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1994-03-22"
+   },
+   {
+    "name": "Paintbrush",
+    "role": "Support",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1996-03-19"
+   },
+   {
+    "name": "Aid",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1994-04-07"
+   },
+   {
+    "name": "Freefeel",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1995-07-29"
+   }
+  ],
+  "LDN": [
+   {
+    "name": "Scyle",
+    "role": "Support",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "birthday": "1999-10-27"
+   },
+   {
+    "name": "Abbs",
+    "role": "Support",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1999-02-06"
+   },
+   {
+    "name": "sharyk",
+    "role": "Tank",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1997-02-01"
+   },
+   {
+    "name": "Kai",
+    "role": "Damage",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "2000-06-17"
+   },
+   {
+    "name": "Reinforce",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "birthday": "1995-07-08"
+   },
+   {
+    "name": "Boombox",
+    "role": "Support",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1997-04-17"
+   },
+   {
+    "name": "FunnyAstro",
+    "role": "Support",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "2000-03-21"
+   },
+   {
+    "name": "Nevix",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "birthday": "1996-06-24"
+   },
+   {
+    "name": "kellex",
+    "role": "Support",
+    "nation": "Denmark",
+    "flag": "🇩🇰",
+    "birthday": "1999-02-09"
+   },
+   {
+    "name": "Poko",
+    "role": "Tank",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "birthday": "1996-07-21"
+   },
+   {
+    "name": "aKm",
+    "role": "Damage",
+    "nation": "France",
+    "flag": "🇫🇷",
+    "birthday": "1995-12-11"
+   },
+   {
+    "name": "Seagull",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1992-07-23"
+   },
+   {
+    "name": "Highly",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-03-13"
+   },
+   {
+    "name": "NLaaeR",
+    "role": "Damage",
+    "nation": "Russia",
+    "flag": "🇷🇺",
+    "birthday": "1998-08-04"
+   },
+   {
+    "name": "Asher",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1995-09-12"
+   },
+   {
+    "name": "Logix",
+    "role": "Damage",
+    "nation": "Belgium",
+    "flag": "🇧🇪",
+    "birthday": "1997-06-11"
+   },
+   {
+    "name": "Manneten",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "birthday": "1997-06-01"
+   },
+   {
+    "name": "Shax",
+    "role": "Damage",
+    "nation": "Denmark",
+    "flag": "🇩🇰",
+    "birthday": "1999-04-09"
+   },
+   {
+    "name": "Shaz",
+    "role": "Support",
+    "nation": "Finland",
+    "flag": "🇫🇮",
+    "birthday": "1998-05-12"
+   },
+   {
+    "name": "Spree",
+    "role": "Tank",
+    "nation": "Belgium",
+    "flag": "🇧🇪",
+    "birthday": "1995-06-05"
+   },
+   {
+    "name": "KSF",
+    "role": "Damage",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1999-08-20"
+   },
+   {
+    "name": "Numlocked",
+    "role": "Tank",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1993-01-28"
+   },
+   {
+    "name": "Kruise",
+    "role": "Support",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1996-08-06"
+   },
+   {
+    "name": "Mcgravy",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1997-02-11"
+   }
+  ],
+  "DNV": [
+   {
+    "name": "sharyk",
+    "role": "Tank",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1997-02-01"
+   },
+   {
+    "name": "Abbs",
+    "role": "Support",
+    "nation": "United Kingdom",
+    "flag": "🇬🇧",
+    "birthday": "1999-02-06"
+   },
+   {
+    "name": "SAEBYEOLBE",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1995-12-23"
+   },
+   {
+    "name": "snillo",
+    "role": "Damage",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "birthday": "2000-03-02"
+   },
+   {
+    "name": "NLaaeR",
+    "role": "Damage",
+    "nation": "Russia",
+    "flag": "🇷🇺",
+    "birthday": "1998-08-04"
+   },
+   {
+    "name": "GangNamJin",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-11-11"
+   },
+   {
+    "name": "Roolf",
+    "role": "Support",
+    "nation": "Canada",
+    "flag": "🇨🇦",
+    "birthday": "1995-04-04"
+   },
+   {
+    "name": "carpe",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-10-14"
+   },
+   {
+    "name": "Agilities",
+    "role": "Damage",
+    "nation": "Canada",
+    "flag": "🇨🇦",
+    "birthday": "1999-12-27"
+   },
+   {
+    "name": "Kyo",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1998-12-11"
+   },
+   {
+    "name": "KariV",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-01-08"
+   },
+   {
+    "name": "Rascal",
+    "role": "Support",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-07-23"
+   },
+   {
+    "name": "Manneten",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "birthday": "1997-06-01"
+   },
+   {
+    "name": "Crimzo",
+    "role": "Support",
+    "nation": "Canada",
+    "flag": "🇨🇦",
+    "birthday": "1999-10-03"
+   },
+   {
+    "name": "FEARLESS",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1998-05-27"
+   },
+   {
+    "name": "qki",
+    "role": "Damage",
+    "nation": "Japan",
+    "flag": "🇯🇵",
+    "birthday": "1998-02-20"
+   },
+   {
+    "name": "ColdesT",
+    "role": "Support",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1999-03-13"
+   },
+   {
+    "name": "Colourhex",
+    "role": "Damage",
+    "nation": "New Zealand",
+    "flag": "🇳🇿",
+    "birthday": "1997-11-17"
+   },
+   {
+    "name": "cocco",
+    "role": "Tank",
+    "nation": "Sweden",
+    "flag": "🇸🇪",
+    "birthday": "1989-10-26"
+   },
+   {
+    "name": "coolmatt",
+    "role": "Tank",
+    "nation": "United States",
+    "flag": "🇺🇸",
+    "birthday": "1989-07-29"
+   },
+   {
+    "name": "ameng",
+    "role": "Tank",
+    "nation": "China",
+    "flag": "🇨🇳",
+    "birthday": "1996-09-29"
+   },
+   {
+    "name": "DREAMER",
+    "role": "Tank",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-05-31"
+   },
+   {
+    "name": "Molf1g",
+    "role": "Tank",
+    "nation": "Denmark",
+    "flag": "🇩🇰",
+    "birthday": "1997-09-02"
+   },
+   {
+    "name": "Birdring",
+    "role": "Damage",
+    "nation": "Korea",
+    "flag": "🇰🇷",
+    "birthday": "1999-05-28"
+   }
+  ]
+ }
+}
