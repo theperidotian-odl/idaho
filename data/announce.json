@@ -120,6 +120,69 @@
   "S1-AMER-SF2": "2026-12-30T13:35:26.173Z",
   "S1-AMER-SF1": "2026-12-30T13:58:46.018Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-AMER-F",
+   "endMs": 1798642997000,
+   "competition": "Contenders Season 1",
+   "region": "AMER",
+   "stage": "Final",
+   "day": 3,
+   "t1": {
+    "id": "TL",
+    "name": "Team Liquid",
+    "emoji": "🐴",
+    "colour": "#3BB0D4"
+   },
+   "t2": {
+    "id": "FLY",
+    "name": "FlyQuest",
+    "emoji": "🌿",
+    "colour": "#0A8A4A"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Oasis",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Hanamura",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Midtown",
+     "w": 0,
+     "sc": [
+      3,
+      3
+     ]
+    },
+    {
+     "mode": "Escort",
+     "map": "Junkertown",
+     "w": 1,
+     "sc": [
+      4,
+      3
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "Mocha",
+   "mvpRating": 1.36,
+   "sim": 1507456997000
+  }
+ ],
  "pendingDays": []
 }
