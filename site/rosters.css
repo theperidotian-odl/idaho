@@ -88,3 +88,6 @@ html.cb .rhead .lcell { margin-left: 0; }
 :root[data-theme="dark"] .plist li.trialing { background: #5a2a0c; color: #fff; }
 :root[data-theme="dark"] .plist li.trialing .pname { color: #fff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plist li.trialing { background: #5a2a0c; color: #fff; } :root:not([data-theme="light"]) .plist li.trialing .pname { color: #fff; } }
+
+/* A team with no logo yet: its emoji stands in at the logo size (commissioner 2026-12-30). */
+.rhead .temoji { font-size: 2.2em; line-height: 1; display: inline-block; vertical-align: middle; }
