@@ -13,7 +13,7 @@
   ];
   var REGIONS = window.Brand.REGIONS;
   var ROLE_ORDER = { Damage: 0, Tank: 1, Support: 2 };
-  var teams = [], players = [], roleEmoji = {}, lineups = {}, trophies = {}, signed = {}, invites = {};
+  var teams = [], players = [], roleEmoji = {}, lineups = {}, trophies = {}, signed = {}, invites = {}, scrimLog = {};
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
 
@@ -191,6 +191,11 @@
   });
   /** OWL trial invites (data/owl/invites.json, drawn at 4 PM ET each scrim day, commissioner 2026-12-30): who each franchise
    *  invited, and which teams each player is trialing with (their Contenders row turns orange). */
+  /** A trial invitee's scrims with this team (src/scrims.ts, commissioner 2026-12-30): " · 3 scrims, 2-1". */
+  function scrimText(team, name) {
+    var x = (scrimLog[team] || {})[name];
+    return x && x.s ? " · " + x.s + (x.s === 1 ? " scrim, " : " scrims, ") + x.w + "-" + x.l : "";
+  }
   function trialsOf(name) { return Object.keys(invites).filter(function (c) { return invites[c].some(function (p) { return p.name === name; }); }); }
   function trialList(t) {
     var list = (invites[t.id] || []).slice().sort(function (a, b) {
@@ -203,12 +208,13 @@
         return '<li><span class="role" title="' + esc(p.role) + '"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + '</span><span class="vh">' + esc(p.role) + "</span></span>" +
           '<span class="flag" title="' + esc(p.nation) + '"><span aria-hidden="true">' + esc(p.flag) + '</span><span class="vh">' + esc(p.nation) + "</span></span>" +
           '<span class="pcell"><button type="button" class="pname plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + esc(p.name) + "</button>" +
-          '<span class="tclub muted">' + esc(full.club || "Free agent") + "</span></span>" + ageCells(Object.assign({}, p, full)) + "</li>";
+          '<span class="tclub muted">' + esc(full.club || "Free agent") + scrimText(t.id, p.name) + "</span></span>" + ageCells(Object.assign({}, p, full)) + "</li>";
       }).join("") + "</ul></details>";
   }
   function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }); }
-  Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json"), getJson("trophies.json"), getJson("signings.json"), getJson("invites.json")]).then(function (res) {
+  Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json"), getJson("trophies.json"), getJson("signings.json"), getJson("invites.json"), getJson("scrims.json")]).then(function (res) {
     invites = (res[5] && res[5].teams) || {};
+    scrimLog = (res[6] && res[6].log) || {};
     signed = (res[4] && res[4].managers) || {};
     trophies = (res[3] && res[3].teams) || {};
     lineups = (res[2] && res[2].competitions) || {};

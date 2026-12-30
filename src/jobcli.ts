@@ -21,6 +21,7 @@ import { SEASON1_PLAN } from "./contenders.js";
 import { freezeOlympicsIfReady, OLY, OLYMPICS_NAME } from "./olympics.js";
 import { driveLogoSaver, findSignings, loadSignings, saveSignings, SIGNINGS_FILE } from "./signings.js";
 import { teamsFromSheet } from "./teams.js";
+import { runScrims } from "./scrims.js";
 import { dueDays, loadRanked, owlSeasonFrom, playDay, RANKED_FILE, saveRanked, START_SR, RANKED_HOUR } from "./ranked.js";
 
 async function main(): Promise<void> {
@@ -86,6 +87,9 @@ async function main(): Promise<void> {
       console.log(`Ranked: played ${days.join(", ")}.`);
     } else if (!existsSync(RANKED_FILE)) { saveRanked(r); ranked = true; }
   } catch (e) { console.log(`::warning::Ranked: ${e instanceof Error ? e.message : String(e)}`); }
+  // OWL franchise scrims (src/scrims.ts): each finished hour's internal matches, kept out of results, history and chemistry.
+  let scrims = false;
+  try { scrims = runScrims(league, secret, now); } catch (e) { console.log(`::warning::Scrims: ${e instanceof Error ? e.message : String(e)}`); }
   const hints = new Map((await sheet.getValues("Teams!A2:H1000").catch(() => [] as string[][])).map((r) => [(r[0] ?? "").trim(), (r[7] ?? "").trim()]));
   const cal = parseCalendar(await sheet.getValues("Calendar!A1:Z3000").catch(() => [] as string[][])).rows;
   const byId = new Map(teams.map((t) => [t.id, t]));
@@ -113,7 +117,7 @@ async function main(): Promise<void> {
     if (d) a = queueStandings(a, d);
   }
   saveAnnounce(ANNOUNCE_FILE, a);
-  const changed = !!drawn || !!olyDrawn || signed || ranked || locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
+  const changed = !!drawn || !!olyDrawn || signed || ranked || scrims || locked > 0 || recorded > 0 || readFileSync(ANNOUNCE_FILE, "utf8") !== before;
   console.log(`${ended.length} official matches have ended; ${a.pending.length} match posts and ${a.pendingDays.length} standings posts waiting.`);
   const out = process.env.GITHUB_OUTPUT;
   if (out) appendFileSync(out, `changed=${changed}\nlive=${process.env.LIVE_TEST === "on"}\n`);

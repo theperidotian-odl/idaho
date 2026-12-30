@@ -44,7 +44,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/rostergaps.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/trophies.ts", "src/teampages.ts", "src/signings.ts", "src/autosub.ts", "data/signings/**", "data/owl/**", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/ranked.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/rating.ts", "src/engine/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/rostergaps.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/trophies.ts", "src/teampages.ts", "src/signings.ts", "src/autosub.ts", "data/signings/**", "data/owl/**", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/ranked.ts", "src/scrims.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/rating.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
@@ -157,6 +157,8 @@ jobs:
           npm run -s teampages -- _site || echo "::warning::Could not build the team profiles; team pages show none"
           # OWL trial invites (data/owl/invites.json, drawn at 4 PM ET each scrim day) for Team Rosters.
           if [ -f data/owl/invites.json ]; then cp data/owl/invites.json _site/invites.json; fi
+          # OWL scrims (data/owl/scrims.json, src/scrims.ts) for the Scrims page.
+          if [ -f data/owl/scrims.json ]; then cp data/owl/scrims.json _site/scrims.json; fi
           # Ranked SR (data/ranked.json, played by the match job) for Stats > Ranked.
           if [ -f data/ranked.json ]; then mkdir -p _site/data && cp data/ranked.json _site/data/ranked.json; fi
           # The saved play-by-play of finished games (committed in data/plays), for the game pages the standings grid links to.

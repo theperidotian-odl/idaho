@@ -1,0 +1,16 @@
+/* OWL scrims on Live Games (commissioner 2026-12-30). */
+.scrims-live { padding: 0 16px 40px; max-width: 1200px; margin: 0 auto; }
+.scrims-live h2 { font-size: 1.15rem; margin: 22px 0 8px; }
+.scrims-live .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 10px; }
+.scrims-live .tabs button { font: inherit; font-weight: 600; padding: 6px 14px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; }
+.scrims-live .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.scrims-live h3 { margin: 8px 0 4px; font-size: 1rem; }
+.steam { margin-top: 12px; }
+.tabs .jlogo { display: inline-flex; width: 20px; height: 20px; border-radius: 4px; align-items: center; justify-content: center; vertical-align: middle; }
+.tabs .jlogo img { width: 16px; height: 16px; object-fit: contain; }
+.sres { list-style: none; margin: 6px 0; padding: 0; }
+.sres li { padding: 8px 0; border-top: 1px solid var(--line); }
+.sres .stime { display: inline-block; min-width: 13em; color: var(--muted); }
+.sres .side.won { font-weight: 700; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 600px) { .sres .stime { display: block; } }
