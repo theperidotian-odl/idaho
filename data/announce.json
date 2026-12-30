@@ -118,6 +118,60 @@
   "S1-PAC-SF1": "2026-12-30T11:44:54.216Z",
   "S1-PAC-F": "2026-12-30T12:35:13.271Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-AMER-SF2",
+   "endMs": 1798637410000,
+   "competition": "Contenders Season 1",
+   "region": "AMER",
+   "stage": "Semifinal 2",
+   "day": 3,
+   "t1": {
+    "id": "TL",
+    "name": "Team Liquid",
+    "emoji": "🐴",
+    "colour": "#3BB0D4"
+   },
+   "t2": {
+    "id": "IBP",
+    "name": "iBuyPower",
+    "emoji": "🖥️",
+    "colour": "#B41323"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Ilios",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Horizon Lunar Colony",
+     "w": 1,
+     "sc": [
+      2,
+      1
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Blizzard World",
+     "w": 1,
+     "sc": [
+      3,
+      0
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "Mocha",
+   "mvpRating": 1.44,
+   "sim": 1507451410000
+  }
+ ],
  "pendingDays": []
 }
