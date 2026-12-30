@@ -78,3 +78,13 @@ html.cb .rhead .lcell { margin-left: 0; }
 .rcard .trophies { padding: 8px 14px; border-bottom: 1px solid var(--line); }
 .rcard .trophies .plabel { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
 .rcard .trophies ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-weight: 700; }
+/* OWL trial invites (commissioner 2026-12-30): a list under each franchise, and an orange row on the Contenders roster of
+   any player trialing with a franchise. Orange is the site's OWL colour; text on it stays black. */
+.rcard .trials { border-top: 1px solid var(--line); }
+.rcard .trials > summary { cursor: pointer; padding: 8px 14px; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); }
+.rcard .trials .tclub { display: block; font-size: .8rem; }
+.plist li.trialing { background: #fde2cf; box-shadow: inset 4px 0 0 #f06a1a; color: #000; }
+.plist li.trialing .pname, .plist li.trialing .muted { color: #000; }
+:root[data-theme="dark"] .plist li.trialing { background: #5a2a0c; color: #fff; }
+:root[data-theme="dark"] .plist li.trialing .pname { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plist li.trialing { background: #5a2a0c; color: #fff; } :root:not([data-theme="light"]) .plist li.trialing .pname { color: #fff; } }

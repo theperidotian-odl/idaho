@@ -13,7 +13,7 @@
   ];
   var REGIONS = window.Brand.REGIONS;
   var ROLE_ORDER = { Damage: 0, Tank: 1, Support: 2 };
-  var teams = [], players = [], roleEmoji = {}, lineups = {}, trophies = {}, signed = {};
+  var teams = [], players = [], roleEmoji = {}, lineups = {}, trophies = {}, signed = {}, invites = {};
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
 
@@ -66,20 +66,22 @@
       return (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
     });
     var rows = list.length ? '<ul class="plist">' + list.map(function (p) {
+      var tr = t.competition === "Contenders" && key === "club" ? trialsOf(p.name) : [];
+      var trialMark = tr.length ? '<span class="vh">, trialing with ' + esc(tr.join(", ")) + "</span>" : "";
       // One line (commissioner 2026-12-27): role emoji, flag, name, age, 🦉, ✅ or red days until 18. Words stay as tooltips + for screen readers.
-      return '<li><span class="role" title="' + esc(p.role) + '"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + '</span><span class="vh">' + esc(p.role) + "</span></span>" +
+      return '<li' + (tr.length ? ' class="trialing" title="Trialing with ' + esc(tr.join(", ")) + '"' : "") + '><span class="role" title="' + esc(p.role) + '"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + '</span><span class="vh">' + esc(p.role) + "</span></span>" +
         '<span class="flag" title="' + esc(p.nation) + '"><span aria-hidden="true">' + esc(p.flag) + '</span><span class="vh">' + esc(p.nation) + "</span></span>" +
         // Jersey numbers on club teams only: the Olympics never use them (commissioner, 2026-12-26).
         '<span class="pcell"><button type="button" class="pname plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + (key === "club" ? window.Brand.jn(t.id, p.name) : "") + esc(p.name) + "</button>" +
         // An auto-sub, filling in after an OWL signing (src/autosub.ts, commissioner 2026-12-27).
-        (p.sub && key === "club" ? '<span class="asub" title="Auto-sub"><span aria-hidden="true">Ⓢ</span><span class="vh">Auto-sub</span></span>' : "") + "</span>" +
+        trialMark + (p.sub && key === "club" ? '<span class="asub" title="Auto-sub"><span aria-hidden="true">Ⓢ</span><span class="vh">Auto-sub</span></span>' : "") + "</span>" +
         ageCells(p) + "</li>";
     }).join("") + "</ul>" : '<p class="muted empty">No players yet.</p>';
     return '<li class="rcard' + (f ? " followed-card" : "") + '" id="' + (idPrefix || "team-") + slug(t.id) + '">' +
       '<h4 class="rhead" style="' + window.Brand.cardStyle(t.id) + '">' + (f ? '<span class="star-follow" aria-label="Your team"></span>' : "") +
       // The logo sits in its own white or black cell (commissioner 2026-12-16); no player count.
       (window.Brand.hasLogo(t.id) ? '<span class="lcell" style="background:' + (window.Brand.logoBg(t.id) || "#ffffff") + '">' + window.Brand.mark(t.id) + "</span>" +
-        '<span class="tinfo">' + window.Brand.teamLink(t.id, '<span class="tname">' + esc(t.name) + "</span>") : '<span class="tinfo">' + window.Brand.teamLink(t.id, window.Brand.label(t.name))) + ' <span class="tcode">' + esc(t.id) + "</span>" + managerLine(t) + "</span></h4>" + (withPartner ? partnerRow(t) : "") + trophyRow(t) + rows + mapLineups(t) + "</li>";
+        '<span class="tinfo">' + window.Brand.teamLink(t.id, '<span class="tname">' + esc(t.name) + "</span>") : '<span class="tinfo">' + window.Brand.teamLink(t.id, window.Brand.label(t.name))) + ' <span class="tcode">' + esc(t.id) + "</span>" + managerLine(t) + "</span></h4>" + (withPartner ? partnerRow(t) : "") + trophyRow(t) + rows + (t.competition === "OWL" ? trialList(t) : "") + mapLineups(t) + "</li>";
   }
   // Who starts on each map this competition (from testing at the start of the competition; names only), and the bench.
   // A player who isn't in the team's usual six (the most common starter in that slot) is marked, so a bench player who
@@ -187,8 +189,26 @@
     draw();
     document.querySelector("button[" + attr + '="' + picked + '"]').focus({ preventScroll: true });
   });
+  /** OWL trial invites (data/owl/invites.json, drawn at 4 PM ET each scrim day, commissioner 2026-12-30): who each franchise
+   *  invited, and which teams each player is trialing with (their Contenders row turns orange). */
+  function trialsOf(name) { return Object.keys(invites).filter(function (c) { return invites[c].some(function (p) { return p.name === name; }); }); }
+  function trialList(t) {
+    var list = (invites[t.id] || []).slice().sort(function (a, b) {
+      return (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+    });
+    if (!list.length) return "";
+    return '<details class="trials" open><summary>Trial invites <span class="muted">(' + list.length + ")</span></summary>" +
+      '<ul class="plist">' + list.map(function (p) {
+        var full = players.filter(function (x) { return x.name === p.name; })[0] || p;
+        return '<li><span class="role" title="' + esc(p.role) + '"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + '</span><span class="vh">' + esc(p.role) + "</span></span>" +
+          '<span class="flag" title="' + esc(p.nation) + '"><span aria-hidden="true">' + esc(p.flag) + '</span><span class="vh">' + esc(p.nation) + "</span></span>" +
+          '<span class="pcell"><button type="button" class="pname plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + esc(p.name) + "</button>" +
+          '<span class="tclub muted">' + esc(full.club || "Free agent") + "</span></span>" + ageCells(Object.assign({}, p, full)) + "</li>";
+      }).join("") + "</ul></details>";
+  }
   function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }); }
-  Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json"), getJson("trophies.json"), getJson("signings.json")]).then(function (res) {
+  Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json"), getJson("trophies.json"), getJson("signings.json"), getJson("invites.json")]).then(function (res) {
+    invites = (res[5] && res[5].teams) || {};
     signed = (res[4] && res[4].managers) || {};
     trophies = (res[3] && res[3].teams) || {};
     lineups = (res[2] && res[2].competitions) || {};
