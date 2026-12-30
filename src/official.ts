@@ -138,6 +138,31 @@ export function liveWindow(played: OfficialMatch[], now: number, from: number, t
     .map((p) => p.live);
 }
 
+/** A break before a playoff round (commissioner 2026-12-30: a countdown on Live Games for the 10 minute break between
+ *  tournament rounds; round and timer only). `a` = the live keys of the matches it still waits on, all on the live page now;
+ *  `s0` = the earliest it may start from what has already ended (its slot, or an ended match's end + the break); `w` = the
+ *  break. The page starts the countdown the moment the last of `a` ends: start = max(s0, last end + w). Nothing in it comes
+ *  from a match that has not ended, so it gives no result away. */
+export interface RoundBreak { label: string; s0: number; a: string[]; w: number }
+
+export function roundBreaks(played: OfficialMatch[], now: number, wait: number | undefined, order?: string[]): RoundBreak[] {
+  if (wait === undefined) return [];
+  const all = played.map((p) => p.match), by = new Map(played.map((p) => [p.match.id, p])), w = wait * 60_000;
+  const shownNow = new Set(liveWindow(played, now, -Infinity, Infinity, order).map((m) => m.k));
+  const out = new Map<string, RoundBreak>();
+  for (const p of played) {
+    if (!/^Semifinal|^Final$/.test(p.match.stage)) continue;
+    const deps = waitsOn(p.match, all, order).map((f) => by.get(f.id)).filter((x): x is OfficialMatch => !!x);
+    const open = deps.filter((d) => d.live.e > now);
+    // Waits on nothing still being played: the match itself is on the live page already, with its start.
+    if (!open.length || !open.every((d) => shownNow.has(d.live.k))) continue;
+    const ended = deps.filter((d) => d.live.e <= now).map((d) => d.live.e + w);
+    const b = { label: p.live.label, s0: Math.max(slotStart(p.match.date, p.match.hour), ...ended), a: open.map((d) => d.live.k).sort(), w };
+    out.set(b.label + "|" + b.a.join(","), b);
+  }
+  return [...out.values()];
+}
+
 /** Match pages (commissioner 2026-12-18: 🎥 on the schedule pulls up a played match's final results and stats): every
  * official match that has ended by `now`, by schedule id, for data/matches/<id>.dat. Never one that is still on. */
 export function finishedMatches(played: OfficialMatch[], now: number): Map<string, LiveMatch> {

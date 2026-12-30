@@ -588,3 +588,9 @@ html.boxopen { overflow: hidden; }
 .sbtab .pl .plw > *, .sbtab .pl .plw > s > * { flex: none; }
 .sbtab .pl .plw > s { display: flex; align-items: center; gap: 0; min-width: 0; flex: 0 1 auto; }
 .sbtab .pl .plw .plink { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-bottom: 4px; margin-bottom: -4px; }
+/* Break between playoff rounds (commissioner 2026-12-30): round + countdown, no teams. */
+.game.rbrk { text-align: center; gap: 2px; padding: 16px 12px; }
+.rbrk p { margin: 0; }
+.rbrk .rbcomp { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.rbrk .rbround { font-size: 1.15rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.rbrk .cd { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; margin: 4px 0; }

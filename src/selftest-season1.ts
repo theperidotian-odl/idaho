@@ -8,7 +8,7 @@ import { MemorySheets } from "./sheet/memory.js";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { liveWindow, playSeason, revealedSeason, slotStart } from "./official.js";
+import { liveWindow, playSeason, revealedSeason, roundBreaks, slotStart } from "./official.js";
 import { makeRng } from "./rng.js";
 
 const PH = ["ID", "Name", "Role", "Club team", "Olympics team", "Max Elims", "Max Assists", "Max Deaths", "Max Damage", "Max Healing", "Max Mitigated", "Sub-role override"];
@@ -86,6 +86,21 @@ assert.ok(amSF.start >= pacF.live.e + 10 * 60_000 || amSF.start === slot(amSF.ma
 assert.ok(liveWindow(played, pacF.live.e - 1, pacF.live.e - 3 * 3600_000, pacF.live.e + 24 * 3600_000, s1.order).every((m) => m.k !== amSF.live.k), "not shown before the final before it ends");
 assert.ok(liveWindow(played, lastGroup - 1, lastGroup - 3 * 3600_000, lastGroup + 24 * 3600_000).every((m) => !/Semifinal|Grand/.test(m.label)));
 assert.ok(liveWindow(played, lastGroup, lastGroup - 3 * 3600_000, lastGroup + 24 * 3600_000).some((m) => m.k === sf.live.k));
+// Round breaks (commissioner 2026-12-30): while Pacific's final is on, the page knows AMER's semis wait on it (start =
+// max(s0, its end + 10 min) = their real start), and nothing in the break comes from a match still being played.
+{
+  const t = pacF.live.e - 1, bs = roundBreaks(played, t, s1.playoffWait, s1.order);
+  const am = bs.find((b) => b.label === amSF.live.label)!;
+  assert.ok(am, "AMER semis break listed during Pacific's final");
+  assert.deepEqual(am.a, [pacF.live.k]);
+  assert.equal(Math.max(am.s0, pacF.live.e + am.w), amSF.start);
+  assert.ok(am.s0 <= amSF.start && am.s0 !== pacF.live.e + am.w);
+  assert.ok(!JSON.stringify(bs).includes(String(pacF.live.e)), "no end time of a match being played");
+  assert.equal(bs.filter((b) => b.label === amSF.live.label).length, 1, "one break for both semis");
+  // Once the final is over the semis are on the page with their start, so no break is needed for them.
+  assert.ok(!roundBreaks(played, pacF.live.e, s1.playoffWait, s1.order).some((b) => b.label === amSF.live.label));
+  assert.deepEqual(roundBreaks(played, t, undefined, s1.order), []);
+}
 const pub = publicContenders(revealedSeason(s1, played, Date.UTC(2026, 11, 31)), (k) => makeRng(`contenders-s1|coin|${k}`));
 assert.equal(pub.name, "Contenders Season 1");
 assert.ok(pub.matches.every((m) => m.team1 && m.team2 && m.result));

@@ -16,7 +16,7 @@ import { teamsFromSheet, type BrandTeam } from "./teams.js";
 import { liveMatch, scramble, type LiveMatch } from "./live.js";
 import { makeRng } from "./rng.js";
 import { lineupFor } from "./engine/ratings.js";
-import { liveWindow, officialFromSheet, finishedMatches } from "./official.js";
+import { liveWindow, officialFromSheet, finishedMatches, roundBreaks } from "./official.js";
 
 export const EXHIBITION = { team1: "United States", team2: "Korea", ids: ["USA", "KOR"] as [string, string] };
 const HOUR = 3600_000;
@@ -100,7 +100,9 @@ async function main(): Promise<void> {
   const off = liveWindow(played, now, first, now + 24 * HOUR, season.order);
   const matches = [...exh, ...off].sort((a, b) => a.s - b.s || (a.k < b.k ? -1 : 1));
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, scramble({ v: 1, built: now, matches }) + "\n");
+  // Breaks before playoff rounds still waiting on a match being played (the page counts them down once it ends).
+  const breaks = roundBreaks(played, now, season.playoffWait, season.order);
+  writeFileSync(out, scramble({ v: 1, built: now, matches, breaks }) + "\n");
   console.log(`Wrote ${exh.length} exhibition and ${off.length} official matches to ${out}`);
   // One file per finished official match, for the schedule's 🎥 links (live.html?match=<id>: final result and stats).
   const rdir = join(dirname(out), "matches"), done = finishedMatches(played, now);

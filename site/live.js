@@ -748,6 +748,37 @@
     }
     if (h !== lastHtml) { var sc = keepScroll(), bf = keepBoxFocus(); view.innerHTML = h; lastHtml = h; sc(); bf(); }
   }
+  // The break before a playoff round (commissioner 2026-12-30): once every match being played is over and the next start is
+  // a semifinal or Grand final, a card counts down to it with the round only (no teams). Its start comes from the live
+  // matches it waits on (data.breaks, from the build) the moment they end, or from the match itself once the build has it.
+  // Group days get no card, and nor does a first round the night before (only a start within an hour of the last end).
+  var PLAYOFF = /· (Semifinal|Grand final)$/;
+  function roundBreak(ms, t) {
+    if (MATCH || ms.some(function (m) { return m.s <= t && m.e > t; })) return null;
+    var byK = {}, c = [];
+    ms.forEach(function (m) { byK[m.k] = m; });
+    ms.forEach(function (m) { if (m.s > t) c.push({ s: m.s, label: m.label }); });
+    (data.breaks || []).forEach(function (b) {
+      var es = b.a.map(function (k) { return byK[k]; });
+      if (!es.length || es.some(function (x) { return !x || x.e > t; })) return;
+      var s = Math.max(b.s0, Math.max.apply(null, es.map(function (x) { return x.e; })) + b.w);
+      if (s > t) c.push({ s: s, label: b.label, pending: !ms.some(function (m) { return m.s === s && m.label === b.label; }) });
+    });
+    if (!c.length) return null;
+    var s0 = Math.min.apply(null, c.map(function (x) { return x.s; }));
+    var at = c.filter(function (x) { return x.s === s0; });
+    if (!at.every(function (x) { return PLAYOFF.test(x.label); })) return null;
+    var lastEnd = ms.reduce(function (a, m) { return m.e <= t && m.e > a ? m.e : a; }, -Infinity);
+    if (s0 - lastEnd > 3600000) return null;
+    // Both semifinals of a region start together; there is one Grand final.
+    var p = at[0].label.split(" · "), stage = p[p.length - 1] === "Semifinal" ? "Semifinals" : p[p.length - 1];
+    return { s: s0, comp: p[0], round: p.slice(1, -1).join(" · "), stage: stage, pending: at.some(function (x) { return x.pending; }) };
+  }
+  function breakCard(b, t) {
+    var left = mmss((b.s - t) / 1000);
+    return '<section class="game rbrk" aria-label="Break between rounds"><p class="rbcomp">' + esc(b.comp) + '</p><p class="rbround">' + esc(b.round) + " · " + esc(b.stage) + "</p>" +
+      '<p class="cd" role="timer" aria-label="' + esc(b.stage) + " start in " + left + '">' + left + '</p><p class="muted small">Break between rounds</p></section>';
+  }
   function draw() {
     if (!data) return;
     if (MATCH) { drawMatch(); return; }
@@ -763,7 +794,8 @@
     view.classList.toggle("focusing", focusK !== null);
     document.documentElement.classList.toggle("focusmode", focusK !== null);
     var shown = focusK !== null ? live.filter(function (m) { return key(m) === focusK; }) : live;
-    var h = "<h2>Live now</h2>" + (shown.length ? shown.sort(function (a, b) { return a.s - b.s || (a.k < b.k ? -1 : 1); }) /* matches carried over from an earlier slot stay on top (commissioner 2026-12-10) */.map(function (m) { return liveGame(m, t); }).join("") : '<p class="muted">No match is being played right now.</p>');
+    var rb = focusK === null ? roundBreak(ms, t) : null;
+    var h = "<h2>Live now</h2>" + (rb ? breakCard(rb, t) : "") + (shown.length ? shown.sort(function (a, b) { return a.s - b.s || (a.k < b.k ? -1 : 1); }) /* matches carried over from an earlier slot stay on top (commissioner 2026-12-10) */.map(function (m) { return liveGame(m, t); }).join("") : rb ? "" : '<p class="muted">No match is being played right now.</p>');
     // Every match in the next slot (two games start together in each Contenders hour).
     if (next) h += '<h2>Up next</h2>' + ms.filter(function (m) { return m.s === next.s; }).sort(function (a, b) { return a.k < b.k ? -1 : 1; })
       .map(function (m) { return '<p class="next">' + tname(m.t1) + " vs " + tname(m.t2) + " · " + esc(clockZ(m.s)) + "</p>"; }).join("");
@@ -830,6 +862,6 @@
     if (data && data.archive) B = window.Brand.frozen(data.archive, data.teams);
     if (MATCH) document.documentElement.classList.add("matchpage");
     draw();
-    setInterval(function () { if (!MATCH && Date.now() - loadedAt > 10 * 60000) { loadSched(); load().then(draw); } else draw(); }, 1000);
+    setInterval(function () { var rb = !MATCH && data ? roundBreak(data.matches || [], now()) : null; if (!MATCH && Date.now() - loadedAt > (rb && rb.pending ? 60000 : 10 * 60000)) { loadSched(); load().then(draw); } else draw(); }, 1000);
   });
 })();
