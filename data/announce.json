@@ -115,6 +115,60 @@
   "S1-KR-B-3-1": "2026-12-29T22:34:26.095Z",
   "S1-KR-B-3-2": "2026-12-29T22:54:01.827Z"
  },
- "pending": [],
+ "pending": [
+  {
+   "id": "S1-PAC-SF2",
+   "endMs": 1798630495000,
+   "competition": "Contenders Season 1",
+   "region": "Pacific",
+   "stage": "Semifinal 2",
+   "day": 3,
+   "t1": {
+    "id": "LGD",
+    "name": "LGD Gaming",
+    "emoji": "🌶️",
+    "colour": "#E7141A"
+   },
+   "t2": {
+    "id": "TLN",
+    "name": "Talon Esports",
+    "emoji": "🦅",
+    "colour": "#E4002B"
+   },
+   "maps": [
+    {
+     "mode": "Control",
+     "map": "Nepal",
+     "w": 1,
+     "sc": [
+      2,
+      0
+     ]
+    },
+    {
+     "mode": "Assault",
+     "map": "Horizon Lunar Colony",
+     "w": 1,
+     "sc": [
+      4,
+      3
+     ]
+    },
+    {
+     "mode": "Hybrid",
+     "map": "Paraíso",
+     "w": 1,
+     "sc": [
+      3,
+      1
+     ]
+    }
+   ],
+   "w": 1,
+   "mvp": "JIQIREN",
+   "mvpRating": 1.32,
+   "sim": 1507444495000
+  }
+ ],
  "pendingDays": []
 }
