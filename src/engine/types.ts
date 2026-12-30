@@ -55,6 +55,10 @@ export interface League {
   /** Seconds between two attacks on an attack map (sides swap, or a time bank round is set up). Missing = 60, as before
    * 2026-12-23. It only moves the clock: no dice are involved, so it can't change a result. */
   swapGap?: number;
+  /** The last fight of a map (commissioner 2026-12-30): when a regroup would outlast the clock (or in overtime), neither
+   * side sits back. The survivors of a lost fight stay on the objective and fight on, and the dead run straight back in.
+   * Control: the same when the holders would finish the round before the losers regroup. Missing = the older rules. */
+  lastStand?: boolean;
   /** Ranked games (commissioner 2026-12-29): no Sig Heroes bonus or penalty. Missing = the bonus applies, as in every match. */
   noSigBonus?: boolean;
 }
