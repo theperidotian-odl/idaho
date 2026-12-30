@@ -124,62 +124,9 @@
   "S1-EMEA-SF2": "2026-12-30T15:55:47.268Z",
   "S1-EMEA-F": "2026-12-30T17:26:15.156Z",
   "S1-KR-SF1": "2026-12-30T18:21:34.882Z",
-  "S1-KR-SF2": "2026-12-30T18:36:34.932Z"
+  "S1-KR-SF2": "2026-12-30T18:36:34.932Z",
+  "S1-KR-F": "2026-12-30T19:41:56.527Z"
  },
- "pending": [
-  {
-   "id": "S1-KR-F",
-   "endMs": 1798659418000,
-   "competition": "Contenders Season 1",
-   "region": "Korea",
-   "stage": "Final",
-   "day": 3,
-   "t1": {
-    "id": "BFX",
-    "name": "FEARX",
-    "emoji": "🦊",
-    "colour": "#FBE400"
-   },
-   "t2": {
-    "id": "FL",
-    "name": "Flash Lux",
-    "emoji": "🔵",
-    "colour": "#241F59"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Lijiang Tower",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Volskaya Industries",
-     "w": 1,
-     "sc": [
-      2,
-      1
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "Paraíso",
-     "w": 1,
-     "sc": [
-      4,
-      3
-     ]
-    }
-   ],
-   "w": 1,
-   "mvp": "Rapel",
-   "mvpRating": 1.34,
-   "sim": 1507473418000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
