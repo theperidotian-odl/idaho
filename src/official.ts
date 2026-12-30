@@ -238,5 +238,7 @@ export async function officialFromSheet(sheet: import("./sheet/api.js").SheetsAp
 export async function olympicsFrom(teams: { id: string; name: string }[], dir?: string): Promise<(Season & { league: (l: League) => League }) | null> {
   const { loadOlyDraw, olympicsSeason, olyGroupsOf, withOlympicRosters } = await import("./olympics.js");
   const d = loadOlyDraw(dir);
-  return d ? { ...olympicsSeason(olyGroupsOf(d, teams)), league: (l: League) => withOlympicRosters(l, d) } : null;
+  // Managed teams by their code now (a code renamed since the draw is found by the team's name).
+  const now = (c: string) => { const n = Object.values(d?.groups ?? {}).flat().find((t) => t.code === c)?.name; return teams.find((t) => t.name === n)?.id ?? c; };
+  return d ? { ...olympicsSeason(olyGroupsOf(d, teams), (d.managed ?? []).map(now)), league: (l: League) => withOlympicRosters(l, d) } : null;
 }

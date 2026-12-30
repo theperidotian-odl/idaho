@@ -111,3 +111,24 @@ const moved = { ...league, players: league.players.map((p) => (p.name === "N00p0
 assert.equal(withOlympicRosters(moved, d).players.find((p) => p.name === "N00p0")!.olympicsTeam, "Nation N00");
 assert.throws(() => freezeOlympics({ ...groups, A: groups.A.slice(0, 3) }, teams, league, new Date(0)));
 console.log("olympics OK");
+
+// Managed vs managed group matches go last (commissioner 2026-12-30), with the real draw of 2026-12-30.
+{
+  const g = { A: ["UK", "BRA", "CHN", "SWE"], B: ["ESP", "KOR", "FIN", "THA"], C: ["JPN", "USA", "CAN", "FRA"], D: ["AUS", "GER", "DEN", "MEX"] };
+  const managed = ["UK", "CHN", "KOR", "FIN", "USA", "CAN", "FRA"];
+  const s2 = olympicsSeason(g, managed), hvh = (m: { team1: string | null; team2: string | null }) => managed.includes(m.team1!) && managed.includes(m.team2!);
+  const groupMs = s2.matches.filter((m) => /^Group/.test(m.stage));
+  assert.equal(groupMs.length, 24);
+  for (const d of [0, 1, 2]) {
+    const ms = groupMs.filter((m) => m.day === d).sort((a, b) => a.hour - b.hour);
+    assert.deepEqual(ms.map((m) => m.hour), [6, 7, 8, 9, 10, 11, 12, 13]);
+    assert.equal(new Set(ms.flatMap((m) => [m.team1, m.team2])).size, 16);
+    const firstH = ms.findIndex(hvh);
+    if (firstH >= 0) assert.ok(ms.slice(firstH).every(hvh), "managed vs managed take the last hours");
+  }
+  // A's and B's only managed pairing is on the last day; C has one each day (it has 3 managed teams).
+  assert.deepEqual([0, 1, 2].map((d) => groupMs.filter((m) => m.day === d && hvh(m)).length), [1, 1, 3]);
+  for (const x of ["A", "B", "C", "D"]) { const pairs = groupMs.filter((m) => m.stage === `Group ${x}`).map((m) => [m.team1, m.team2].sort().join()); assert.equal(new Set(pairs).size, 6); }
+  for (const m of groupMs.sort((a, b) => a.day - b.day || a.hour - b.hour)) console.log(`  ${m.date} ${m.hour}:00 ${m.stage} ${m.team1} v ${m.team2}${hvh(m) ? "  *" : ""}`);
+}
+console.log("olympics managed order OK");

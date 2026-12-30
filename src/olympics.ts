@@ -40,18 +40,31 @@ const ROUND_ROBIN: [number, number][][] = [[[0, 3], [1, 2]], [[2, 0], [3, 1]], [
 export const isMedal = (m: Pick<Match, "stage">) => /medal match$/.test(m.stage);
 export const firstToOf = (m: Pick<Match, "stage">) => (isMedal(m) ? MEDAL_FIRST_TO : 3);
 
-/** The whole Olympics from its groups (team codes, in draw order). */
-export function olympicsSeason(groups: Record<OlyGroup, string[]>): Season {
+const PERMS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+
+/** The whole Olympics from its groups (team codes, in draw order). `managed`: the teams with a manager at the draw.
+ *  Managed vs managed group matches go as late in the group stage as they can (commissioner 2026-12-30): each group plays
+ *  its rounds in the order that puts them latest, and on each day they take the last hours. */
+export function olympicsSeason(groups: Record<OlyGroup, string[]>, managed: string[] = []): Season {
   const matches: Match[] = [];
   const at = (day: number, hour: number) => ({ day, date: OLYMPICS_DATES[day]!, hour });
-  ROUND_ROBIN.forEach((pairs, round) => {
-    OLY_GROUPS.forEach((g, gi) => {
-      const teams = groups[g];
-      if (!teams || teams.length !== 4) throw new Error(`The Olympics needs 4 teams in Group ${g}.`);
-      pairs.forEach(([h, a], k) => matches.push({ id: `OLY-${g}-${round + 1}-${k + 1}`, region: OLY, stage: `Group ${g}`, round: round + 1,
-        ...at(round, FIRST_HOUR + gi * 2 + k), team1: teams[h]!, team2: teams[a]! }));
-    });
+  const human = new Set(managed), hvh = (t: string[], [h, a]: [number, number]) => human.has(t[h]!) && human.has(t[a]!);
+  const group: Match[] = [];
+  OLY_GROUPS.forEach((g, gi) => {
+    const teams = groups[g];
+    if (!teams || teams.length !== 4) throw new Error(`The Olympics needs 4 teams in Group ${g}.`);
+    // perm[day] = the round-robin round played that day; the first order with the latest managed pairings wins.
+    const late = (perm: number[]) => perm.reduce((s, r, day) => s + ROUND_ROBIN[r]!.filter((p) => hvh(teams, p)).length * (day + 1), 0);
+    const perm = PERMS.reduce((best, p) => (late(p) > late(best) ? p : best), PERMS[0]!);
+    perm.forEach((r, day) => ROUND_ROBIN[r]!.forEach(([h, a], k) => group.push({ id: `OLY-${g}-${day + 1}-${k + 1}`, region: OLY, stage: `Group ${g}`,
+      round: day + 1, ...at(day, 0), team1: teams[h]!, team2: teams[a]!, _k: gi * 2 + k, _h: hvh(teams, [h, a]) } as Match)));
   });
+  // Each day: the other matches first (group order), then the managed vs managed ones, one an hour from 6 AM.
+  for (let day = 0; day < 3; day++) {
+    const today = group.filter((m) => m.day === day) as (Match & { _k: number; _h: boolean })[];
+    today.sort((x, y) => Number(x._h) - Number(y._h) || x._k - y._k).forEach((m, i) => { m.hour = FIRST_HOUR + i; });
+  }
+  for (const m of group as (Match & { _k?: number; _h?: boolean })[]) { delete m._k; delete m._h; matches.push(m); }
   const qf: [string, string][] = [["A1", "D2"], ["B1", "C2"], ["C1", "A2"], ["D1", "B2"]];
   qf.forEach(([f1, f2], i) => matches.push({ id: `OLY-QF${i + 1}`, region: OLY, stage: `Quarterfinal ${i + 1}` as Stage, round: 4, ...at(3, QF_HOUR + i), team1: null, team2: null, from1: f1, from2: f2 }));
   matches.push({ id: "OLY-SF1", region: OLY, stage: "Semifinal 1", round: 5, ...at(4, SF_HOURS[0]), team1: null, team2: null, from1: "Winner of Quarterfinal 1", from2: "Winner of Quarterfinal 2" });
@@ -134,6 +147,8 @@ export function publicOlympics(season: Season, coin: (key: string) => Rng) {
 // Olympics rows of the Line-ups tab), so later sheet edits never change who played for whom.
 export interface OlyDraw {
   v: 1; key: string; drawn: string; groups: Record<OlyGroup, { code: string; name: string }[]>;
+  /** Teams (codes) with a manager at the draw: their matches against each other go last (olympicsSeason). */
+  managed?: string[];
   rosters: Record<string, { id: string; name: string }[]>; lineups: LineupRow[];
 }
 export const olyDrawFile = (dir = "data/seasons") => join(dir, OLYMPICS_KEY, "draw.json");
@@ -183,7 +198,8 @@ export function freezeOlympics(groups: Record<OlyGroup, string[]>, teams: BrandT
   const names = new Set(Object.values(out).flatMap((l) => l.map((t) => t.name)));
   const rosters: OlyDraw["rosters"] = {};
   for (const n of names) rosters[n] = league.players.filter((p) => p.olympicsTeam === n).map((p) => ({ id: p.id, name: p.name }));
-  return { v: 1, key: OLYMPICS_KEY, drawn: when.toISOString(), groups: out, rosters, lineups: league.lineups.filter((r) => r.competition === OLYMPICS_COMP && names.has(r.team)) };
+  const managed = Object.values(out).flat().filter((t) => teams.find((x) => x.id === t.code)?.manager).map((t) => t.code);
+  return { v: 1, key: OLYMPICS_KEY, drawn: when.toISOString(), groups: out, managed, rosters, lineups: league.lineups.filter((r) => r.competition === OLYMPICS_COMP && names.has(r.team)) };
 }
 
 /** The league with the national teams as saved at the draw. */
