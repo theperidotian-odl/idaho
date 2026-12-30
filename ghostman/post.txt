@@ -1,5 +1,5 @@
-👻 [REPORT] Olympics Group D is set:
-🇦🇺 Australia
-🇩🇪 Germany
-🇩🇰 Denmark
-🇲🇽 Mexico
+👻 [REPORT] The Olympics draw is complete.
+**Group A:** 🇬🇧 United Kingdom · 🇧🇷 Brazil · 🇨🇳 China · 🇸🇪 Sweden
+**Group B:** 🇪🇸 Spain · 🇰🇷 Korea · 🇫🇮 Finland · 🇹🇭 Thailand
+**Group C:** 🇯🇵 Japan · 🇺🇸 United States · 🇨🇦 Canada · 🇫🇷 France
+**Group D:** 🇦🇺 Australia · 🇩🇪 Germany · 🇩🇰 Denmark · 🇲🇽 Mexico
