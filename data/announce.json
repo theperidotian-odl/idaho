@@ -123,71 +123,9 @@
   "S1-EMEA-SF1": "2026-12-30T15:46:12.314Z",
   "S1-EMEA-SF2": "2026-12-30T15:55:47.268Z",
   "S1-EMEA-F": "2026-12-30T17:26:15.156Z",
-  "S1-KR-SF1": "2026-12-30T18:21:34.882Z"
+  "S1-KR-SF1": "2026-12-30T18:21:34.882Z",
+  "S1-KR-SF2": "2026-12-30T18:36:34.932Z"
  },
- "pending": [
-  {
-   "id": "S1-KR-SF2",
-   "endMs": 1798655699000,
-   "competition": "Contenders Season 1",
-   "region": "Korea",
-   "stage": "Semifinal 2",
-   "day": 3,
-   "t1": {
-    "id": "MA",
-    "name": "Meta Athena",
-    "emoji": "🏇",
-    "colour": "#D36F49"
-   },
-   "t2": {
-    "id": "FL",
-    "name": "Flash Lux",
-    "emoji": "🔵",
-    "colour": "#241F59"
-   },
-   "maps": [
-    {
-     "mode": "Control",
-     "map": "Ilios",
-     "w": 2,
-     "sc": [
-      0,
-      2
-     ]
-    },
-    {
-     "mode": "Assault",
-     "map": "Volskaya Industries",
-     "w": 1,
-     "sc": [
-      3,
-      2
-     ]
-    },
-    {
-     "mode": "Hybrid",
-     "map": "King's Row",
-     "w": 2,
-     "sc": [
-      1,
-      2
-     ]
-    },
-    {
-     "mode": "Escort",
-     "map": "Watchpoint: Gibraltar",
-     "w": 2,
-     "sc": [
-      3,
-      5
-     ]
-    }
-   ],
-   "w": 2,
-   "mvp": "SADO",
-   "mvpRating": 1.35,
-   "sim": 1507469699000
-  }
- ],
+ "pending": [],
  "pendingDays": []
 }
