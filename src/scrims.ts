@@ -22,7 +22,7 @@ export const SCRIM_HOURS = [6, 7, 8, 9, 10, 11, 12, 13];
  *  official matches. The file is scrambled: it holds results the page has not shown yet. */
 export const LOOKAHEAD = 3 * 3600_000;
 /** A franchise's next scrim waits this long if its last one runs past the hour. */
-const GAP = 5 * 60_000;
+const GAP = 60_000;
 
 export interface ScrimLine { s: number; w: number; l: number }
 export interface Scrim { team: string; at: number; a: string[]; b: string[]; score: [number, number]; live: LiveMatch }
