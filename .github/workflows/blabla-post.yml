@@ -24,7 +24,7 @@ jobs:
           head -n 1 blabla/post.txt > title.txt
           tail -n +2 blabla/post.txt > text.txt
           jq -n --rawfile t title.txt --rawfile d text.txt \
-            '{embeds: [{title: ($t | rtrimstr("\n")), description: $d, color: 15755802, footer: {text: "Fictional posts from the Idaho sim"}}], allowed_mentions: {parse: []}}' > body.json
+            '{embeds: [{title: ($t | rtrimstr("\n")), description: $d, color: 15755802}], allowed_mentions: {parse: []}}' > body.json
           code=$(curl -s -o resp.txt -w '%{http_code}' -H 'Content-Type: application/json' -X POST --data @body.json "$HOOK")
           echo "Discord answered $code"
           test "$code" -ge 200 -a "$code" -lt 300
