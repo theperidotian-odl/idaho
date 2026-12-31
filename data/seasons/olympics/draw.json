@@ -1,0 +1,1277 @@
+{
+ "v": 1,
+ "key": "olympics",
+ "drawn": "2026-12-31T10:24:49.953Z",
+ "groups": {
+  "A": [
+   {
+    "code": "UK",
+    "name": "United Kingdom"
+   },
+   {
+    "code": "BRA",
+    "name": "Brazil"
+   },
+   {
+    "code": "CHN",
+    "name": "China"
+   },
+   {
+    "code": "SWE",
+    "name": "Sweden"
+   }
+  ],
+  "B": [
+   {
+    "code": "ESP",
+    "name": "Spain"
+   },
+   {
+    "code": "KOR",
+    "name": "Korea"
+   },
+   {
+    "code": "FIN",
+    "name": "Finland"
+   },
+   {
+    "code": "THA",
+    "name": "Thailand"
+   }
+  ],
+  "C": [
+   {
+    "code": "JPN",
+    "name": "Japan"
+   },
+   {
+    "code": "USA",
+    "name": "United States"
+   },
+   {
+    "code": "CAN",
+    "name": "Canada"
+   },
+   {
+    "code": "FRA",
+    "name": "France"
+   }
+  ],
+  "D": [
+   {
+    "code": "AUS",
+    "name": "Australia"
+   },
+   {
+    "code": "GER",
+    "name": "Germany"
+   },
+   {
+    "code": "DEN",
+    "name": "Denmark"
+   },
+   {
+    "code": "MEX",
+    "name": "Mexico"
+   }
+  ]
+ },
+ "managed": [
+  "UK",
+  "CHN",
+  "KOR",
+  "FIN",
+  "USA",
+  "CAN",
+  "FRA",
+  "AUS"
+ ],
+ "rosters": {
+  "United Kingdom": [
+   {
+    "id": "P0162",
+    "name": "Finnsi"
+   },
+   {
+    "id": "P0541",
+    "name": "FunnyAstro"
+   },
+   {
+    "id": "P0543",
+    "name": "Kai"
+   },
+   {
+    "id": "P0544",
+    "name": "sharyk"
+   },
+   {
+    "id": "P0546",
+    "name": "Boombox"
+   },
+   {
+    "id": "P0551",
+    "name": "Kyb"
+   }
+  ],
+  "Brazil": [
+   {
+    "id": "P0020",
+    "name": "Ludwig"
+   },
+   {
+    "id": "P0021",
+    "name": "Dalca"
+   },
+   {
+    "id": "P0022",
+    "name": "Mocha"
+   },
+   {
+    "id": "P0100",
+    "name": "eqo"
+   },
+   {
+    "id": "P0497",
+    "name": "kame"
+   },
+   {
+    "id": "P0498",
+    "name": "Lumi"
+   }
+  ],
+  "China": [
+   {
+    "id": "P0059",
+    "name": "JIQIREN"
+   },
+   {
+    "id": "P0077",
+    "name": "Leave"
+   },
+   {
+    "id": "P0089",
+    "name": "Pineapple"
+   },
+   {
+    "id": "P0090",
+    "name": "Recall"
+   },
+   {
+    "id": "P0094",
+    "name": "SUNZO"
+   },
+   {
+    "id": "P0097",
+    "name": "Unkn0w"
+   }
+  ],
+  "Sweden": [
+   {
+    "id": "P0012",
+    "name": "NYX"
+   },
+   {
+    "id": "P0513",
+    "name": "Nevix"
+   },
+   {
+    "id": "P0514",
+    "name": "Reinforce"
+   },
+   {
+    "id": "P0515",
+    "name": "Scyle"
+   },
+   {
+    "id": "P0516",
+    "name": "TviQ"
+   },
+   {
+    "id": "P0519",
+    "name": "snillo"
+   }
+  ],
+  "Spain": [
+   {
+    "id": "P0016",
+    "name": "Logix"
+   },
+   {
+    "id": "P0018",
+    "name": "Skytorr"
+   },
+   {
+    "id": "P0456",
+    "name": "Isack"
+   },
+   {
+    "id": "P0501",
+    "name": "Bones"
+   },
+   {
+    "id": "P0502",
+    "name": "Galaa"
+   },
+   {
+    "id": "P0504",
+    "name": "neptuNo"
+   }
+  ],
+  "Korea": [
+   {
+    "id": "P0203",
+    "name": "Fury"
+   },
+   {
+    "id": "P0209",
+    "name": "CH0R0NG"
+   },
+   {
+    "id": "P0216",
+    "name": "Decay"
+   },
+   {
+    "id": "P0328",
+    "name": "KuKi"
+   },
+   {
+    "id": "P0336",
+    "name": "LIP"
+   },
+   {
+    "id": "P0354",
+    "name": "Rapel"
+   }
+  ],
+  "Finland": [
+   {
+    "id": "P0116",
+    "name": "BigG00se"
+   },
+   {
+    "id": "P0117",
+    "name": "fragi"
+   },
+   {
+    "id": "P0119",
+    "name": "LiNkzr"
+   },
+   {
+    "id": "P0123",
+    "name": "Shaz"
+   },
+   {
+    "id": "P0127",
+    "name": "Sauna"
+   },
+   {
+    "id": "P0128",
+    "name": "Vestola"
+   }
+  ],
+  "Thailand": [
+   {
+    "id": "P0157",
+    "name": "ManGoJai"
+   },
+   {
+    "id": "P0525",
+    "name": "ATing"
+   },
+   {
+    "id": "P0526",
+    "name": "Baconjack"
+   },
+   {
+    "id": "P0530",
+    "name": "MSCG"
+   },
+   {
+    "id": "P0531",
+    "name": "Patiphan"
+   },
+   {
+    "id": "P0532",
+    "name": "Mickie"
+   }
+  ],
+  "Japan": [
+   {
+    "id": "P0173",
+    "name": "qki"
+   },
+   {
+    "id": "P0176",
+    "name": "Gaisen"
+   },
+   {
+    "id": "P0177",
+    "name": "KSG"
+   },
+   {
+    "id": "P0178",
+    "name": "Neivis"
+   },
+   {
+    "id": "P0180",
+    "name": "ta1yo"
+   },
+   {
+    "id": "P0647",
+    "name": "MirroR"
+   }
+  ],
+  "United States": [
+   {
+    "id": "P0566",
+    "name": "Carcar"
+   },
+   {
+    "id": "P0573",
+    "name": "Gator"
+   },
+   {
+    "id": "P0602",
+    "name": "babybay"
+   },
+   {
+    "id": "P0610",
+    "name": "Coluge"
+   },
+   {
+    "id": "P0618",
+    "name": "Dogman"
+   },
+   {
+    "id": "P0640",
+    "name": "Seagull"
+   }
+  ],
+  "Canada": [
+   {
+    "id": "P0027",
+    "name": "Agilities"
+   },
+   {
+    "id": "P0028",
+    "name": "Bani"
+   },
+   {
+    "id": "P0031",
+    "name": "NotE"
+   },
+   {
+    "id": "P0032",
+    "name": "Roolf"
+   },
+   {
+    "id": "P0036",
+    "name": "Noxious"
+   },
+   {
+    "id": "P0039",
+    "name": "ShRedLock"
+   }
+  ],
+  "France": [
+   {
+    "id": "P0132",
+    "name": "aKm"
+   },
+   {
+    "id": "P0133",
+    "name": "BenBest"
+   },
+   {
+    "id": "P0134",
+    "name": "HyP"
+   },
+   {
+    "id": "P0137",
+    "name": "Poko"
+   },
+   {
+    "id": "P0138",
+    "name": "SoOn"
+   },
+   {
+    "id": "P0141",
+    "name": "FDGod"
+   }
+  ],
+  "Australia": [
+   {
+    "id": "P0004",
+    "name": "Custa"
+   },
+   {
+    "id": "P0005",
+    "name": "solace"
+   },
+   {
+    "id": "P0007",
+    "name": "cuFFa"
+   },
+   {
+    "id": "P0008",
+    "name": "punk"
+   },
+   {
+    "id": "P0453",
+    "name": "Colourhex"
+   },
+   {
+    "id": "P0499",
+    "name": "sgy"
+   }
+  ],
+  "Germany": [
+   {
+    "id": "P0017",
+    "name": "Spree"
+   },
+   {
+    "id": "P0148",
+    "name": "Hadi"
+   },
+   {
+    "id": "P0149",
+    "name": "Kaan"
+   },
+   {
+    "id": "P0150",
+    "name": "Kodak"
+   },
+   {
+    "id": "P0486",
+    "name": "Mistakes"
+   },
+   {
+    "id": "P0487",
+    "name": "NLaaeR"
+   }
+  ],
+  "Denmark": [
+   {
+    "id": "P0104",
+    "name": "kellex"
+   },
+   {
+    "id": "P0107",
+    "name": "Doge"
+   },
+   {
+    "id": "P0108",
+    "name": "Naga"
+   },
+   {
+    "id": "P0109",
+    "name": "sHockWave"
+   },
+   {
+    "id": "P0111",
+    "name": "yoham"
+   },
+   {
+    "id": "P0451",
+    "name": "Daan"
+   }
+  ],
+  "Mexico": [
+   {
+    "id": "P0101",
+    "name": "SuperGomez"
+   },
+   {
+    "id": "P0447",
+    "name": "Angelvolado"
+   },
+   {
+    "id": "P0448",
+    "name": "Paolette"
+   },
+   {
+    "id": "P0472",
+    "name": "Greyy"
+   },
+   {
+    "id": "P0480",
+    "name": "Anderp"
+   },
+   {
+    "id": "P0482",
+    "name": "iRemiix"
+   }
+  ]
+ },
+ "lineups": [
+  {
+   "competition": "Olympics",
+   "team": "United Kingdom",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Kyb"
+  },
+  {
+   "competition": "Olympics",
+   "team": "United Kingdom",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Kai"
+  },
+  {
+   "competition": "Olympics",
+   "team": "United Kingdom",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "sharyk"
+  },
+  {
+   "competition": "Olympics",
+   "team": "United Kingdom",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Finnsi"
+  },
+  {
+   "competition": "Olympics",
+   "team": "United Kingdom",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "FunnyAstro"
+  },
+  {
+   "competition": "Olympics",
+   "team": "United Kingdom",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Boombox"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Brazil",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Ludwig"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Brazil",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "eqo"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Brazil",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Dalca"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Brazil",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Lumi"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Brazil",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Mocha"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Brazil",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "kame"
+  },
+  {
+   "competition": "Olympics",
+   "team": "China",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Pineapple"
+  },
+  {
+   "competition": "Olympics",
+   "team": "China",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Leave"
+  },
+  {
+   "competition": "Olympics",
+   "team": "China",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "JIQIREN"
+  },
+  {
+   "competition": "Olympics",
+   "team": "China",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "SUNZO"
+  },
+  {
+   "competition": "Olympics",
+   "team": "China",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Unkn0w"
+  },
+  {
+   "competition": "Olympics",
+   "team": "China",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Recall"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Sweden",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "snillo"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Sweden",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "TviQ"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Sweden",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Reinforce"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Sweden",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Nevix"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Sweden",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "NYX"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Sweden",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Scyle"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Spain",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Bones"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Spain",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Logix"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Spain",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Skytorr"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Spain",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Isack"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Spain",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "neptuNo"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Spain",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Galaa"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Korea",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Decay"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Korea",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "LIP"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Korea",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "KuKi"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Korea",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Fury"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Korea",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "CH0R0NG"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Korea",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Rapel"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Finland",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Sauna"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Finland",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "LiNkzr"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Finland",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "fragi"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Finland",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Vestola"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Finland",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "BigG00se"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Finland",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Shaz"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Thailand",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Baconjack"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Thailand",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Patiphan"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Thailand",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "ATing"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Thailand",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Mickie"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Thailand",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "MSCG"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Thailand",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "ManGoJai"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Japan",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "qki"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Japan",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "ta1yo"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Japan",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "KSG"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Japan",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "MirroR"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Japan",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Neivis"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Japan",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Gaisen"
+  },
+  {
+   "competition": "Olympics",
+   "team": "United States",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Seagull"
+  },
+  {
+   "competition": "Olympics",
+   "team": "United States",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "babybay"
+  },
+  {
+   "competition": "Olympics",
+   "team": "United States",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Gator"
+  },
+  {
+   "competition": "Olympics",
+   "team": "United States",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Coluge"
+  },
+  {
+   "competition": "Olympics",
+   "team": "United States",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Carcar"
+  },
+  {
+   "competition": "Olympics",
+   "team": "United States",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Dogman"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Canada",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Agilities"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Canada",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Noxious"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Canada",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "ShRedLock"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Canada",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "NotE"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Canada",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Bani"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Canada",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Roolf"
+  },
+  {
+   "competition": "Olympics",
+   "team": "France",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "aKm"
+  },
+  {
+   "competition": "Olympics",
+   "team": "France",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "SoOn"
+  },
+  {
+   "competition": "Olympics",
+   "team": "France",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "BenBest"
+  },
+  {
+   "competition": "Olympics",
+   "team": "France",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Poko"
+  },
+  {
+   "competition": "Olympics",
+   "team": "France",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "FDGod"
+  },
+  {
+   "competition": "Olympics",
+   "team": "France",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "HyP"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Australia",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "sgy"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Australia",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Colourhex"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Australia",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "cuFFa"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Australia",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "punk"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Australia",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Custa"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Australia",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "solace"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Germany",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Mistakes"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Germany",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "NLaaeR"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Germany",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Hadi"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Germany",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Spree"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Germany",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Kodak"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Germany",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Kaan"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Denmark",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Naga"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Denmark",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "sHockWave"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Denmark",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Doge"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Denmark",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Daan"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Denmark",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "kellex"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Denmark",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "yoham"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Mexico",
+   "slot": "Damage 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Angelvolado"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Mexico",
+   "slot": "Damage 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Anderp"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Mexico",
+   "slot": "Tank 1",
+   "tested": {},
+   "override": {},
+   "fallback": "iRemiix"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Mexico",
+   "slot": "Tank 2",
+   "tested": {},
+   "override": {},
+   "fallback": "SuperGomez"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Mexico",
+   "slot": "Support 1",
+   "tested": {},
+   "override": {},
+   "fallback": "Paolette"
+  },
+  {
+   "competition": "Olympics",
+   "team": "Mexico",
+   "slot": "Support 2",
+   "tested": {},
+   "override": {},
+   "fallback": "Greyy"
+  }
+ ]
+}
