@@ -2,7 +2,7 @@
 // in the same hour, fewest scrims first, each hour played once, and scrims never touch results or history.
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
-import { dueSlots, playSlot, readHidden, writeHidden, SHOW_AFTER, type Hidden, type ScrimFile } from "./scrims.js";
+import { dueSlots, playSlot, readHidden, writeHidden, LOOKAHEAD, type Hidden, type ScrimFile } from "./scrims.js";
 import { slotStart } from "./official.js";
 
 const PH = ["ID", "Name", "Role", "Region", "Club team", "Olympics team", "Max Elims", "Max Assists", "Max Deaths", "Max Damage", "Max Healing", "Max Mitigated", "Hero 1", "Birthday"];
@@ -22,21 +22,22 @@ const list = (lo: number) => roles.flatMap((role) => Array.from({ length: 8 }, (
 const inv = { teams: { A: list(0), B: list(4) } };
 const empty: ScrimFile = { v: 1, played: [], log: {}, scrims: [] };
 
-assert.equal(dueSlots(empty, slotStart("2026-12-31", 6) + SHOW_AFTER - 1).length, 0, "nothing shows before the first scrim is over");
-const due = dueSlots(empty, slotStart("2026-12-31", 7) + SHOW_AFTER);
+assert.equal(dueSlots(empty, slotStart("2026-12-31", 6) - LOOKAHEAD - 1).length, 0, "nothing is worked out too far ahead");
+const due = dueSlots(empty, slotStart("2026-12-31", 7) - LOOKAHEAD);
 assert.deepEqual(due.map((s) => s.key), ["2026-12-31|6", "2026-12-31|7"]);
 let f = playSlot(empty, due[0]!, inv, league, "secret");
 assert.equal(f.scrims.length, 2, "both teams scrim");
 for (const s of f.scrims) {
   assert.equal(s.a.length + s.b.length, 12);
-  assert.ok(Math.max(...s.score) === 3 || s.maps.length === 7, "first to 3");
+  assert.equal(Math.max(...s.score), 3, "first to 3");
+  assert.ok(s.live.s >= due[0]!.at && s.live.e > s.live.s && s.live.m.length >= 3, "laid out on the clock");
   for (const x of [...s.a, ...s.b]) assert.ok(inv.teams[s.team as "A" | "B"].some((p) => p.name === x), "only the team's own invitees");
 }
 const all = f.scrims.flatMap((s) => [...s.a, ...s.b]);
 assert.equal(new Set(all).size, all.length, "nobody in two scrims in one hour");
 assert.deepEqual(playSlot(empty, due[0]!, inv, league, "secret"), f, "same seed, same hour, same scrims");
 f = playSlot(f, due[1]!, inv, league, "secret");
-assert.deepEqual(dueSlots(f, slotStart("2026-12-31", 7) + SHOW_AFTER).length, 0, "each hour is played once");
+assert.deepEqual(dueSlots(f, slotStart("2026-12-31", 7) - LOOKAHEAD).length, 0, "each hour is played once");
 // Fewest scrims first: after two hours on team A nobody has 2 while a teammate of the same role has 0.
 for (const role of roles) {
   const c = list(0).filter((p) => p.role === role).map((p) => f.log.A?.[p.name]?.s ?? 0);
@@ -47,7 +48,7 @@ for (const [team, log] of Object.entries(f.log)) for (const x of Object.values(l
 const h: Hidden = {};
 const g = playSlot(empty, due[0]!, inv, league, "secret", h);
 assert.ok(!JSON.stringify(g).includes("rsum"), "no ratings in the public file");
-const mapsA = g.scrims.find((s) => s.team === "A")!.maps.length;
+const mapsA = g.scrims.find((s) => s.team === "A")!.live.m.length;
 for (const n of g.scrims.find((s) => s.team === "A")!.a) assert.equal(h.A![n]!.maps, mapsA);
 let tab: string[][] = [];
 const sheet = { tabs: async () => ["Scrim stats"], addTab: async () => {}, clearValues: async () => { tab = []; },

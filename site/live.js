@@ -64,8 +64,42 @@
     if (MATCH) return fetch((ARCH ? "archive/" + ARCH + "/" : "data/") + "matches/" + MATCH + ".dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
       .then(function (t) { data = decode(t); loadedAt = Date.now(); lastHtml = ""; })
       .catch(function () { data = { matches: [] }; loadedAt = Date.now(); });
+    loadScrims();
     return fetch("data/live.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
       .then(function (t) { data = decode(t); loadedAt = Date.now(); lastHtml = ""; }).catch(function () { data = data || { matches: [] }; loadedAt = Date.now(); });
+  }
+  // OWL franchise scrims (commissioner 2026-12-31: they play live on this page), in their own section under the matches,
+  // never in the match feed, with a tab per franchise. scrims.dat is scrambled like data/live.dat (src/scrims.ts).
+  var scrims = [], scrimTeam = "", scrimsAt = 0;
+  function loadScrims() {
+    scrimsAt = Date.now();
+    return fetch("scrims.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (t) {
+        if (!t) return;
+        scrims = decode(t).scrims.map(function (s) { var m = s.live; m.scrim = s.team; return m; });
+        lastHtml = ""; draw();
+      }).catch(function () { /* none yet */ });
+  }
+  function scrimSection(t) {
+    var ids = scrims.map(function (m) { return m.scrim; }).filter(function (x, i, a) { return a.indexOf(x) === i && (focusK === null || x === scrimTeam); }).sort();
+    if (!ids.length) return "";
+    var on = function (m) { return m.s <= t && m.e > t; };
+    if (ids.indexOf(scrimTeam) < 0) scrimTeam = ids.filter(function (x) { return B.isFollowed(x); })[0] || ids[0];
+    var mine = scrims.filter(function (m) { return m.scrim === scrimTeam; }).sort(function (a, b) { return a.s - b.s; });
+    var cur = mine.filter(on)[0], done = mine.filter(function (m) { return m.e <= t; }).reverse(), next = mine.filter(function (m) { return m.s > t; })[0];
+    var team = B.byId(scrimTeam), name = team ? team.name : scrimTeam;
+    if (team) mine.forEach(function (m) { m.label = name + " · Scrim"; });
+    var card = cur || (done[0] && !(next && next.s - t < 5 * 60000) ? done[0] : null);
+    var h = '<h2 class="scrimhead">OWL scrims</h2><p class="muted small">Trial scrims inside each franchise, Dec 31 to Jan 2, every hour from 6 AM Eastern. Not official: no Stats, history or chemistry.</p>' +
+      '<div class="scrimtabs" role="group" aria-label="Franchise">' + ids.map(function (id) {
+        var live = scrims.some(function (m) { return m.scrim === id && on(m); });
+        return '<button type="button" data-scrim="' + esc(id) + '" aria-pressed="' + (id === scrimTeam) + '">' + esc(id) + (live ? ' <span aria-label="playing now">●</span>' : "") + "</button>";
+      }).join("") + "</div>";
+    if (card) h += liveGame(card, t);
+    if (next) h += '<p class="next">Next ' + esc(name) + " scrim · " + esc(clockZ(next.s)) + "</p>";
+    var rest = done.filter(function (m) { return m !== card; });
+    if (rest.length && focusK === null) h += '<h3>Earlier scrims</h3><ul class="results">' + rest.slice(0, 8).map(function (m) { return resultRow(m, t); }).join("") + "</ul>";
+    return h;
   }
   function clockZ(ms) { return window.Times.clock(ms); }
   function dayClock(ms) { return window.Times.day(ms) + " · " + clockZ(ms); }
@@ -642,7 +676,7 @@
     if (!nx) {
       // A finished match stays on the page until the next games start: show who won and when the next games begin.
       var w = m.w === 1 ? m.t1 : m.t2, s1 = m.m.filter(function (y) { return y.w === 1; }).length, s2 = m.m.filter(function (y) { return y.w === 2; }).length;
-      var up = MATCH ? null : (data.matches || []).filter(function (y) { return y.s > t; }).sort(function (a, b) { return a.s - b.s; })[0];
+      var up = MATCH || m.scrim ? null : (data.matches || []).filter(function (y) { return y.s > t; }).sort(function (a, b) { return a.s - b.s; })[0];
       return '<div class="cur brk"><p class="nm">Final: ' + esc(teamOf(w).name) + " win " + Math.max(s1, s2) + "–" + Math.min(s1, s2) + "</p>" +
         (up ? '<p class="muted small">Next games start at ' + esc(clockZ(up.s)) + "</p>" : "") + "</div>";
     }
@@ -714,7 +748,7 @@
       '<div class="boxhd"><h3>📊 Box score</h3><span class="boxsc">' + tname(m.t1) + ' <b>' + st.s1 + "–" + st.s2 + "</b> " + tname(m.t2) + (st.done ? ' <span class="final">Final</span>' : ' <span class="tag-live">Live</span>') + "</span>" +
       '<button type="button" class="boxx" data-boxclose="1" aria-label="Close box score">✕</button></div>' + sbView(m, x, t, boxK, m.e <= t) +
       // Head to head lives in the box score (commissioner 2026-12-21), for the map being played (or the last one).
-      h2h(m, x, t) + "</div>";
+      (m.scrim ? "" : h2h(m, x, t)) + "</div>";
   }
   function setBox(k) {
     var opener = boxK;
@@ -791,18 +825,20 @@
     var next = ms.filter(function (m) { return m.s > t; }).sort(function (a, b) { return a.s - b.s; })[0];
     var done = ms.filter(function (m) { return m.e <= t && live.indexOf(m) < 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 5);
     function key(m) { return m.s + "-" + m.t1.id + "-" + m.t2.id; }
-    if (focusK !== null && !live.some(function (m) { return key(m) === focusK; })) focusK = null; // that match has left the page
+    if (focusK !== null && !live.concat(scrims).some(function (m) { return key(m) === focusK; })) focusK = null; // that match has left the page
     view.classList.toggle("focusing", focusK !== null);
     document.documentElement.classList.toggle("focusmode", focusK !== null);
     var shown = focusK !== null ? live.filter(function (m) { return key(m) === focusK; }) : live;
     var rb = focusK === null ? roundBreak(ms, t) : null;
-    var h = "<h2>Live now</h2>" + (rb ? breakCard(rb, t) : "") + (shown.length ? shown.sort(function (a, b) { return a.s - b.s || (a.k < b.k ? -1 : 1); }) /* matches carried over from an earlier slot stay on top (commissioner 2026-12-10) */.map(function (m) { return liveGame(m, t); }).join("") : rb ? "" : '<p class="muted">No match is being played right now.</p>');
+    var inScrim = focusK !== null && !shown.length; // the focused card is a scrim
+    var h = inScrim ? "" : "<h2>Live now</h2>" + (rb ? breakCard(rb, t) : "") + (shown.length ? shown.sort(function (a, b) { return a.s - b.s || (a.k < b.k ? -1 : 1); }) /* matches carried over from an earlier slot stay on top (commissioner 2026-12-10) */.map(function (m) { return liveGame(m, t); }).join("") : rb ? "" : '<p class="muted">No match is being played right now.</p>');
     // Every match in the next slot (two games start together in each Contenders hour).
     if (next) h += '<h2>Up next</h2>' + ms.filter(function (m) { return m.s === next.s; }).sort(function (a, b) { return a.k < b.k ? -1 : 1; })
       .map(function (m) { return '<p class="next">' + tname(m.t1) + " vs " + tname(m.t2) + " · " + esc(clockZ(m.s)) + "</p>"; }).join("");
     if (done.length) h += '<h2>Recent results</h2><ul class="results">' + done.map(function (m) { return resultRow(m, t); }).join("") + "</ul>";
+    if (focusK === null || inScrim) h += scrimSection(t);
     h += '<p class="note">' + esc(window.Times.note) + ' Map progress is how much of the map a team got through on attack. A match can run past the hour, so two may be live at once.</p>';
-    h += boxScore(live, t);
+    h += boxScore(live.concat(scrims), t);
     if (h !== lastHtml) { var sc = keepScroll(), bf = keepBoxFocus(); view.innerHTML = h; lastHtml = h; sc(); bf(); }
   }
   // Redrawing replaces the cards, which would throw any scrolled box (the focus view, the event feed, a wide scoreboard)
@@ -827,6 +863,8 @@
   var focusK = null;
   function setFocus(k) { focusK = k; lastHtml = ""; draw(); window.scrollTo(0, 0); var b = view.querySelector(".focusbtn"); if (b) b.focus(); }
   view.addEventListener("click", function (e) {
+    var sb = e.target.closest("button[data-scrim]");
+    if (sb) { scrimTeam = sb.getAttribute("data-scrim"); lastHtml = ""; draw(); var f = view.querySelector('button[data-scrim="' + scrimTeam + '"]'); if (f) f.focus({ preventScroll: true }); return; }
     var bx = e.target.closest && e.target.closest("[data-boxclose]");
     if (bx) { setBox(null); return; }
     var bo = e.target.closest && e.target.closest(".boxbtn");
@@ -863,6 +901,6 @@
     if (data && data.archive) B = window.Brand.frozen(data.archive, data.teams);
     if (MATCH) document.documentElement.classList.add("matchpage");
     draw();
-    setInterval(function () { var rb = !MATCH && data ? roundBreak(data.matches || [], now()) : null; if (!MATCH && Date.now() - loadedAt > (rb && rb.pending ? 60000 : 10 * 60000)) { loadSched(); load().then(draw); } else draw(); }, 1000);
+    setInterval(function () { var rb = !MATCH && data ? roundBreak(data.matches || [], now()) : null; if (!MATCH && Date.now() - loadedAt > (rb && rb.pending ? 60000 : 10 * 60000)) { loadSched(); load().then(draw); } else draw(); if (!MATCH && Date.now() - scrimsAt > 5 * 60000) loadScrims(); }, 1000);
   });
 })();

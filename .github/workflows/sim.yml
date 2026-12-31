@@ -160,8 +160,8 @@ jobs:
           npm run -s teampages -- _site || echo "::warning::Could not build the team profiles; team pages show none"
           # OWL trial invites (data/owl/invites.json, drawn at 4 PM ET each scrim day) for Team Rosters.
           if [ -f data/owl/invites.json ]; then cp data/owl/invites.json _site/invites.json; fi
-          # OWL scrims (data/owl/scrims.json, src/scrims.ts) for the Scrims page.
-          if [ -f data/owl/scrims.json ]; then cp data/owl/scrims.json _site/scrims.json; fi
+          # OWL scrims (data/owl/scrims.dat, src/scrims.ts) for Live Games and the trial lists.
+          if [ -f data/owl/scrims.dat ]; then cp data/owl/scrims.dat _site/scrims.dat; fi
           # Ranked SR (data/ranked.json, played by the match job) for Stats > Ranked.
           if [ -f data/ranked.json ]; then mkdir -p _site/data && cp data/ranked.json _site/data/ranked.json; fi
           # The saved play-by-play of finished games (committed in data/plays), for the game pages the standings grid links to.

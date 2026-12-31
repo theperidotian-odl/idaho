@@ -196,6 +196,25 @@
     var x = (scrimLog[team] || {})[name];
     return x && x.s ? " · " + x.s + (x.s === 1 ? " scrim, " : " scrims, ") + x.w + "-" + x.l : "";
   }
+  /** Each invitee's finished scrims per team, from the scrims the Live Games page plays (scrims.dat, scrambled like
+   *  data/live.dat). Scrims still being played are not counted. */
+  function scrimRecords() {
+    var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", SHIFT = 19; // LIVE_SHIFT in src/live.ts
+    return fetch("scrims.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (text) {
+      var log = {};
+      if (!text) return log;
+      var bin = atob(text.trim().replace(/[A-Za-z0-9+\/]/g, function (c) { return A.charAt((A.indexOf(c) - SHIFT + 64) % 64); }));
+      var f = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, function (c) { return c.charCodeAt(0); })));
+      f.scrims.forEach(function (s) {
+        if (s.live.e > Date.now()) return;
+        var t = (log[s.team] = log[s.team] || {}), w = s.live.w;
+        [s.a, s.b].forEach(function (names, side) {
+          names.forEach(function (n) { var x = (t[n] = t[n] || { s: 0, w: 0, l: 0 }); x.s++; if (w === side + 1) x.w++; else x.l++; });
+        });
+      });
+      return log;
+    }).catch(function () { return {}; });
+  }
   function trialsOf(name) { return Object.keys(invites).filter(function (c) { return invites[c].some(function (p) { return p.name === name; }); }); }
   function trialList(t) {
     var list = (invites[t.id] || []).slice().sort(function (a, b) {
@@ -213,9 +232,9 @@
       }).join("") + "</ul></details>";
   }
   function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }); }
-  Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json"), getJson("trophies.json"), getJson("signings.json"), getJson("invites.json"), getJson("scrims.json")]).then(function (res) {
+  Promise.all([getJson("branding.json"), getJson("rosters.json"), getJson("lineups.json"), getJson("trophies.json"), getJson("signings.json"), getJson("invites.json"), scrimRecords()]).then(function (res) {
     invites = (res[5] && res[5].teams) || {};
-    scrimLog = (res[6] && res[6].log) || {};
+    scrimLog = res[6] || {};
     signed = (res[4] && res[4].managers) || {};
     trophies = (res[3] && res[3].teams) || {};
     lineups = (res[2] && res[2].competitions) || {};

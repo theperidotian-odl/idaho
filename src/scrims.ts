@@ -1,26 +1,31 @@
 // OWL franchise scrims (commissioner 2026-12-29/30): every franchise with a trial list plays ONE internal first-to-3 match
 // each hour, 6 AM to 1 PM Eastern starts, on the scrim days. Both sides come from the franchise's own invitees
-// (data/owl/invites.json), shuffled at random; a player is never in two scrims in the same hour. Results stay out of the
-// match feed, Stats, history and chemistry (commissioner 2026-12-30: no chemistry from scrims). Only data/owl/scrims.json
-// keeps them: for each team, each player's scrims, wins and losses, and each scrim's score. A scrim shows once it is over
-// (SHOW_AFTER past its hour).
+// (data/owl/invites.json), shuffled at random; a player is never in two scrims in the same hour. They play live on the Live
+// Games page, in their own section (commissioner 2026-12-31), and stay out of the match feed, Stats, history and chemistry
+// (commissioner 2026-12-30: no chemistry from scrims). data/owl/scrims.dat keeps them, scrambled.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { fightMap, MODE_ORDER } from "./engine/match.js";
+import { fightMap, pickMaps, type MapResult } from "./engine/match.js";
+import { pickHeroes } from "./engine/heroes.js";
+import { liveMatch, scramble, unscramble, type LiveMatch } from "./live.js";
 import { formsForDay } from "./engine/tick.js";
-import type { League, Player, Role } from "./engine/types.js";
+import { SUB_ROLES, type League, type MapInfo, type Player, type Role } from "./engine/types.js";
 import { makeRng, type Rng } from "./rng.js";
 import { rulesAt, slotStart } from "./official.js";
 import { Rating } from "./rating.js";
 import type { SheetsApi } from "./sheet/api.js";
 
-export const SCRIM_FILE = "data/owl/scrims.json";
+export const SCRIM_FILE = "data/owl/scrims.dat";
 export const INVITES_FILE = "data/owl/invites.json";
 export const SCRIM_DAYS = ["2026-12-31", "2027-01-01", "2027-01-02"];
 export const SCRIM_HOURS = [6, 7, 8, 9, 10, 11, 12, 13];
-export const SHOW_AFTER = 45 * 60_000;
+/** Scrims play live on the Live Games page (commissioner 2026-12-31), so each hour is worked out ahead of its start, like
+ *  official matches. The file is scrambled: it holds results the page has not shown yet. */
+export const LOOKAHEAD = 3 * 3600_000;
+/** A franchise's next scrim waits this long if its last one runs past the hour. */
+const GAP = 5 * 60_000;
 
 export interface ScrimLine { s: number; w: number; l: number }
-export interface Scrim { team: string; at: number; a: string[]; b: string[]; score: [number, number]; maps: { map: string; mode: string; w: 0 | 1 | 2 }[] }
+export interface Scrim { team: string; at: number; a: string[]; b: string[]; score: [number, number]; live: LiveMatch }
 /** Hidden, for asking prices, cuts and signings (commissioner 2026-12-30): each player's maps and map ratings, per team.
  *  Never in the public file: it goes to the Command Center's hidden "Scrim stats" tab (writeHidden). */
 export interface HiddenLine { id: string; role: string; maps: number; mw: number; ml: number; rsum: number }
@@ -30,9 +35,9 @@ interface Invitee { name: string; role: Role }
 interface InvitesFile { teams: Record<string, Invitee[]> }
 
 export function loadScrims(path = SCRIM_FILE): ScrimFile {
-  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) as ScrimFile : { v: 1, played: [], log: {}, scrims: [] };
+  return existsSync(path) ? unscramble(readFileSync(path, "utf8")) as ScrimFile : { v: 1, played: [], log: {}, scrims: [] };
 }
-export function saveScrims(f: ScrimFile, path = SCRIM_FILE): void { writeFileSync(path, JSON.stringify(f, null, 1) + "\n"); }
+export function saveScrims(f: ScrimFile, path = SCRIM_FILE): void { writeFileSync(path, scramble(f) + "\n"); }
 
 function shuffle<T>(xs: T[], rng: Rng): T[] {
   const a = xs.slice();
@@ -40,11 +45,11 @@ function shuffle<T>(xs: T[], rng: Rng): T[] {
   return a;
 }
 
-/** Hour slots (start times) that are over enough to show and not played yet. */
+/** Hour slots (start times) that are near enough to work out and not played yet. */
 export function dueSlots(f: ScrimFile, now: number): { key: string; day: string; at: number }[] {
   const done = new Set(f.played);
   return SCRIM_DAYS.flatMap((day) => SCRIM_HOURS.map((h) => ({ key: `${day}|${h}`, day, at: slotStart(day, h) })))
-    .filter((s) => !done.has(s.key) && s.at + SHOW_AFTER <= now);
+    .filter((s) => !done.has(s.key) && s.at - LOOKAHEAD <= now);
 }
 
 /** Plays one hour: every team in a random order picks 4 tanks, 4 damage and 4 supports from its invitees who are free this
@@ -53,7 +58,6 @@ export function playSlot(f: ScrimFile, slot: { key: string; day: string; at: num
   const rng = makeRng(`${secret}|scrims|${slot.key}`);
   const byName = new Map(league.players.map((p) => [p.name, p]));
   const lg: League = { ...league, ...rulesAt(slot.at), noSigBonus: true };
-  const maps = league.maps.filter((m) => m.inPool && MODE_ORDER.includes(m.mode));
   const forms = formsForDay(secret, slot.day, makeRng);
   const out: ScrimFile = { ...f, played: [...f.played, slot.key], log: { ...f.log }, scrims: [...f.scrims] };
   // Who plays for whom this hour. A player on several lists can only scrim once an hour, so up to 20 random team orders are
@@ -83,27 +87,37 @@ export function playSlot(f: ScrimFile, slot: { key: string; day: string; at: num
     const log = (out.log[team] = { ...(out.log[team] ?? {}) });
     const [T, D, S] = [shuffle(t, rng), shuffle(d, rng), shuffle(s, rng)];
     const A = [D[0]!, D[1]!, T[0]!, T[1]!, S[0]!, S[1]!], B = [D[2]!, D[3]!, T[2]!, T[3]!, S[2]!, S[3]!];
-    const score: [number, number] = [0, 0], played: Scrim["maps"] = [];
-    for (let n = 0; n < 7 && score[0] < 3 && score[1] < 3; n++) {
-      const map = maps[Math.floor(rng() * maps.length)]!;
-      const r = fightMap(map.mode, map, "Side A", "Side B", A, B, lg, makeRng(`${secret}|scrims|${slot.key}|${team}|${n}`), forms);
+    // Played like a league match: the usual map order, first to 3, a Control tiebreak if level.
+    const { maps, tiebreak } = pickMaps(lg, makeRng(`${secret}|scrims|${slot.key}|${team}|maps`));
+    const score: [number, number] = [0, 0], played: MapResult[] = [], h = (hidden[team] ??= {});
+    const play = (map: MapInfo, isTiebreak: boolean) => {
+      const n = played.length + 1, seed = `${secret}|scrims|${slot.key}|${team}|${n}`, hr = makeRng(`${seed}|heroes`);
+      const base = { n, mode: map.mode, map: map.name, tiebreak: isTiebreak, lineup1: A.map((p) => p.name), lineup2: B.map((p) => p.name), strength1: 0, strength2: 0, p2: 0.5,
+        heroes1: pickHeroes(A, SUB_ROLES, lg.heroMeta, hr), heroes2: pickHeroes(B, SUB_ROLES, lg.heroMeta, hr) };
+      const r: MapResult = { ...base, ...fightMap(map.mode, map, "Side A", "Side B", A, B, lg, makeRng(seed), forms) };
       if (r.winner) score[r.winner - 1]! += 1;
-      const min = (r.dur ?? 600) / 60, h = (hidden[team] ??= {});
+      const min = (r.dur ?? 600) / 60;
       [A, B].forEach((ps, s) => ps.forEach((p, i) => {
         const l = r.simStats?.[s]?.[i]?.line, res = r.winner === 0 ? 0 : r.winner === s + 1 ? 1 : -1;
         const x = (h[p.name] ??= { id: p.id, role: p.role, maps: 0, mw: 0, ml: 0, rsum: 0 });
         x.maps += 1; if (res > 0) x.mw += 1; else if (res < 0) x.ml += 1;
         if (l) x.rsum += Rating.rate(p.role, [l.elims, l.assists, l.deaths, l.damage, l.healing, l.mitigated], min, res, "Contenders Season 0");
       }));
-      played.push({ map: map.name, mode: map.mode, w: r.winner });
-    }
-    const winner = score[0] === score[1] ? 0 : score[0] > score[1] ? 1 : 2;
+      played.push(r);
+    };
+    const need = lg.firstTo ?? 3;
+    for (let i = 0; i < maps.length && score[0] < need && score[1] < need; i++) play(maps[i]!, false);
+    while (score[0] === score[1]) play(tiebreak, true);
+    const last = out.scrims.filter((x) => x.team === team).reduce((a, x) => Math.max(a, x.live.e + GAP), 0);
+    const start = Math.max(slot.at, last);
+    const winner = score[0] > score[1] ? 1 : 2;
+    const live: LiveMatch = liveMatch(`SCR-${team}-${slot.key}`, { team1: "Side A", team2: "Side B", maps: played, wins1: score[0], wins2: score[1], winner }, [`${team}-A`, `${team}-B`], lg, start, "Scrim");
     for (const [side, ps] of [[1, A], [2, B]] as const) for (const p of ps) {
       const x = { ...(log[p.name] ?? { s: 0, w: 0, l: 0 }) };
-      x.s += 1; if (winner === side) x.w += 1; else if (winner) x.l += 1;
+      x.s += 1; if (winner === side) x.w += 1; else x.l += 1;
       log[p.name] = x;
     }
-    out.scrims.push({ team, at: slot.at, a: A.map((p) => p.name), b: B.map((p) => p.name), score, maps: played });
+    out.scrims.push({ team, at: slot.at, a: A.map((p) => p.name), b: B.map((p) => p.name), score, live });
   }
   return out;
 }
