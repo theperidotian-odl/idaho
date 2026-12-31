@@ -6,7 +6,7 @@
   var view = document.getElementById("view");
   // ARCH: the archive the competition on show is kept in ("" when it isn't); its teams and logos are then the archived ones.
   var B = window.Brand, ARCH = "", ET = "America/New_York";
-  var data = null, tab = "Contenders", pick = {}, NEXT = "semifinal"; // NEXT: the round the top two of a group reach
+  var data = null, tab = "Olympics", pick = {}, NEXT = "semifinal"; // NEXT: the round the top two of a group reach
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); } // pick: the day picked on phones, per competition (not saved)
   var NOW = (function () { var m = /[?&]now=(\d+)/.exec(location.search); return m ? +m[1] : 0; })(); // for screenshots: ?now=<ms>
 
