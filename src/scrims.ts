@@ -66,9 +66,13 @@ export function playSlot(f: ScrimFile, slot: { key: string; day: string; at: num
   const lists = new Map<string, number>();
   for (const l of Object.values(inv.teams)) for (const x of l) lists.set(x.name, (lists.get(x.name) ?? 0) + 1);
   let plan: { team: string; t: Player[]; d: Player[]; s: Player[] }[] = [];
-  for (let attempt = 0; attempt < 20; attempt++) {
+  const short = new Set<string>(); // teams left without a scrim by an earlier try
+  for (let attempt = 0; attempt < 500; attempt++) {
     const busy = new Set<string>(), got: typeof plan = [];
-    for (const team of shuffle(Object.keys(inv.teams).sort(), rng)) {
+    // Every team scrims every hour (commissioner 2026-12-31): after 20 random orders, the teams that missed out pick first.
+    let order = shuffle(Object.keys(inv.teams).sort(), rng);
+    if (attempt >= 20) order = [...order.filter((t) => short.has(t)), ...order.filter((t) => !short.has(t))];
+    for (const team of order) {
       const log = out.log[team] ?? {};
       const pick = (r: Role): Player[] => {
         const free = shuffle(inv.teams[team]!.filter((x) => x.role === r && !busy.has(x.name) && byName.has(x.name)), rng);
@@ -76,7 +80,7 @@ export function playSlot(f: ScrimFile, slot: { key: string; day: string; at: num
         return free.slice(0, 4).map((x) => byName.get(x.name)!);
       };
       const t = pick("Tank"), d = pick("Damage"), s = pick("Support");
-      if (t.length < 4 || d.length < 4 || s.length < 4) continue;
+      if (t.length < 4 || d.length < 4 || s.length < 4) { short.add(team); continue; }
       for (const p of [...t, ...d, ...s]) busy.add(p.name);
       got.push({ team, t, d, s });
     }
@@ -159,7 +163,8 @@ export async function runScrims(league: League, secret: string, now: number, she
   const due = dueSlots(f, now);
   if (!due.length) return false;
   const inv = JSON.parse(readFileSync(INVITES_FILE, "utf8")) as InvitesFile;
-  const { hidden, counted } = await readHidden(sheet);
+  let { hidden, counted } = await readHidden(sheet);
+  if (!f.played.length) { hidden = {}; counted = new Set(); } // no scrims saved yet (or worked out again): the tab starts over
   for (const s of due) {
     const h: Hidden = counted.has(s.key) ? {} : hidden;
     f = playSlot(f, s, inv, league, secret, h);
