@@ -1,0 +1,30 @@
+name: BlaBla Digest post
+
+# Posts blabla/post.txt to the BlaBla webhook when that file changes on this branch. Line 1 is the card title, the rest is
+# the card text (Discord allows 4096 characters). The card's edge is Idaho orange. Mentions are off. It records nothing.
+on:
+  push:
+    branches: [claude/project-thread-qhteap]
+    paths: [blabla/post.txt]
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Post to BlaBla
+        env:
+          HOOK: ${{ secrets.DISCORD_OWBLABLA_WEBHOOK_URL }}
+        run: |
+          test -n "$HOOK" || { echo "DISCORD_OWBLABLA_WEBHOOK_URL is not set"; exit 1; }
+          head -n 1 blabla/post.txt > title.txt
+          tail -n +2 blabla/post.txt > text.txt
+          jq -n --rawfile t title.txt --rawfile d text.txt \
+            '{embeds: [{title: ($t | rtrimstr("\n")), description: $d, color: 15755802, footer: {text: "Fictional posts from the Idaho sim"}}], allowed_mentions: {parse: []}}' > body.json
+          code=$(curl -s -o resp.txt -w '%{http_code}' -H 'Content-Type: application/json' -X POST --data @body.json "$HOOK")
+          echo "Discord answered $code"
+          test "$code" -ge 200 -a "$code" -lt 300
