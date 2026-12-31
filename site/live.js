@@ -69,8 +69,8 @@
       .then(function (t) { data = decode(t); loadedAt = Date.now(); lastHtml = ""; }).catch(function () { data = data || { matches: [] }; loadedAt = Date.now(); });
   }
   // OWL franchise scrims (commissioner 2026-12-31: they play live on this page), in their own section under the matches,
-  // never in the match feed, with a tab per franchise. scrims.dat is scrambled like data/live.dat (src/scrims.ts).
-  var scrims = [], scrimTeam = "", scrimsAt = 0;
+  // never in the match feed. scrims.dat is scrambled like data/live.dat (src/scrims.ts).
+  var scrims = [], scrimsAt = 0;
   function loadScrims() {
     scrimsAt = Date.now();
     return fetch("scrims.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; })
@@ -80,25 +80,22 @@
         lastHtml = ""; draw();
       }).catch(function () { /* none yet */ });
   }
+  // Every franchise's scrim in one column, like the matches (commissioner 2026-12-31). A finished card stays until that
+  // team's next one starts; earlier scrims are listed under the column.
   function scrimSection(t) {
-    var ids = scrims.map(function (m) { return m.scrim; }).filter(function (x, i, a) { return a.indexOf(x) === i && (focusK === null || x === scrimTeam); }).sort();
-    if (!ids.length) return "";
-    var on = function (m) { return m.s <= t && m.e > t; };
-    if (ids.indexOf(scrimTeam) < 0) scrimTeam = ids.filter(function (x) { return B.isFollowed(x); })[0] || ids[0];
-    var mine = scrims.filter(function (m) { return m.scrim === scrimTeam; }).sort(function (a, b) { return a.s - b.s; });
-    var cur = mine.filter(on)[0], done = mine.filter(function (m) { return m.e <= t; }).reverse(), next = mine.filter(function (m) { return m.s > t; })[0];
-    var team = B.byId(scrimTeam), name = team ? team.name : scrimTeam;
-    if (team) mine.forEach(function (m) { m.label = name + " · Scrim"; });
-    var card = cur || (done[0] && !(next && next.s - t < 5 * 60000) ? done[0] : null);
+    if (!scrims.length) return "";
+    var all = scrims.slice().sort(function (a, b) { return a.s - b.s; });
+    all.forEach(function (m) { var team = B.byId(m.scrim); m.label = (team ? team.name : m.scrim) + " · Scrim"; });
+    function key(m) { return m.s + "-" + m.t1.id + "-" + m.t2.id; }
+    var last = {};
+    all.forEach(function (m) { if (m.s <= t) last[m.scrim] = m; });
+    var cards = Object.keys(last).sort().map(function (id) { return last[id]; }).filter(function (m) { return focusK === null || key(m) === focusK; });
+    var done = all.filter(function (m) { return m.e <= t && last[m.scrim] !== m; }).reverse();
+    var next = all.filter(function (m) { return m.s > t; })[0];
     var h = '<h2 class="scrimhead">OWL scrims</h2><p class="muted small">Trial scrims inside each franchise, Dec 31 to Jan 2, every hour from 6 AM Eastern. Not official: no Stats, history or chemistry.</p>' +
-      '<div class="scrimtabs" role="group" aria-label="Franchise">' + ids.map(function (id) {
-        var live = scrims.some(function (m) { return m.scrim === id && on(m); });
-        return '<button type="button" data-scrim="' + esc(id) + '" aria-pressed="' + (id === scrimTeam) + '">' + esc(id) + (live ? ' <span aria-label="playing now">●</span>' : "") + "</button>";
-      }).join("") + "</div>";
-    if (card) h += liveGame(card, t);
-    if (next) h += '<p class="next">Next ' + esc(name) + " scrim · " + esc(clockZ(next.s)) + "</p>";
-    var rest = done.filter(function (m) { return m !== card; });
-    if (rest.length && focusK === null) h += '<h3>Earlier scrims</h3><ul class="results">' + rest.slice(0, 8).map(function (m) { return resultRow(m, t); }).join("") + "</ul>";
+      cards.map(function (m) { return liveGame(m, t); }).join("");
+    if (next && !cards.length) h += '<p class="next">Next scrims · ' + esc(clockZ(next.s)) + "</p>";
+    if (done.length && focusK === null) h += '<h3>Earlier scrims</h3><ul class="results">' + done.slice(0, 14).map(function (m) { return resultRow(m, t); }).join("") + "</ul>";
     return h;
   }
   function clockZ(ms) { return window.Times.clock(ms); }
@@ -766,7 +763,7 @@
   var openRes = {};
   function resultRow(m, t) {
     var st = state(m, t), k = m.s + "-" + m.t1.id + "-" + m.t2.id, last = m.m[m.m.length - 1];
-    return '<li><details data-res="' + esc(k) + '"' + (openRes[k] ? " open" : "") + '><summary><span class="rtime">' + esc(dayClock(m.s)) + "</span> " + tname(m.t1) + ' <b class="rs">' + st.s1 + "–" + st.s2 + "</b> " + tname(m.t2) + ' <span class="muted small">📊 Box score</span>' + (/^CON-/.test(m.k) ? ' <a class="rcam" href="live.html?match=' + encodeURIComponent(m.k.slice(4)) + '" title="Final result and stats" aria-label="Final result and stats">🎥</a>' : "") + '</summary>' +
+    return '<li><details data-res="' + esc(k) + '"' + (openRes[k] ? " open" : "") + '><summary><span class="rtime">' + esc(dayClock(m.s)) + "</span> " + (m.scrim ? "<b>" + esc(m.scrim) + "</b> " : "") + tname(m.t1) + ' <b class="rs">' + st.s1 + "–" + st.s2 + "</b> " + tname(m.t2) + ' <span class="muted small">📊 Box score</span>' + (/^CON-/.test(m.k) ? ' <a class="rcam" href="live.html?match=' + encodeURIComponent(m.k.slice(4)) + '" title="Final result and stats" aria-label="Final result and stats">🎥</a>' : "") + '</summary>' +
       (openRes[k] ? sbView(m, last, t, k, true) : "") + "</details></li>";
   }
 
@@ -831,7 +828,7 @@
     var shown = focusK !== null ? live.filter(function (m) { return key(m) === focusK; }) : live;
     var rb = focusK === null ? roundBreak(ms, t) : null;
     var inScrim = focusK !== null && !shown.length; // the focused card is a scrim
-    var h = inScrim ? "" : "<h2>Live now</h2>" + (rb ? breakCard(rb, t) : "") + (shown.length ? shown.sort(function (a, b) { return a.s - b.s || (a.k < b.k ? -1 : 1); }) /* matches carried over from an earlier slot stay on top (commissioner 2026-12-10) */.map(function (m) { return liveGame(m, t); }).join("") : rb ? "" : '<p class="muted">No match is being played right now.</p>');
+    var h = inScrim || (!shown.length && !rb && scrims.length) ? "" : "<h2>Live now</h2>" + (rb ? breakCard(rb, t) : "") + (shown.length ? shown.sort(function (a, b) { return a.s - b.s || (a.k < b.k ? -1 : 1); }) /* matches carried over from an earlier slot stay on top (commissioner 2026-12-10) */.map(function (m) { return liveGame(m, t); }).join("") : rb ? "" : '<p class="muted">No match is being played right now.</p>');
     // Every match in the next slot (two games start together in each Contenders hour).
     if (next) h += '<h2>Up next</h2>' + ms.filter(function (m) { return m.s === next.s; }).sort(function (a, b) { return a.k < b.k ? -1 : 1; })
       .map(function (m) { return '<p class="next">' + tname(m.t1) + " vs " + tname(m.t2) + " · " + esc(clockZ(m.s)) + "</p>"; }).join("");
@@ -863,8 +860,6 @@
   var focusK = null;
   function setFocus(k) { focusK = k; lastHtml = ""; draw(); window.scrollTo(0, 0); var b = view.querySelector(".focusbtn"); if (b) b.focus(); }
   view.addEventListener("click", function (e) {
-    var sb = e.target.closest("button[data-scrim]");
-    if (sb) { scrimTeam = sb.getAttribute("data-scrim"); lastHtml = ""; draw(); var f = view.querySelector('button[data-scrim="' + scrimTeam + '"]'); if (f) f.focus({ preventScroll: true }); return; }
     var bx = e.target.closest && e.target.closest("[data-boxclose]");
     if (bx) { setBox(null); return; }
     var bo = e.target.closest && e.target.closest(".boxbtn");

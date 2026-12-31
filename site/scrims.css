@@ -1,5 +1,2 @@
-/* OWL scrims on Live Games (site/live.js): tabs per franchise above the live scrim card. */
+/* OWL scrims on Live Games (site/live.js). */
 .scrimhead { margin-top: 28px; }
-.scrimtabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
-.scrimtabs button { font: inherit; font-weight: 600; padding: 6px 14px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; }
-.scrimtabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
