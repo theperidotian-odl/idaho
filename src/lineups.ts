@@ -11,6 +11,7 @@ import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom, type SheetsApi } from "./sheet/api.js";
 import { OVERRIDE, parseLeague, parseLineups } from "./engine/data.js";
+import { subRole } from "./engine/ratings.js";
 import { testTeam } from "./engine/testing.js";
 import { SUB_ROLES, type League, type LineupRow, type Player } from "./engine/types.js";
 import { makeRng } from "./rng.js";
@@ -30,6 +31,9 @@ export function testedRows(league: League, rows: LineupRow[], teams: BrandTeam[]
   for (const c of COMPETITIONS) {
     for (const t of teams.filter((x) => x.competition === c.name)) {
       let mine = out.filter((r) => r.competition === c.name && r.team === t.name);
+      // A test goes stale when its player leaves the team or changes sub-role: blank it so it is tested again.
+      const now = new Map(c.rosterOf(t.name, league).map((p) => [p.name, subRole(p, league.heroMeta)]));
+      for (const r of mine) for (const [m, name] of Object.entries(r.tested)) if (name && now.get(name) !== r.slot) r.tested[m] = "";
       for (const slot of SUB_ROLES) if (!mine.some((r) => r.slot === slot)) out.push({ competition: c.name, team: t.name, slot, tested: {}, override: {}, fallback: "" });
       mine = out.filter((r) => r.competition === c.name && r.team === t.name);
       const todo = pool.filter((m) => mine.some((r) => !r.tested[m]));

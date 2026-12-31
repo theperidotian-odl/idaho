@@ -12,7 +12,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groupStandings, groupTable, type Match, type Season, type Stage } from "./contenders.js";
 import type { Rng } from "./rng.js";
-import type { League, LineupRow } from "./engine/types.js";
+import { subRole } from "./engine/ratings.js";
+import { SUB_ROLES, type League, type LineupRow } from "./engine/types.js";
 import type { SheetsApi } from "./sheet/api.js";
 import type { BrandTeam } from "./teams.js";
 
@@ -143,8 +144,8 @@ export function publicOlympics(season: Season, coin: (key: string) => Rng) {
 }
 
 // ---- The draw ---------------------------------------------------------------------------------------------------------------
-// Saved once to data/seasons/olympics/draw.json: the groups and each nation's six (its "Olympics team" players and its
-// Olympics rows of the Line-ups tab), so later sheet edits never change who played for whom.
+// Saved once to data/seasons/olympics/draw.json: the groups and each nation's six (its "Olympics team" players, one per
+// sub-role), so later sheet edits never change who played for whom.
 export interface OlyDraw {
   v: 1; key: string; drawn: string; groups: Record<OlyGroup, { code: string; name: string }[]>;
   /** Teams (codes) with a manager at the draw: their matches against each other go last (olympicsSeason). */
@@ -199,7 +200,16 @@ export function freezeOlympics(groups: Record<OlyGroup, string[]>, teams: BrandT
   const rosters: OlyDraw["rosters"] = {};
   for (const n of names) rosters[n] = league.players.filter((p) => p.olympicsTeam === n).map((p) => ({ id: p.id, name: p.name }));
   const managed = Object.values(out).flat().filter((t) => teams.find((x) => x.id === t.code)?.manager).map((t) => t.code);
-  return { v: 1, key: OLYMPICS_KEY, drawn: when.toISOString(), groups: out, managed, rosters, lineups: league.lineups.filter((r) => r.competition === OLYMPICS_COMP && names.has(r.team)) };
+  // The line-up saved is the six themselves, one per sub-role, never the Line-ups tab's older tests.
+  const lineups: LineupRow[] = [];
+  for (const n of names) {
+    for (const slot of SUB_ROLES) {
+      const fits = league.players.filter((p) => p.olympicsTeam === n && subRole(p, league.heroMeta) === slot);
+      if (fits.length !== 1) throw new Error(`${n} has ${fits.length} players at ${slot}; a national team needs one (Players tab, Sub-role override).`);
+      lineups.push({ competition: OLYMPICS_COMP, team: n, slot, tested: {}, override: {}, fallback: fits[0]!.name });
+    }
+  }
+  return { v: 1, key: OLYMPICS_KEY, drawn: when.toISOString(), groups: out, managed, rosters, lineups };
 }
 
 /** The league with the national teams as saved at the draw. */
