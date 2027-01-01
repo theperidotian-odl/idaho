@@ -1,5 +1,5 @@
 // The Olympics (commissioner 2026-12-30): 4 groups of 4, one match an hour from 6 AM Eastern on 1/7, 1/11, 1/15; quarterfinals
-// A1-D2, B1-C2, C1-A2, D1-B2 on 1/19 from 11 AM; semifinals 1/20; medal matches best of 7 on 1/21 (bronze 10 AM, gold after it).
+// A1-D2, B1-C2, C1-A2, D1-B2 on 1/20 from 11 AM; semifinals 1/21; medal matches best of 7 on 1/22 (bronze 10 AM, gold after it).
 import assert from "node:assert/strict";
 import { parseLeague } from "./engine/data.js";
 import { playMatch } from "./engine/match.js";
@@ -42,8 +42,8 @@ for (const d of ["2027-01-07", "2027-01-11", "2027-01-15"]) {
   assert.equal(new Set(ts).size, 16, "every nation plays once a group day");
 }
 assert.equal(slotStart("2027-01-07", 6), Date.UTC(2027, 0, 7, 11));
-assert.deepEqual(day("2027-01-19").map((m) => [m.stage, m.hour, m.from1, m.from2]), [["Quarterfinal 1", 11, "A1", "D2"], ["Quarterfinal 2", 12, "B1", "C2"], ["Quarterfinal 3", 13, "C1", "A2"], ["Quarterfinal 4", 14, "D1", "B2"]]);
-assert.deepEqual(day("2027-01-21").map((m) => [m.stage, m.hour]), [["Bronze medal match", 10], ["Gold medal match", 11]]);
+assert.deepEqual(day("2027-01-20").map((m) => [m.stage, m.hour, m.from1, m.from2]), [["Quarterfinal 1", 11, "A1", "D2"], ["Quarterfinal 2", 12, "B1", "C2"], ["Quarterfinal 3", 13, "C1", "A2"], ["Quarterfinal 4", 14, "D1", "B2"]]);
+assert.deepEqual(day("2027-01-22").map((m) => [m.stage, m.hour]), [["Bronze medal match", 10], ["Gold medal match", 11]]);
 // Each round-robin pair plays once.
 for (const g of OLY_GROUPS) {
   const pairs = s.matches.filter((m) => m.stage === `Group ${g}`).map((m) => [m.team1, m.team2].sort().join());
@@ -74,7 +74,7 @@ const medal = played.filter((p) => / medal match$/.test(p.match.stage));
 assert.ok(medal.every((p) => p.live.ft === 4 && Math.max(p.match.result!.wins1, p.match.result!.wins2) >= 3));
 assert.ok(played.filter((p) => !/ medal match$/.test(p.match.stage)).every((p) => !p.live.ft));
 const bronze = medal.find((p) => p.match.stage === "Bronze medal match")!, gold = medal.find((p) => p.match.stage === "Gold medal match")!;
-assert.equal(bronze.start, slotStart("2027-01-21", 10));
+assert.equal(bronze.start, slotStart("2027-01-22", 10));
 assert.equal(gold.start, bronze.live.e + 5 * 60_000, "gold 5 minutes after bronze");
 // Every other match starts on its hour.
 assert.ok(played.filter((p) => p !== gold).every((p) => p.start === slotStart(p.match.date, p.match.hour)));

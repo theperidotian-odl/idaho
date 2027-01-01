@@ -1,8 +1,8 @@
 // The Olympics (commissioner 2026-12-30): 16 national teams in 4 groups of 4 (A-D), one match at a time from 6 AM Eastern.
 //   Thu 1/7, Mon 1/11, Fri 1/15: group rounds 1, 2, 3 (all 8 matches of the round each day, 6 AM to 1 PM).
-//   Tue 1/19: quarterfinals A1 v D2, B1 v C2, C1 v A2, D1 v B2 at 11 AM, noon, 1 and 2 PM Eastern (9-12 Mountain).
-//   Wed 1/20: semifinals at 10 and 11 AM Eastern, winners of QF1 v QF2 and QF3 v QF4, so two teams from one group can only meet again in a medal match.
-//   Thu 1/21: medal matches, best of 7 (first to 4 maps): bronze at 10 AM Eastern, gold at 11 (8 and 9 Mountain); gold waits
+//   Wed 1/20: quarterfinals A1 v D2, B1 v C2, C1 v A2, D1 v B2 at 11 AM, noon, 1 and 2 PM Eastern (9-12 Mountain).
+//   Thu 1/21: semifinals at 10 and 11 AM Eastern, winners of QF1 v QF2 and QF3 v QF4, so two teams from one group can only meet again in a medal match.
+//   Fri 1/22: medal matches, best of 7 (first to 4 maps): bronze at 10 AM Eastern, gold at 11 (8 and 9 Mountain); gold waits
 //             until 5 minutes after the bronze match ends.
 // Every other match is first to 3. Group standings: match wins, map difference, head-to-head, a seeded coin (as Contenders).
 // Matches start on the hour, even when the one before runs long (the teams are different), except the gold medal match.
@@ -22,7 +22,7 @@ export const OLYMPICS_KEY = "olympics";
 export const OLYMPICS_NAME = "Olympics";
 /** The engine's line-up key (Line-ups tab "Competition") and the Teams tab competition. */
 export const OLYMPICS_COMP = "Olympics";
-export const OLYMPICS_DATES = ["2027-01-07", "2027-01-11", "2027-01-15", "2027-01-19", "2027-01-20", "2027-01-21"];
+export const OLYMPICS_DATES = ["2027-01-07", "2027-01-11", "2027-01-15", "2027-01-20", "2027-01-21", "2027-01-22"];
 export const OLY_GROUPS = ["A", "B", "C", "D"] as const;
 export type OlyGroup = (typeof OLY_GROUPS)[number];
 export const FIRST_HOUR = 6;
