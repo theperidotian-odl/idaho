@@ -11,8 +11,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   /** For searching: lower case, accents dropped. */
   function plain(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
-  // A player who turns 18 on July 1 or later in their first season gets a * (joins halfway through; Peridot 2026-12-28).
-  function late(from) { return !!from && from.slice(5) >= "07-01"; }
+  // A player who turns 18 during their first season, after it starts, gets a * (Peridot 2027-01-01). `from` is only set then.
   // Just the year: "OWL 2019" shows as "2019" (Peridot 2026-12-28).
   function yr(season) { return season.replace(/^\D+/, ""); }
   function day(iso) { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" }); }
@@ -62,7 +61,7 @@
       '<td class="age"' + (p.birthday ? ' title="Born ' + esc(day(p.birthday)) + '"' : "") + ">" + (a === null ? none : a) + "</td>" +
       '<td class="team">' + (p.club ? window.Brand.teamLink(p.club, window.Brand.label(p.club)) : '<span class="none">No team</span>') + "</td>" +
       '<td class="heroes">' + (p.heroes.length ? esc(p.heroes.join(", ")) : none) + "</td>" +
-      '<td class="season"' + (p.from ? ' title="Turns 18 on ' + esc(day(p.from)) + '"' : "") + ">" + (p.season ? esc(yr(p.season)) + (late(p.from) ? '<span aria-hidden="true">*</span><span class="vh"> (from mid-season)</span>' : "") : none) + "</td>" + old(p, "contenders", "Contenders Season 1") + old(p, "olympics", "Olympics") + "</tr>";
+      '<td class="season"' + (p.from ? ' title="Turns 18 on ' + esc(day(p.from)) + '"' : "") + ">" + (p.season ? esc(yr(p.season)) + (p.from ? '<span aria-hidden="true">*</span><span class="vh"> (turns 18 after the season starts)</span>' : "") : none) + "</td>" + old(p, "contenders", "Contenders Season 1") + old(p, "olympics", "Olympics") + "</tr>";
   }
 
   /** Redraws the rows, the count and the sort marks. The filter bar stays as it is, so typing never loses its place. */
@@ -88,7 +87,7 @@
   function same(x) { return [x, x]; }
 
   function build() {
-    intro.textContent = "Eligible free agents were born before August 18, 2004 and are not on an Overwatch League (OWL) team. A player can join once they turn 18, during a season too; * means they turn 18 on July 1 or later that season. After 2023 the Overwatch Champions Series (OWCS) stands in for the league. For the 2017 events, players had to be 13: by May 9 for the Olympics, and before August 19 for Contenders Season 1. Select a player for their teams and chemistry.";
+    intro.textContent = "Eligible free agents were born before August 18, 2004 and are not on an Overwatch League (OWL) team. A player can join once they turn 18, during a season too; * means they turn 18 after that season starts. After 2023 the Overwatch Champions Series (OWCS) stands in for the league. For the 2017 events, players had to be 13: by May 9 for the Olympics, and before August 19 for Contenders Season 1. Select a player for their teams and chemistry.";
     dir.innerHTML = '<div class="pfilters"><button type="button" class="free" role="switch" aria-checked="false">Eligible free agents</button>' +
       '<label class="search">Search <input type="search" id="pq" placeholder="Player name" autocomplete="off"></label>' +
       select("prole", "Role", "All roles", ROLES.map(same)) + select("pregion", "Region", "All regions", REGIONS.map(function (r) { return [r, window.Brand.region(r)]; })) +

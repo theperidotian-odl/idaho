@@ -10,11 +10,10 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function day(iso) { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" }); }
   function getJson(u) { return window.Fresh(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
-  // The Players page's season format: the bare year, * when the 18th birthday is July 1 or later in that season.
+  // The Players page's season format: the bare year, * when they turn 18 after that season starts.
   function season(p) {
     if (!p.season) return '<span class="none">–</span>';
-    var late = p.from && p.from.slice(5) >= "07-01";
-    return esc(p.season.replace(/^\D+/, "")) + (late ? '<span aria-hidden="true">*</span><span class="vh"> (from mid-season)</span>' : "");
+    return esc(p.season.replace(/^\D+/, "")) + (p.from ? '<span aria-hidden="true">*</span><span class="vh"> (turns 18 after the season starts)</span>' : "");
   }
   // Only players 13 or older on the sim date play ranked and are listed (commissioner, 2026-12-29); oldEnough in src/ranked.ts.
   function oldEnough(p, sim) {
@@ -56,7 +55,7 @@
       '<div class="ctrls"><label>Role <select id="rrole"><option value="">All roles</option>' + ROLES.map(function (r) { return "<option" + (role === r ? " selected" : "") + ">" + r + "</option>"; }).join("") + "</select></label>" +
       '<span class="muted small" role="status">' + rows.length + " players</span></div>";
     if (!rows.length) { box.innerHTML = h + '<p class="muted">No players queue in ' + esc(B.region(region)) + " yet.</p>"; return; }
-    h += '<div class="tw" tabindex="0" role="region" aria-label="' + esc(B.region(region)) + ' ranked leaderboard"><table class="st rk"><thead><tr><th scope="col">#</th><th scope="col" class="pl">Player</th><th scope="col">Country</th><th scope="col"><abbr title="Skill rating">SR</abbr></th><th scope="col">Change</th><th scope="col">Role</th><th scope="col">Team</th><th scope="col" title="The first OWL season they are old enough (18) for. * = turns 18 partway through it">First eligible season</th></tr></thead><tbody>';
+    h += '<div class="tw" tabindex="0" role="region" aria-label="' + esc(B.region(region)) + ' ranked leaderboard"><table class="st rk"><thead><tr><th scope="col">#</th><th scope="col" class="pl">Player</th><th scope="col">Country</th><th scope="col"><abbr title="Skill rating">SR</abbr></th><th scope="col">Change</th><th scope="col">Role</th><th scope="col">Team</th><th scope="col" title="The first OWL season they are old enough (18) for. * = turns 18 after it starts">First eligible season</th></tr></thead><tbody>';
     var rank = 0;
     rows.forEach(function (x, i) {
       if (i === 0 || x.sr !== rows[i - 1].sr) rank = i + 1;
@@ -68,7 +67,7 @@
         '<td class="team">' + (t ? B.teamLink(t.id, (B.mark(t.id) ? B.mark(t.id) + " " : "") + '<span class="tn">' + esc(t.name) + '</span><span class="tc">' + esc(t.id) + "</span>") : p.club ? esc(p.club) : '<span class="none">No team</span>') + "</td>" +
         '<td class="season"' + (p.from ? ' title="Turns 18 on ' + esc(day(p.from)) + '"' : "") + ">" + season(p) + "</td></tr>";
     });
-    box.innerHTML = h + '</tbody></table></div><p class="muted small">* turns 18 partway through that season.</p>';
+    box.innerHTML = h + '</tbody></table></div><p class="muted small">* means they turn 18 after that season starts.</p>';
   }
   if (box) {
     box.addEventListener("click", function (e) {
