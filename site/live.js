@@ -97,7 +97,7 @@
     var cards = Object.keys(last).sort().map(function (id) { return last[id]; }).filter(function (m) { return focusK === null || key(m) === focusK; });
     var done = all.filter(function (m) { return m.e <= t && last[m.scrim] !== m; }).reverse();
     var next = all.filter(function (m) { return m.s > t; })[0];
-    var h = '<h2 class="scrimhead">OWL scrims</h2><p class="muted small">Trial scrims inside each franchise, Dec 31 to Jan 2, every hour from 6 AM Eastern. Not official: no Stats, history or chemistry.</p>' +
+    var h = '<h2 class="scrimhead">OWL scrims</h2><p class="muted small">Trial scrims inside each franchise, Dec 31 to Jan 3, every hour from 6 AM Eastern. Not official: no Stats, history or chemistry.</p>' +
       cards.map(function (m) { return liveGame(m, t); }).join("");
     if (next && !cards.length) h += '<p class="next">Next scrims · ' + esc(clockZ(next.s)) + "</p>";
     if (done.length && focusK === null) h += '<h3>Earlier scrims</h3><ul class="results">' + done.slice(0, 14).map(function (m) { return resultRow(m, t); }).join("") + "</ul>";

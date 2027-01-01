@@ -16,7 +16,7 @@ import type { SheetsApi } from "./sheet/api.js";
 
 export const SCRIM_FILE = "data/owl/scrims.dat";
 export const INVITES_FILE = "data/owl/invites.json";
-export const SCRIM_DAYS = ["2026-12-31", "2027-01-01", "2027-01-02"];
+export const SCRIM_DAYS = ["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"]; // 1/3 added by the commissioner, 1/1
 export const SCRIM_HOURS = [6, 7, 8, 9, 10, 11, 12, 13];
 /** Scrims play live on the Live Games page (commissioner 2026-12-31), so each hour is worked out ahead of its start, like
  *  official matches. The file is scrambled: it holds results the page has not shown yet. */

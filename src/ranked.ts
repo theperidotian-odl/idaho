@@ -28,8 +28,8 @@ export const RANKED_RESET = 1;
  * and today, 12/29, played as soon as ranked went live (EARLY). */
 export const RANKED_FROM = "2026-12-28";
 export const EARLY = ["2026-12-29"];
-/** Match days that are not in the current competition's dates: the OWL franchise scrims (Dec 31 - Jan 2). */
-export const EXTRA_DAYS = ["2026-12-31", "2027-01-01", "2027-01-02"];
+/** Match days that are not in the current competition's dates: the OWL franchise scrims (Dec 31 - Jan 3). */
+export const EXTRA_DAYS = ["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"];
 /** Extra rounds played at once on a day (commissioner 2026-12-29 midday: "run 30 ranked games"), as rounds "<date>.01" to
  * "<date>.NN", each with its own teams, map and form. They count like any day's round. */
 export const BATCHES: Record<string, number> = { "2026-12-29": 30 };
