@@ -13,7 +13,7 @@
     var w = String(h).split(/\s+/), ab = w.length > 1 ? w.map(function (x) { return /^\d+$/.test(x) ? x : x.charAt(0).toUpperCase(); }).join("") : String(h).slice(0, 3);
     return '<abbr class="hpill" title="' + esc(h) + '" aria-label="' + esc(h) + '">' + esc(ab) + "</abbr>";
   }
-  var ready = fetch("heroes.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+  var ready = window.Fresh("heroes.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     .then(function (b) { icons = (b && b.icons) || {}; });
   window.HeroIcons = { html: html, ready: ready };
 })();

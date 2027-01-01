@@ -109,6 +109,39 @@
     clock();
   }
 
+  // Data files are only downloaded again when they have changed (commissioner 2027-01-01). versions.json (src/versions.ts,
+  // written at deploy) holds a short fingerprint of every data file. It is always fetched fresh, so pages are as current as
+  // before; a file whose fingerprint has not changed comes from the browser's own cache. Every copy is checked against its
+  // fingerprint, and without versions.json (a local preview) files are simply fetched fresh.
+  var versions = null, versionsAt = 0;
+  function loadVersions() {
+    if (!versions || Date.now() - versionsAt > 3000) {
+      versionsAt = Date.now();
+      versions = fetch("versions.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    }
+    return versions;
+  }
+  function matches(r, v) {
+    return r.clone().arrayBuffer().then(function (b) { return window.crypto.subtle.digest("SHA-256", b); }).then(function (d) {
+      return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join("").indexOf(v) === 0;
+    });
+  }
+  window.Fresh = function (url) {
+    function plain() { return fetch(url + "?t=" + Date.now(), { cache: "no-store" }); }
+    if (!window.crypto || !window.crypto.subtle) return plain();
+    return loadVersions().then(function (all) {
+      var v = all && Object.prototype.hasOwnProperty.call(all, url) ? all[url] : "";
+      if (!v) return plain();
+      var u = url + "?v=" + v;
+      return fetch(u, { cache: "force-cache" }).then(function (r) {
+        return (r.ok ? matches(r, v) : Promise.resolve(false)).then(function (same) { return same ? r : fetch(u, { cache: "reload" }); });
+      });
+    });
+  };
+  // Logos and hero pictures are kept on this device (sw.js: pictures only, never pages or results).
+  if (navigator.serviceWorker) navigator.serviceWorker.register("sw.js").catch(function () { /* they load as before */ });
+
   // The simulation calendar (commissioner, 2026-12-10): calendar.json, built from the Command Center's Calendar tab, maps
   // real time to the sim's own date. From each row's real start the sim clock runs at real speed until the next row.
   // Kept on this device too, so the header shows the sim date before the file loads.
@@ -128,7 +161,7 @@
     },
     ready: null
   };
-  SimClock.ready = (window.fetch ? fetch("calendar.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }) : Promise.resolve(null))
+  SimClock.ready = (window.fetch ? window.Fresh("calendar.json").then(function (r) { return r.ok ? r.json() : null; }) : Promise.resolve(null))
     .then(function (j) { if (j && j.rows) { cal = j; try { localStorage.setItem("idaho.cal", JSON.stringify(j)); } catch (e) { /* private mode */ } clock(); } })
     .catch(function () { /* keep the saved copy */ });
 

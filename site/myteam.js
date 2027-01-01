@@ -80,7 +80,7 @@
   }
   function redraw() { if (team) draw(); } // never while the form is being filled in
 
-  Promise.all([fetch("site.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }), window.Brand.ready]).then(function (res) {
+  Promise.all([window.Fresh("site.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }), window.Brand.ready]).then(function (res) {
     url = res[0].managerUrl || "";
     var code = saved();
     if (url && code) signIn(code); else draw();

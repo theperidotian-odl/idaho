@@ -47,7 +47,7 @@ on:
   # below still holds it back, and the next scheduled run publishes the change).
   push:
     branches: [main]
-    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/rostergaps.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/trophies.ts", "src/teampages.ts", "src/signings.ts", "src/autosub.ts", "data/signings/**", "data/owl/**", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/ranked.ts", "src/scrims.ts", "src/scrimsjson.ts", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/rating.ts", "src/engine/**", ".github/workflows/sim.yml"]
+    paths: ["site/**", "src/teams.ts", "src/rosters.ts", "src/players.ts", "src/rostergaps.ts", "src/managers.ts", "src/schedule.ts", "src/contenders.ts", "src/live.ts", "src/livetest.ts", "src/official.ts", "src/locks.ts", "src/history.ts", "src/chemistry.ts", "src/trophies.ts", "src/teampages.ts", "src/signings.ts", "src/autosub.ts", "data/signings/**", "data/owl/**", "src/archive.ts", "data/archive/**", "src/jobcli.ts", "src/ranked.ts", "src/scrims.ts", "src/scrimsjson.ts", "src/scrimslots.ts", "src/versions.ts", "package.json", "src/draw.ts", "data/seasons/**", "src/meta.ts", "src/logos.ts", "src/heroicons.ts", "src/stats.ts", "src/rating.ts", "src/engine/**", ".github/workflows/sim.yml"]
 
 # One run at a time: a run never starts while another is still working on the same sheet and data.
 concurrency:
@@ -167,6 +167,8 @@ jobs:
           if [ -f data/ranked.json ]; then mkdir -p _site/data && cp data/ranked.json _site/data/ranked.json; fi
           # The saved play-by-play of finished games (committed in data/plays), for the game pages the standings grid links to.
           if [ -d data/plays ]; then mkdir -p _site/data && cp -r data/plays _site/data/; fi
+          # Last of all: a fingerprint of every data file, so browsers only download what changed (window.Fresh).
+          npm run -s versions -- _site || echo "::warning::Could not write versions.json; browsers download every file each time"
       - uses: actions/upload-pages-artifact@v3
         if: always() && (steps.job.outputs.changed == 'true' || steps.job.outputs.live == 'true' || github.event_name == 'push')
         with:

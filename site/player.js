@@ -10,7 +10,7 @@ window.PlayerCard = { extra: null };
   var data = null, dlg = null, name = "", mode = "player", opener = null;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
-  function get(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+  function get(u) { return window.Fresh(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
   function load() {
     if (!data) data = Promise.all([get("players.json"), window.HeroIcons ? window.HeroIcons.ready : null, get("chemistry.json").catch(function () { return { ids: {}, names: {}, pairs: [] }; }), window.Brand.ready,
       get("trophies.json").catch(function () { return { teams: {}, players: {} }; }),

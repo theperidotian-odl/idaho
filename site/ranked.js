@@ -9,7 +9,7 @@
   var data = null, list = [], region = "AMER", role = "", loaded = null;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function day(iso) { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" }); }
-  function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function getJson(u) { return window.Fresh(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   // The Players page's season format: the bare year, * when the 18th birthday is July 1 or later in that season.
   function season(p) {
     if (!p.season) return '<span class="none">–</span>';

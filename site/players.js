@@ -116,7 +116,7 @@
     update();
   }
 
-  Promise.all([fetch("players.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("no players.json"); return r.json(); }), window.Brand.ready]).then(function (res) {
+  Promise.all([window.Fresh("players.json").then(function (r) { if (!r.ok) throw new Error("no players.json"); return r.json(); }), window.Brand.ready]).then(function (res) {
     players = res[0].players; seasons = res[0].seasons; roleEmoji = res[0].roleEmoji;
     build();
     window.addEventListener("prefs", update);

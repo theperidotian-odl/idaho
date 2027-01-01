@@ -270,7 +270,7 @@
     if (hb) { var k = hb.getAttribute("data-day"); setHidden(k, !hiddenDays()[k]); draw(); var nb = view.querySelector('button.hide[data-day="' + k + '"]'); if (nb) nb.focus(); }
   });
   window.addEventListener("prefs", draw);
-  fetch("data/schedule.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("schedule"); return r.json(); })
+  window.Fresh("data/schedule.json").then(function (r) { if (!r.ok) throw new Error("schedule"); return r.json(); })
     .then(function (d) { data = d; return B.ready; }).then(draw)
     .catch(function () { view.innerHTML = '<h2>Schedule</h2><p class="muted">The schedule is not published yet.</p>'; });
 })();

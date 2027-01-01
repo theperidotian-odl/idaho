@@ -41,7 +41,7 @@
   // the Stats data (older matches) plus the finished maps in the live data. Exhibitions no longer count (commissioner 2026-12-12).
   var EXH_END = Date.UTC(2026, 11, 12, 5), pastMaps = [], statsUntil = 0;
   function loadPast() {
-    return fetch((ARCH ? "archive/" + ARCH + "/" : "data/") + "stats.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+    return window.Fresh((ARCH ? "archive/" + ARCH + "/" : "data/") + "stats.json").then(function (r) { return r.ok ? r.json() : null; })
       .then(function (s) { if (s && s.maps && !(now() >= EXH_END && s.label === "Exhibitions")) { pastMaps = s.maps; statsUntil = s.until; } }).catch(function () { /* none yet */ });
   }
   function h2h(m, x, t) {
@@ -61,22 +61,27 @@
     return '<p class="h2h"><b>Head to head</b> · ' + esc(x.mode) + ": " + rec(mode) + " · " + esc(x.map) + ": " + rec(map) + "</p>";
   }
   function load() {
-    if (MATCH) return fetch((ARCH ? "archive/" + ARCH + "/" : "data/") + "matches/" + MATCH + ".dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
+    if (MATCH) return window.Fresh((ARCH ? "archive/" + ARCH + "/" : "data/") + "matches/" + MATCH + ".dat").then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
       .then(function (t) { data = decode(t); loadedAt = Date.now(); lastHtml = ""; })
       .catch(function () { data = { matches: [] }; loadedAt = Date.now(); });
     loadScrims();
-    return fetch("data/live.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
+    return window.Fresh("data/live.dat").then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
       .then(function (t) { data = decode(t); loadedAt = Date.now(); lastHtml = ""; }).catch(function () { data = data || { matches: [] }; loadedAt = Date.now(); });
   }
   // OWL franchise scrims (commissioner 2026-12-31: they play live on this page), in their own section under the matches,
   // never in the match feed. scrims.dat is scrambled like data/live.dat (src/scrims.ts).
   var scrims = [], scrimsAt = 0;
+  // One file per scrim hour (scrims/index.json lists them, src/scrimsjson.ts), so only a new hour is downloaded.
   function loadScrims() {
     scrimsAt = Date.now();
-    return fetch("scrims.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; })
-      .then(function (t) {
-        if (!t) return;
-        scrims = decode(t).scrims.map(function (s) { var m = s.live; m.scrim = s.team; return m; });
+    function text(r) { return r.ok ? r.text() : null; }
+    return window.Fresh("scrims/index.json").then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (ix) { return ix && Promise.all(ix.files.map(function (f) { return window.Fresh(f).then(text); })); })
+      .then(function (parts) {
+        if (!parts) return;
+        var got = [];
+        parts.forEach(function (t) { if (t) got = got.concat(decode(t).scrims); });
+        scrims = got.map(function (s) { var m = s.live; m.scrim = s.team; return m; });
         lastHtml = ""; draw();
       }).catch(function () { /* none yet */ });
   }
@@ -157,7 +162,7 @@
   // shows the record going into it; once it is over, the result counts too.
   var sched = null;
   function loadSched() {
-    return fetch((ARCH ? "archive/" + ARCH + "/season.json" : "data/schedule.json") + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+    return window.Fresh((ARCH ? "archive/" + ARCH + "/season.json" : "data/schedule.json")).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (s) { return s && ARCH ? { competitions: [s.competition] } : s; }).then(function (s) { if (s) { sched = s; lastHtml = ""; } }).catch(function () { /* no records */ });
   }
   function record(m, id, done) {
@@ -889,7 +894,7 @@
   });
   view.addEventListener("toggle", function (e) { var d = e.target; if (d.dataset && d.dataset.res) { var was = !!openRes[d.dataset.res]; openRes[d.dataset.res] = d.open; if (was !== d.open) { lastHtml = ""; draw(); } } }, true);
   window.addEventListener("prefs", function () { lastHtml = ""; tileCache = {}; draw(); });
-  fetch("heroes.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+  window.Fresh("heroes.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     .then(function (b) { heroIcons = (b && b.icons) || {}; heroPortraits = (b && b.portraits) || {}; lastHtml = ""; draw(); });
   window.addEventListener("logos", function () { lastHtml = ""; tileCache = {}; draw(); });
   Promise.all([load(), loadPast(), loadSched()]).then(function () { return B.ready; }).then(function () {

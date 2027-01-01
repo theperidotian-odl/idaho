@@ -82,7 +82,7 @@ async function main(): Promise<void> {
   const { played } = await officialFromSheet(sheet, league, secret);
   const data = statsData(league, secret, field, Date.now(), played.map((p) => p.live));
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, JSON.stringify(data) + "\n");
+  writeFileSync(out, JSON.stringify({ ...data, built: undefined }) + "\n"); // no build time in the file: unchanged data stays the same bytes (window.Fresh)
   console.log(`Wrote stats for ${data.players.length} players (${data.players.reduce((s, p) => s + p.r.length, 0)} match lines) to ${out}`);
 }
 

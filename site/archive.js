@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var list = [], a = null, B = window.Brand, P = A.parts, show = "", statsFor = "";
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+  function getJson(u) { return window.Fresh(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
   function day(iso) { return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }); }
   function span(x, y) { return day(x) + " – " + (x.slice(0, 7) === y.slice(0, 7) ? +y.slice(8) : day(y)) + ", " + y.slice(0, 4); }
 

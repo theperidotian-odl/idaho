@@ -22,6 +22,6 @@
       }).join("") + "</div>";
   }
   el.addEventListener("click", function (e) { if (e.target.closest("button.hide")) { setHidden(!hidden()); draw(); } });
-  fetch("meta.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  window.Fresh("meta.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     .then(function (j) { slots = (j && j.slots) || []; draw(); });
 })();

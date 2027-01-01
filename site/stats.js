@@ -50,12 +50,12 @@
   // ones from the Archive (archive/<id>/stats.json). The page opens on the competition that started a match last.
   var ALL = "*", lines = [], comps = [], fComp = "", frozenB = {}, sigs = {}, nats = {}, NK = 12; // NK: the Nation column's sort key
   // Signature heroes (public), from players.json, shown as the box score's small icons right of Role (commissioner, 2026-12-27).
-  var sigLoad = fetch("players.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  var sigLoad = window.Fresh("players.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     .then(function (d) { ((d && d.players) || []).forEach(function (p) { if (p.heroes && p.heroes.length) sigs[p.name] = p.heroes; if (p.nation) nats[p.name] = { n: p.nation, f: p.flag || "" }; }); return window.HeroIcons ? window.HeroIcons.ready : null; });
   // Nationality (commissioner, 2026-12-27): flag emoji + nation, from players.json.
   function natCell(n) { var x = nats[n]; return '<td class="nat">' + (x ? (x.f ? '<span aria-hidden="true">' + x.f + "</span> " : "") + esc(x.n) : '<span class="muted">–</span>') + "</td>"; }
   function sigCell(n) { var h = sigs[n] || []; return '<td class="sig">' + (h.length && window.HeroIcons ? h.map(window.HeroIcons.html).join("") : '<span class="muted">–</span>') + "</td>"; }
-  function getJson(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function getJson(u) { return window.Fresh(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function compOf(label) { return String(label || "").split(" · ")[0]; }
   function load() {
     var t = NOW || Date.now();
@@ -68,7 +68,7 @@
       });
     }
     var sj = getJson("data/stats.json"), ai = getJson("archive/index.json");
-    var lv = fetch("data/live.dat?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (x) { return x ? decode(x) : null; }).catch(function () { return null; });
+    var lv = window.Fresh("data/live.dat").then(function (r) { return r.ok ? r.text() : ""; }).then(function (x) { return x ? decode(x) : null; }).catch(function () { return null; });
     return Promise.all([sj, lv, ai, B.ready, sigLoad]).then(function (res) {
       var st = res[0], live = res[1], idx = res[2], until = st ? st.until : 0, wiped = t >= EXH_END, seen = {}, started = {};
       label = wiped ? "Official matches" : "Exhibitions (until 3 PM ET on 12/15, then wiped)";

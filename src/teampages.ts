@@ -284,7 +284,7 @@ function main(): void {
     brand: readJson<{ teams: BrandTeam[] }>(join(site, "branding.json"), { teams: [] }).teams,
     players: readJson<{ players: PlayerRow[] }>(join(site, "players.json"), { players: [] }).players,
   });
-  writeFileSync(join(site, "teams.json"), JSON.stringify(data) + "\n");
+  writeFileSync(join(site, "teams.json"), JSON.stringify({ ...data, built: undefined }) + "\n"); // no build time: same data, same bytes (window.Fresh)
   console.log(`Wrote ${data.teams.length} team profiles to ${join(site, "teams.json")}`);
 }
 

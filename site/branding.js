@@ -112,7 +112,7 @@
   // Team logos (Drive "Team logos" folder, copied at deploy as logos/CODE.png; logos.json lists them with a version).
   // A team without a logo keeps its emoji.
   function fetchLogos() {
-    return fetch("logos.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    return window.Fresh("logos.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
       .then(function (b) { logos = (b && b.logos) || {}; });
   }
   // Small copies (64px data addresses) of the logos, for patterns drawn inside SVG (the live cards' background), where an
@@ -214,7 +214,7 @@
     return F;
   }
   function fetchTeams() {
-    return fetch("branding.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { teams: [] }; }).catch(function () { return { teams: [] }; }).then(function (b) {
+    return window.Fresh("branding.json").then(function (r) { return r.ok ? r.json() : { teams: [] }; }).catch(function () { return { teams: [] }; }).then(function (b) {
       (b.teams || []).forEach(function (t) {
         var team = { id: t.id, code: t.code || t.id, name: t.name, emoji: t.emoji || "", primary: HEX.test(t.primary || "") ? t.primary : "", secondary: HEX.test(t.secondary || "") ? t.secondary : "", competition: t.competition || "" };
         byId[t.id] = team; byName[t.name] = team;
@@ -226,7 +226,7 @@
   // Jersey numbers (commissioner, 2026-12-26): team code -> player name -> number, written at deploy from the Players tab.
   var jerseys = {};
   function fetchJerseys() {
-    return fetch("jerseys.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    return window.Fresh("jerseys.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
       .then(function (b) { jerseys = (b && b.jerseys) || {}; });
   }
   function jerseyOf(team, player) {
@@ -310,7 +310,7 @@
 
   // The My Team button (manager sign-in) shows only once the Settings tab has a "Manager app URL" (commissioner, 2026-12-24:
   // the code is ready, switched on later). site.json is written at deploy from that row.
-  fetch("site.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (s) {
+  window.Fresh("site.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (s) {
     function add() {
       var ul = document.querySelector(".pagebar ul");
       if (!s.managerUrl || !ul || ul.querySelector('a[href="myteam.html"]')) return;

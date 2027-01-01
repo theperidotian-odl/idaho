@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var data = null, chem = { ids: {}, names: {}, pairs: [] }, trophies = { teams: {} }, statsFor = "";
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function get(u, dflt) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }).catch(function () { return dflt; }); }
+  function get(u, dflt) { return window.Fresh(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }).catch(function () { return dflt; }); }
   function day(ms) { return window.Times ? window.Times.day(ms) : new Date(ms).toDateString(); }
   function pct(w, l) { return w + l ? Math.round((100 * w) / (w + l)) + "%" : "–"; }
   function num(v) { return v >= 1000 ? Math.round(v).toLocaleString("en-US") : (Math.round(v * 10) / 10).toFixed(1); }

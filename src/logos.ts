@@ -6,11 +6,26 @@ import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import sharp from "sharp";
 import { parseServiceAccountKey, serviceAccountToken } from "./sheet/api.js";
 
 export const TEAM_LOGOS_FOLDER = "1HPo49IotVGbXr3R_G5X-_Z5OIyQmFbuK";
 const MAX_BYTES = 2 * 1024 * 1024;
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+/** The site's copy is at most this many pixels on a side: over three times the largest size a logo is shown. */
+export const SITE_LOGO_PX = 256;
+
+/** A smaller copy for the site (still lossless PNG, transparency kept). The original is used when it is already small, or
+ *  when the copy would not be a smaller file. The Drive file itself is never touched. */
+export async function siteLogo(buf: Buffer): Promise<Buffer> {
+  try {
+    const meta = await sharp(buf).metadata();
+    if (Math.max(meta.width ?? 0, meta.height ?? 0) <= SITE_LOGO_PX) return buf;
+    const small = await sharp(buf).resize(SITE_LOGO_PX, SITE_LOGO_PX, { fit: "inside" }).png({ compressionLevel: 9 }).toBuffer();
+    return small.length < buf.length ? small : buf;
+  } catch { return buf; }
+}
 
 export interface DriveFile { id: string; name: string; mimeType: string; size?: string }
 
@@ -65,8 +80,9 @@ async function main(): Promise<void> {
     const res = await fetch(`https://www.googleapis.com/drive/v3/files/${p.id}?alt=media`, { headers: auth });
     const buf = Buffer.from(await res.arrayBuffer());
     if (!res.ok || !isPng(buf) || buf.length > MAX_BYTES) { warnings.push(`Team logos: ${p.code}.png could not be used (not a PNG, too big, or not downloadable); the team keeps its emoji.`); continue; }
-    writeFileSync(join(dir, `${p.code}.png`), buf);
-    logos[p.code] = createHash("sha256").update(buf).digest("hex").slice(0, 10); // version, so a replaced logo is not cached
+    const small = await siteLogo(buf);
+    writeFileSync(join(dir, `${p.code}.png`), small);
+    logos[p.code] = createHash("sha256").update(small).digest("hex").slice(0, 10); // version, so a replaced logo is not cached
   }
   for (const w of warnings) console.log(`::warning::${w}`);
   writeFileSync(join(out, "logos.json"), JSON.stringify({ logos }) + "\n");
