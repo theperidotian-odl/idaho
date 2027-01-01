@@ -5,7 +5,7 @@ import { loadLeague } from "./engine/data.js";
 import { lineupFor, realScore, sheetRound, subRole } from "./engine/ratings.js";
 import { compareAttacks, playMatch } from "./engine/match.js";
 import { makeRng } from "./rng.js";
-import { dayForm, easternDay, fight, formsForDay, killCredit, linesOf, newTeam, phasesOf, statDraw } from "./engine/tick.js";
+import { dayForm, easternDay, fight, formSlot, formsForDay, HALF_HOUR_FORM_FROM, killCredit, linesOf, newTeam, phasesOf, statDraw } from "./engine/tick.js";
 
 // sheetRound: halves away from zero, like Google Sheets.
 assert.equal(sheetRound(2.5), 3);
@@ -153,6 +153,11 @@ console.log(`fairness OK: team 1 won ${firstWins}/${M} between equal sides`);
   const m1 = playMatch("Strong", "Weak", league, makeRng("form|1"), "fights", formsForDay("s", "2026-12-18", makeRng));
   const m2 = playMatch("Strong", "Weak", league, makeRng("form|1"), "fights", formsForDay("s", "2026-12-18", makeRng));
   assert.deepEqual(m1.maps.map((x) => x.winner), m2.maps.map((x) => x.winner), "same seed and day replay the same");
+  // Rolled every 30 minutes from the change (commissioner 2026-12-31); by the day before it.
+  const T = HALF_HOUR_FORM_FROM, MIN = 60_000;
+  assert.equal(formSlot(T - 1), easternDay(T - 1));
+  assert.equal(formSlot(T), formSlot(T + 29 * MIN));
+  assert.notEqual(formSlot(T), formSlot(T + 30 * MIN));
   console.log(`daily form OK (cold ${cold.toFixed(3)}, even ${even.toFixed(3)}, hot ${hot.toFixed(3)} per fight on a 10/20 line)`);
 }
 

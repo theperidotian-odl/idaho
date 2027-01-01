@@ -7,7 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fightMap, pickMaps, type MapResult } from "./engine/match.js";
 import { pickHeroes } from "./engine/heroes.js";
 import { liveMatch, scramble, unscramble, type LiveMatch } from "./live.js";
-import { formsForDay } from "./engine/tick.js";
+import { formSlot, formsForDay } from "./engine/tick.js";
 import { SUB_ROLES, type League, type MapInfo, type Player, type Role } from "./engine/types.js";
 import { makeRng, type Rng } from "./rng.js";
 import { rulesAt, slotStart } from "./official.js";
@@ -58,7 +58,7 @@ export function playSlot(f: ScrimFile, slot: { key: string; day: string; at: num
   const rng = makeRng(`${secret}|scrims|${slot.key}`);
   const byName = new Map(league.players.map((p) => [p.name, p]));
   const lg: League = { ...league, ...rulesAt(slot.at), noSigBonus: true };
-  const forms = formsForDay(secret, slot.day, makeRng);
+  const forms = formsForDay(secret, formSlot(slot.at), makeRng);
   const out: ScrimFile = { ...f, played: [...f.played, slot.key], log: { ...f.log }, scrims: [...f.scrims] };
   // Who plays for whom this hour. A player on several lists can only scrim once an hour, so up to 20 random team orders are
   // tried and the one that lets the most teams play is kept. Each team takes the players it has scrimmed least first, then

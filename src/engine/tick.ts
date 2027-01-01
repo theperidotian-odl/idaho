@@ -110,13 +110,13 @@ export function linesOf(p: Player): Lines {
 }
 const halve = (x: Line): Line => ({ elims: x.elims / 2, assists: x.assists / 2, deaths: x.deaths / 2, damage: x.damage / 2, healing: x.healing / 2, mitigated: x.mitigated / 2 });
 
-/** A player's form for one day (commissioner, 2026-12-10: good days and bad days). The same all day for that player, while
- * every fight on every map is still its own draw. `lift` moves the day's average toward the max (good day, > 0) or toward
+/** A player's form (commissioner, 2026-12-10: good days and bad days; rolled again every 30 minutes from 2027-01-01, see
+ * formSlot). The same for that player through the window, while every fight on every map is still its own draw. `lift` moves the average toward the max (good day, > 0) or toward
  * zero (bad day, < 0), as a share of the room left; `spread` scales FIGHT_SPREAD (below 1 = a streaky day, above 1 = steady). */
 export interface Form { lift: number; spread: number }
 export const FORM_LIFT = 0.2, FORM_SPREAD = 0.5;
 export const EVEN_FORM: Form = { lift: 0, spread: 1 };
-/** Draws one player's form for a day from that player-and-day's own seeded stream. */
+/** Draws one player's form from that player-and-window's own seeded stream. */
 export function dayForm(rng: Rng): Form {
   return { lift: Math.max(-1, Math.min(1, normal(rng) / 2)) * FORM_LIFT, spread: Math.exp(normal(rng) * FORM_SPREAD) };
 }
@@ -618,8 +618,8 @@ export function playRound(n: number, names: [string, string], t1: FightTeam, t2:
   return { winner, frames, end: t, cp };
 }
 
-/** Everyone's form for one match day: seeded by the secret, the day (YYYY-MM-DD, Eastern) and the player, so a player keeps
- * the same form in every match that day and a new one the next day. */
+/** Everyone's form for one window (see formSlot): seeded by the secret, the window and the player, so a player keeps the
+ * same form in every match that starts in that window and rolls a new one in the next. */
 export function formsForDay(secret: string, day: string, makeRng: (seed: string) => Rng): (p: Player) => Form {
   const cache = new Map<string, Form>();
   return (p) => {
@@ -628,5 +628,12 @@ export function formsForDay(secret: string, day: string, makeRng: (seed: string)
     return f;
   };
 }
+/** Form is rolled every 30 minutes, not once a day, for matches starting from midnight Eastern on 2027-01-01 (commissioner,
+ * 2026-12-31). Earlier matches keep their daily roll, so results already played never change. */
+export const HALF_HOUR_FORM_FROM = Date.UTC(2027, 0, 1, 5);
+const HALF_HOUR = 30 * 60_000;
+/** The window a match starting at `start` takes its form from: its half hour (:00 or :30), or its day before the change. */
+export const formSlot = (start: number): string =>
+  start < HALF_HOUR_FORM_FROM ? easternDay(start) : new Date(Math.floor(start / HALF_HOUR) * HALF_HOUR).toISOString().slice(0, 16);
 /** The Eastern calendar day of a moment, as YYYY-MM-DD. */
 export const easternDay = (ms: number): string => new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/New_York" });

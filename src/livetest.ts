@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import { GoogleSheetsApi, parseServiceAccountKey, sheetIdFrom } from "./sheet/api.js";
 import { loadLeague } from "./engine/data.js";
 import { playMatch } from "./engine/match.js";
-import { easternDay, formsForDay } from "./engine/tick.js";
+import { formSlot, formsForDay } from "./engine/tick.js";
 import type { League } from "./engine/types.js";
 import { teamsFromSheet, type BrandTeam } from "./teams.js";
 import { liveMatch, scramble, type LiveMatch } from "./live.js";
@@ -44,7 +44,7 @@ export function hourMatches(league: League, secret: string, s: number, field: Fi
   const n = Math.max(1, Math.min(perHour, Math.floor(field.length / 2)));
   const draw = makeRng(`${secret}|exhibition-draw|${key}`), pool = field.slice();
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(draw() * (i + 1)); [pool[i], pool[j]] = [pool[j]!, pool[i]!]; }
-  const form = formsForDay(secret, easternDay(s), makeRng);
+  const form = formsForDay(secret, formSlot(s), makeRng);
   // Pairs: the first team left in the shuffled pool, against the next one from another region (commissioner 2026-12-12:
   // never two teams of the same region). Teams without a region are treated as their own region. Nobody plays twice an hour.
   const pairs: [FieldTeam, FieldTeam][] = [];

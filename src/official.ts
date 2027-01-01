@@ -8,7 +8,7 @@
 //  - Stats (stats.json) and the schedule (results, standings, playoff teams): only matches that have ended.
 import type { League } from "./engine/types.js";
 import { playMatch } from "./engine/match.js";
-import { easternDay, formsForDay } from "./engine/tick.js";
+import { formSlot, formsForDay } from "./engine/tick.js";
 import { coinKeyOf, fillPlayoffs, REGIONS, SEASON0_PLAN, type Match, type Season } from "./contenders.js";
 import { liveMatch, withWinnersPoints, type LiveMatch } from "./live.js";
 import { makeRng } from "./rng.js";
@@ -119,7 +119,7 @@ export function playSeason(season: Season, league: League, secret: string, names
       const rules = { ...lg, ...rulesAt(start), ...(ft !== 3 ? { firstTo: ft } : {}) };
       const seed = `${secret}|${oly ? "olympics" : "contenders"}|${SEED_ROLL}|${m.id}|${m.team1}|${m.team2}` + (REPLAYS[m.id] ? `|${REPLAYS[m.id]!.roll}` : "");
       try {
-        const r = playMatch(n1, n2, rules, makeRng(seed), "fights", formsForDay(secret, easternDay(start), makeRng), seed);
+        const r = playMatch(n1, n2, rules, makeRng(seed), "fights", formsForDay(secret, formSlot(start), makeRng), seed);
         m.result = { wins1: r.wins1, wins2: r.wins2 };
         out.push({ match: { ...m }, live: { ...liveMatch(`CON-${m.id}`, r, [m.team1, m.team2], league, start, label(m)), ...(ft !== 3 ? { ft } : {}) }, start });
       } catch (e) {
