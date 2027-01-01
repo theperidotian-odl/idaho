@@ -53,6 +53,15 @@
     return '<div class="partner"><span class="plogo' + (u ? "" : " none") + '">' + (u ? '<img src="' + esc(u) + '" alt="" aria-hidden="true">' : "") + "</span>" +
       '<span class="ptext"><span class="plabel">Operating partner</span><span class="pval' + (t.partner ? "" : " muted") + '">' + esc(t.partner || "To be announced") + "</span></span></div>";
   }
+  /** On national cards, the logo of the player's club team right after their name, linking to its profile
+   *  (commissioner 2027-01-01). 🆓 for a free agent; nothing for a club with no logo. */
+  function orgLogo(p) {
+    if (!p.club) return '<span class="orgfa" title="Free agent"><span aria-hidden="true">🆓</span><span class="vh">, free agent</span></span>';
+    var t = window.Brand.byName(p.club);
+    if (!t || !window.Brand.hasLogo(t.id)) return "";
+    return '<span class="orgl" title="' + esc(t.name) + '" style="background:' + (window.Brand.logoBg(t.id) || "#ffffff") + '">' +
+      window.Brand.teamLink(t.id, window.Brand.mark(t.id) + '<span class="vh">, ' + esc(t.name) + "</span>") + "</span>";
+  }
   /** `idPrefix` keeps the two copies of a managed team apart. */
   /** The team's Grand Final wins (src/trophies.ts), one 🏆 each; no row when there are none (commissioner 2026-12-26). */
   function trophyRow(t) {
@@ -74,7 +83,7 @@
       return '<li' + (tr.length ? ' class="trialing" title="Trialing with ' + esc(tr.join(", ")) + '"' : "") + '><span class="role" title="' + esc(p.role) + '"><span aria-hidden="true">' + esc(roleEmoji[p.role] || "") + '</span><span class="vh">' + esc(p.role) + "</span></span>" +
         '<span class="flag" title="' + esc(p.nation) + '"><span aria-hidden="true">' + esc(p.flag) + '</span><span class="vh">' + esc(p.nation) + "</span></span>" +
         // Jersey numbers on club teams only: the Olympics never use them (commissioner, 2026-12-26).
-        '<span class="pcell"><button type="button" class="pname plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + (key === "club" ? window.Brand.jn(t.id, p.name) : "") + esc(p.name) + "</button>" +
+        '<span class="pcell"><button type="button" class="pname plink" data-p="' + esc(p.name) + '" aria-haspopup="dialog">' + (key === "club" ? window.Brand.jn(t.id, p.name) : "") + esc(p.name) + "</button>" + (key === "olympics" ? orgLogo(p) : "") +
         // An auto-sub, filling in after an OWL signing (src/autosub.ts, commissioner 2026-12-27).
         trialMark + (p.sub && key === "club" ? '<span class="asub" title="Auto-sub"><span aria-hidden="true">Ⓢ</span><span class="vh">Auto-sub</span></span>' : "") + "</span>" +
         ageCells(p) + "</li>";
