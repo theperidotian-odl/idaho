@@ -44,8 +44,10 @@ export function heroRole(hero: string): Role | undefined {
 
 const WEIGHTS = [3, 2, 1];
 
-/** One team's heroes for one map: `players[i]` plays `slots[i]`. Returns a hero name per player ("" if there is no hero at all). */
-export function pickHeroes(players: Player[], slots: readonly SubRole[], heroMeta: Record<string, string>, rng: Rng): string[] {
+/** One team's heroes for one map: `players[i]` plays `slots[i]`. Returns a hero name per player ("" if there is no hero at all).
+ *  `sigFirst` (scrims, commissioner 2026-12-31): with no meta signature hero for the slot, take any signature hero of the
+ *  role, from either sub-role or off the meta, before a hero the player does not list. */
+export function pickHeroes(players: Player[], slots: readonly SubRole[], heroMeta: Record<string, string>, rng: Rng, sigFirst = false): string[] {
   const sig = players.map((p) => [...new Set(p.heroes.map((h) => heroName(h, heroMeta)).filter(Boolean))]);
   const taken = new Set<string>();
   const roleOf = (i: number): Role => (slots[i]!.split(" ")[0] as Role);
@@ -58,6 +60,15 @@ export function pickHeroes(players: Player[], slots: readonly SubRole[], heroMet
       let u = rng() * tot;
       for (const x of meta) { u -= WEIGHTS[x.r] ?? 1; if (u < 0) return { hero: x.h, rank: x.r }; }
       return { hero: meta[meta.length - 1]!.h, rank: meta[meta.length - 1]!.r };
+    }
+    if (sigFirst) {
+      const own = list.map((h, r) => ({ h, r })).filter((x) => heroRole(x.h) === roleOf(i) && !taken.has(x.h));
+      if (own.length) {
+        const tot = own.reduce((s, x) => s + (WEIGHTS[x.r] ?? 1), 0);
+        let u = rng() * tot;
+        for (const x of own) { u -= WEIGHTS[x.r] ?? 1; if (u < 0) return { hero: x.h, rank: x.r }; }
+        return { hero: own[own.length - 1]!.h, rank: own[own.length - 1]!.r };
+      }
     }
     // Then any meta hero for the slot (commissioner 2026-12-16: "hero within subrole" comes before anything else).
     let pool = Object.keys(heroMeta).filter((h) => heroMeta[h] === slot && !taken.has(h));

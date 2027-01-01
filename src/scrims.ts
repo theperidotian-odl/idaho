@@ -97,7 +97,7 @@ export function playSlot(f: ScrimFile, slot: { key: string; day: string; at: num
     const play = (map: MapInfo, isTiebreak: boolean) => {
       const n = played.length + 1, seed = `${secret}|scrims|${slot.key}|${team}|${n}`, hr = makeRng(`${seed}|heroes`);
       const base = { n, mode: map.mode, map: map.name, tiebreak: isTiebreak, lineup1: A.map((p) => p.name), lineup2: B.map((p) => p.name), strength1: 0, strength2: 0, p2: 0.5,
-        heroes1: pickHeroes(A, SUB_ROLES, lg.heroMeta, hr), heroes2: pickHeroes(B, SUB_ROLES, lg.heroMeta, hr) };
+        heroes1: pickHeroes(A, SUB_ROLES, lg.heroMeta, hr, true), heroes2: pickHeroes(B, SUB_ROLES, lg.heroMeta, hr, true) };
       const r: MapResult = { ...base, ...fightMap(map.mode, map, "Side A", "Side B", A, B, lg, makeRng(seed), forms) };
       if (r.winner) score[r.winner - 1]! += 1;
       const min = (r.dur ?? 600) / 60;
