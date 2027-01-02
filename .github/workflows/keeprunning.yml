@@ -1,0 +1,47 @@
+name: Keep running
+
+# GitHub often delays or skips scheduled runs (on 2027-01-02 "Daily sim" did not start for six hours and that morning's OWL
+# scrims were missed). This job does not rely on the timer once it is going: it starts "Daily sim" every 10 minutes from
+# 5 AM to 8 PM Eastern, every day, and before it reaches GitHub's 6-hour limit it starts its own successor. Overnight it only
+# waits. The timer lines and a change to this file only matter if the chain ever breaks: only one copy runs at a time.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/keeprunning.yml"]
+
+concurrency:
+  group: keeprunning
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Start the sim every 10 minutes during game hours
+        run: |
+          end=$(( $(date +%s) + 330 * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            hour=$(TZ=America/New_York date +%-H)
+            if [ "$hour" -ge 5 ] && [ "$hour" -lt 20 ]; then
+              gh api -X POST "repos/$REPO/actions/workflows/sim.yml/dispatches" -f ref=main && echo "Started Daily sim at $(TZ=America/New_York date)" || echo "::warning::Could not start Daily sim"
+            fi
+            sleep 600
+          done
+      - name: Start the next copy
+        if: success() || failure()
+        run: |
+          for attempt in 1 2 3 4; do
+            gh api -X POST "repos/$REPO/actions/workflows/keeprunning.yml/dispatches" -f ref=main && exit 0
+            sleep $((attempt * 30))
+          done
+          exit 1
